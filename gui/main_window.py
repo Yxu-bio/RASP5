@@ -1,11 +1,14 @@
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QTextCursor
+from PyQt5.QtGui import QFont, QTextCursor
 from PyQt5.QtWidgets import (
     QAction,
+    QApplication,
     QFileDialog,
     QDockWidget,
     QDialog,
     QGroupBox,
+    QLabel,
+    QPushButton,
     QSplitter,
     QVBoxLayout,
     QMainWindow,
@@ -15,9 +18,10 @@ from PyQt5.QtWidgets import (
 )
 
 from copy import deepcopy
+from dataclasses import asdict, fields, replace
 from pathlib import Path
-import shutil
-import time
+from tempfile import TemporaryDirectory
+import json
 
 
 from application.services.diva_analysis_service import DivaAnalysisService
@@ -35,6 +39,12 @@ from application.services.taxon_match_service import TaxonMatchService
 from application.services.tree_collection_prepare_service import TreeCollectionPrepareService
 from application.services.biogeobears_model_test_service import BioGeoBEARSModelTestService
 from application.services.project_import_service import ProjectImportService
+from application.services.project_service import ProjectService
+from application.services.biogeographic_result_snapshot_service import (
+    BiogeographicResultSnapshotService,
+)
+from application.services.trait_result_snapshot_service import TraitResultSnapshotService
+from application.services.model_comparison_snapshot_service import ModelComparisonSnapshotService
 from application.services.result_schema_adapter import ResultSchemaAdapterFactory
 from application.services.heuristic_event_summary_service import HeuristicEventSummaryService
 from application.services.preflight_validation_service import PreflightValidationService
@@ -55,9 +65,14 @@ from gui.workers.bayestraits_run_worker import BayesTraitsRunWorker
 from gui.workers.phytools_run_worker import PhytoolsRunWorker
 from gui.workers.sphytools_run_worker import SPhytoolsRunWorker
 from gui.workers.biogeobears_model_test_worker import BioGeoBEARSModelTestWorker
+from gui.workers.project_cache_clear_worker import ProjectCacheClearWorker
+from gui.workers.project_run_delete_worker import ProjectRunDeleteWorker
+from gui.workers.project_run_package_worker import ProjectRunPackageWorker
 
 
-from domain.models.sdiva_config import infer_sdiva_area_names
+from domain.models.sdiva_config import SDivaConfig, infer_sdiva_area_names
+from domain.models.sdec_config import SDECConfig
+from domain.models.diva_result import DivaRunArtifacts
 from domain.models.sbgb_config import SBGBConfig, SBGB_MODEL_DISPLAY
 from domain.models.bayarea_config import BayAreaConfig
 from domain.models.bbm_config import BBMConfig
@@ -79,6 +94,7 @@ from gui.dialogs.bayestraits_config_dialog import BayesTraitsConfigDialog
 from gui.dialogs.trait_model_statistics_dialog import TraitModelStatisticsDialog
 from gui.dialogs.phytools_config_dialog import PhytoolsConfigDialog
 from gui.dialogs.project_import_dialog import ProjectImportDialog
+from gui.dialogs.new_project_dialog import NewProjectDialog
 from gui.dialogs.result_view_window import LINEAGE_RANGE_DYNAMICS_ENABLED, ResultViewWindow
 from gui.dialogs.bsm_event_table_dialog import BSMEventTableDialog
 from gui.dialogs.bsm_network_map_editor_dialog import BSMNetworkMapEditorDialog
@@ -86,13 +102,18 @@ from gui.dialogs.bsm_run_config_dialog import BSMRunConfigDialog
 from gui.dialogs.spatial_data_manager_dialog import SpatialDataManagerDialog
 from gui.dialogs.region_geojson_builder_dialog import RegionGeoJsonBuilderDialog
 from gui.window_behavior import configure_resizable_window
+from gui.file_dialog_paths import initial_path, remember_path, get_open_file_name
 from gui.widgets.matrix_preview_table import MatrixPreviewTable
 from gui.widgets.progress_panel import ProgressPanel
+from gui.presentation import code_font
+from gui.widgets.project_explorer import ProjectExplorerWidget
+from gui.widgets.project_workspace import ProjectWorkspace
+from gui.dialogs.project_analysis_inputs_dialog import ProjectAnalysisInputsDialog
 from gui.widgets.tree_collection_info_panel import TreeCollectionInfoPanel
 from domain.models.tree_collection_options import TreeCollectionOptions
 from domain.models.state_matrix import StateMatrix
 from domain.services.range_state_color_mapper import RangeStateColorMapper
-from domain.models.spatial_data import AreaSpatialRecord
+from domain.models.spatial_data import AreaSpatialRecord, SpatialDataProject
 
 from visualization.renderers.diva_result_renderer import DivaResultRenderer
 from visualization.renderers.sdiva_result_renderer import SDivaResultRenderer
@@ -110,6 +131,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("RASP5")
+        self.setFont(QFont("Segoe UI", 10))
         self.resize(1200, 800)
         self.setDockNestingEnabled(True)
 
@@ -119,6 +141,10 @@ class MainWindow(QMainWindow):
         self.taxon_match_service = TaxonMatchService()
         self.tree_collection_prepare_service = TreeCollectionPrepareService()
         self.project_import_service = ProjectImportService()
+        self.project_service = ProjectService()
+        self.biogeographic_result_snapshot_service = BiogeographicResultSnapshotService()
+        self.trait_result_snapshot_service = TraitResultSnapshotService()
+        self.model_comparison_snapshot_service = ModelComparisonSnapshotService()
         self.heuristic_event_summary_service = HeuristicEventSummaryService()
         self.preflight_validation_service = PreflightValidationService()
         self.spatial_data_service = SpatialDataService()
@@ -212,6 +238,19 @@ class MainWindow(QMainWindow):
         self.current_tree_collection = None
         self.current_tree_collection_path = ""
         self.current_spatial_project = None
+        self.current_project = None
+        self._pending_diva_project_run_id = ""
+        self._pending_sdiva_project_run_id = ""
+        self._pending_dec_project_run_id = ""
+        self._pending_sdec_project_run_id = ""
+        self._pending_biogeobears_project_run_id = ""
+        self._pending_sbgb_project_run_id = ""
+        self._pending_bayarea_project_run_id = ""
+        self._pending_bbm_project_run_id = ""
+        self._pending_bsm_project_run_id = ""
+        self._pending_trait_project_run_id = ""
+        self._pending_model_comparison_project_run_id = ""
+        self._current_bsm_project_object_id = ""
         self.tree_collection_options = TreeCollectionOptions()
         self.current_prepared_tree_entries = []
         self.current_loaded_entries = []
@@ -220,6 +259,7 @@ class MainWindow(QMainWindow):
 
         self.biogeobears_worker = None
         self.biogeobears_bsm_worker = None
+        self.biogeobears_bsm_load_worker = None
         self.diva_worker = None
         self.sdiva_worker = None
         self.dec_worker = None
@@ -233,6 +273,10 @@ class MainWindow(QMainWindow):
         self.sphytools_worker = None
         self.ape_worker = None
         self.sape_worker = None
+        self.project_cache_clear_worker = None
+        self.project_run_delete_worker = None
+        self.project_run_package_worker = None
+        self._project_reconstruction_result_cache = {}
 
         self.current_result = None
         self.current_diva_config = None
@@ -248,6 +292,7 @@ class MainWindow(QMainWindow):
         self.current_bgb_bsm_event_result = None
         self.current_biogeobears_model_test_config = None
         self.current_biogeobears_model_test_result = None
+        self._model_comparison_dialog = None
         self.current_bayarea_config = None
         self.current_bbm_config = None
         self.current_bayestraits_config = None
@@ -258,6 +303,10 @@ class MainWindow(QMainWindow):
         self.current_trait_result = None
         self.current_selected_trait_column = ""
         self._series_progress_log_buckets = {}
+        self._analysis_input_draft = None
+        self._logging_run_id = ""
+        self._run_log_write_error = ""
+        self._last_task_run_id = ""
 
 
         # ---------------- 主工作台：矩阵 + 日志 + 状态 ----------------
@@ -271,6 +320,7 @@ class MainWindow(QMainWindow):
         self.matrix_preview = MatrixPreviewTable()
         self.matrix_preview.trait_column_selected.connect(self._on_matrix_trait_column_selected)
         self.run_log_box = QTextEdit()
+        self.run_log_box.setFont(code_font())
         self.run_log_box.setReadOnly(True)
         self.run_log_box.setLineWrapMode(QTextEdit.NoWrap)
         self.run_log_box.setPlaceholderText("Run log will appear here.")
@@ -294,46 +344,84 @@ class MainWindow(QMainWindow):
             loaded_count=0,
             analysis_count=0,
         )
-        self.tree_collection_panel.set_consensus_tree_summary("未导入")
+        self.tree_collection_panel.set_consensus_tree_summary('Not imported')
 
-        self.workspace_splitter = QSplitter(Qt.Horizontal, self)
-        self.left_workspace_splitter = QSplitter(Qt.Vertical, self.workspace_splitter)
-        self.right_workspace_splitter = QSplitter(Qt.Vertical, self.workspace_splitter)
+        # These adapters feed existing configuration windows, not the inspected object page.
+        for widget in (self.matrix_preview, self.center_info, self.match_info_box, self.tree_collection_panel):
+            widget.setParent(self)
+            widget.hide()
 
-        self.left_workspace_splitter.addWidget(self._wrap_workspace_panel("Matrix", self.matrix_preview))
-        self.left_workspace_splitter.addWidget(self._wrap_workspace_panel("Run Log", self.run_log_box))
-        self.left_workspace_splitter.setStretchFactor(0, 3)
-        self.left_workspace_splitter.setStretchFactor(1, 2)
-
-        self.right_workspace_splitter.addWidget(self._wrap_workspace_panel("Tree / Tree Set", self.tree_collection_panel))
-        self.right_workspace_splitter.addWidget(self._wrap_workspace_panel("Analysis Taxon Matching", self.match_info_box))
-        self.right_workspace_splitter.addWidget(self._wrap_workspace_panel("Current Summary", self.center_info))
-        self.right_workspace_splitter.setStretchFactor(0, 3)
-        self.right_workspace_splitter.setStretchFactor(1, 2)
-        self.right_workspace_splitter.setStretchFactor(2, 2)
-
-        self.workspace_splitter.addWidget(self.left_workspace_splitter)
-        self.workspace_splitter.addWidget(self.right_workspace_splitter)
-        self.workspace_splitter.setStretchFactor(0, 4)
-        self.workspace_splitter.setStretchFactor(1, 1)
-        self.workspace_splitter.setCollapsible(0, False)
-        self.workspace_splitter.setCollapsible(1, False)
-        self.left_workspace_splitter.setMinimumWidth(700)
-        self.right_workspace_splitter.setMinimumWidth(220)
-        self.workspace_splitter.setSizes([960, 240])
-        self.setCentralWidget(self.workspace_splitter)
+        # ---------------- 持久化项目对象 ----------------
+        self.project_explorer = ProjectExplorerWidget(self)
+        self.project_explorer.new_analysis_requested.connect(self.new_project_analysis)
+        self.project_explorer.object_selected.connect(self._inspect_project_object)
+        self.project_explorer.run_selected.connect(self._inspect_project_run)
+        self.project_explorer.object_activated.connect(self._open_workspace_object)
+        self.project_explorer.run_diva_requested.connect(self.run_diva)
+        self.project_explorer.run_sdiva_requested.connect(self.run_sdiva)
+        self.project_explorer.run_dec_requested.connect(self.run_dec)
+        self.project_explorer.run_sdec_requested.connect(self.run_sdec)
+        self.project_explorer.run_biogeobears_requested.connect(self.run_biogeobears)
+        self.project_explorer.run_sbgb_requested.connect(self.run_sbgb)
+        self.project_explorer.run_bayarea_requested.connect(self.run_bayarea)
+        self.project_explorer.run_bbm_requested.connect(self.run_bbm)
+        self.project_explorer.run_model_comparison_requested.connect(self.run_biogeobears_model_test)
+        self.project_explorer.run_trait_requested.connect(self._run_project_trait_method)
+        self.project_explorer.generate_bsm_requested.connect(
+            self._generate_project_bsm_for_result
+        )
+        self.project_explorer.open_bsm_network_requested.connect(
+            self._open_project_bsm_network
+        )
+        self.project_explorer.attach_area_definition_requested.connect(
+            self._attach_project_area_definition
+        )
+        self.project_explorer.detach_area_definition_requested.connect(
+            self._detach_project_area_definition
+        )
+        self.project_explorer.export_run_requested.connect(
+            self._export_project_run_package
+        )
+        self.project_explorer.delete_run_requested.connect(
+            self._delete_project_run
+        )
+        self.project_explorer.delete_object_requested.connect(self._delete_project_data)
+        self.project_dock = QDockWidget("Project", self)
+        self.project_dock.setObjectName("projectDock")
+        self.project_dock.setWidget(self.project_explorer)
+        self.project_dock.setFeatures(QDockWidget.NoDockWidgetFeatures)
+        self.project_dock.setAllowedAreas(Qt.LeftDockWidgetArea)
+        self.project_dock.toggleViewAction().setVisible(False)
+        self.addDockWidget(Qt.LeftDockWidgetArea, self.project_dock)
+        self.project_dock.setMinimumWidth(280)
+        self.project_dock.setMaximumWidth(600)
+        self.resizeDocks([self.project_dock], [370], Qt.Horizontal)
+        self.workspace = ProjectWorkspace(self)
+        self.setCentralWidget(self.workspace)
+        self.application_log_dock = QDockWidget("Application Log", self)
+        self.application_log_dock.setWidget(self.run_log_box)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self.application_log_dock)
+        self.application_log_dock.hide()
 
         # ---------------- 任务进度 ----------------
         self.progress_panel = ProgressPanel()
-        self.progress_dock = QDockWidget("任务进度", self)
+        self.progress_dock = QDockWidget("Tasks", self)
         self.progress_dock.setWidget(self.progress_panel)
-        self.progress_dock.setAllowedAreas(
-            Qt.BottomDockWidgetArea |
-            Qt.LeftDockWidgetArea |
-            Qt.RightDockWidgetArea
-        )
+        self.progress_dock.setFeatures(QDockWidget.NoDockWidgetFeatures)
+        self.progress_dock.setAllowedAreas(Qt.BottomDockWidgetArea)
+        self.progress_dock.toggleViewAction().setVisible(False)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.progress_dock)
-        self.progress_panel.set_idle("空闲")
+        self.progress_panel.set_idle('Idle')
+        self.task_details_button = QPushButton("Open Analysis", self)
+        from gui.presentation import button_style
+        button_style(self.task_details_button, "SlidersHorizontal", "accent")
+        self.task_details_button.setEnabled(False)
+        self.task_details_button.hide()
+        self.task_details_button.clicked.connect(
+            lambda: self.project_explorer.select_run(self._last_task_run_id))
+        self.progress_panel.layout().addWidget(self.task_details_button)
+        self.progress_dock.dockLocationChanged.connect(self._sync_task_dock_layout)
+        self._sync_task_dock_layout(Qt.BottomDockWidgetArea)
 
         # ---------------- 信号绑定 ----------------
         self.tree_collection_panel.pre_burnin_changed.connect(self._on_pre_burnin_changed)
@@ -343,15 +431,71 @@ class MainWindow(QMainWindow):
 
         # ---------------- 菜单构建 ----------------
         self._build_menu()
+        self._connect_project_analysis_actions()
 
         # ---------------- 初始界面刷新 ----------------
         self._refresh_consensus_tree_summary()
         self._recompute_tree_collection_state()
         self.append_run_log("RASP5 workspace initialized.")
+        from gui.file_drop_import import FileDropImport
+        self.file_drop_import = FileDropImport(self)
+
+    def _set_task_run(self, run=None):
+        self._last_task_run_id = run.run_id if run is not None else ""
+        self.task_details_button.setEnabled(run is not None)
+        self.task_details_button.setVisible(run is not None)
+        context = "%s - %s" % (run.method, run.started_at) if run is not None else ""
+        self.task_details_button.setToolTip(context)
+        self.progress_panel.set_task_context(context)
+
+    def _sync_task_dock_layout(self, area):
+        from PyQt5.QtWidgets import QBoxLayout
+        self.progress_dock.setMaximumHeight(16777215)
+        vertical = area in (Qt.LeftDockWidgetArea, Qt.RightDockWidgetArea)
+        layout = self.progress_panel.layout()
+        layout.setDirection(QBoxLayout.TopToBottom if vertical else QBoxLayout.LeftToRight)
+        layout.setStretch(0, 0 if vertical else 1)
+        layout.setStretch(1, 0 if vertical else 1)
+        layout.activate()
+        self.progress_dock.setMaximumHeight(self.progress_dock.minimumSizeHint().height())
 
     def closeEvent(self, event):
+        if (
+            self.project_run_package_worker is not None
+            or self.project_run_delete_worker is not None
+            or self.project_cache_clear_worker is not None
+        ):
+            QMessageBox.information(
+                self,
+                "Project File Operation in Progress",
+                "Wait for the current project file operation to finish before closing RASP5.",
+            )
+            event.ignore()
+            return
+        if self._project_reconstruction_running():
+            QMessageBox.information(
+                self,
+                "Analysis Running",
+                "An analysis or result-loading task is still running. "
+                "Wait for it to finish before closing RASP5.",
+            )
+            event.ignore()
+            return
+        if self.current_project is not None:
+            try:
+                self.project_service.save(self.current_project)
+            except OSError as exc:
+                QMessageBox.critical(
+                    self, "Cannot Save Project",
+                    "The project could not be saved. RASP5 will remain open.\n"
+                    "Check free disk space and write permission for the project folder, "
+                    "then try again.\n\n%s" % exc,
+                )
+                event.ignore()
+                return
         if self.current_result_window is not None:
             self.current_result_window.close()
+        self.workspace.close_tree_windows()
         super().closeEvent(event)
 
     def _wrap_workspace_panel(self, title, widget):
@@ -361,124 +505,11 @@ class MainWindow(QMainWindow):
         layout.addWidget(widget)
         return group
 
-    def _cleanup_old_run_artifacts(self, retention_days=5):
-        runs_root = self.application_paths.runs_root
-        if not runs_root.exists():
-            return
-        try:
-            cutoff = time.time() - max(1, int(retention_days or 5)) * 86400
-        except Exception:
-            cutoff = time.time() - 5 * 86400
-
-        container_dirs = {
-            "bayarea",
-            "bayestraits",
-            "bbm",
-            "benchmarks",
-            "biogeobears",
-            "dec",
-            "diva",
-            "mrbayes",
-            "phytools",
-            "sape",
-            "sbgb",
-            "sdec",
-            "sdiva",
-            "sphytools",
-        }
-        preserve_dirs = {"source_data"}
-
-        removed = 0
-        skipped = 0
-
-        def remove_if_old(run_dir):
-            if not run_dir.is_dir():
-                return
-            if (run_dir / "KEEP").exists() or (run_dir / ".keep").exists():
-                nonlocal_skipped[0] += 1
-                return
-            try:
-                if run_dir.stat().st_mtime >= cutoff:
-                    return
-                shutil.rmtree(str(run_dir))
-                nonlocal_removed[0] += 1
-            except Exception:
-                nonlocal_skipped[0] += 1
-
-        nonlocal_removed = [0]
-        nonlocal_skipped = [0]
-        for top_dir in runs_root.iterdir():
-            if not top_dir.is_dir():
-                continue
-            if top_dir.name in preserve_dirs:
-                continue
-            if top_dir.name in container_dirs:
-                for run_dir in top_dir.iterdir():
-                    remove_if_old(run_dir)
-            else:
-                remove_if_old(top_dir)
-
-        removed = nonlocal_removed[0]
-        skipped = nonlocal_skipped[0]
-        if removed or skipped:
-            self.append_run_log(
-                "Run cache cleanup: removed %s old run folder(s), skipped %s." % (removed, skipped)
-            )
-
     def _preserve_workspace_split(self):
-        if not hasattr(self, "workspace_splitter") or self.workspace_splitter is None:
-            return
-
-        sizes = list(self.workspace_splitter.sizes())
-        if len(sizes) < 2:
-            return
-
-        total = sum(max(0, int(size)) for size in sizes[:2])
-        if total <= 0:
-            total = max(1, int(self.workspace_splitter.width() or 0))
-
-        minimum_left = int(total * 0.65)
-        if int(sizes[0]) >= minimum_left:
-            return
-
-        preferred_left = int(total * 0.80)
-        minimum_right = 220
-        right = max(minimum_right, total - preferred_left)
-        left = max(minimum_left, total - right)
-        self.workspace_splitter.setSizes([left, right])
+        return
 
     def _build_menu(self):
         menubar = self.menuBar()
-        menubar.setStyleSheet("""
-            QMenuBar {
-                background: #f3f4f6;
-                border-bottom: 1px solid #c7cdd4;
-                spacing: 2px;
-            }
-            QMenuBar::item {
-                padding: 5px 14px;
-                border-right: 1px solid #c7cdd4;
-                background: transparent;
-            }
-            QMenuBar::item:selected {
-                background: #e5e9ef;
-            }
-            QMenu {
-                border: 1px solid #b8c0ca;
-                background: #ffffff;
-            }
-            QMenu::item {
-                padding: 5px 28px 5px 22px;
-            }
-            QMenu::item:selected {
-                background: #dce8f7;
-            }
-            QMenu::separator {
-                height: 1px;
-                background: #c7cdd4;
-                margin: 5px 8px;
-            }
-        """)
 
         file_menu = menubar.addMenu("File")
         spatial_menu = menubar.addMenu("Spatial Data")
@@ -491,6 +522,31 @@ class MainWindow(QMainWindow):
         trait_consensus_tree_menu = trait_menu.addMenu("On Consensus Tree")
         trait_trees_menu = trait_menu.addMenu("On Trees")
         view_menu = menubar.addMenu("View")
+        view_menu.addAction(self.application_log_dock.toggleViewAction())
+        self.new_analysis_action = QAction("New Analysis...", self)
+        self.new_analysis_action.triggered.connect(self.new_project_analysis)
+        file_menu.addAction(self.new_analysis_action)
+
+        self.new_rasp_project_action = QAction("New RASP5 Project...", self)
+        self.new_rasp_project_action.triggered.connect(self.create_rasp_project)
+        file_menu.addAction(self.new_rasp_project_action)
+
+        self.open_rasp_project_action = QAction("Open RASP5 Project...", self)
+        self.open_rasp_project_action.triggered.connect(self.open_rasp_project)
+        file_menu.addAction(self.open_rasp_project_action)
+
+        self.save_rasp_project_action = QAction("Save Project", self)
+        self.save_rasp_project_action.triggered.connect(self.save_rasp_project)
+        self.save_rasp_project_action.setEnabled(False)
+        file_menu.addAction(self.save_rasp_project_action)
+
+        self.clear_project_cache_action = QAction("Clear Project Cache", self)
+        self.clear_project_cache_action.triggered.connect(
+            self.clear_current_project_cache
+        )
+        self.clear_project_cache_action.setEnabled(False)
+        file_menu.addAction(self.clear_project_cache_action)
+        file_menu.addSeparator()
 
         self.open_tree_action = QAction("Open Tree File", self)
         self.open_tree_action.triggered.connect(self.open_tree_file)
@@ -502,9 +558,13 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.open_tree_collection_action)
         file_menu.addSeparator()
 
-        self.open_matrix_action = QAction("Open Matrix File", self)
+        self.open_matrix_action = QAction("Import Range Matrix", self)
         self.open_matrix_action.triggered.connect(self.open_matrix_file)
         file_menu.addAction(self.open_matrix_action)
+
+        self.open_trait_matrix_action = QAction("Import Trait Dataset", self)
+        self.open_trait_matrix_action.triggered.connect(self.open_trait_matrix_file)
+        file_menu.addAction(self.open_trait_matrix_action)
         file_menu.addSeparator()
 
         self.exit_action = QAction("Exit", self)
@@ -512,7 +572,7 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.exit_action)
 
         file_menu.addSeparator()
-        self.open_project_action = QAction("Quick Import Project...", self)
+        self.open_project_action = QAction("Quick Import Data Folder...", self)
         self.open_project_action.triggered.connect(self.open_project_folder)
         file_menu.addAction(self.open_project_action)
 
@@ -603,8 +663,32 @@ class MainWindow(QMainWindow):
         self.project_context_action.triggered.connect(self.show_project_context_dialog)
         view_menu.addAction(self.project_context_action)
 
+        from gui.icons import icon
+        for action, name, tone in (
+            (self.new_analysis_action, "Play", "accent"),
+            (self.new_rasp_project_action, "FolderPlus", "muted"),
+            (self.open_rasp_project_action, "FolderOpen", "muted"),
+            (self.save_rasp_project_action, "Save", "muted"),
+            (self.clear_project_cache_action, "Trash2", "muted"),
+            (self.open_tree_action, "Network", "tree"),
+            (self.open_tree_collection_action, "FileStack", "tree"),
+            (self.open_matrix_action, "Table2", "matrix"),
+            (self.open_trait_matrix_action, "Dna", "trait"),
+            (self.open_project_action, "FolderOpen", "muted"),
+            (self.open_spatial_data_manager_action, "Map", "spatial"),
+            (self.open_region_geojson_builder_action, "MapPin", "spatial"),
+            (self.run_bgb_model_test_action, "SlidersHorizontal", "accent"),
+            (self.generate_bgb_bsm_action, "Play", "accent"),
+            (self.load_existing_bgb_bsm_action, "FolderOpen", "muted"),
+            (self.open_bsm_event_table_action, "Table2", "matrix"),
+            (self.open_bsm_network_map_editor_action, "ChartNetwork", "accent"),
+            (self.open_result_action, "Network", "tree"),
+            (self.project_context_action, "FolderTree", "muted"),
+        ):
+            action.setIcon(icon(name, tone))
+
     def _choose_file(self, title, file_filter):
-        dialog = QFileDialog(self, title, "")
+        dialog = QFileDialog(self, title, initial_path(self, "import"))
         dialog.setOption(QFileDialog.DontUseNativeDialog, True)
         dialog.setAcceptMode(QFileDialog.AcceptOpen)
         dialog.setFileMode(QFileDialog.ExistingFile)
@@ -615,13 +699,3127 @@ class MainWindow(QMainWindow):
         if dialog.exec_() != QDialog.Accepted:
             return ""
         selected_files = dialog.selectedFiles()
-        return selected_files[0] if selected_files else ""
+        return remember_path(self, "import", selected_files[0] if selected_files else "")
+
+    def _choose_directory(self, title):
+        dialog = QFileDialog(self, title, initial_path(self, "project"))
+        dialog.setOption(QFileDialog.DontUseNativeDialog, True)
+        dialog.setAcceptMode(QFileDialog.AcceptOpen)
+        dialog.setFileMode(QFileDialog.Directory)
+        dialog.setOption(QFileDialog.ShowDirsOnly, True)
+        dialog.setMinimumSize(640, 420)
+        dialog.resize(860, 560)
+        configure_resizable_window(dialog)
+        if dialog.exec_() != QDialog.Accepted:
+            return ""
+        selected = dialog.selectedFiles()
+        return remember_path(self, "project", selected[0] if selected else "", directory=True)
+
+    def _choose_save_file(self, title, suggested_path, file_filter):
+        dialog = QFileDialog(self, title, initial_path(self, "package", str(suggested_path or "")))
+        dialog.setOption(QFileDialog.DontUseNativeDialog, True)
+        dialog.setAcceptMode(QFileDialog.AcceptSave)
+        dialog.setFileMode(QFileDialog.AnyFile)
+        dialog.setNameFilter(file_filter)
+        dialog.setDefaultSuffix("zip")
+        dialog.setMinimumSize(640, 420)
+        dialog.resize(860, 560)
+        configure_resizable_window(dialog)
+        if dialog.exec_() != QDialog.Accepted:
+            return ""
+        selected = dialog.selectedFiles()
+        return remember_path(self, "package", selected[0] if selected else "")
+
+    def create_rasp_project(self):
+        if self._project_switch_blocked():
+            return
+        dialog = NewProjectDialog(self.project_service, initial_path(self, "project_create"), self)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        try:
+            remember_path(self, "project_create", dialog.created_project.root_path)
+            self._set_current_project(dialog.created_project, restore=False)
+        except Exception as exc:
+            QMessageBox.critical(self, "Create Project Failed", str(exc))
+
+    def open_rasp_project(self):
+        if self._project_switch_blocked():
+            return
+        folder_path = self._choose_directory("Open RASP5 Project Folder")
+        if not folder_path:
+            return
+        self._open_rasp_project_path(folder_path)
+
+    def _open_rasp_project_path(self, folder_path):
+        if self._project_switch_blocked():
+            return
+        try:
+            project = self.project_service.open(folder_path)
+            self._set_current_project(project, restore=True)
+        except Exception as exc:
+            QMessageBox.critical(self, "Open Project Failed", str(exc))
+
+    def _create_project_for_import(self, inputs, name_hint):
+        if self._project_switch_blocked():
+            return False
+        dialog = NewProjectDialog(
+            self.project_service, initial_path(self, "project_create"),
+            QApplication.activeModalWidget() or self,
+            name_hint=name_hint, initial_inputs=inputs)
+        if dialog.exec_() != QDialog.Accepted:
+            return False
+        remember_path(self, "project_create", dialog.created_project.root_path)
+        self._set_current_project(dialog.created_project, restore=False)
+        return True
+
+    def save_rasp_project(self):
+        if self.current_project is None:
+            return
+        try:
+            manifest = self.project_service.save(self.current_project)
+            self._refresh_project_explorer()
+            self._set_status_message("Project saved: %s" % manifest)
+        except Exception as exc:
+            QMessageBox.critical(self, "Save Project Failed", str(exc))
+
+    def _export_project_run_package(self, run_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        run = self.current_project.run_by_id(str(run_id or ""))
+        if run is None:
+            return
+        suggested = (
+            Path(self.current_project.root_path).resolve().parent
+            / ("%s_%s.zip" % (Path(self.current_project.root_path).name, run.run_id))
+        )
+        destination = self._choose_save_file(
+            "Export %s Package with Source Analyses and Inputs" % (
+                "Figure" if run.method in ("Tree figure", "BSM network layout") else "Analysis"),
+            suggested,
+            "RASP5 run package (*.zip)",
+        )
+        if not destination:
+            return
+
+        worker = ProjectRunPackageWorker(
+            service=self.project_service,
+            project=self.current_project,
+            run_id=run.run_id,
+            destination_path=destination,
+        )
+
+        def on_success(report):
+            self.append_run_log(
+                "Run package exported: %s (%s file(s), %s run(s))."
+                % (report["path"], report["file_count"], report["run_count"])
+            )
+            self.progress_panel.set_done("Run package exported")
+            QMessageBox.information(
+                self,
+                "Run Package Exported",
+                "Package: %s\nIncluded runs: %s\nIncluded files: %s"
+                % (report["path"], report["run_count"], report["file_count"]),
+            )
+
+        def on_failed(message):
+            self.append_run_log("Run package export failed: %s" % message)
+            self.progress_panel.set_error("Run package export failed")
+            QMessageBox.critical(self, "Run Package Export Failed", message)
+
+        def on_finished():
+            current = self.project_run_package_worker
+            if current is not None:
+                current.deleteLater()
+            self.project_run_package_worker = None
+            self.project_explorer.set_busy(False)
+            self.clear_project_cache_action.setEnabled(
+                self.current_project is not None
+            )
+            self.save_rasp_project_action.setEnabled(
+                self.current_project is not None
+            )
+
+        self.project_run_package_worker = worker
+        self._set_task_run(run)
+        self.project_explorer.set_busy(True)
+        self.clear_project_cache_action.setEnabled(False)
+        self.save_rasp_project_action.setEnabled(False)
+        self.progress_panel.set_busy_indeterminate("Exporting run package")
+        self.append_run_log("Exporting run package for %s ..." % run.run_id)
+        worker.succeeded.connect(on_success)
+        worker.failed.connect(on_failed)
+        worker.finished.connect(on_finished)
+        worker.start()
+
+    def _delete_project_data(self, object_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None:
+            return
+        try:
+            blockers = self.project_service.data_object_deletion_blockers(self.current_project, object_id)
+            if blockers:
+                QMessageBox.warning(self, "Data Is Still in Use",
+                                    "%s is used by:\n%s\n\nRemove the dependent records or detach their links first."
+                                    % (item.name, "\n".join(blockers)))
+                return
+            answer = QMessageBox.question(
+                self, "Delete Data", "Delete %s from this project?\n\n"
+                "Its imported copy under data/ will be removed unless another object shares the file. "
+                "Files elsewhere and existing analyses will be kept."
+                % item.name, QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+            if answer != QMessageBox.Yes:
+                return
+            report = self.project_service.delete_data_object(self.current_project, object_id)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Delete Data", str(exc))
+            return
+        self.workspace.forget_object(object_id)
+        cleared = set(report["cleared_active_roles"])
+        if "tree" in cleared:
+            self.current_tree = None
+            self.current_tree_path = ""
+            self._refresh_consensus_tree_summary()
+            if (self.current_result_window is not None
+                    and self.current_result_window.current_result is None):
+                self._dispose_result_window()
+        if "tree_set" in cleared:
+            self.current_tree_collection = None
+            self.current_tree_collection_path = ""
+            self.tree_collection_panel.set_tree_summary(0, 0, 0, 0, 0)
+        if cleared.intersection(("range_matrix", "trait_dataset")):
+            self.current_matrix = None
+            self.current_matrix_profiles = {}
+            self.current_selected_trait_column = ""
+            self.matrix_preview.clear()
+            self.matrix_preview.setRowCount(0)
+            self.matrix_preview.setColumnCount(0)
+        if cleared.intersection(("occurrence", "area_definition", "spatial_assignment")):
+            self.current_spatial_project = None
+        if cleared.intersection(("tree", "range_matrix", "trait_dataset")):
+            self._update_taxon_match()
+        self._refresh_project_explorer()
+        self._set_status_message("Deleted data: %s" % item.name)
+        if report["undeleted_paths"]:
+            QMessageBox.warning(self, "Data Removed with File Warning",
+                                "The record was removed, but this unused project copy could not be deleted:\n%s"
+                                % "\n".join(report["undeleted_paths"]))
+
+    def _delete_project_run(self, run_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        run = self.current_project.run_by_id(str(run_id or ""))
+        if run is None:
+            return
+        output_names = [
+            item.name
+            for item in self.current_project.objects
+            if item.object_id in set(run.output_object_ids or [])
+        ]
+        message = (
+            "Delete %s run %s and its %s generated output object(s)?\n\n"
+            "The run folder and generated output files will be removed. "
+            "Input data and unrelated runs will be kept."
+            % (run.method, run.run_id, len(output_names))
+        )
+        if output_names:
+            message += "\n\nOutputs:\n" + "\n".join(output_names)
+        figure_run = run.method in ("Tree figure", "BSM network layout")
+        if figure_run:
+            message = ("Delete the saved figure(s) below and their layout / preview files?\n\n"
+                       "Source analyses and input data will be kept.\n\nFigures:\n"
+                       + "\n".join(output_names) + "\n\nFigure record: " + run.run_id)
+        answer = QMessageBox.question(
+            self,
+            "Delete Saved Figure" if figure_run else "Delete Analysis and Outputs",
+            message,
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if answer != QMessageBox.Yes:
+            return
+        worker = ProjectRunDeleteWorker(
+            service=self.project_service,
+            project=self.current_project,
+            run_id=run.run_id,
+        )
+
+        def on_success(report):
+            cleared_roles = set(report.get("cleared_active_roles", []) or [])
+            removed_object_ids = set(report.get("removed_object_ids", []) or [])
+            if self._model_comparison_dialog is not None and self._model_comparison_dialog.project_object_id in removed_object_ids:
+                self._model_comparison_dialog.close()
+                self._model_comparison_dialog.deleteLater()
+                self._model_comparison_dialog = None
+            for object_id in removed_object_ids:
+                self._project_reconstruction_result_cache.pop(object_id, None)
+            data_roles = {
+                "tree",
+                "tree_set",
+                "range_matrix",
+                "trait_dataset",
+                "occurrence",
+                "area_definition",
+                "spatial_assignment",
+            }
+            if cleared_roles.intersection(data_roles):
+                self._restore_project_state()
+            else:
+                if "reconstruction_result" in cleared_roles:
+                    self._dispose_result_window()
+                    self._clear_analysis_results(clear_diva=True, clear_sdiva=True)
+                    self.current_method_name = "DIVA"
+                if "bsm_event_set" in cleared_roles:
+                    self.current_bgb_bsm_event_result = None
+                    self._current_bsm_project_object_id = ""
+                self._set_center_info(
+                    "Project: %s\nFolder: %s\nData objects: %s\nAnalysis runs: %s"
+                    % (
+                        self.current_project.name,
+                        self.current_project.root_path,
+                        len(self.current_project.objects),
+                        len(self.current_project.runs),
+                    )
+                )
+            self._refresh_project_explorer()
+            self.append_run_log("Deleted project run: %s" % run.run_id)
+            self.progress_panel.set_done("Project run deleted")
+            if report["undeleted_paths"]:
+                QMessageBox.warning(
+                    self,
+                    "Run Removed with Cache Warning",
+                    "The run was removed from the project, but its temporary deletion cache could not be cleared:\n%s"
+                    % "\n".join(report["undeleted_paths"]),
+                )
+            else:
+                self._set_status_message(
+                    "Deleted run and generated outputs: %s" % run.run_id
+                )
+
+        def on_failed(message):
+            self.append_run_log("Project run deletion failed: %s" % message)
+            self.progress_panel.set_error("Project run deletion failed")
+            QMessageBox.warning(self, "Cannot Delete Run", message)
+
+        def on_finished():
+            current = self.project_run_delete_worker
+            if current is not None:
+                current.deleteLater()
+            self.project_run_delete_worker = None
+            self.project_explorer.set_busy(False)
+            self.clear_project_cache_action.setEnabled(
+                self.current_project is not None
+            )
+            self.save_rasp_project_action.setEnabled(
+                self.current_project is not None
+            )
+
+        self.project_run_delete_worker = worker
+        self._set_task_run()
+        self.project_explorer.set_busy(True)
+        self.clear_project_cache_action.setEnabled(False)
+        self.save_rasp_project_action.setEnabled(False)
+        self.progress_panel.set_busy_indeterminate("Deleting project run")
+        self.append_run_log("Deleting project run %s ..." % run.run_id)
+        worker.succeeded.connect(on_success)
+        worker.failed.connect(on_failed)
+        worker.finished.connect(on_finished)
+        worker.start()
+
+    def clear_current_project_cache(self):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        worker = ProjectCacheClearWorker(
+            service=self.project_service,
+            project=self.current_project,
+        )
+
+        def on_success(report):
+            self.append_run_log(
+                "Project cache cleared: %s file(s), %s byte(s). Complete run folders were kept."
+                % (report["file_count"], report["byte_count"])
+            )
+            self.progress_panel.set_done("Project cache cleared")
+            self._set_status_message(
+                "Project cache cleared; analysis runs and results were kept."
+            )
+
+        def on_failed(message):
+            self.append_run_log("Project cache cleanup failed: %s" % message)
+            self.progress_panel.set_error("Project cache cleanup failed")
+            QMessageBox.critical(self, "Clear Project Cache Failed", message)
+
+        def on_finished():
+            current = self.project_cache_clear_worker
+            if current is not None:
+                current.deleteLater()
+            self.project_cache_clear_worker = None
+            self.project_explorer.set_busy(False)
+            self.clear_project_cache_action.setEnabled(
+                self.current_project is not None
+            )
+            self.save_rasp_project_action.setEnabled(
+                self.current_project is not None
+            )
+
+        self.project_cache_clear_worker = worker
+        self._set_task_run()
+        self.project_explorer.set_busy(True)
+        self.clear_project_cache_action.setEnabled(False)
+        self.save_rasp_project_action.setEnabled(False)
+        self.progress_panel.set_busy_indeterminate("Clearing project cache")
+        self.append_run_log("Clearing rebuildable project cache ...")
+        worker.succeeded.connect(on_success)
+        worker.failed.connect(on_failed)
+        worker.finished.connect(on_finished)
+        worker.start()
+
+    def _set_current_project(self, project, restore):
+        if self.current_project is not None and self.current_project is not project:
+            self.project_service.save(self.current_project)
+        self._dispose_result_window()
+        self.current_project = project
+        self._pending_diva_project_run_id = ""
+        self._pending_sdiva_project_run_id = ""
+        self._pending_dec_project_run_id = ""
+        self._pending_sdec_project_run_id = ""
+        self._pending_biogeobears_project_run_id = ""
+        self._pending_sbgb_project_run_id = ""
+        self._pending_bayarea_project_run_id = ""
+        self._pending_bbm_project_run_id = ""
+        self._pending_bsm_project_run_id = ""
+        self._pending_trait_project_run_id = ""
+        self._pending_model_comparison_project_run_id = ""
+        self._current_bsm_project_object_id = ""
+        interrupted_runs = self.project_service.recover_interrupted_runs(project) if restore else []
+        self.diva_service.work_root = Path(project.root_path) / "runs"
+        self.sdiva_service.work_root = Path(project.root_path) / "runs"
+        self.dec_service.work_root = Path(project.root_path) / "runs"
+        self.sdec_service.work_root = Path(project.root_path) / "runs"
+        self.biogeobears_service.work_root = Path(project.root_path) / "runs"
+        self.sbgb_service.work_root = Path(project.root_path) / "runs"
+        self.bayarea_service.work_root = Path(project.root_path) / "runs"
+        self.bbm_service.work_root = Path(project.root_path) / "runs"
+        self.bayestraits_service.work_root = Path(project.root_path) / "runs"
+        self.phytools_service.work_root = Path(project.root_path) / "runs"
+        self.sphytools_service.work_root = Path(project.root_path) / "runs"
+        self.save_rasp_project_action.setEnabled(True)
+        self.clear_project_cache_action.setEnabled(True)
+        self.setWindowTitle("RASP5 - %s" % project.name)
+        self.project_explorer.set_project(project)
+        if restore:
+            self._restore_project_state()
+        else:
+            self._clear_loaded_project_session()
+            self._set_center_info(
+                "Project: %s\nFolder: %s\nData objects: 0\nAnalysis runs: 0"
+                % (project.name, project.root_path)
+            )
+        self._refresh_project_explorer()
+        self.append_run_log("Project opened: %s" % (Path(project.root_path) / self.project_service.MANIFEST_FILENAME))
+        if interrupted_runs:
+            self.append_run_log(
+                "Recovered %d interrupted project run(s) from the previous session."
+                % len(interrupted_runs)
+            )
+
+    def _project_switch_blocked(self):
+        if not self._project_reconstruction_running():
+            return False
+        QMessageBox.warning(
+            self,
+            "Analysis Running",
+            "Wait for the current analysis to finish before creating or opening another project.",
+        )
+        return True
+
+    def _analysis_input_change_blocked(self):
+        if not self._project_reconstruction_running():
+            return False
+        QMessageBox.warning(
+            self,
+            "Analysis Running",
+            "Wait for the current analysis to finish before changing its input data or opening another result.",
+        )
+        return True
+
+    def _project_reconstruction_running(self):
+        worker_names = (
+            "diva_worker",
+            "sdiva_worker",
+            "dec_worker",
+            "sdec_worker",
+            "biogeobears_worker",
+            "sbgb_worker",
+            "biogeobears_model_test_worker",
+            "biogeobears_bsm_worker",
+            "biogeobears_bsm_load_worker",
+            "bayarea_worker",
+            "bbm_worker",
+            "bayestraits_worker",
+            "phytools_worker",
+            "sphytools_worker",
+            "ape_worker",
+            "sape_worker",
+            "project_cache_clear_worker",
+            "project_run_delete_worker",
+            "project_run_package_worker",
+        )
+        workers_running = any(
+            getattr(self, name, None) is not None for name in worker_names
+        )
+        return bool(
+            workers_running
+            or self._pending_diva_project_run_id
+            or self._pending_sdiva_project_run_id
+            or self._pending_dec_project_run_id
+            or self._pending_sdec_project_run_id
+            or self._pending_biogeobears_project_run_id
+            or self._pending_sbgb_project_run_id
+            or self._pending_bayarea_project_run_id
+            or self._pending_bbm_project_run_id
+            or self._pending_bsm_project_run_id
+            or self._pending_trait_project_run_id
+            or self._pending_model_comparison_project_run_id
+        )
+
+    def _restore_project_state(self):
+        project = self.current_project
+        if project is None:
+            return
+        self._clear_loaded_project_session()
+
+        tree_item = project.object_by_id(project.active_object_ids.get("tree", ""))
+        tree_set_item = project.object_by_id(project.active_object_ids.get("tree_set", ""))
+        matrix_item = project.object_by_id(project.active_object_ids.get("range_matrix", ""))
+        if matrix_item is None:
+            matrix_item = project.object_by_id(project.active_object_ids.get("trait_dataset", ""))
+        restore_issues = []
+        if tree_item is not None:
+            try:
+                tree_path = self.project_service.verify_object_path(project, tree_item)
+                self._load_tree_from_path(str(tree_path))
+            except Exception as exc:
+                restore_issues.append(str(exc))
+        if tree_set_item is not None:
+            try:
+                tree_set_path = self.project_service.verify_object_path(project, tree_set_item)
+                self._load_tree_collection_from_path(str(tree_set_path))
+            except Exception as exc:
+                restore_issues.append(str(exc))
+        if matrix_item is not None:
+            try:
+                matrix_path = self.project_service.verify_object_path(project, matrix_item)
+                self._load_matrix_from_path(str(matrix_path))
+            except Exception as exc:
+                restore_issues.append(str(exc))
+
+        summary = (
+            "Project: %s\nFolder: %s\nData objects: %s\nAnalysis runs: %s"
+            % (project.name, project.root_path, len(project.objects), len(project.runs))
+        )
+        if restore_issues:
+            summary += "\n\nObjects not restored:\n" + "\n".join(restore_issues)
+            for issue in restore_issues:
+                self.append_run_log("Project restore warning: %s" % issue)
+        self._set_center_info(summary)
+
+    def _clear_loaded_project_session(self):
+        self.workspace.show_project(self.current_project)
+        self._logging_run_id = ""
+        self._run_log_write_error = ""
+        self._set_task_run()
+        self.progress_panel.set_idle()
+        self._project_reconstruction_result_cache.clear()
+        if self._model_comparison_dialog is not None:
+            self._model_comparison_dialog.close()
+            self._model_comparison_dialog.deleteLater()
+            self._model_comparison_dialog = None
+        self.current_biogeobears_model_test_config = None
+        self.current_biogeobears_model_test_result = None
+        self.current_tree = None
+        self.current_tree_path = ""
+        self.current_matrix = None
+        self.current_matrix_profiles = {}
+        self.current_tree_collection = None
+        self.current_tree_collection_path = ""
+        self.current_spatial_project = None
+        self._current_bsm_project_object_id = ""
+        self.current_selected_trait_column = ""
+        self.current_diva_config = None
+        self.current_sdiva_config = None
+        self.current_dec_config = None
+        self.current_sdec_config = None
+        self.current_biogeobears_config = None
+        self.current_sbgb_config = None
+        self.current_bayarea_config = None
+        self.current_bbm_config = None
+        self.current_bayestraits_config = None
+        self.current_phytools_config = None
+        self.current_sphytools_config = None
+        self.current_ape_config = None
+        self.current_sape_config = None
+        self.matrix_preview.clear()
+        self.matrix_preview.setRowCount(0)
+        self.matrix_preview.setColumnCount(0)
+        self.match_info_box.clear()
+        self._clear_analysis_results(clear_diva=True, clear_sdiva=True)
+        self.current_method_name = "DIVA"
+
+    def _clear_project_reconstruction_selection(self, *, close_window=True):
+        if self.current_project is None:
+            return
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            "",
+        )
+        self._project_reconstruction_result_cache.clear()
+        if close_window:
+            self._dispose_result_window()
+        if self.current_trait_statistics_dialog is not None:
+            self.current_trait_statistics_dialog.close()
+            self.current_trait_statistics_dialog = None
+
+    def _import_and_load_tree(self, file_path):
+        item = self._register_project_input(file_path, "tree")
+        if item is None:
+            return False
+        project_path = self.project_service.resolve_object_path(self.current_project, item)
+        self._load_tree_from_path(str(project_path))
+        item.metadata["tip_count"] = int(len(self.current_tree.get_leaf_names()))
+        self.project_service.set_active_object(self.current_project, "tree", item.object_id)
+        self._clear_project_reconstruction_selection()
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self.project_service.save(self.current_project)
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _import_and_load_matrix(self, file_path, object_type="range_matrix"):
+        object_type = str(object_type or "range_matrix")
+        if object_type not in ("range_matrix", "trait_dataset"):
+            raise ValueError("Unsupported matrix project object type: %s" % object_type)
+        item = self._register_project_input(file_path, object_type)
+        if item is None:
+            return False
+        project_path = self.project_service.resolve_object_path(self.current_project, item)
+        self._load_matrix_from_path(str(project_path))
+        self.project_service.set_active_object(self.current_project, object_type, item.object_id)
+        if object_type == "range_matrix":
+            self.project_service.set_active_object(self.current_project, "trait_dataset", "")
+            self._set_active_spatial_assignment_for_range(item)
+        else:
+            self.project_service.set_active_object(self.current_project, "range_matrix", "")
+            self.project_service.set_active_object(self.current_project, "spatial_assignment", "")
+        self._clear_project_reconstruction_selection()
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self.project_service.save(self.current_project)
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _register_project_input(self, file_path, object_type):
+        """Import validated data, leaving existing project selections unchanged."""
+        metadata = self._validate_project_input(file_path, object_type)
+        if self.current_project is None:
+            if not self._create_project_for_import(
+                [{"source_path": str(file_path), "object_type": object_type, "metadata": metadata}],
+                Path(file_path).stem,
+            ):
+                return None
+            return self.current_project.object_by_id(self.current_project.active_object_ids[object_type])
+        return self.project_service.import_data_object(
+            self.current_project, file_path, object_type, metadata=metadata)
+
+    def _validate_project_input(self, file_path, object_type):
+        if object_type == "tree":
+            from infrastructure.tree.ete_renderer import EteTreeRenderer
+            renderer = EteTreeRenderer()
+            renderer.load_tree(self.tree_reader.read_tree(file_path))
+            metadata = {"tip_count": len(renderer.get_tree().get_leaf_names())}
+        elif object_type == "tree_set":
+            collection = self.tree_reader.read_tree_collection(file_path)
+            if not collection.raw_tree_count:
+                raise ValueError("The tree set contains no trees.")
+            metadata = {"tree_count": int(collection.raw_tree_count)}
+        elif object_type in ("range_matrix", "trait_dataset"):
+            matrix = self.matrix_reader.read(file_path)
+            if not matrix.row_count() or not matrix.state_columns:
+                raise ValueError("The table needs taxa and at least one data column.")
+            metadata = {"row_count": int(matrix.row_count()),
+                        "state_columns": list(matrix.state_columns),
+                        "matrix_role": "range" if object_type == "range_matrix" else "trait"}
+        else:
+            raise ValueError("Unsupported input type: %s" % object_type)
+        return metadata
+
+    def _import_and_load_tree_collection(self, file_path):
+        item = self._register_project_input(file_path, "tree_set")
+        if item is None:
+            return False
+        project_path = self.project_service.resolve_object_path(self.current_project, item)
+        self._load_tree_collection_from_path(str(project_path))
+        item.metadata["tree_count"] = int(self.current_tree_collection.raw_tree_count)
+        self.project_service.set_active_object(self.current_project, "tree_set", item.object_id)
+        self.project_service.save(self.current_project)
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _refresh_project_explorer(self, select_object_id=""):
+        self.project_explorer.set_project(self.current_project)
+        trait_active = bool(
+            self.current_project is not None
+            and self.current_project.active_object_ids.get("trait_dataset")
+        )
+        available = bool(
+            self.current_project is not None
+            and self.current_tree is not None
+            and self.current_matrix is not None
+            and self.current_project.active_object_ids.get("tree")
+            and (
+                trait_active
+                or (
+                    self.current_project.active_object_ids.get("range_matrix")
+                    and bool(self._range_matrix_profile())
+                )
+            )
+            and not self._project_reconstruction_running()
+        )
+        methods = (
+            ProjectExplorerWidget.TRAIT_METHODS if trait_active
+            else ProjectExplorerWidget.RANGE_METHODS
+        )
+        self.project_explorer.set_analysis_available(available, methods=methods)
+        self.project_explorer.set_busy(self._project_reconstruction_running())
+        selected = self.project_explorer._selected_identity()
+        item = self.current_project.object_by_id(select_object_id) if self.current_project else None
+        if select_object_id and (not selected[1] or (
+            item is not None and item.object_type not in ProjectExplorerWidget.RESULT_TYPES)):
+            self.project_explorer.select_object(select_object_id)
+        if not self.project_explorer._selected_identity()[1]:
+            self.workspace.show_project(self.current_project)
+        self.new_analysis_action.setEnabled(self.current_project is not None and not self._project_reconstruction_running())
+
+    def _inspect_project_object(self, object_id):
+        if self.current_project is None:
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None:
+            return
+        lines = [
+            item.name,
+            "",
+            "Type: %s" % item.object_type.replace("_", " "),
+            "Project path: %s" % item.relative_path,
+            "Created: %s" % item.created_at,
+        ]
+        if item.generated_by_run_id:
+            lines.append("Generated by: %s" % item.generated_by_run_id)
+        for key, value in sorted(dict(item.metadata or {}).items()):
+            if key == "imported_from":
+                continue
+            lines.append("%s: %s" % (str(key).replace("_", " ").title(), value))
+        self._set_center_info("\n".join(lines))
+        self.workspace.show_object(object_id)
+
+    def _inspect_project_run(self, run_id):
+        if self.current_project is None:
+            return
+        run = self.current_project.run_by_id(run_id)
+        if run is None:
+            return
+        lines = [
+            "%s analysis" % run.method,
+            "",
+            "Run ID: %s" % run.run_id,
+            "Status: %s" % run.status,
+            "Started: %s" % run.started_at,
+            "Finished: %s" % (run.finished_at or "in progress"),
+            "Inputs: %s" % ", ".join(run.input_object_ids),
+            "Outputs: %s" % (", ".join(run.output_object_ids) or "none"),
+            "Run folder: %s" % run.run_directory,
+        ]
+        if run.generated_config_path:
+            lines.append("Generated configuration: %s" % run.generated_config_path)
+        if run.error_message:
+            lines.extend(["", "Error:", run.error_message])
+        if run.requested_config:
+            lines.extend(
+                [
+                    "",
+                    "Requested configuration",
+                    "-----------------------",
+                    json.dumps(run.requested_config, ensure_ascii=False, indent=2, sort_keys=True),
+                ]
+            )
+        if run.effective_parameters:
+            lines.extend(
+                [
+                    "",
+                    "Effective engine parameters",
+                    "---------------------------",
+                    json.dumps(run.effective_parameters, ensure_ascii=False, indent=2, sort_keys=True),
+                ]
+            )
+        self._set_center_info("\n".join(lines))
+        self.workspace.show_run(run_id)
+
+    def _connect_project_analysis_actions(self):
+        methods = {
+            "run_diva_action": "DIVA", "run_sdiva_action": "S-DIVA", "run_dec_action": "DEC",
+            "run_sdec_action": "S-DEC", "run_bgb_action": "BioGeoBEARS", "run_sbgb_action": "S-BioGeoBEARS",
+            "run_bayarea_action": "BayArea", "run_bbm_action": "BBM", "run_bgb_model_test_action": "BioGeoBEARS Model Test",
+            "run_bayestraits_action": "BayesTraits", "run_phytools_action": "phytools", "run_ape_action": "ape",
+            "run_sphytools_action": "S-phytools", "run_sape_action": "S-ape",
+        }
+        for name, method in methods.items():
+            action = getattr(self, name)
+            action.triggered.disconnect()
+            action.triggered.connect(lambda _checked=False, value=method: self.new_project_analysis(value))
+
+    def _analysis_handler(self, method):
+        return {
+            "DIVA": self.run_diva, "S-DIVA": self.run_sdiva, "DEC": self.run_dec, "S-DEC": self.run_sdec,
+            "BioGeoBEARS": self.run_biogeobears, "S-BioGeoBEARS": self.run_sbgb,
+            "BayArea": self.run_bayarea, "BBM": self.run_bbm,
+            "BioGeoBEARS Model Test": self.run_biogeobears_model_test,
+            "BayesTraits": self.run_bayestraits, "phytools": self.run_phytools, "ape": self.run_ape,
+            "S-phytools": self.run_sphytools, "S-ape": self.run_sape,
+        }[method]
+
+    def new_project_analysis(self, method="", source_run_id=""):
+        method = str(method or "")
+        if self.current_project is None:
+            QMessageBox.information(self, "New Analysis", "Create or open a RASP5 project first.")
+            return
+        if self._analysis_input_change_blocked():
+            return
+        defaults = {}
+        source_run = self.current_project.run_by_id(source_run_id)
+        if source_run is not None:
+            method = source_run.method
+            defaults["input_profile"] = deepcopy(source_run.requested_config.get("input_profile", {}))
+            tree_set_profile = source_run.requested_config.get("tree_set_profile", {})
+            defaults["tree_set_options"] = {
+                "pre_burnin": tree_set_profile.get("pre_burnin", 0),
+                "post_burnin": tree_set_profile.get("post_burnin", 0),
+                "enable_random_sampling": tree_set_profile.get("random_sampling", False),
+                "random_sample_size": tree_set_profile.get("requested_sample_size", 100),
+            }
+            for source_id in source_run.input_object_ids:
+                source = self.current_project.object_by_id(source_id)
+                if source:
+                    defaults[source.object_type] = source_id
+        kind, identity = self.project_explorer._selected_identity()
+        item = self.current_project.object_by_id(identity) if kind == "object" else None
+        if item is not None and item.object_type in ProjectExplorerWidget.DATA_TYPES:
+            defaults[item.object_type] = item.object_id
+            column = self.workspace.selected_column(item.object_id)
+            if column:
+                defaults["input_profile"] = {"preferred_column": column}
+            if not method and item.object_type == "trait_dataset":
+                method = "phytools"
+        from gui.dialogs.project_analysis_dialog import ProjectAnalysisDialog
+        dialog = ProjectAnalysisDialog(self, method=method, defaults=defaults, source_run=source_run)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        selection = dialog.selection()
+        try:
+            self._apply_analysis_input_draft(selection)
+            if selection["method"] == "DEC":
+                self.run_dec(prepared_config=dialog.configured_dec)
+            else:
+                if self._can_reuse_analysis_parameters(source_run, selection):
+                    self._reuse_analysis_parameters(source_run)
+                self._analysis_handler(selection["method"])()
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Configure Analysis", str(exc))
+        finally:
+            self._analysis_input_draft = None
+
+    def _can_reuse_analysis_parameters(self, run, selection):
+        if run is None or run.method != selection["method"]:
+            return False
+        for identity in run.input_object_ids:
+            item = self.current_project.object_by_id(identity)
+            if item is None or selection.get(item.object_type) != identity:
+                return False
+        previous = run.requested_config.get("input_profile", {})
+        selected = selection.get("input_profile", {})
+        return all(previous.get(key) == selected.get(key) for key in ("mode", "source_columns", "area_names"))
+
+    def _open_workspace_object(self, object_id):
+        item = self.current_project.object_by_id(object_id) if self.current_project else None
+        if item is None:
+            return
+        if item.object_type in ("tree", "tree_set", "range_matrix", "trait_dataset"):
+            try:
+                self._inspect_project_object(object_id)
+                if item.object_type == "tree":
+                    self.workspace.open_tree_window(item)
+            except Exception as exc:
+                QMessageBox.critical(self, "Open Data Failed", str(exc))
+        else:
+            self._activate_project_object(object_id)
+
+    def _reuse_analysis_parameters(self, run):
+        payload = deepcopy(run.requested_config)
+        payload.pop("input_profile", None)
+        payload.pop("tree_set_profile", None)
+        method = run.method
+        definitions = {
+            "DIVA": (SDivaConfig, "current_diva_config"), "S-DIVA": (SDivaConfig, "current_sdiva_config"),
+            "DEC": (SDECConfig, "current_dec_config"), "S-DEC": (SDECConfig, "current_sdec_config"),
+            "BioGeoBEARS": (SBGBConfig, "current_biogeobears_config"), "S-BioGeoBEARS": (SBGBConfig, "current_sbgb_config"),
+            "BioGeoBEARS Model Test": (SBGBConfig, "current_biogeobears_model_test_config"),
+            "BayArea": (BayAreaConfig, "current_bayarea_config"), "BBM": (BBMConfig, "current_bbm_config"),
+            "BayesTraits": (BayesTraitsConfig, "current_bayestraits_config"),
+            "phytools": (PhytoolsConfig, "current_phytools_config"), "ape": (PhytoolsConfig, "current_ape_config"),
+            "S-phytools": (PhytoolsConfig, "current_sphytools_config"), "S-ape": (PhytoolsConfig, "current_sape_config"),
+        }
+        cls, attribute = definitions[method]
+        text = json.dumps(payload, ensure_ascii=False)
+        if cls is SDivaConfig:
+            config = cls.from_preset_dict(payload)
+        elif cls is PhytoolsConfig:
+            names = {field.name for field in fields(cls)}
+            config = cls(**{key: value for key, value in payload.items() if key in names})
+        elif cls is BayesTraitsConfig:
+            config = cls.from_preset_json_text(text, trait_columns=self.current_matrix.state_columns)
+        else:
+            areas = self._current_range_matrix_view_silent().state_columns
+            config = cls.from_preset_json_text(text, area_names=areas)
+        setattr(self, attribute, config)
+
+    def _apply_analysis_input_draft(self, selection):
+        draft = deepcopy(selection)
+        project = self.current_project
+        role = "trait_dataset" if draft.get("trait_dataset") else "range_matrix"
+        paths = {}
+        for key in ("tree", role) + (("tree_set",) if draft.get("tree_set") else ()):
+            item = project.object_by_id(draft.get(key))
+            if item is None or item.object_type != key:
+                raise ValueError("Select a valid %s." % key)
+            paths[key] = self.project_service.verify_object_path(project, item)
+        self._analysis_input_draft = draft
+        self._load_tree_from_path(str(paths["tree"]))
+        self._load_matrix_from_path(str(paths[role]), preferred_column=draft["input_profile"].get("preferred_column"))
+        if role == "range_matrix":
+            self.current_matrix_profiles["range"] = deepcopy(draft["input_profile"])
+        for key in paths:
+            self.project_service.set_active_object(project, key, draft[key])
+        self.project_service.set_active_object(project, "trait_dataset" if role == "range_matrix" else "range_matrix", "")
+        if "tree_set" in paths:
+            self.tree_collection_options = TreeCollectionOptions(**draft["tree_set_options"])
+            self.tree_collection_panel.set_options(
+                pre_burnin=self.tree_collection_options.pre_burnin,
+                post_burnin=self.tree_collection_options.post_burnin,
+                enable_sampling=self.tree_collection_options.enable_random_sampling,
+                sample_size=self.tree_collection_options.random_sample_size,
+            )
+            self._load_tree_collection_from_path(str(paths["tree_set"]))
+        if role == "range_matrix":
+            self._set_active_spatial_assignment_for_range(project.object_by_id(draft[role]))
+        self._refresh_project_explorer()
+
+    def _exec_analysis_config(self, dialog):
+        if self._analysis_input_draft:
+            draft = self._analysis_input_draft
+            lines = []
+            for role in ("tree", "range_matrix", "trait_dataset", "tree_set"):
+                item = self.current_project.object_by_id(draft.get(role))
+                if item:
+                    lines.append("%s: %s" % (role.replace("_", " ").title(), item.name))
+            if draft.get("range_matrix"):
+                lines.append("Using columns: " + ", ".join(draft["input_profile"].get("source_columns", [])))
+            if draft.get("tree_set"):
+                options = draft["tree_set_options"]
+                lines.append("Tree-set burn-in: %s before / %s after; sample: %s" % (
+                    options["pre_burnin"], options["post_burnin"],
+                    options["random_sample_size"] if options["enable_random_sampling"] else "all"))
+            label = QLabel("\n".join(lines), dialog)
+            label.setWordWrap(True)
+            label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            label.setStyleSheet("padding: 6px; border-bottom: 1px solid #c7cdd4;")
+            dialog.layout().insertWidget(0, label)
+        return dialog.exec_()
+
+    def _activate_project_object(self, object_id):
+        if self.current_project is None:
+            return
+        if self._analysis_input_change_blocked():
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None:
+            return
+        try:
+            if item.object_type == "tree":
+                self._load_tree_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
+                self.project_service.set_active_object(self.current_project, "tree", item.object_id)
+                self._clear_project_reconstruction_selection()
+                self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+            elif item.object_type == "tree_set":
+                self._load_tree_collection_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
+                self.project_service.set_active_object(self.current_project, "tree_set", item.object_id)
+            elif item.object_type == "range_matrix":
+                self._load_matrix_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
+                self.project_service.set_active_object(self.current_project, "range_matrix", item.object_id)
+                self.project_service.set_active_object(self.current_project, "trait_dataset", "")
+                self._set_active_spatial_assignment_for_range(item)
+                self._clear_project_reconstruction_selection()
+                self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+            elif item.object_type == "trait_dataset":
+                self._load_matrix_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
+                self.project_service.set_active_object(self.current_project, "trait_dataset", item.object_id)
+                self.project_service.set_active_object(self.current_project, "range_matrix", "")
+                self.project_service.set_active_object(self.current_project, "spatial_assignment", "")
+                self._clear_project_reconstruction_selection()
+                self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+            elif item.object_type in ("occurrence", "area_definition"):
+                self.project_service.set_active_object(
+                    self.current_project,
+                    item.object_type,
+                    item.object_id,
+                )
+                self._load_project_spatial_sources(force=True)
+                self.open_spatial_data_manager()
+            elif item.object_type == "spatial_assignment":
+                self._activate_project_spatial_assignment(item)
+                self.open_spatial_data_manager()
+            elif item.object_type in ("reconstruction_result", "trait_result"):
+                self._restore_project_reconstruction_result(item)
+                self.open_result_window()
+            elif item.object_type == "bsm_event_set":
+                self._activate_project_bsm_inputs(item)
+                self._load_project_bsm_result(item)
+                self.project_service.set_active_object(
+                    self.current_project,
+                    "bsm_event_set",
+                    item.object_id,
+                )
+                self.open_bsm_event_table_viewer()
+            elif item.object_type == "bsm_network_layout":
+                self._open_project_bsm_network_layout(item)
+            elif item.object_type == "model_comparison":
+                self._open_project_model_comparison(item)
+            elif item.object_type == "tree_figure":
+                self._open_project_tree_figure(item)
+            self.project_service.save(self.current_project)
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception as exc:
+            QMessageBox.critical(self, "Open Project Object Failed", str(exc))
+
+    def _set_active_spatial_assignment_for_range(self, range_item):
+        assignment_id = str(
+            dict(getattr(range_item, "metadata", {}) or {}).get(
+                "spatial_assignment_object_id",
+                "",
+            )
+            or ""
+        )
+        assignment_item = self.current_project.object_by_id(assignment_id)
+        if (
+            assignment_item is None
+            or assignment_item.object_type != "spatial_assignment"
+            or str(dict(assignment_item.metadata or {}).get("range_matrix_object_id", "") or "")
+            != range_item.object_id
+        ):
+            assignment_id = ""
+        self.project_service.set_active_object(
+            self.current_project,
+            "spatial_assignment",
+            assignment_id,
+        )
+
+    def _activate_project_spatial_assignment(self, assignment_item):
+        metadata = dict(assignment_item.metadata or {})
+        range_item = self.current_project.object_by_id(
+            str(metadata.get("range_matrix_object_id", "") or "")
+        )
+        if range_item is None or range_item.object_type != "range_matrix":
+            raise ValueError("The spatial assignment's range matrix is missing from the project.")
+        self._load_matrix_from_path(
+            str(self.project_service.verify_object_path(self.current_project, range_item))
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "range_matrix",
+            range_item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "trait_dataset", "")
+        self.project_service.set_active_object(
+            self.current_project,
+            "spatial_assignment",
+            assignment_item.object_id,
+        )
+        range_metadata = dict(range_item.metadata or {})
+        for role, key in (
+            ("occurrence", "generated_from_occurrence_object_id"),
+            ("area_definition", "generated_from_area_definition_object_id"),
+        ):
+            source_item = self.current_project.object_by_id(
+                str(range_metadata.get(key, "") or "")
+            )
+            self.project_service.set_active_object(
+                self.current_project,
+                role,
+                source_item.object_id if source_item is not None else "",
+            )
+        self._clear_project_reconstruction_selection()
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self._load_project_spatial_sources(force=True)
+
+    def _restore_project_reconstruction_result(self, item, *, refresh_visible_window=False):
+        keep_window = (
+            refresh_visible_window
+            and self.current_result_window is not None
+            and self.current_result_window.isVisible()
+        )
+        self._clear_project_reconstruction_selection(close_window=not keep_window)
+        try:
+            self._activate_result_inputs(item)
+            self._load_project_reconstruction_result(item)
+            self.project_service.set_active_object(
+                self.current_project, "reconstruction_result", item.object_id
+            )
+            if keep_window:
+                self._refresh_result_window_if_open()
+        except Exception:
+            self._clear_project_reconstruction_selection()
+            raise
+
+    def _activate_result_inputs(self, result_item):
+        run = self.current_project.run_by_id(result_item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The result's analysis run is missing from the project.")
+        for object_id in run.input_object_ids:
+            item = self.current_project.object_by_id(object_id)
+            if item is None:
+                continue
+            if item.object_type == "tree":
+                self._load_tree_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
+                self.current_project.active_object_ids["tree"] = item.object_id
+            elif item.object_type == "tree_set":
+                self._load_tree_collection_from_path(
+                    str(self.project_service.verify_object_path(self.current_project, item))
+                )
+                self.current_project.active_object_ids["tree_set"] = item.object_id
+            elif item.object_type == "range_matrix":
+                input_profile = dict(run.requested_config.get("input_profile", {}) or {})
+                self._load_matrix_from_path(
+                    str(self.project_service.verify_object_path(self.current_project, item)),
+                    preferred_column=input_profile.get("preferred_column", ""),
+                )
+                self.current_project.active_object_ids["range_matrix"] = item.object_id
+                self.current_project.active_object_ids.pop("trait_dataset", None)
+                self._set_active_spatial_assignment_for_range(item)
+            elif item.object_type == "trait_dataset":
+                profile = dict(run.requested_config.get("input_profile", {}) or {})
+                self._load_matrix_from_path(
+                    str(self.project_service.verify_object_path(self.current_project, item)),
+                    preferred_column=profile.get("preferred_column", ""),
+                )
+                self.current_project.active_object_ids["trait_dataset"] = item.object_id
+                self.current_project.active_object_ids.pop("range_matrix", None)
+                self.current_project.active_object_ids.pop("spatial_assignment", None)
+
+    def _project_bsm_source_result(self, item, required=True):
+        metadata = dict(item.metadata or {})
+        source_id = str(metadata.get("source_reconstruction_object_id", "") or "")
+        source_item = self.current_project.object_by_id(source_id) if source_id else None
+        if source_item is None:
+            run = self.current_project.run_by_id(item.generated_by_run_id)
+            for object_id in list(getattr(run, "input_object_ids", []) or []):
+                candidate = self.current_project.object_by_id(object_id)
+                if candidate is not None and candidate.object_type == "reconstruction_result":
+                    source_item = candidate
+                    break
+        if source_item is None:
+            if required:
+                raise ValueError("The BSM event set is not linked to a reconstruction result.")
+            return None
+        if dict(source_item.metadata or {}).get("method") != "BioGeoBEARS":
+            raise ValueError("BSM event sets require a BioGeoBEARS reconstruction result.")
+        return source_item
+
+    def _activate_project_bsm_inputs(self, item):
+        source_item = self._project_bsm_source_result(item, required=False)
+        if source_item is None:
+            return
+        self._restore_project_reconstruction_result(source_item, refresh_visible_window=True)
+
+    def _project_bsm_layout_source(self, item):
+        if item.object_type != "bsm_network_layout":
+            raise ValueError("The selected project object is not a BSM network layout.")
+        source_id = str(
+            dict(item.metadata or {}).get("source_bsm_event_set_object_id", "") or ""
+        )
+        source_item = self.current_project.object_by_id(source_id) if source_id else None
+        if source_item is None or source_item.object_type != "bsm_event_set":
+            raise ValueError("The BSM network layout's source event set is missing.")
+        return source_item
+
+    def _project_bsm_visualization_objects(
+        self,
+        bsm_item,
+        range_object_id=None,
+        area_object_id=None,
+    ):
+        source_item = self._project_bsm_source_result(bsm_item, required=False)
+        if source_item is None:
+            if range_object_id or area_object_id:
+                raise ValueError(
+                    "A standalone BSM event set cannot use project spatial dependencies."
+                )
+            return None, None, None
+        source_run = self.current_project.run_by_id(source_item.generated_by_run_id)
+        if source_run is None:
+            raise ValueError("The BSM source reconstruction run is missing.")
+
+        if range_object_id is None:
+            range_item = None
+            for object_id in list(source_run.input_object_ids or []):
+                candidate = self.current_project.object_by_id(object_id)
+                if candidate is not None and candidate.object_type == "range_matrix":
+                    range_item = candidate
+                    break
+        else:
+            range_item = self.current_project.object_by_id(str(range_object_id or ""))
+            if range_item is not None and range_item.object_id not in list(
+                source_run.input_object_ids or []
+            ):
+                raise ValueError(
+                    "The saved layout's range matrix is not an input of its BSM source reconstruction."
+                )
+        if range_item is None or range_item.object_type != "range_matrix":
+            raise ValueError("The BSM source reconstruction has no range matrix input.")
+
+        if area_object_id is None:
+            range_metadata = dict(range_item.metadata or {})
+            area_id = str(
+                range_metadata.get("generated_from_area_definition_object_id", "")
+                or range_metadata.get("attached_area_definition_object_id", "")
+                or ""
+            )
+        else:
+            area_id = str(area_object_id or "")
+        area_item = self.current_project.object_by_id(area_id) if area_id else None
+        if area_id and (area_item is None or area_item.object_type != "area_definition"):
+            raise ValueError("The BSM visualization refers to a missing area definition object.")
+        return source_run, range_item, area_item
+
+    def _load_project_bsm_result(self, item):
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The BSM event set's project run is missing.")
+        self.project_service.verify_object_path(self.current_project, item)
+        metadata = dict(item.metadata or {})
+        if not str(metadata.get("bsm_directory", "") or "").strip():
+            raise ValueError("The BSM event set does not record its event directory.")
+        bsm_directory = self.project_service.resolve_relative_path(
+            self.current_project,
+            metadata.get("bsm_directory", ""),
+        )
+        source_output_path = None
+        if str(metadata.get("source_output_json_path", "") or "").strip():
+            source_output_path = self.project_service.resolve_relative_path(
+                self.current_project,
+                metadata.get("source_output_json_path", ""),
+            )
+        source_paths = self.biogeobears_service.bsm_provenance_source_paths(
+            bsm_directory,
+            output_json_path=source_output_path,
+        )
+        self.project_service.verify_file_manifest(
+            self.current_project,
+            metadata.get("source_file_manifest", []),
+            source_paths,
+            label="BioGeoBEARS BSM source",
+        )
+        result = self.biogeobears_service.load_existing_bsm_events(str(bsm_directory))
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(run.effective_parameters or {})
+        result.result_index_path = str(
+            self.project_service.resolve_object_path(self.current_project, item)
+        )
+        result.generated_config_path = str(
+            self.project_service.resolve_relative_path(
+                self.current_project,
+                run.generated_config_path,
+            )
+        ) if run.generated_config_path else ""
+        result.log_paths = [
+            str(self.project_service.resolve_relative_path(self.current_project, path))
+            for path in list(run.log_paths or [])
+        ]
+        result.engine_paths = {
+            str(name): str(dict(record or {}).get("path", "") or "")
+            for name, record in dict(run.engine or {}).items()
+            if isinstance(record, dict)
+        }
+        self.current_bgb_bsm_event_result = result
+        self._current_bsm_project_object_id = item.object_id
+        self._refresh_result_window_if_open()
+        return result
+
+    def _generate_project_bsm_for_result(self, object_id):
+        if self.current_project is None:
+            return
+        if self._project_reconstruction_running():
+            QMessageBox.warning(self, "Analysis Running", "An analysis is already running.")
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None:
+            return
+        try:
+            if dict(item.metadata or {}).get("method") != "BioGeoBEARS":
+                raise ValueError("Select a BioGeoBEARS reconstruction result to generate BSM events.")
+            self._restore_project_reconstruction_result(item, refresh_visible_window=True)
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Generate BSM", str(exc))
+            return
+        self.generate_biogeobears_bsm_events()
+
+    def _open_project_bsm_network(self, object_id):
+        if self.current_project is None:
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None:
+            return
+        try:
+            self._activate_project_bsm_inputs(item)
+            self._load_project_bsm_result(item)
+            self.project_service.set_active_object(
+                self.current_project,
+                "bsm_event_set",
+                item.object_id,
+            )
+            self.project_service.save(self.current_project)
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception as exc:
+            QMessageBox.critical(self, "Open BSM Network Failed", str(exc))
+            return
+        self.open_bsm_network_map_editor(source_bsm_object_id=item.object_id)
+
+    def _open_project_bsm_network_layout(self, item):
+        layout_path = self.project_service.verify_object_path(self.current_project, item)
+        source_item = self._project_bsm_layout_source(item)
+        metadata = dict(item.metadata or {})
+        resolved_mode = str(metadata.get("resolved_layout_mode", "") or "")
+        range_object_id = str(metadata.get("source_range_matrix_object_id", "") or "")
+        area_object_id = str(metadata.get("source_area_definition_object_id", "") or "")
+        if resolved_mode == "map" and not area_object_id:
+            raise ValueError("The saved map layout has no area definition dependency.")
+        self._activate_project_bsm_inputs(source_item)
+        self._load_project_bsm_result(source_item)
+        self.project_service.set_active_object(
+            self.current_project,
+            "bsm_event_set",
+            source_item.object_id,
+        )
+        visualization_context = self._bsm_visualization_context(
+            bsm_item=source_item,
+            range_object_id=range_object_id,
+            area_object_id=area_object_id,
+        )
+        self.open_bsm_network_map_editor(
+            initial_layout_path=str(layout_path),
+            source_bsm_object_id=source_item.object_id,
+            source_range_object_id=range_object_id,
+            source_area_object_id=area_object_id,
+            visualization_context=visualization_context,
+        )
+
+    def _open_project_tree_figure(self, item):
+        try:
+            path = self.project_service.verify_object_path(self.current_project, item)
+            payload = json.loads(path.read_text(encoding="utf-8-sig"))
+            ResultViewWindow.validate_figure_payload(payload)
+            source_id = str(item.metadata.get("source_result_object_id", ""))
+            source = self.current_project.object_by_id(source_id)
+            run = self.current_project.run_by_id(item.generated_by_run_id)
+            if (source is None or source.object_type not in ("reconstruction_result", "trait_result")
+                    or run is None or source_id not in run.input_object_ids
+                    or payload.get("source_result_object_id") != source_id):
+                raise ValueError("The saved tree figure has no matching source result.")
+            self._restore_project_reconstruction_result(source)
+            self.open_result_window()
+            if self.current_result_window is None or self.current_result_window.project_source_object_id != source_id:
+                raise ValueError("The source result has no reconstructable tree view.")
+            self.current_result_window.apply_figure_payload(payload)
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception:
+            self._clear_project_reconstruction_selection()
+            raise
+
+    def _register_project_tree_figure(self, payload, source_result_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return None
+        run = None
+        try:
+            ResultViewWindow.validate_figure_payload(payload)
+            source = self.current_project.object_by_id(source_result_id)
+            if (source is None or source.object_type not in ("reconstruction_result", "trait_result")
+                    or payload.get("source_result_object_id") != source_result_id):
+                raise ValueError("The source tree result is no longer in this project.")
+            self.project_service.verify_object_path(self.current_project, source)
+            run = self.project_service.begin_analysis_run(
+                self.current_project, "Tree figure", [source_result_id],
+                requested_config=dict(payload["controls"]),
+            )
+            directory = Path(self.current_project.root_path) / "derived" / "tree_figures"
+            directory.mkdir(parents=True, exist_ok=True)
+            path = directory / (run.run_id + ".tree-figure.json")
+            path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            item = self.project_service.register_result_object(
+                self.current_project, run.run_id, object_type="tree_figure",
+                name="%s tree figure %s" % (source.name, run.started_at.replace("T", " ")),
+                result_path=path,
+                metadata={
+                    "source_result_object_id": source_result_id,
+                    "circular": payload["controls"]["circular"],
+                    "result_type": payload["result_type"],
+                    "layout_format": payload["format"], "layout_version": payload["version"],
+                },
+            )
+            if self.current_result_window is not None and self.current_result_window.project_source_object_id == source_result_id:
+                graph = self.current_result_window.tree_panel
+                self._save_project_figure_preview(item, graph)
+            self.project_service.complete_analysis_run(self.current_project, run.run_id)
+        except Exception as exc:
+            if run is not None and run.status == "running":
+                self._record_project_run_failure(self.current_project, run.run_id, str(exc))
+            QMessageBox.critical(self, "Save Tree Figure Failed", str(exc))
+            return None
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        self.current_result_window.statusBar().showMessage("Saved tree figure under its source analysis.")
+        return item
+
+    def _save_project_figure_preview(self, item, widget):
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        path = self.project_service.resolve_relative_path(self.current_project, run.run_directory) / "preview.png"
+        image = widget.preview_image() if hasattr(widget, "preview_image") else widget.grab()
+        if image.save(str(path)):
+            item.metadata["preview_path"] = self.project_service.relative_path(self.current_project, path)
+        else:
+            self.append_run_log("The layout was saved, but its preview image could not be written.")
+
+    def _load_project_reconstruction_result(self, item):
+        if item.object_type == "trait_result":
+            return self._load_project_trait_result(item)
+        method = str(dict(item.metadata or {}).get("method", "") or "")
+        if method == "DIVA":
+            self._load_project_diva_result(item)
+            return
+        if method == "DEC":
+            self._load_project_dec_result(item)
+            return
+        if method in ("S-DIVA", "S-DEC", "S-BioGeoBEARS"):
+            self._load_project_series_result(item, method)
+            return
+        if method == "BioGeoBEARS":
+            self._load_project_biogeobears_result(item)
+            return
+        if method in ("BayArea", "BBM"):
+            self._load_project_snapshot_result(item, method)
+            return
+        raise ValueError("Unsupported project reconstruction result: %s" % (method or "unknown"))
+
+    def _load_project_snapshot_result(self, item, method):
+        if self.current_tree is None:
+            raise ValueError("The %s result's tree is not active." % method)
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The %s result's analysis run is missing from the project." % method)
+        result_path = self.project_service.verify_object_path(self.current_project, item)
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None:
+            result = cached["result"]
+            self._update_analysis_feedback(cached["method_name"], result)
+            return result
+        result = self.biogeographic_result_snapshot_service.read(
+            result_path,
+            reference_tree=self.current_tree,
+            project_root=self.current_project.root_path,
+        )
+        config_payload = dict(run.requested_config or {})
+        config_payload.pop("input_profile", None)
+        area_names = list(getattr(result, "area_order", []) or [])
+        if not area_names:
+            range_matrix = self._current_range_matrix_view_silent()
+            area_names = list(getattr(range_matrix, "state_columns", []) or [])
+        if method == "BayArea":
+            # Burn-in can be chosen after sampling, before the result is registered.
+            if "burnin" in result.model_statistics:
+                config_payload["burnin"] = result.model_statistics["burnin"]
+            config = BayAreaConfig.from_preset_json_text(
+                json.dumps({"config": config_payload}),
+                area_names=area_names,
+            )
+            self.current_bayarea_config = config
+            self.current_bbm_config = None
+        else:
+            config = BBMConfig.from_preset_json_text(
+                json.dumps({"config": config_payload}),
+                area_names=area_names,
+            )
+            self.current_bbm_config = config
+            self.current_bayarea_config = None
+        result.config = config
+        result.run_directory = str(
+            self.project_service.resolve_relative_path(
+                self.current_project,
+                run.run_directory,
+            )
+        )
+        result.generated_config_path = (
+            str(
+                self.project_service.resolve_relative_path(
+                    self.current_project,
+                    run.generated_config_path,
+                )
+            )
+            if run.generated_config_path
+            else ""
+        )
+        result.log_paths = [
+            str(self.project_service.resolve_relative_path(self.current_project, path))
+            for path in list(run.log_paths or [])
+        ]
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(run.effective_parameters or {})
+        engine = dict(run.engine or {})
+        if "path" in engine:
+            result.engine_paths = {"engine": str(engine.get("path", "") or "")}
+        result = self._attach_heuristic_event_summary(
+            result,
+            method,
+            input_profile=dict(run.requested_config.get("input_profile", {}) or {}),
+        )
+        self.current_biogeobears_config = None
+        self.current_bgb_bsm_event_result = None
+        self._current_bsm_project_object_id = ""
+        self._remember_project_reconstruction_result(item, method, result)
+        self._update_analysis_feedback(method, result)
+        return result
+
+    def _load_project_series_result(self, item, method):
+        if self.current_tree is None:
+            raise ValueError("The %s result's reference tree is not active." % method)
+        if self.current_tree_collection is None:
+            raise ValueError("The %s result's tree set is not active." % method)
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The %s result's analysis run is missing from the project." % method)
+
+        result_path = self.project_service.verify_object_path(self.current_project, item)
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None:
+            result = cached["result"]
+            self._update_analysis_feedback(cached["method_name"], result)
+            return result
+        result = self.biogeographic_result_snapshot_service.read(
+            result_path,
+            reference_tree=self.current_tree,
+            project_root=self.current_project.root_path,
+        )
+        config_payload = dict(run.requested_config or {})
+        input_profile = dict(config_payload.pop("input_profile", {}) or {})
+        config_payload.pop("tree_set_profile", None)
+        range_matrix = self._current_range_matrix_view_silent()
+        area_names = list(getattr(result, "area_order", []) or [])
+        if not area_names and range_matrix is not None:
+            area_names = list(getattr(range_matrix, "state_columns", []) or [])
+
+        if method == "S-DIVA":
+            config = SDivaConfig.from_preset_dict(config_payload)
+            self.current_sdiva_config = config
+        elif method == "S-DEC":
+            config = SDECConfig.from_preset_json_text(
+                json.dumps({"config": config_payload}),
+                area_names=area_names,
+            )
+            self.current_sdec_config = config
+        else:
+            if range_matrix is None:
+                raise ValueError("The S-BioGeoBEARS result's range matrix cannot be restored.")
+            config = SBGBConfig.from_preset_json_text(
+                json.dumps({"config": config_payload}),
+                area_names=list(getattr(range_matrix, "state_columns", []) or area_names),
+                taxon_ranges=list(getattr(range_matrix, "range_taxon_ranges", []) or []),
+            )
+            self.current_sbgb_config = config
+            self.current_biogeobears_config = None
+            self.current_bgb_bsm_event_result = None
+            self._current_bsm_project_object_id = ""
+
+        result.config = config
+        run_directory = str(
+            self.project_service.resolve_relative_path(
+                self.current_project,
+                run.run_directory,
+            )
+        )
+        result.run_directory = run_directory
+        result.run_dir = run_directory
+        result.generated_config_path = (
+            str(
+                self.project_service.resolve_relative_path(
+                    self.current_project,
+                    run.generated_config_path,
+                )
+            )
+            if run.generated_config_path
+            else ""
+        )
+        result.log_paths = [
+            str(self.project_service.resolve_relative_path(self.current_project, path))
+            for path in list(run.log_paths or [])
+        ]
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(run.effective_parameters or {})
+        result.engine_paths = {
+            str(name): str(dict(record or {}).get("path", "") or "")
+            for name, record in dict(run.engine or {}).items()
+            if isinstance(record, dict)
+        }
+        display_method = str(getattr(result, "model_name", "") or method)
+        result = self._attach_heuristic_event_summary(
+            result,
+            display_method,
+            input_profile=input_profile,
+        )
+        self._remember_project_reconstruction_result(item, display_method, result)
+        self._update_analysis_feedback(display_method, result)
+        return result
+
+    def _load_project_diva_result(self, item):
+        if self.current_tree is None:
+            raise ValueError("The DIVA result's tree is not active.")
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The DIVA result's analysis run is missing from the project.")
+        console_log = self.project_service.verify_object_path(self.current_project, item)
+        config_payload = dict(run.requested_config or {})
+        config_payload.pop("input_profile", None)
+        self.current_diva_config = SDivaConfig.from_preset_dict(config_payload)
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None and cached.get("method_name") == "DIVA":
+            result = cached.get("result")
+            self._update_analysis_feedback("DIVA", result)
+            return result
+        range_matrix = self._current_range_matrix_view_silent()
+        if range_matrix is None:
+            raise ValueError("The DIVA result's range matrix cannot be restored.")
+
+        metadata = dict(item.metadata or {})
+        tree_name = str(metadata.get("tree_name", "t1") or "t1")
+        distribution_name = str(metadata.get("distribution_name", "d1") or "d1")
+        dataset = self.diva_service.dataset_builder.build(
+            tree=self.current_tree,
+            matrix=range_matrix,
+            tree_name=tree_name,
+            distribution_name=distribution_name,
+        )
+        result = self.diva_service.output_parser.parse_log_file(str(console_log), dataset)
+        self.diva_service._attach_pie_chart_data(result)
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        batch_path = (
+            self.project_service.resolve_relative_path(self.current_project, run.generated_config_path)
+            if run.generated_config_path
+            else run_dir / ("%s_%s.diva.txt" % (tree_name, distribution_name))
+        )
+        wrapper_path = self.project_service.resolve_relative_path(
+            self.current_project,
+            metadata.get("wrapper_path", ""),
+        ) if metadata.get("wrapper_path") else Path("")
+        result.artifacts = DivaRunArtifacts(
+            run_dir=str(run_dir),
+            batch_file=str(batch_path),
+            wrapper_file=str(wrapper_path) if metadata.get("wrapper_path") else "",
+            console_log=str(console_log),
+            return_code=int(metadata.get("return_code", 0) or 0),
+        )
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(run.effective_parameters or {})
+        result.engine_path = str(dict(run.engine or {}).get("path", "") or "")
+        result = self._attach_heuristic_event_summary(
+            result,
+            "DIVA",
+            input_profile=dict(run.requested_config.get("input_profile", {}) or {}),
+        )
+        self._remember_project_reconstruction_result(item, "DIVA", result)
+        self._update_analysis_feedback("DIVA", result)
+        return result
+
+    def _load_project_dec_result(self, item):
+        if self.current_tree is None:
+            raise ValueError("The DEC result's tree is not active.")
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The DEC result's analysis run is missing from the project.")
+        metadata = dict(item.metadata or {})
+        area_names = [str(value) for value in list(metadata.get("area_names", []) or [])]
+        nodes_path = self.project_service.verify_relative_file(
+            self.current_project,
+            metadata.get("nodes_tree_path", ""),
+            expected_sha256=metadata.get("nodes_tree_sha256", ""),
+            label="DEC node tree",
+        )
+        result_path = self.project_service.verify_object_path(self.current_project, item)
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None and cached.get("method_name") == "DEC":
+            result = cached["result"]
+            self._update_analysis_feedback("DEC", result)
+            return result
+        result = self.dec_service.output_parser.parse(
+            reference_tree=self.current_tree,
+            area_names=area_names,
+            results_json_path=result_path,
+            nodes_tree_path=nodes_path,
+        )
+        result.run_directory = str(self.project_service.resolve_relative_path(self.current_project, run.run_directory))
+        result.results_json_path = str(result_path)
+        result.nodes_tree_path = str(nodes_path)
+        result.generated_config_path = str(
+            self.project_service.resolve_relative_path(self.current_project, run.generated_config_path)
+        ) if run.generated_config_path else ""
+        result.log_path = str(
+            self.project_service.resolve_relative_path(self.current_project, run.log_paths[0])
+        ) if run.log_paths else ""
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(run.effective_parameters or {})
+        result = self._attach_heuristic_event_summary(
+            result,
+            "DEC",
+            input_profile=dict(run.requested_config.get("input_profile", {}) or {}),
+        )
+        self._remember_project_reconstruction_result(item, "DEC", result)
+        self._update_analysis_feedback("DEC", result)
+        return result
+
+    def _load_project_biogeobears_result(self, item):
+        if self.current_tree is None:
+            raise ValueError("The BioGeoBEARS result's tree is not active.")
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The BioGeoBEARS result's analysis run is missing from the project.")
+        metadata = dict(item.metadata or {})
+        result_path = self.project_service.verify_object_path(self.current_project, item)
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None:
+            result = cached["result"]
+            self._update_analysis_feedback(cached["method_name"], result)
+            return result
+        area_names = [str(value) for value in list(metadata.get("area_names", []) or [])]
+        result = self.biogeobears_service.output_parser.parse(
+            reference_tree=self.current_tree,
+            output_json_path=result_path,
+            area_names=area_names,
+        )
+        result.run_directory = str(
+            self.project_service.resolve_relative_path(
+                self.current_project, metadata.get("model_run_directory", run.run_directory)
+            )
+        )
+        result.results_json_path = str(result_path)
+        generated_config = metadata.get("generated_config_path", run.generated_config_path)
+        result.generated_config_path = str(
+            self.project_service.resolve_relative_path(self.current_project, generated_config)
+        ) if generated_config else ""
+        result.log_paths = [
+            str(self.project_service.resolve_relative_path(self.current_project, path))
+            for path in list(run.log_paths or [])
+        ]
+        result.requested_config = dict(run.requested_config or {})
+        result.effective_parameters = dict(metadata.get("effective_parameters", run.effective_parameters) or {})
+        result.engine_paths = {
+            str(name): str(dict(record or {}).get("path", "") or "")
+            for name, record in dict(run.engine or {}).items()
+            if isinstance(record, dict)
+        }
+        config_payload = self._project_biogeobears_config_payload(item)
+        range_matrix = self._current_range_matrix_view_silent()
+        if range_matrix is None:
+            raise ValueError("The BioGeoBEARS result's range matrix cannot be restored.")
+        self.current_biogeobears_config = SBGBConfig.from_preset_json_text(
+            json.dumps({"config": config_payload}),
+            area_names=list(getattr(range_matrix, "state_columns", []) or area_names),
+            taxon_ranges=list(getattr(range_matrix, "range_taxon_ranges", []) or []),
+        )
+        result.config = self.current_biogeobears_config
+        result.result_note += " workdir=%s" % result.run_directory
+        result = self._attach_heuristic_event_summary(
+            result,
+            result.model_name,
+            input_profile=dict(run.requested_config.get("input_profile", {}) or {}),
+        )
+        self.current_bgb_bsm_event_result = None
+        self._current_bsm_project_object_id = ""
+        self._remember_project_reconstruction_result(item, result.model_name, result)
+        self._update_analysis_feedback(result.model_name, result)
+        return result
+
+    def _project_biogeobears_config_payload(self, item):
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        payload = dict(run.requested_config or {})
+        payload.pop("input_profile", None)
+        if run.method == "BioGeoBEARS Model Test":
+            model = str(item.metadata.get("model_key", ""))
+            if model not in BioGeoBEARSModelTestService.MODEL_NAMES:
+                raise ValueError("The comparison result does not identify its BioGeoBEARS model.")
+            payload["model_name"] = model
+        return payload
+
+    def _register_project_model_comparison(self, result):
+        run = self.current_project.run_by_id(self._pending_model_comparison_project_run_id)
+        if run is None:
+            raise ValueError("The model comparison has no pending project run.")
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        for row in result.rows:
+            if not row.success:
+                continue
+            model_result = result.model_results[row.model_name]
+            model_item = self.project_service.register_result_object(
+                self.current_project, run.run_id,
+                object_type="reconstruction_result", name="%s result %s" % (row.display_name, run.run_id),
+                result_path=row.output_json_path,
+                metadata={
+                    "method": "BioGeoBEARS", "model_name": row.display_name,
+                    "model_key": row.model_name,
+                    "area_names": list(model_result.area_order),
+                    "model_run_directory": self.project_service.relative_path(self.current_project, row.workdir),
+                    "generated_config_path": self.project_service.relative_path(
+                        self.current_project, model_result.generated_config_path,
+                    ),
+                    "effective_parameters": {
+                        "model_name": row.model_name, "log_likelihood": row.log_likelihood,
+                        "num_params": row.num_params, "sample_size": row.sample_size,
+                    },
+                },
+            )
+            result.model_result_object_ids[row.model_name] = model_item.object_id
+        snapshot = self.model_comparison_snapshot_service.write(
+            result, run_dir / "model_comparison.json", self.current_project.root_path,
+        )
+        item = self.project_service.register_result_object(
+            self.current_project, run.run_id, object_type="model_comparison",
+            name="BioGeoBEARS model comparison %s" % run.started_at.replace("T", " "),
+            result_path=snapshot,
+            metadata={
+                "best_model": result.best_model_name, "criterion": result.criterion_used,
+                "effective_model_count": result.effective_model_count,
+                "failed_model_count": result.failed_model_count,
+                "model_result_object_ids": dict(result.model_result_object_ids),
+            },
+        )
+        engine = {
+            name: {"path": path, "sha256": self.project_service.sha256(path)}
+            for name, path in result.engine_paths.items()
+        }
+        parameters = {
+            "best_model": result.best_model_name, "criterion": result.criterion_used,
+            "effective_model_count": result.effective_model_count,
+            "failed_model_count": result.failed_model_count,
+        }
+        if result.effective_model_count:
+            self.project_service.complete_analysis_run(
+                self.current_project, run.run_id, effective_parameters=parameters,
+                generated_config_path=result.generated_config_path, log_paths=result.log_paths, engine=engine,
+            )
+        else:
+            self.project_service.fail_analysis_run(
+                self.current_project, run.run_id, "No candidate model completed successfully; see the comparison report.",
+                effective_parameters=parameters, generated_config_path=result.generated_config_path,
+                log_paths=result.log_paths, engine=engine,
+            )
+        self._pending_model_comparison_project_run_id = ""
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _open_project_model_comparison(self, item):
+        if self._model_comparison_dialog is not None:
+            self._model_comparison_dialog.close()
+            self._model_comparison_dialog.deleteLater()
+            self._model_comparison_dialog = None
+        path = self.project_service.verify_object_path(self.current_project, item)
+        result = self.model_comparison_snapshot_service.read(path, self.current_project.root_path)
+        for model, identity in result.model_result_object_ids.items():
+            child = self.current_project.object_by_id(identity)
+            if (child is None or child.object_type != "reconstruction_result"
+                    or child.generated_by_run_id != item.generated_by_run_id
+                    or child.metadata.get("model_key") != model):
+                raise ValueError("The comparison's model result is missing or unrelated: %s" % model)
+        self._show_biogeobears_model_test_dialog(result, project_item=item)
+
+    def _fail_pending_project_model_comparison(self, message):
+        runner = self.biogeobears_service.runner
+        self._fail_pending_project_series_run(
+            "_pending_model_comparison_project_run_id", message,
+            {"rscript_executable": runner.rscript_path, "biogeobears_wrapper": runner.wrapper_script_path},
+        )
+
+    def _project_requested_range_config(self, config_payload):
+        requested_config = dict(config_payload or {})
+        range_profile = self._range_matrix_profile()
+        requested_config["input_profile"] = {
+            "mode": str(range_profile.get("mode", "") or ""),
+            "preferred_column": str(self.current_selected_trait_column or ""),
+            "source_columns": list(range_profile.get("source_columns", []) or []),
+            "area_names": list(range_profile.get("area_names", []) or []),
+        }
+        if self._analysis_input_draft:
+            requested_config["input_profile"]["taxon_matching_summary"] = self._analysis_input_draft.get("matching_summary", "")
+        return requested_config
+
+    def _begin_project_range_run(self, method, config_payload, pending_attr):
+        if self.current_project is None:
+            return ""
+        inputs = self._analysis_input_draft or self.current_project.active_object_ids
+        tree_id = inputs.get("tree", "")
+        matrix_id = inputs.get("range_matrix", "")
+        if not tree_id or not matrix_id:
+            raise ValueError(
+                "The active tree and range matrix must both be project objects before running %s."
+                % method
+            )
+        tree_item = self.current_project.object_by_id(tree_id)
+        matrix_item = self.current_project.object_by_id(matrix_id)
+        if tree_item is None or matrix_item is None:
+            raise ValueError("The active project inputs no longer exist in the manifest.")
+        self.project_service.verify_object_path(self.current_project, tree_item)
+        self.project_service.verify_object_path(self.current_project, matrix_item)
+        run = self.project_service.begin_analysis_run(
+            self.current_project,
+            method,
+            [tree_id, matrix_id],
+            requested_config=self._project_requested_range_config(config_payload),
+        )
+        setattr(self, pending_attr, run.run_id)
+        self._refresh_project_explorer()
+        return run.run_id
+
+    def _begin_project_series_run(self, method, config_payload, pending_attr):
+        if self.current_project is None:
+            return ""
+        inputs = self._analysis_input_draft or self.current_project.active_object_ids
+        tree_id = inputs.get("tree", "")
+        tree_set_id = inputs.get("tree_set", "")
+        matrix_id = inputs.get("range_matrix", "")
+        if not tree_id or not tree_set_id or not matrix_id:
+            raise ValueError(
+                "The active reference tree, tree set, and range matrix must all be "
+                "project objects before running %s." % method
+            )
+        input_ids = [tree_id, tree_set_id, matrix_id]
+        for object_id in input_ids:
+            item = self.current_project.object_by_id(object_id)
+            if item is None:
+                raise ValueError("An active project input no longer exists in the manifest.")
+            self.project_service.verify_object_path(self.current_project, item)
+
+        requested_config = self._project_requested_range_config(config_payload)
+        requested_config["tree_set_profile"] = self._project_tree_set_profile()
+        run = self.project_service.begin_analysis_run(
+            self.current_project,
+            method,
+            input_ids,
+            requested_config=requested_config,
+        )
+        setattr(self, pending_attr, run.run_id)
+        self._refresh_project_explorer()
+        return run.run_id
+
+    def _project_tree_set_profile(self):
+        source_positions = {
+            id(entry): index
+            for index, entry in enumerate(
+                list(getattr(self.current_tree_collection, "entries", []) or []),
+                start=1,
+            )
+        }
+        selected_indices = [
+            source_positions[id(entry)]
+            for entry in list(self.current_prepared_tree_entries or [])
+            if id(entry) in source_positions
+        ]
+        return {
+            "pre_burnin": int(self.tree_collection_options.pre_burnin),
+            "post_burnin": int(self.tree_collection_options.post_burnin),
+            "random_sampling": bool(self.tree_collection_options.enable_random_sampling),
+            "requested_sample_size": int(self.tree_collection_options.random_sample_size),
+            "selected_tree_count": len(self.current_prepared_tree_entries),
+            "selected_source_indices": selected_indices,
+        }
+
+    def _begin_project_diva_run(self, config):
+        return self._begin_project_range_run(
+            "DIVA",
+            config.to_preset_dict(),
+            "_pending_diva_project_run_id",
+        )
+
+    def _begin_project_dec_run(self, config):
+        return self._begin_project_range_run(
+            "DEC",
+            config.to_preset_dict(),
+            "_pending_dec_project_run_id",
+        )
+
+    def _begin_project_sdiva_run(self, config):
+        return self._begin_project_series_run(
+            "S-DIVA",
+            config.to_preset_dict(),
+            "_pending_sdiva_project_run_id",
+        )
+
+    def _begin_project_sdec_run(self, config):
+        return self._begin_project_series_run(
+            "S-DEC",
+            config.to_preset_dict(),
+            "_pending_sdec_project_run_id",
+        )
+
+    def _begin_project_biogeobears_run(self, config):
+        return self._begin_project_range_run(
+            "BioGeoBEARS-%s" % str(config.model_name or "DEC"),
+            config.to_preset_dict(),
+            "_pending_biogeobears_project_run_id",
+        )
+
+    def _begin_project_sbgb_run(self, config):
+        return self._begin_project_series_run(
+            "S-BioGeoBEARS-%s" % str(config.model_name or "DEC"),
+            config.to_preset_dict(),
+            "_pending_sbgb_project_run_id",
+        )
+
+    def _begin_project_bayarea_run(self, config):
+        return self._begin_project_range_run(
+            "BayArea-%s" % str(config.model_type or "DISTANCE_NORM"),
+            config.to_preset_dict(),
+            "_pending_bayarea_project_run_id",
+        )
+
+    def _begin_project_bbm_run(self, config):
+        return self._begin_project_range_run(
+            "BBM",
+            config.to_preset_dict(),
+            "_pending_bbm_project_run_id",
+        )
+
+    def _begin_project_bsm_run(self, config, nummaps, seed, maxtries_per_branch):
+        if self.current_project is None:
+            return ""
+        source_id = str(
+            self.current_project.active_object_ids.get("reconstruction_result", "") or ""
+        )
+        source_item = self.current_project.object_by_id(source_id) if source_id else None
+        if (
+            source_item is None
+            or source_item.object_type != "reconstruction_result"
+            or dict(source_item.metadata or {}).get("method") != "BioGeoBEARS"
+        ):
+            raise ValueError(
+                "Select or run a BioGeoBEARS reconstruction result before generating BSM events."
+            )
+        run = self.project_service.begin_analysis_run(
+            self.current_project,
+            "BioGeoBEARS-%s-BSM" % str(config.model_name or "DEC"),
+            [source_item.object_id],
+            requested_config={
+                "model_config": dict(config.to_preset_dict()),
+                "bsm_nummaps": int(nummaps),
+                "bsm_seed": int(seed),
+                "bsm_maxtries_per_branch": int(maxtries_per_branch),
+            },
+        )
+        self._pending_bsm_project_run_id = run.run_id
+        self._refresh_project_explorer()
+        return run.run_id
+
+    def _begin_project_bsm_import(self, source_path):
+        if self.current_project is None:
+            return ""
+        run = self.project_service.begin_analysis_run(
+            self.current_project,
+            "Import BioGeoBEARS BSM",
+            [],
+            requested_config={"source_path": str(Path(source_path).resolve())},
+        )
+        self._pending_bsm_project_run_id = run.run_id
+        self._refresh_project_explorer()
+        return run.run_id
+
+    def _run_project_trait_method(self, method):
+        {
+            "BayesTraits": self.run_bayestraits,
+            "phytools": self.run_phytools,
+            "ape": self.run_ape,
+            "S-phytools": self.run_sphytools,
+            "S-ape": self.run_sape,
+        }[method]()
+
+    def _begin_project_trait_run(self, method, config):
+        if self.current_project is None:
+            return ""
+        config.validate()
+        roles = ["tree", "trait_dataset"]
+        if method in ("S-phytools", "S-ape"):
+            roles.insert(1, "tree_set")
+            if not self.current_prepared_tree_entries:
+                raise ValueError("Prepare a tree set before running %s." % method)
+        input_ids = []
+        inputs = self._analysis_input_draft or self.current_project.active_object_ids
+        for role in roles:
+            item = self.current_project.object_by_id(
+                inputs.get(role, "")
+            )
+            if item is None or item.object_type != role:
+                raise ValueError("Activate a project %s before running %s." % (role.replace("_", " "), method))
+            self.project_service.verify_object_path(self.current_project, item)
+            input_ids.append(item.object_id)
+        columns = (
+            list(config.selected_trait_columns) if method == "BayesTraits"
+            else [config.trait_column]
+        )
+        missing = [column for column in columns if column not in self.current_matrix.state_columns]
+        if missing:
+            raise ValueError("Trait columns are not present in the active dataset: %s" % ", ".join(missing))
+        payload = config.to_preset_dict() if method == "BayesTraits" else asdict(config)
+        payload["input_profile"] = {
+            "mode": "trait",
+            "preferred_column": config.trait_column,
+            "source_columns": columns,
+        }
+        if self._analysis_input_draft:
+            payload["input_profile"]["taxon_matching_summary"] = self._analysis_input_draft.get("matching_summary", "")
+        if "tree_set" in roles:
+            payload["tree_set_profile"] = self._project_tree_set_profile()
+        run = self.project_service.begin_analysis_run(
+            self.current_project, method, input_ids, requested_config=payload,
+        )
+        self._pending_trait_project_run_id = run.run_id
+        self._refresh_project_explorer()
+        return run.run_id
+
+    def _project_trait_engine_paths(self, method):
+        if method == "BayesTraits":
+            return {"bayestraits_executable": self.bayestraits_service.runner.executable_path}
+        return {"rscript_executable": self.phytools_service.runner.rscript_path}
+
+    def _register_project_trait_result(self, result):
+        run = self.current_project.run_by_id(self._pending_trait_project_run_id)
+        if run is None:
+            raise ValueError("The trait result has no pending project analysis run.")
+        kind = (
+            "trait_model_statistics" if self._is_trait_statistics_result(result)
+            else "continuous_trait" if type(result).__name__ == "ContinuousTraitResult"
+            else "discrete_trait"
+        )
+        if kind != "trait_model_statistics" and not self._trait_result_has_nodes(result):
+            raise ValueError(self._trait_reconstruction_failure_message(result))
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        configs, logs = self._project_series_run_artifacts(run_dir, result)
+        result.run_directory = str(run_dir)
+        result.requested_config = deepcopy(run.requested_config)
+        result.generated_config_path = configs[0] if configs else ""
+        result.log_paths = logs
+        result.config = deepcopy(result.config)
+        result.engine_paths = {
+            name: str(path or "")
+            for name, path in self._project_trait_engine_paths(run.method).items()
+        }
+        result.effective_parameters = {
+            "model_name": result.model_name,
+            "result_kind": kind,
+            "trait_columns": list(run.requested_config["input_profile"]["source_columns"]),
+            "input_tree_count": int(getattr(result, "input_tree_count", 1)),
+            "effective_tree_count": int(getattr(result, "effective_tree_count", 1)),
+            "result_node_count": len(getattr(result, "node_results", {}) or {}),
+        }
+        # Preserve engine-reported values without mixing file paths into the parameter summary.
+        for key, value in dict(getattr(result, "model_statistics", {}) or {}).items():
+            if isinstance(value, (bool, int, float)) or key in (
+                "analysis_method", "uncertainty_kind", "trait_transform", "r_method",
+                "phytools_method", "trait_display_scale", "trait_plot_scale",
+            ):
+                result.effective_parameters[key] = value
+        snapshot_path = run_dir / "trait_result.json"
+        self.trait_result_snapshot_service.write(
+            result, snapshot_path, project_root=self.current_project.root_path,
+        )
+        item = self.project_service.register_result_object(
+            self.current_project, run.run_id,
+            object_type="trait_result", name="%s result %s" % (result.model_name, run.run_id),
+            result_path=snapshot_path,
+            metadata=dict(result.effective_parameters, method=run.method),
+        )
+        engine = {}
+        for name, path in result.engine_paths.items():
+            engine[name] = {"path": path}
+            if path and Path(path).is_file():
+                engine[name]["sha256"] = self.project_service.sha256(path)
+        self.project_service.complete_analysis_run(
+            self.current_project, run.run_id,
+            effective_parameters=result.effective_parameters,
+            generated_config_path=result.generated_config_path,
+            log_paths=logs, engine=engine,
+        )
+        self.project_service.set_active_object(self.current_project, "reconstruction_result", item.object_id)
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self._pending_trait_project_run_id = ""
+        self.current_bgb_bsm_event_result = None
+        self._current_bsm_project_object_id = ""
+        self._remember_project_reconstruction_result(item, result.model_name, result)
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _load_project_trait_result(self, item):
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        if run is None:
+            raise ValueError("The trait result's project run is missing.")
+        path = self.project_service.verify_object_path(self.current_project, item)
+        profile = dict(run.requested_config.get("input_profile", {}) or {})
+        columns = list(profile.get("source_columns", []) or [])
+        if self.current_tree is None or self.current_matrix is None:
+            raise ValueError("The trait result's tree and dataset are not active.")
+        if not columns or any(column not in self.current_matrix.state_columns for column in columns):
+            raise ValueError("The recorded trait columns cannot be restored.")
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None:
+            return cached["result"]
+        result = self.trait_result_snapshot_service.read(
+            path, reference_tree=self.current_tree, project_root=self.current_project.root_path,
+        )
+        config = result.config
+        config.validate()
+        config_attr = {
+            "BayesTraits": "current_bayestraits_config", "phytools": "current_phytools_config",
+            "ape": "current_ape_config", "S-phytools": "current_sphytools_config", "S-ape": "current_sape_config",
+        }[run.method]
+        setattr(self, config_attr, deepcopy(config))
+        if not self._is_trait_statistics_result(result) and not self._trait_result_has_nodes(result):
+            raise ValueError(self._trait_reconstruction_failure_message(result))
+        self._remember_project_reconstruction_result(item, result.model_name, result)
+        self._update_analysis_feedback(result.model_name, result)
+        return result
+
+    def _fail_pending_project_trait_run(self, message):
+        if self.current_project is None or not self._pending_trait_project_run_id:
+            return
+        run = self.current_project.run_by_id(self._pending_trait_project_run_id)
+        self._fail_pending_project_series_run(
+            "_pending_trait_project_run_id", message, self._project_trait_engine_paths(run.method),
+        )
+
+    def _register_project_diva_result(self, result):
+        if self.current_project is None or not self._pending_diva_project_run_id:
+            return None
+        run_id = self._pending_diva_project_run_id
+        artifacts = result.artifacts
+        metadata = {
+            "method": "DIVA",
+            "area_names": list(getattr(result, "area_order", []) or []),
+            "tree_name": str(getattr(result.dataset, "tree_name", "t1") or "t1"),
+            "distribution_name": str(
+                getattr(result.dataset, "distribution_name", "d1") or "d1"
+            ),
+            "wrapper_path": self.project_service.relative_path(
+                self.current_project,
+                artifacts.wrapper_file,
+            ) if artifacts.wrapper_file else "",
+            "return_code": int(artifacts.return_code),
+        }
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="reconstruction_result",
+            name="DIVA result %s" % run_id,
+            result_path=artifacts.console_log,
+            metadata=metadata,
+        )
+        engine_text = str(getattr(result, "engine_path", "") or "")
+        engine_record = {"path": engine_text}
+        if engine_text and Path(engine_text).is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_text)
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=dict(getattr(result, "effective_parameters", {}) or {}),
+            generated_config_path=artifacts.batch_file,
+            log_paths=[artifacts.console_log, artifacts.wrapper_file],
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self._pending_diva_project_run_id = ""
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _register_project_dec_result(self, result):
+        if self.current_project is None or not self._pending_dec_project_run_id:
+            return None
+        run_id = self._pending_dec_project_run_id
+        metadata = {
+            "method": "DEC",
+            "area_names": list(getattr(result, "area_order", []) or []),
+            "nodes_tree_path": self.project_service.relative_path(
+                self.current_project,
+                result.nodes_tree_path,
+            ),
+            "nodes_tree_sha256": self.project_service.sha256(result.nodes_tree_path),
+        }
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="reconstruction_result",
+            name="DEC result %s" % run_id,
+            result_path=result.results_json_path,
+            metadata=metadata,
+        )
+        engine_text = str(getattr(result, "engine_path", "") or "")
+        engine_path = Path(engine_text) if engine_text else None
+        engine_record = {"path": engine_text}
+        if engine_path is not None and engine_path.is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_path)
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=dict(getattr(result, "effective_parameters", {}) or {}),
+            generated_config_path=str(getattr(result, "generated_config_path", "") or ""),
+            log_paths=[str(getattr(result, "log_path", "") or "")],
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self._pending_dec_project_run_id = ""
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _register_project_biogeobears_result(self, result):
+        if self.current_project is None or not self._pending_biogeobears_project_run_id:
+            return None
+        run_id = self._pending_biogeobears_project_run_id
+        metadata = {
+            "method": "BioGeoBEARS",
+            "model_name": str(getattr(result, "model_name", "BioGeoBEARS") or "BioGeoBEARS"),
+            "area_names": list(getattr(result, "area_order", []) or []),
+        }
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="reconstruction_result",
+            name="%s result %s" % (metadata["model_name"], run_id),
+            result_path=result.results_json_path,
+            metadata=metadata,
+        )
+        engine_record = {}
+        for name, path_text in dict(getattr(result, "engine_paths", {}) or {}).items():
+            text = str(path_text or "")
+            record = {"path": text}
+            if text and Path(text).is_file():
+                record["sha256"] = self.project_service.sha256(text)
+            engine_record[str(name)] = record
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=dict(getattr(result, "effective_parameters", {}) or {}),
+            generated_config_path=str(getattr(result, "generated_config_path", "") or ""),
+            log_paths=list(getattr(result, "log_paths", []) or []),
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        self._pending_biogeobears_project_run_id = ""
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _register_project_series_result(
+        self,
+        result,
+        *,
+        method,
+        pending_attr,
+        snapshot_name,
+        engine_paths,
+    ):
+        if self.current_project is None:
+            return None
+        run_id = str(getattr(self, pending_attr, "") or "")
+        if not run_id:
+            return None
+        run = self.current_project.run_by_id(run_id)
+        if run is None:
+            raise ValueError("The pending %s project run is missing." % method)
+        run_dir = self.project_service.resolve_relative_path(
+            self.current_project,
+            run.run_directory,
+        )
+        snapshot_path = run_dir / snapshot_name
+        self.biogeographic_result_snapshot_service.write(
+            result,
+            snapshot_path,
+            project_root=self.current_project.root_path,
+        )
+        metadata = {
+            "method": method,
+            "model_name": str(getattr(result, "model_name", method) or method),
+            "area_names": list(getattr(result, "area_order", []) or []),
+            "node_count": len(dict(getattr(result, "node_results", {}) or {})),
+            "input_tree_count": int(getattr(result, "input_tree_count", 0) or 0),
+            "effective_tree_count": int(getattr(result, "effective_tree_count", 0) or 0),
+            "snapshot_format": self.biogeographic_result_snapshot_service.FORMAT,
+        }
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="reconstruction_result",
+            name="%s result %s" % (metadata["model_name"], run_id),
+            result_path=snapshot_path,
+            metadata=metadata,
+        )
+
+        config_candidates, logs = self._project_series_run_artifacts(
+            run_dir,
+            result=result,
+        )
+
+        engine_record = {}
+        for name, value in dict(engine_paths or {}).items():
+            text = str(value or "")
+            record = {"path": text}
+            if text and Path(text).is_file():
+                record["sha256"] = self.project_service.sha256(text)
+            engine_record[str(name)] = record
+        effective = dict(getattr(result, "model_statistics", {}) or {})
+        effective.update(
+            {
+                "input_tree_count": int(getattr(result, "input_tree_count", 0) or 0),
+                "effective_tree_count": int(getattr(result, "effective_tree_count", 0) or 0),
+                "failed_tree_count": int(getattr(result, "failed_tree_count", 0) or 0),
+                "unmatched_tree_count": int(getattr(result, "unmatched_tree_count", 0) or 0),
+                "unmatched_clade_count": int(getattr(result, "unmatched_clade_count", 0) or 0),
+                "result_node_count": len(dict(getattr(result, "node_results", {}) or {})),
+            }
+        )
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=effective,
+            generated_config_path=(str(config_candidates[0]) if config_candidates else ""),
+            log_paths=logs,
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        setattr(self, pending_attr, "")
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _project_series_run_artifacts(self, run_dir, result=None):
+        config_names = {
+            "sdiva_config.txt", "run.conf", "areas.json", "run_config.json",
+            "trait.ini", "trait_estimate_nodes.ini", "trait_save_models.ini", "phytools_manifest.json",
+            "model_comparison_manifest.json",
+        }
+        config_candidates = []
+        log_candidates = []
+        if result is not None:
+            config_path = Path(str(getattr(result, "config_path", "") or ""))
+            if config_path.is_file():
+                config_candidates.append(config_path)
+            for value in (
+                getattr(result, "analysis_log_path", ""),
+                getattr(result, "console_log", ""),
+                getattr(result, "output_log_path", ""),
+            ):
+                path = Path(str(value or ""))
+                if path.is_file():
+                    log_candidates.append(path)
+        for path in Path(run_dir).rglob("*"):
+            if not path.is_file():
+                continue
+            if path.name in config_names:
+                config_candidates.append(path)
+            if path.suffix.lower() == ".log":
+                log_candidates.append(path)
+        configs = list(dict.fromkeys(str(path.resolve()) for path in config_candidates))
+        logs = list(dict.fromkeys(str(path.resolve()) for path in log_candidates))
+        return configs, logs
+
+    def _register_project_sdiva_result(self, result):
+        if self.current_project is None or not self._pending_sdiva_project_run_id:
+            return None
+        return self._register_project_series_result(
+            result,
+            method="S-DIVA",
+            pending_attr="_pending_sdiva_project_run_id",
+            snapshot_name="sdiva_result.json",
+            engine_paths={"diva_executable": self.sdiva_service.diva_exe_path},
+        )
+
+    def _register_project_sdec_result(self, result):
+        if self.current_project is None or not self._pending_sdec_project_run_id:
+            return None
+        return self._register_project_series_result(
+            result,
+            method="S-DEC",
+            pending_attr="_pending_sdec_project_run_id",
+            snapshot_name="sdec_result.json",
+            engine_paths={
+                "lagrange_ng_executable": self.dec_service.runner.resolve_engine_path()
+            },
+        )
+
+    def _register_project_sbgb_result(self, result):
+        if self.current_project is None or not self._pending_sbgb_project_run_id:
+            return None
+        runner = self.biogeobears_service.runner
+        return self._register_project_series_result(
+            result,
+            method="S-BioGeoBEARS",
+            pending_attr="_pending_sbgb_project_run_id",
+            snapshot_name="sbgb_result.json",
+            engine_paths={
+                "rscript_executable": runner.resolve_rscript_path(),
+                "biogeobears_wrapper": runner.resolve_wrapper_script_path(),
+            },
+        )
+
+    def _register_project_snapshot_result(
+        self,
+        result,
+        *,
+        method,
+        pending_attr,
+        snapshot_name,
+        manifest_name,
+        engine_path,
+    ):
+        if self.current_project is None:
+            return None
+        run_id = str(getattr(self, pending_attr, "") or "")
+        if not run_id:
+            return None
+        run = self.current_project.run_by_id(run_id)
+        if run is None:
+            raise ValueError("The pending %s project run is missing." % method)
+        run_dir = self.project_service.resolve_relative_path(
+            self.current_project,
+            run.run_directory,
+        )
+        snapshot_path = run_dir / snapshot_name
+        self.biogeographic_result_snapshot_service.write(
+            result,
+            snapshot_path,
+            project_root=self.current_project.root_path,
+        )
+        statistics = dict(getattr(result, "model_statistics", {}) or {})
+        metadata = {
+            "method": method,
+            "model_name": str(getattr(result, "model_name", method) or method),
+            "area_names": list(getattr(result, "area_order", []) or []),
+            "node_count": len(dict(getattr(result, "node_results", {}) or {})),
+            "snapshot_format": self.biogeographic_result_snapshot_service.FORMAT,
+        }
+        if method == "BayArea":
+            metadata["model_type"] = str(
+                statistics.get("bayarea_model_type", "") or ""
+            )
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="reconstruction_result",
+            name="%s result %s" % (method, run_id),
+            result_path=snapshot_path,
+            metadata=metadata,
+        )
+        manifests = sorted(run_dir.rglob(manifest_name))
+        logs = sorted(path for path in run_dir.rglob("*.log") if path.is_file())
+        engine_text = str(engine_path or "")
+        engine_record = {"path": engine_text}
+        if engine_text and Path(engine_text).is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_text)
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=self._project_result_effective_summary(
+                result,
+                method,
+            ),
+            generated_config_path=str(manifests[0]) if manifests else "",
+            log_paths=[str(path) for path in logs],
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "reconstruction_result",
+            item.object_id,
+        )
+        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+        setattr(self, pending_attr, "")
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _project_result_effective_summary(self, result, method):
+        statistics = dict(getattr(result, "model_statistics", {}) or {})
+        if method == "BayArea":
+            keys = (
+                "model_name",
+                "bayarea_model_type",
+                "chain_length",
+                "sample_frequency",
+                "burnin",
+                "sampled_lnL_count",
+                "last_lnL",
+                "seed",
+                "bayarea_chain_count",
+                "bayarea_chain_seeds",
+                "bayarea_split_rhat",
+                "bayarea_trace_diagnostics",
+                "bayarea_trace_diagnostics_by_chain",
+                "bayarea_last_gain",
+                "bayarea_last_loss",
+                "bayarea_last_num_gain",
+                "bayarea_last_num_loss",
+                "bayarea_max_num_gain",
+                "bayarea_max_num_loss",
+            )
+        else:
+            keys = (
+                "model_name",
+                "chain_length",
+                "sample_frequency",
+                "discard_samples",
+                "chains",
+                "temperature",
+                "selected_node_count",
+                "output_node_count",
+                "node_count",
+            )
+        effective = {
+            key: statistics[key]
+            for key in keys
+            if key in statistics
+        }
+        if method == "BBM" and statistics.get("sample_accounting"):
+            effective["sample_accounting"] = list(
+                dict(statistics["sample_accounting"]).values()
+            )
+        effective["result_node_count"] = len(
+            dict(getattr(result, "node_results", {}) or {})
+        )
+        return effective
+
+    def _register_project_bayarea_result(self, result):
+        if self.current_project is None or not self._pending_bayarea_project_run_id:
+            return None
+        return self._register_project_snapshot_result(
+            result,
+            method="BayArea",
+            pending_attr="_pending_bayarea_project_run_id",
+            snapshot_name="bayarea_result.json",
+            manifest_name="bayarea_manifest.json",
+            engine_path=self.bayarea_service.runner.resolve_executable_path(),
+        )
+
+    def _register_project_bbm_result(self, result):
+        if self.current_project is None or not self._pending_bbm_project_run_id:
+            return None
+        return self._register_project_snapshot_result(
+            result,
+            method="BBM",
+            pending_attr="_pending_bbm_project_run_id",
+            snapshot_name="bbm_result.json",
+            manifest_name="bbm_manifest.json",
+            engine_path=self.bbm_service.runner.resolve_executable_path(),
+        )
+
+    def _register_project_bsm_result(self, result):
+        if self.current_project is None or not self._pending_bsm_project_run_id:
+            return None
+        run_id = self._pending_bsm_project_run_id
+        run = self.current_project.run_by_id(run_id)
+        source_id = ""
+        for object_id in list(run.input_object_ids or []):
+            candidate = self.current_project.object_by_id(object_id)
+            if candidate is not None and candidate.object_type == "reconstruction_result":
+                source_id = candidate.object_id
+                break
+        index_path = Path(str(getattr(result, "result_index_path", "") or ""))
+        if not index_path.is_file():
+            index_path = Path(
+                str(dict(getattr(result, "summary", {}) or {}).get("load_index_path", "") or "")
+            )
+        if not index_path.is_file():
+            raise FileNotFoundError("BioGeoBEARS BSM event index was not created.")
+        bsm_directory = index_path.parent
+        summary = dict(getattr(result, "summary", {}) or {})
+        source_output_path = Path(
+            str(getattr(result, "source_output_json_path", "") or "")
+        )
+        source_output_relative = ""
+        if source_output_path.is_file():
+            source_output_relative = self.project_service.relative_path(
+                self.current_project,
+                source_output_path,
+            )
+        source_paths = self.biogeobears_service.bsm_provenance_source_paths(
+            bsm_directory,
+            output_json_path=(source_output_path if source_output_path.is_file() else None),
+        )
+        metadata = {
+            "method": "BioGeoBEARS-BSM",
+            "source_reconstruction_object_id": source_id,
+            "source_usage": (
+                "imported_existing_result"
+                if str(run.method).startswith("Import ")
+                else "configuration_and_inputs_refit_before_bsm"
+            ),
+            "source_model_name": str(
+                getattr(result, "source_model_name", "BioGeoBEARS") or "BioGeoBEARS"
+            ),
+            "bsm_directory": self.project_service.relative_path(
+                self.current_project,
+                bsm_directory,
+            ),
+            "source_output_json_path": source_output_relative,
+            "source_file_manifest": self.project_service.build_file_manifest(
+                self.current_project,
+                source_paths,
+            ),
+            "nummaps": int(summary.get("nummaps", 0) or 0),
+            "event_rows": int(summary.get("ana_rows", 0) or 0)
+            + int(summary.get("clado_rows", 0) or 0),
+            "area_names": list(summary.get("area_names", []) or []),
+        }
+        item = self.project_service.register_result_object(
+            self.current_project,
+            run_id,
+            object_type="bsm_event_set",
+            name="%s BSM events %s" % (metadata["source_model_name"], run_id),
+            result_path=index_path,
+            metadata=metadata,
+        )
+        engine_record = {}
+        for name, path_text in dict(getattr(result, "engine_paths", {}) or {}).items():
+            text = str(path_text or "")
+            record = {"path": text}
+            if text and Path(text).is_file():
+                record["sha256"] = self.project_service.sha256(text)
+            engine_record[str(name)] = record
+        self.project_service.complete_analysis_run(
+            self.current_project,
+            run_id,
+            effective_parameters=dict(getattr(result, "effective_parameters", {}) or {}),
+            generated_config_path=str(
+                getattr(result, "generated_config_path", "") or ""
+            ),
+            log_paths=list(getattr(result, "log_paths", []) or []),
+            engine=engine_record,
+        )
+        self.project_service.set_active_object(
+            self.current_project,
+            "bsm_event_set",
+            item.object_id,
+        )
+        self._current_bsm_project_object_id = item.object_id
+        self._pending_bsm_project_run_id = ""
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        return item
+
+    def _register_project_bsm_network_layout(
+        self,
+        payload,
+        source_bsm_object_id,
+        source_range_object_id=None,
+        source_area_object_id=None,
+        preview_widget=None,
+    ):
+        if self.current_project is None:
+            return None
+        source_item = self.current_project.object_by_id(str(source_bsm_object_id or ""))
+        if source_item is None or source_item.object_type != "bsm_event_set":
+            QMessageBox.critical(
+                self,
+                "Save Layout Failed",
+                "The source BSM event set is no longer available in this project.",
+            )
+            return None
+        run = None
+        try:
+            BSMNetworkMapEditorDialog.validate_layout_payload(payload)
+            if str(payload.get("format", "") or "") != BSMNetworkMapEditorDialog.LAYOUT_FORMAT:
+                raise ValueError("The editor did not produce a RASP5 BSM network layout.")
+            requested = {
+                "layout_mode": str(payload.get("layout_mode", "auto") or "auto"),
+                "projection": str(payload.get("projection", "equirectangular") or "equirectangular"),
+                "controls": dict(payload.get("controls", {}) or {}),
+            }
+            if source_range_object_id is None and source_area_object_id is None:
+                _source_run, range_item, area_item = self._project_bsm_visualization_objects(
+                    source_item
+                )
+            else:
+                _source_run, range_item, area_item = self._project_bsm_visualization_objects(
+                    source_item,
+                    range_object_id=str(source_range_object_id or ""),
+                    area_object_id=str(source_area_object_id or ""),
+                )
+            resolved_mode = str(
+                payload.get("resolved_layout_mode", payload.get("layout_mode", "auto"))
+                or "auto"
+            )
+            if resolved_mode == "map" and area_item is None:
+                raise ValueError(
+                    "A map layout can only be saved to the project when its area definition is a project object."
+                )
+            input_object_ids = [source_item.object_id]
+            if range_item is not None:
+                input_object_ids.append(range_item.object_id)
+            if area_item is not None:
+                input_object_ids.append(area_item.object_id)
+            run = self.project_service.begin_analysis_run(
+                self.current_project,
+                "BSM network layout",
+                input_object_ids,
+                requested_config=requested,
+            )
+            layout_dir = Path(self.current_project.root_path) / "derived" / "bsm_network_layouts"
+            layout_dir.mkdir(parents=True, exist_ok=True)
+            layout_path = layout_dir / (run.run_id + ".bsm-network-layout.json")
+            layout_path.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            network_ref = dict(payload.get("network_ref", {}) or {})
+            edge_count = len(dict(payload.get("edges", {}) or {}))
+            item = self.project_service.register_result_object(
+                self.current_project,
+                run.run_id,
+                object_type="bsm_network_layout",
+                name="BSM network layout %s" % run.started_at.replace("T", " "),
+                result_path=layout_path,
+                metadata={
+                    "source_bsm_event_set_object_id": source_item.object_id,
+                    "source_range_matrix_object_id": (
+                        range_item.object_id if range_item is not None else ""
+                    ),
+                    "source_area_definition_object_id": (
+                        area_item.object_id if area_item is not None else ""
+                    ),
+                    "layout_mode": str(payload.get("layout_mode", "auto") or "auto"),
+                    "resolved_layout_mode": resolved_mode,
+                    "projection": str(payload.get("projection", "equirectangular") or "equirectangular"),
+                    "edge_count": edge_count,
+                    "nummaps": network_ref.get("nummaps", ""),
+                    "layout_format": BSMNetworkMapEditorDialog.LAYOUT_FORMAT,
+                    "layout_version": int(payload.get("version", 1) or 1),
+                },
+            )
+            if preview_widget is not None:
+                self._save_project_figure_preview(item, preview_widget)
+            self.project_service.complete_analysis_run(
+                self.current_project,
+                run.run_id,
+                effective_parameters={
+                    "resolved_layout_mode": resolved_mode,
+                    "projection": str(payload.get("projection", "equirectangular") or "equirectangular"),
+                    "edge_count": edge_count,
+                },
+            )
+        except Exception as exc:
+            if run is not None and run.status == "running":
+                self._record_project_run_failure(
+                    self.current_project,
+                    run.run_id,
+                    str(exc),
+                )
+            QMessageBox.critical(self, "Save Layout Failed", str(exc))
+            return None
+        self._refresh_project_explorer(select_object_id=item.object_id)
+        self._set_status_message("Saved BSM network layout to the current project.")
+        return item
+
+    def _record_project_run_failure(self, project, run_id, message, **metadata):
+        try:
+            return self.project_service.fail_analysis_run(project, run_id, message, **metadata)
+        except OSError as exc:
+            QMessageBox.critical(
+                self, "Cannot Save Failure Record",
+                "The task failed, and its failure record could not be fully saved. "
+                "The failure remains visible in this session. Check free disk space "
+                "and write permission, then use File > Save Project to save the "
+                "project state. Separate run files may remain incomplete.\n\n"
+                "Task error: %s\n\nSave error: %s" % (message, exc),
+            )
+            return None
+
+    def _fail_pending_project_diva_run(self, message):
+        if self.current_project is None or not self._pending_diva_project_run_id:
+            return
+        run = self.current_project.run_by_id(self._pending_diva_project_run_id)
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        batch_path = run_dir / "t1_d1.diva.txt"
+        wrapper_path = run_dir / "t1_d1.diva.wrapper.txt"
+        log_path = run_dir / "t1_d1.diva.console.log"
+        engine_path = Path(self.diva_service.diva_exe_path)
+        engine_record = {"path": str(engine_path)}
+        if engine_path.is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_path)
+        self._record_project_run_failure(
+            self.current_project,
+            self._pending_diva_project_run_id,
+            message,
+            generated_config_path=str(batch_path) if batch_path.is_file() else "",
+            log_paths=[str(path) for path in (log_path, wrapper_path) if path.is_file()],
+            engine=engine_record,
+        )
+        self._pending_diva_project_run_id = ""
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_dec_run(self, message):
+        if self.current_project is None or not self._pending_dec_project_run_id:
+            return
+        run = self.current_project.run_by_id(self._pending_dec_project_run_id)
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        config_path = run_dir / "run.conf"
+        log_path = run_dir / "lagrange.log"
+        engine_text = str(self.dec_service.runner.resolve_engine_path())
+        engine_path = Path(engine_text)
+        engine_record = {"path": engine_text}
+        if engine_path.is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_path)
+        self._record_project_run_failure(
+            self.current_project,
+            self._pending_dec_project_run_id,
+            message,
+            generated_config_path=str(config_path) if config_path.is_file() else "",
+            log_paths=[str(log_path)] if log_path.is_file() else [],
+            engine=engine_record,
+        )
+        self._pending_dec_project_run_id = ""
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_biogeobears_run(self, message):
+        if self.current_project is None or not self._pending_biogeobears_project_run_id:
+            return
+        run = self.current_project.run_by_id(self._pending_biogeobears_project_run_id)
+        run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        config_path = run_dir / "areas.json"
+        log_paths = [
+            str(path)
+            for path in (run_dir / "bgb_stdout.log", run_dir / "bgb_stderr.log")
+            if path.is_file()
+        ]
+        engine_record = {}
+        for name, resolver in (
+            ("rscript", self.biogeobears_service.runner.resolve_rscript_path),
+            ("wrapper", self.biogeobears_service.runner.resolve_wrapper_script_path),
+        ):
+            try:
+                path = Path(resolver())
+            except Exception:
+                continue
+            record = {"path": str(path)}
+            if path.is_file():
+                record["sha256"] = self.project_service.sha256(path)
+            engine_record[name] = record
+        self._record_project_run_failure(
+            self.current_project,
+            self._pending_biogeobears_project_run_id,
+            message,
+            generated_config_path=str(config_path) if config_path.is_file() else "",
+            log_paths=log_paths,
+            engine=engine_record,
+        )
+        self._pending_biogeobears_project_run_id = ""
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_series_run(self, pending_attr, message, engine_paths):
+        if self.current_project is None:
+            return
+        run_id = str(getattr(self, pending_attr, "") or "")
+        if not run_id:
+            return
+        run = self.current_project.run_by_id(run_id)
+        run_dir = self.project_service.resolve_relative_path(
+            self.current_project,
+            run.run_directory,
+        )
+        config_candidates, logs = self._project_series_run_artifacts(run_dir)
+        engine_record = {}
+        for name, value in dict(engine_paths or {}).items():
+            text = str(value or "")
+            record = {"path": text}
+            if text and Path(text).is_file():
+                record["sha256"] = self.project_service.sha256(text)
+            engine_record[str(name)] = record
+        self._record_project_run_failure(
+            self.current_project,
+            run_id,
+            message,
+            generated_config_path=(str(config_candidates[0]) if config_candidates else ""),
+            log_paths=logs,
+            engine=engine_record,
+        )
+        setattr(self, pending_attr, "")
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_sdiva_run(self, message):
+        self._fail_pending_project_series_run(
+            "_pending_sdiva_project_run_id",
+            message,
+            {"diva_executable": self.sdiva_service.diva_exe_path},
+        )
+
+    def _fail_pending_project_sdec_run(self, message):
+        self._fail_pending_project_series_run(
+            "_pending_sdec_project_run_id",
+            message,
+            {"lagrange_ng_executable": self.dec_service.runner.resolve_engine_path()},
+        )
+
+    def _fail_pending_project_sbgb_run(self, message):
+        runner = self.biogeobears_service.runner
+        self._fail_pending_project_series_run(
+            "_pending_sbgb_project_run_id",
+            message,
+            {
+                "rscript_executable": runner.resolve_rscript_path(),
+                "biogeobears_wrapper": runner.resolve_wrapper_script_path(),
+            },
+        )
+
+    def _fail_pending_project_bsm_run(self, message):
+        if self.current_project is None or not self._pending_bsm_project_run_id:
+            return
+        run = self.current_project.run_by_id(self._pending_bsm_project_run_id)
+        run_dir = self.project_service.resolve_relative_path(
+            self.current_project,
+            run.run_directory,
+        )
+        config_path = run_dir / "areas.json"
+        log_paths = [
+            str(path)
+            for path in (run_dir / "bgb_stdout.log", run_dir / "bgb_stderr.log")
+            if path.is_file()
+        ]
+        engine_record = {}
+        for name, resolver in (
+            ("rscript", self.biogeobears_service.runner.resolve_rscript_path),
+            ("wrapper", self.biogeobears_service.runner.resolve_wrapper_script_path),
+        ):
+            try:
+                path = Path(resolver())
+            except Exception:
+                continue
+            record = {"path": str(path)}
+            if path.is_file():
+                record["sha256"] = self.project_service.sha256(path)
+            engine_record[name] = record
+        self._record_project_run_failure(
+            self.current_project,
+            self._pending_bsm_project_run_id,
+            message,
+            generated_config_path=str(config_path) if config_path.is_file() else "",
+            log_paths=log_paths,
+            engine=engine_record,
+        )
+        self._pending_bsm_project_run_id = ""
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_external_range_run(
+        self,
+        pending_attr,
+        message,
+        manifest_name,
+        engine_path,
+    ):
+        if self.current_project is None:
+            return
+        run_id = str(getattr(self, pending_attr, "") or "")
+        if not run_id:
+            return
+        run = self.current_project.run_by_id(run_id)
+        run_dir = self.project_service.resolve_relative_path(
+            self.current_project,
+            run.run_directory,
+        )
+        manifests = sorted(run_dir.rglob(manifest_name))
+        logs = sorted(path for path in run_dir.rglob("*.log") if path.is_file())
+        engine_text = str(engine_path or "")
+        engine_record = {"path": engine_text}
+        if engine_text and Path(engine_text).is_file():
+            engine_record["sha256"] = self.project_service.sha256(engine_text)
+        self._record_project_run_failure(
+            self.current_project,
+            run_id,
+            message,
+            generated_config_path=str(manifests[0]) if manifests else "",
+            log_paths=[str(path) for path in logs],
+            engine=engine_record,
+        )
+        setattr(self, pending_attr, "")
+        self._refresh_project_explorer()
+
+    def _fail_pending_project_bayarea_run(self, message):
+        if self.current_project is None or not self._pending_bayarea_project_run_id:
+            return
+        self._fail_pending_project_external_range_run(
+            "_pending_bayarea_project_run_id",
+            message,
+            "bayarea_manifest.json",
+            self.bayarea_service.runner.resolve_executable_path(),
+        )
+
+    def _fail_pending_project_bbm_run(self, message):
+        if self.current_project is None or not self._pending_bbm_project_run_id:
+            return
+        self._fail_pending_project_external_range_run(
+            "_pending_bbm_project_run_id",
+            message,
+            "bbm_manifest.json",
+            self.bbm_service.runner.resolve_executable_path(),
+        )
 
     def append_run_log(self, text=""):
         if not hasattr(self, "run_log_box") or self.run_log_box is None:
             return
         value = str(text or "")
         self.run_log_box.moveCursor(QTextCursor.End)
+        if self.current_project is not None and self._logging_run_id:
+            run = self.current_project.run_by_id(self._logging_run_id)
+            if run is not None:
+                path = self.project_service.resolve_relative_path(self.current_project, run.run_directory) / "rasp.log"
+                try:
+                    with path.open("a", encoding="utf-8") as stream:
+                        stream.write(value + "\n")
+                except OSError as exc:
+                    if not self._run_log_write_error:
+                        self._run_log_write_error = "%s\n%s" % (path, exc)
+                        self.run_log_box.insertPlainText(
+                            "WARNING: Cannot write the run log. Some lines will only "
+                            "be available in Application Log.\n%s\n" % self._run_log_write_error)
+                    self._set_status_message("Cannot write the run log. See View > Application Log.")
         self.run_log_box.insertPlainText(value + "\n")
         self.run_log_box.moveCursor(QTextCursor.End)
 
@@ -647,10 +3845,14 @@ class MainWindow(QMainWindow):
         error_title,
         task,
     ):
+        self._set_task_run()
         try:
             self.append_run_log(progress_text + " ...")
             self.progress_panel.set_progress(10, progress_text)
-            task()
+            if task() is False:
+                self.progress_panel.set_idle("Import cancelled")
+                self.append_run_log("Import cancelled.")
+                return False
             self.append_run_log(done_text)
             self.progress_panel.set_done(done_text)
         except Exception as exc:
@@ -688,6 +3890,7 @@ class MainWindow(QMainWindow):
         if clear_biogeobears:
             self.current_biogeobears_result = None
             self.current_bgb_bsm_event_result = None
+            self._current_bsm_project_object_id = ""
         if clear_trait:
             self.current_trait_result = None
             if self.current_trait_statistics_dialog is not None:
@@ -727,6 +3930,69 @@ class MainWindow(QMainWindow):
             or text.startswith("S-ape")
         )
 
+    def _remember_project_reconstruction_result(self, item, method_name, result):
+        if self.current_project is None or item is None:
+            return
+        self._project_reconstruction_result_cache = {
+            item.object_id: {
+                "method_name": str(method_name or ""),
+                "result": result,
+            }
+        }
+
+    def _active_project_reconstruction_context(self, load_if_needed=False):
+        if self.current_project is None:
+            return None
+        object_id = str(
+            self.current_project.active_object_ids.get("reconstruction_result", "")
+            or ""
+        )
+        item = self.current_project.object_by_id(object_id) if object_id else None
+        if item is None or item.object_type not in ("reconstruction_result", "trait_result"):
+            return {
+                "method_name": "",
+                "result": None,
+                "renderer_cls": DivaResultRenderer,
+                "project_object_id": "",
+                "project_result_missing": True,
+            }
+        method = str(dict(item.metadata or {}).get("method", "") or "")
+        renderer_cls = {
+            "DIVA": DivaResultRenderer,
+            "DEC": DECResultRenderer,
+            "S-DIVA": SDivaResultRenderer,
+            "S-DEC": SDECResultRenderer,
+            "S-BioGeoBEARS": BioGeoBEARSResultRenderer,
+            "BioGeoBEARS": BioGeoBEARSResultRenderer,
+            "BayArea": BioGeoBEARSResultRenderer,
+            "BBM": BioGeoBEARSResultRenderer,
+        }.get(method)
+        is_trait = item.object_type == "trait_result"
+        if is_trait:
+            renderer_cls = (
+                ContinuousTraitResultRenderer
+                if item.metadata.get("result_kind") == "continuous_trait"
+                else BioGeoBEARSResultRenderer
+            )
+        if renderer_cls is None:
+            return None
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is None and load_if_needed:
+            self._restore_project_reconstruction_result(item)
+            self._refresh_project_explorer(select_object_id=item.object_id)
+            cached = self._project_reconstruction_result_cache.get(item.object_id)
+        return {
+            "method_name": (
+                str(item.metadata.get("model_name", "") or method)
+                if is_trait or method in ("BioGeoBEARS", "S-BioGeoBEARS") else method
+            ),
+            "result": cached.get("result") if cached is not None else None,
+            "renderer_cls": renderer_cls,
+            "project_object_id": item.object_id,
+            "project_method": method,
+            "project_object_type": item.object_type,
+        }
+
     def _current_bsm_result(self):
         return self.current_bgb_bsm_event_result
 
@@ -744,6 +4010,9 @@ class MainWindow(QMainWindow):
         return deepcopy(tree)
 
     def _get_active_result_context(self):
+        project_context = self._active_project_reconstruction_context()
+        if project_context is not None:
+            return project_context
         if (
             self._is_trait_method(self.current_method_name)
             and self.current_trait_result is not None
@@ -856,8 +4125,8 @@ class MainWindow(QMainWindow):
             "renderer_cls": DivaResultRenderer,
         }
 
-    def _build_active_renderer(self, leaf_state_map, state_colors):
-        ctx = self._get_active_result_context()
+    def _build_active_renderer(self, leaf_state_map, state_colors, context=None):
+        ctx = context or self._get_active_result_context()
 
         renderer = ctx["renderer_cls"]()
         renderer.set_tree(self.current_tree)
@@ -870,12 +4139,27 @@ class MainWindow(QMainWindow):
 
     def _refresh_result_window_if_open(self):
         window = self.current_result_window
-        if window is not None and window.isVisible():
+        statistics = self.current_trait_statistics_dialog
+        if (window is not None and window.isVisible()) or (
+            self.current_project is not None and statistics is not None and statistics.isVisible()
+        ):
             self._update_result_window(activate=False)
 
     def _build_leaf_state_payload_from_matrix(self):
         if self.current_matrix is None:
             return {}, {}
+
+        project_context = self._active_project_reconstruction_context()
+        if project_context is not None and project_context.get("project_object_id"):
+            if project_context.get("project_object_type") == "trait_result":
+                result = project_context.get("result")
+                if result is None or type(result).__name__ == "ContinuousTraitResult" or self._is_trait_statistics_result(result):
+                    return {}, {}
+                item = self.current_project.object_by_id(project_context["project_object_id"])
+                run = self.current_project.run_by_id(item.generated_by_run_id)
+                column = run.requested_config["input_profile"]["preferred_column"]
+                return self._build_trait_leaf_state_payload(column, result=result)
+            return self._build_range_leaf_state_payload_from_matrix()
 
         if self._is_trait_method(self.current_method_name) and str(self.current_method_name).startswith("BayesTraits"):
             config = getattr(self, "current_bayestraits_config", None)
@@ -902,7 +4186,7 @@ class MainWindow(QMainWindow):
 
         return self._build_range_leaf_state_payload_from_matrix()
 
-    def _build_trait_leaf_state_payload(self, trait_column):
+    def _build_trait_leaf_state_payload(self, trait_column, result=None):
         trait_column = str(trait_column or "").strip()
         if not trait_column or self.current_matrix is None:
             return {}, {}
@@ -920,8 +4204,9 @@ class MainWindow(QMainWindow):
                 states.append(state)
         states.sort(key=lambda x: (len(x), x))
         preferred_colors = {}
-        if self.current_trait_result is not None and getattr(self.current_trait_result, "state_colors", None):
-            preferred_colors = dict(self.current_trait_result.state_colors)
+        result = self.current_trait_result if result is None else result
+        if result is not None and getattr(result, "state_colors", None):
+            preferred_colors = dict(result.state_colors)
         palette = [
             "#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00",
             "#ffff33", "#a65628", "#f781bf", "#999999", "#66c2a5",
@@ -938,9 +4223,19 @@ class MainWindow(QMainWindow):
         if self.current_matrix is None:
             return {}, {}
 
-        matrix = self._current_range_matrix_view_silent()
-        if matrix is None:
-            matrix = self._current_range_matrix_view_silent(preferred_column="")
+        project_context = self._active_project_reconstruction_context()
+        if project_context is not None and project_context.get("project_object_id"):
+            item = self.current_project.object_by_id(project_context["project_object_id"])
+            run = self.current_project.run_by_id(item.generated_by_run_id)
+            if run is None:
+                raise ValueError("The result's analysis run is missing from the project.")
+            matrix = self._range_matrix_view_for_input_profile(
+                dict(run.requested_config.get("input_profile", {}) or {})
+            )
+        else:
+            matrix = self._current_range_matrix_view_silent()
+            if matrix is None:
+                matrix = self._current_range_matrix_view_silent(preferred_column="")
         if matrix is None:
             return {}, {}
         leaf_state_map = {}
@@ -966,17 +4261,20 @@ class MainWindow(QMainWindow):
 
         states.sort(key=lambda x: (len(x), x))
 
-        preferred_result = None
-        if self._is_biogeobears_method(self.current_method_name) and self.current_biogeobears_result is not None:
-            preferred_result = self.current_biogeobears_result
-        elif self.current_method_name == "S-DEC" and self.current_sdec_result is not None:
-            preferred_result = self.current_sdec_result
-        elif self.current_method_name == "DEC" and self.current_dec_result is not None:
-            preferred_result = self.current_dec_result
-        elif self.current_method_name == "S-DIVA" and self.current_sdiva_result is not None:
-            preferred_result = self.current_sdiva_result
-        elif self.current_result is not None:
-            preferred_result = self.current_result
+        preferred_result = (
+            project_context.get("result") if project_context is not None else None
+        )
+        if project_context is None:
+            if self._is_biogeobears_method(self.current_method_name) and self.current_biogeobears_result is not None:
+                preferred_result = self.current_biogeobears_result
+            elif self.current_method_name == "S-DEC" and self.current_sdec_result is not None:
+                preferred_result = self.current_sdec_result
+            elif self.current_method_name == "DEC" and self.current_dec_result is not None:
+                preferred_result = self.current_dec_result
+            elif self.current_method_name == "S-DIVA" and self.current_sdiva_result is not None:
+                preferred_result = self.current_sdiva_result
+            elif self.current_result is not None:
+                preferred_result = self.current_result
 
         base_colors = {}
         if preferred_result is not None:
@@ -994,15 +4292,38 @@ class MainWindow(QMainWindow):
 
         return leaf_state_map, state_colors
 
+    def _dispose_result_window(self):
+        window = self.current_result_window
+        if window is not None:
+            window.close()
+            # close() only hides a reusable window. Dispose discarded windows
+            # in Qt's event loop, before Python collects their callback cycles.
+            window.deleteLater()
+            self.current_result_window = None
+
     def open_result_window(self):
         return self._update_result_window(activate=True)
 
     def _update_result_window(self, activate):
-        if self._is_trait_statistics_result(self.current_trait_result):
+        project_context = self._active_project_reconstruction_context()
+        if (
+            project_context is not None
+            and project_context.get("project_result_missing")
+        ):
+            self._dispose_result_window()
+            if activate:
+                QMessageBox.warning(
+                    self,
+                    "Cannot Open Result Window",
+                    "Select a reconstruction or trait result in Project Explorer first.",
+                )
+            return
+        if project_context is None and self._is_trait_statistics_result(self.current_trait_result):
             self._show_trait_statistics_result(self.current_trait_result)
             return
         if (
-            self._is_trait_method(self.current_method_name)
+            project_context is None
+            and self._is_trait_method(self.current_method_name)
             and self.current_trait_result is not None
             and not self._trait_result_has_nodes(self.current_trait_result)
         ):
@@ -1013,16 +4334,50 @@ class MainWindow(QMainWindow):
             )
             return
 
-        if self.current_result_window is None:
-            self.current_result_window = ResultViewWindow()
+        if project_context is not None and activate:
+            if (
+                project_context.get("result") is None
+                and self._analysis_input_change_blocked()
+            ):
+                return
+            try:
+                project_context = self._active_project_reconstruction_context(
+                    load_if_needed=True
+                )
+            except Exception as exc:
+                self.append_run_log("Could not restore the selected result: %s" % exc)
+                QMessageBox.warning(self, "Cannot Open Result Window", str(exc))
+                return
 
-        if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Open Result Window", "请先导入共识树。")
+        if project_context is not None and self._is_trait_statistics_result(project_context.get("result")):
+            self._show_trait_statistics_result(project_context["result"], activate=activate)
             return
 
-        leaf_state_map, state_colors = self._build_leaf_state_payload_from_matrix()
-        ctx, renderer = self._build_active_renderer(leaf_state_map, state_colors)
+        if self.current_tree is None:
+            QMessageBox.warning(self, "Cannot Open Result Window", "Import a consensus tree first.")
+            return
 
+        if self.current_result_window is None:
+            self.current_result_window = ResultViewWindow()
+            self.current_result_window.save_to_project_requested.connect(self._register_project_tree_figure)
+        if self.current_trait_statistics_dialog is not None:
+            self.current_trait_statistics_dialog.close()
+            self.current_trait_statistics_dialog = None
+
+        leaf_state_map, state_colors = self._build_leaf_state_payload_from_matrix()
+        ctx, renderer = self._build_active_renderer(
+            leaf_state_map,
+            state_colors,
+            context=project_context,
+        )
+
+        source_id = str(ctx.get("project_object_id", "") or "")
+        retained_figure = None
+        if (source_id and self.current_result_window.project_source_object_id == source_id
+                and self.current_result_window.current_result is ctx["result"]):
+            retained_figure = self.current_result_window.figure_payload()
+        self.current_result_window.set_project_source(source_id)
+        self.current_result_window.project_root_path = getattr(self.current_project, "root_path", "")
         self.current_result_window.set_renderer(renderer)
         self.current_result_window.set_leaf_state_context(leaf_state_map)
         self.current_result_window.set_analysis_context(self._build_project_context_text())
@@ -1062,6 +4417,8 @@ class MainWindow(QMainWindow):
 
         if not self.current_result_window.isVisible():
             self.current_result_window.show()
+        if retained_figure is not None:
+            self.current_result_window.apply_figure_payload(retained_figure)
         if activate:
             self.current_result_window.raise_()
             self.current_result_window.activateWindow()
@@ -1079,7 +4436,7 @@ class MainWindow(QMainWindow):
         metadata = dict(getattr(result, "metadata", {}) or {})
         return str(metadata.get("result_kind", "") or "") == "trait_model_statistics"
 
-    def _show_trait_statistics_result(self, result):
+    def _show_trait_statistics_result(self, result, activate=True):
         if result is None:
             return
         if self.current_result_window is not None:
@@ -1088,8 +4445,9 @@ class MainWindow(QMainWindow):
             self.current_trait_statistics_dialog.close()
         self.current_trait_statistics_dialog = TraitModelStatisticsDialog(result=result, parent=self)
         self.current_trait_statistics_dialog.show()
-        self.current_trait_statistics_dialog.raise_()
-        self.current_trait_statistics_dialog.activateWindow()
+        if activate:
+            self.current_trait_statistics_dialog.raise_()
+            self.current_trait_statistics_dialog.activateWindow()
 
     @staticmethod
     def _trait_reconstruction_failure_message(result):
@@ -1115,18 +4473,24 @@ class MainWindow(QMainWindow):
                 "No BioGeoBEARS BSM event table is available. Run a BioGeoBEARS result first, then use Biogeographic Event Analysis -> Generate BioGeoBEARS BSM Events.",
             )
             return
-        spatial_areas = []
-        if self.current_spatial_project is not None:
-            spatial_areas = list(getattr(self.current_spatial_project, "areas", []) or [])
+        spatial_areas, range_matrix = self._bsm_visualization_context()
         dialog = BSMEventTableDialog(
             result,
             area_records=spatial_areas,
-            range_matrix=self.current_matrix,
+            range_matrix=range_matrix,
             parent=self,
         )
         dialog.exec_()
 
-    def open_bsm_network_map_editor(self):
+    def open_bsm_network_map_editor(
+        self,
+        *_args,
+        initial_layout_path="",
+        source_bsm_object_id="",
+        source_range_object_id=None,
+        source_area_object_id=None,
+        visualization_context=None,
+    ):
         result = self._current_bsm_result()
         if result is None:
             QMessageBox.information(
@@ -1135,16 +4499,282 @@ class MainWindow(QMainWindow):
                 "No BioGeoBEARS BSM event result is available. Run a BioGeoBEARS result first, then use Biogeographic Event Analysis -> Generate BioGeoBEARS BSM Events.",
             )
             return
+        if visualization_context is None:
+            try:
+                spatial_areas, range_matrix = self._bsm_visualization_context()
+            except Exception as exc:
+                QMessageBox.critical(self, "Open BSM Network Failed", str(exc))
+                return
+        else:
+            spatial_areas, range_matrix = visualization_context
+        source_id = str(source_bsm_object_id or "")
+        if not source_id and self.current_project is not None:
+            source_id = str(self._current_bsm_project_object_id or "")
+        source_item = (
+            self.current_project.object_by_id(source_id)
+            if self.current_project is not None and source_id
+            else None
+        )
+        project_save_enabled = bool(
+            source_item is not None and source_item.object_type == "bsm_event_set"
+        )
+        if project_save_enabled and source_range_object_id is None and source_area_object_id is None:
+            _source_run, source_range_item, source_area_item = (
+                self._project_bsm_visualization_objects(source_item)
+            )
+            source_range_object_id = (
+                source_range_item.object_id if source_range_item is not None else ""
+            )
+            source_area_object_id = (
+                source_area_item.object_id if source_area_item is not None else ""
+            )
+        try:
+            dialog = BSMNetworkMapEditorDialog(
+                result,
+                area_records=spatial_areas,
+                range_matrix=range_matrix,
+                parent=self,
+                initial_layout_path=initial_layout_path,
+                project_save_enabled=project_save_enabled,
+            )
+        except Exception as exc:
+            QMessageBox.critical(self, "Open BSM Network Failed", str(exc))
+            return
+        if project_save_enabled:
+            dialog.save_to_project_requested.connect(
+                lambda payload,
+                object_id=source_item.object_id,
+                range_id=str(source_range_object_id or ""),
+                area_id=str(source_area_object_id or ""): (
+                    self._register_project_bsm_network_layout(
+                        payload,
+                        object_id,
+                        source_range_object_id=range_id,
+                        source_area_object_id=area_id,
+                        preview_widget=dialog,
+                    )
+                )
+            )
+        dialog.exec_()
+
+    def _attach_project_area_definition(self, range_object_id, area_object_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return False
+        range_item = self.current_project.object_by_id(str(range_object_id or ""))
+        area_item = self.current_project.object_by_id(str(area_object_id or ""))
+        if range_item is None or range_item.object_type != "range_matrix":
+            QMessageBox.warning(self, "Cannot Attach Area Map", "Select a range matrix first.")
+            return False
+        if area_item is None or area_item.object_type != "area_definition":
+            QMessageBox.warning(self, "Cannot Attach Area Map", "Select an area definition first.")
+            return False
+        range_metadata = dict(range_item.metadata or {})
+        if range_metadata.get("generated_from_area_definition_object_id"):
+            QMessageBox.information(
+                self,
+                "Area Map Already Defined",
+                "This range matrix was generated from a spatial area definition. Its provenance link cannot be replaced.",
+            )
+            return False
+        try:
+            matrix_path = self.project_service.verify_object_path(
+                self.current_project,
+                range_item,
+            )
+            area_path = self.project_service.verify_object_path(
+                self.current_project,
+                area_item,
+            )
+            if (
+                self.current_project.active_object_ids.get("range_matrix")
+                == range_item.object_id
+                and self.current_matrix is not None
+            ):
+                matrix = self.current_matrix
+                preferred_column = self.current_selected_trait_column
+            else:
+                matrix = self.matrix_reader.read(str(matrix_path))
+                preferred_column = ""
+            profile = self._build_matrix_profiles(
+                matrix,
+                preferred_column=preferred_column,
+            )
+            area_names = list(
+                dict(profile.get("range") or {}).get("area_names", []) or []
+            )
+            areas, _issues = self.spatial_data_service.import_area_geojson(
+                str(area_path)
+            )
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Attach Area Map", str(exc))
+            return False
+        if not area_names:
+            QMessageBox.warning(
+                self,
+                "Cannot Attach Area Map",
+                "The selected matrix has no unambiguous biogeographic range representation.",
+            )
+            return False
+        area_codes = {
+            str(getattr(area, "area_code", "") or "").strip()
+            for area in areas
+            if str(getattr(area, "area_code", "") or "").strip()
+        }
+        missing = [name for name in area_names if name not in area_codes]
+        if missing:
+            QMessageBox.warning(
+                self,
+                "Cannot Attach Area Map",
+                "The area definition does not contain polygon codes for: %s"
+                % ", ".join(missing),
+            )
+            return False
+        previous_metadata = dict(range_item.metadata or {})
+        previous_active_area = str(
+            self.current_project.active_object_ids.get("area_definition", "") or ""
+        )
+        try:
+            range_item.metadata["attached_area_definition_object_id"] = area_item.object_id
+            range_item.metadata["attached_area_codes"] = list(area_names)
+            self.current_project.active_object_ids["area_definition"] = area_item.object_id
+            self.project_service.save(self.current_project)
+        except Exception as exc:
+            range_item.metadata = previous_metadata
+            if previous_active_area:
+                self.current_project.active_object_ids["area_definition"] = previous_active_area
+            else:
+                self.current_project.active_object_ids.pop("area_definition", None)
+            QMessageBox.critical(self, "Cannot Attach Area Map", str(exc))
+            return False
+        self.current_spatial_project = None
+        self._refresh_project_explorer(select_object_id=range_item.object_id)
+        self._set_status_message(
+            "Attached area definition '%s' to range matrix '%s'."
+            % (area_item.name, range_item.name)
+        )
+        return True
+
+    def _detach_project_area_definition(self, range_object_id):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return False
+        range_item = self.current_project.object_by_id(str(range_object_id or ""))
+        if range_item is None or range_item.object_type != "range_matrix":
+            return False
+        if dict(range_item.metadata or {}).get(
+            "generated_from_area_definition_object_id"
+        ):
+            return False
+        previous_metadata = dict(range_item.metadata or {})
+        try:
+            range_item.metadata.pop("attached_area_definition_object_id", None)
+            range_item.metadata.pop("attached_area_codes", None)
+            self.project_service.save(self.current_project)
+        except Exception as exc:
+            range_item.metadata = previous_metadata
+            QMessageBox.critical(self, "Cannot Detach Area Map", str(exc))
+            return False
+        self.current_spatial_project = None
+        self._refresh_project_explorer(select_object_id=range_item.object_id)
+        self._set_status_message(
+            "Detached the area definition from range matrix '%s'." % range_item.name
+        )
+        return True
+
+    def _bsm_visualization_context(
+        self,
+        bsm_item=None,
+        range_object_id=None,
+        area_object_id=None,
+    ):
+        if self.current_project is not None and (
+            bsm_item is not None or self._current_bsm_project_object_id
+        ):
+            item = bsm_item or self.current_project.object_by_id(
+                self._current_bsm_project_object_id
+            )
+            if item is None:
+                return [], None
+            source_run, range_item, area_item = self._project_bsm_visualization_objects(
+                item,
+                range_object_id=range_object_id,
+                area_object_id=area_object_id,
+            )
+            if source_run is None or range_item is None:
+                return [], None
+            if (
+                self.current_project.active_object_ids.get("range_matrix")
+                == range_item.object_id
+                and self.current_matrix is not None
+            ):
+                source_matrix = self.current_matrix
+            else:
+                source_matrix = self.matrix_reader.read(
+                    str(self.project_service.verify_object_path(self.current_project, range_item))
+                )
+            input_profile = dict(source_run.requested_config.get("input_profile", {}) or {})
+            profiles = self._build_matrix_profiles(
+                source_matrix,
+                preferred_column=input_profile.get("preferred_column", ""),
+            )
+            range_profile = dict(profiles.get("range") or {})
+            if range_profile:
+                range_matrix = self._make_coded_range_matrix(
+                    range_profile,
+                    source_matrix=source_matrix,
+                )
+            else:
+                source_columns = list(
+                    getattr(source_matrix, "state_columns", []) or []
+                )
+                source_rows = list(getattr(source_matrix, "rows", []) or [])
+                binary_table = bool(source_columns and source_rows) and all(
+                    self.dec_service.dataset_builder._is_binary_like(
+                        row.get(column, "")
+                    )
+                    for row in source_rows
+                    for column in source_columns
+                )
+                if not binary_table:
+                    raise ValueError(
+                        "The BSM source range matrix representation cannot be restored."
+                    )
+                range_matrix = source_matrix
+            if area_item is None:
+                return [], range_matrix
+            area_path = self.project_service.verify_object_path(
+                self.current_project,
+                area_item,
+            )
+            current_spatial = self.current_spatial_project
+            if (
+                current_spatial is not None
+                and list(getattr(current_spatial, "areas", []) or [])
+                and Path(str(getattr(current_spatial, "area_source_path", "") or "")).resolve()
+                == area_path.resolve()
+            ):
+                spatial_areas = list(current_spatial.areas or [])
+            else:
+                spatial_areas, _issues = self.spatial_data_service.import_area_geojson(
+                    str(area_path)
+                )
+            matrix_area_codes = {
+                str(value)
+                for value in list(getattr(range_matrix, "state_columns", []) or [])
+                if str(value)
+            }
+            if matrix_area_codes:
+                spatial_areas = [
+                    area
+                    for area in spatial_areas
+                    if str(getattr(area, "area_code", "") or "") in matrix_area_codes
+                ]
+            return spatial_areas, range_matrix
         spatial_areas = []
         if self.current_spatial_project is not None:
-            spatial_areas = list(getattr(self.current_spatial_project, "areas", []) or [])
-        dialog = BSMNetworkMapEditorDialog(
-            result,
-            area_records=spatial_areas,
-            range_matrix=self.current_matrix,
-            parent=self,
-        )
-        dialog.exec_()
+            spatial_areas = list(
+                getattr(self.current_spatial_project, "areas", []) or []
+            )
+        return spatial_areas, self.current_matrix
 
     def show_project_context_dialog(self):
         dialog = QDialog(self)
@@ -1159,11 +4789,14 @@ class MainWindow(QMainWindow):
         dialog.exec_()
 
     def _build_project_context_text(self):
+        project = self.current_project
         lines = [
             "RASP project context / data flow",
             "",
-            "This page is a read-only summary of the currently loaded inputs and analysis outputs.",
-            "It is intended to make the Spatial Data, Ancestral Reconstruction, and Biogeographic Event Analysis modules explicit.",
+            "Persistent project: %s" % (project.name if project is not None else "none (legacy session)"),
+            "Project folder: %s" % (project.root_path if project is not None else "not applicable"),
+            "Registered objects: %s" % (len(project.objects) if project is not None else 0),
+            "Registered analysis runs: %s" % (len(project.runs) if project is not None else 0),
             "",
             "1. Data preparation",
             "-------------------",
@@ -1215,7 +4848,11 @@ class MainWindow(QMainWindow):
             "2. Ancestral reconstruction result",
             "---------------------------------",
         ])
-        active_method = str(getattr(self, "current_method_name", "") or "")
+        project_context = self._active_project_reconstruction_context()
+        if project_context is not None:
+            active_method = str(project_context.get("method_name", "") or "")
+        else:
+            active_method = str(getattr(self, "current_method_name", "") or "")
         active_result = self._active_reconstruction_result()
         lines.append("Active method: %s" % (active_method or "none"))
         lines.append("Active result: %s" % ("available" if active_result is not None else "not available"))
@@ -1234,6 +4871,13 @@ class MainWindow(QMainWindow):
         ])
         bgb_result = getattr(self, "current_biogeobears_result", None)
         bgb_config = getattr(self, "current_biogeobears_config", None)
+        if project_context is not None:
+            project_method = project_context.get("project_method", "")
+            bgb_result = active_result if project_method in ("BioGeoBEARS", "S-BioGeoBEARS") else None
+            bgb_config = (
+                getattr(active_result, "config", None)
+                if project_method == "BioGeoBEARS" else None
+            )
         bsm_result = self._current_bsm_result()
         lines.append("Current BioGeoBEARS result: %s" % ("available" if bgb_result is not None else "not available"))
         if bgb_config is not None:
@@ -1290,6 +4934,9 @@ class MainWindow(QMainWindow):
             return None
 
     def _active_reconstruction_result(self):
+        project_context = self._active_project_reconstruction_context()
+        if project_context is not None:
+            return project_context.get("result")
         method = str(getattr(self, "current_method_name", "") or "")
         if self._is_biogeobears_method(method):
             return self.current_biogeobears_result
@@ -1350,9 +4997,9 @@ class MainWindow(QMainWindow):
 
     def _build_tree_loaded_summary_text(self, file_path, leaf_count):
         return (
-            f"已加载树文件：{file_path}\n"
-            f"叶节点数：{leaf_count}\n"
-            "可通过“视图 -> 打开结果窗口”查看树。"
+            f"Tree file loaded: {file_path}\n"
+            f"Tips: {leaf_count}\n"
+            "Open View > Open Result Window to view the tree."
         )
 
     def _build_tree_collection_summary_text(
@@ -1363,26 +5010,26 @@ class MainWindow(QMainWindow):
         bifurcating_count,
         analysis_count,
     ):
-        sampling_text = "启用" if self.tree_collection_options.enable_random_sampling else "关闭"
+        sampling_text = 'Enabled' if self.tree_collection_options.enable_random_sampling else 'Disabled'
 
         return (
-            f"当前树集合文件:\n{self.current_tree_collection_path or '未导入'}\n\n"
-            f"原始树总数: {raw_count}\n"
-            f"载入前舍弃: {self.tree_collection_options.pre_burnin}（修改后需重新导入树集合才生效）\n"
-            f"当前已载入树数: {loaded_count}\n"
-            f"解析失败数: {parse_error_count}\n"
-            f"导入的二歧树数量: {bifurcating_count}\n"
-            f"载入后舍弃: {self.tree_collection_options.post_burnin}\n"
-            f"随机树抽样: {sampling_text}\n"
-            f"随机树数量: {self.tree_collection_options.random_sample_size}\n"
-            f"当前分析树数: {analysis_count}\n\n"
-            f"当前共识树:\n{self._get_consensus_tree_summary_text()}"
+            f"Tree set file:\n{self.current_tree_collection_path or 'Not imported'}\n\n"
+            f"Total trees in file: {raw_count}\n"
+            f"Pre-import burn-in: {self.tree_collection_options.pre_burnin} (reimport the tree set to apply changes)\n"
+            f"Loaded trees: {loaded_count}\n"
+            f"Parse failures: {parse_error_count}\n"
+            f"Imported bifurcating trees: {bifurcating_count}\n"
+            f"Post-import burn-in: {self.tree_collection_options.post_burnin}\n"
+            f"Random tree sampling: {sampling_text}\n"
+            f"Random sample size: {self.tree_collection_options.random_sample_size}\n"
+            f"Analysis trees: {analysis_count}\n\n"
+            f"Consensus tree:\n{self._get_consensus_tree_summary_text()}"
         )
 
     def _build_tree_collection_import_status_text(self, file_path, raw_count, bifurcating_count):
         return (
-            f"已导入树集合: {file_path} | 原始树数={raw_count} | "
-            f"已导入二歧树数={bifurcating_count}"
+            f"Tree set imported: {file_path} | Total trees={raw_count} | "
+            f"Imported bifurcating trees={bifurcating_count}"
         )
 
     def _build_diva_summary_text(self, result):
@@ -1390,10 +5037,10 @@ class MainWindow(QMainWindow):
         warning_count = len(getattr(result, "parse_warnings", []) or [])
 
         return (
-            f"DIVA 运行完成\n\n"
-            f"解析节点数: {node_count}\n"
-            f"警告数: {warning_count}\n\n"
-            f"当前共识树:\n{self._get_consensus_tree_summary_text()}"
+            f"DIVA completed\n\n"
+            f"Parsed nodes: {node_count}\n"
+            f"Warnings: {warning_count}\n\n"
+            f"Consensus tree:\n{self._get_consensus_tree_summary_text()}"
         )
 
     def _build_sdiva_summary_text(self, result):
@@ -1402,19 +5049,19 @@ class MainWindow(QMainWindow):
         config_path = str(getattr(result, "config_path", "") or "").strip()
 
         lines = [
-            "S-DIVA 运行完成",
+            "S-DIVA completed",
             "",
         ]
         lines.extend(self._tree_set_accounting_lines(result))
         lines.extend([
-            f"聚合节点数: {node_count}",
-            f"警告数: {warning_count}",
+            f"Aggregated nodes: {node_count}",
+            f"Warnings: {warning_count}",
         ])
         if config_path:
-            lines.append(f"配置文件: {config_path}")
+            lines.append(f"Configuration file: {config_path}")
         lines.extend([
             "",
-            "当前共识树:",
+            "Consensus tree:",
             self._get_consensus_tree_summary_text(),
         ])
 
@@ -1426,22 +5073,22 @@ class MainWindow(QMainWindow):
         model_name = str(getattr(result, "model_name", "DEC") or "DEC")
 
         return (
-            f"{model_name} 运行完成\n\n"
-            f"解析节点数: {node_count}\n"
-            f"警告数: {warning_count}\n\n"
-            f"当前共识树:\n{self._get_consensus_tree_summary_text()}"
+            f"{model_name} completed\n\n"
+            f"Parsed nodes: {node_count}\n"
+            f"Warnings: {warning_count}\n\n"
+            f"Consensus tree:\n{self._get_consensus_tree_summary_text()}"
         )
 
     def _build_sdec_summary_text(self, result):
         node_count = len(getattr(result, "node_results", {}) or {})
         warning_count = len(getattr(result, "parse_warnings", []) or [])
-        lines = ["S-DEC 运行完成", ""]
+        lines = ["S-DEC completed", ""]
         lines.extend(self._tree_set_accounting_lines(result))
         lines.extend([
-            f"解析节点数: {node_count}",
-            f"警告数: {warning_count}",
+            f"Parsed nodes: {node_count}",
+            f"Warnings: {warning_count}",
             "",
-            "当前共识树:",
+            "Consensus tree:",
             self._get_consensus_tree_summary_text(),
         ])
         return "\n".join(lines)
@@ -1460,11 +5107,11 @@ class MainWindow(QMainWindow):
             tree_lines += "\nStatistics:\n" + "\n".join(stats_lines) + "\n"
 
         return (
-            f"{method_name} 运行完成\n\n"
+            f"{method_name} completed\n\n"
             f"{tree_lines}"
-            f"解析节点数: {node_count}\n"
-            f"警告数: {warning_count}\n\n"
-            f"当前共识树:\n{self._get_consensus_tree_summary_text()}"
+            f"Parsed nodes: {node_count}\n"
+            f"Warnings: {warning_count}\n\n"
+            f"Consensus tree:\n{self._get_consensus_tree_summary_text()}"
         )
 
     def _build_trait_summary_text(self, result):
@@ -1494,20 +5141,20 @@ class MainWindow(QMainWindow):
         input_count = int(getattr(result, "input_tree_count", 0) or legacy_count)
         effective_count = int(getattr(result, "effective_tree_count", 0) or legacy_count)
         lines = [
-            "输入树数: %s" % input_count,
-            "有效树数: %s" % effective_count,
-            "失败树数: %s" % int(getattr(result, "failed_tree_count", 0) or 0),
-            "无参考节点贡献树数: %s" % int(getattr(result, "unmatched_tree_count", 0) or 0),
-            "未匹配 clade-tree 记录数: %s" % int(
+            "Input trees: %s" % input_count,
+            "Effective trees: %s" % effective_count,
+            "Failed trees: %s" % int(getattr(result, "failed_tree_count", 0) or 0),
+            "Trees with no reference-node contributions: %s" % int(getattr(result, "unmatched_tree_count", 0) or 0),
+            "Unmatched clade-tree records: %s" % int(
                 getattr(result, "unmatched_clade_count", 0) or 0
             ),
         ]
         failure_reasons = list(getattr(result, "tree_failure_reasons", []) or [])
         if failure_reasons:
-            lines.append("失败原因:")
+            lines.append("Failure reasons:")
             lines.extend("  - %s" % str(reason) for reason in failure_reasons[:5])
             if len(failure_reasons) > 5:
-                lines.append("  - ... 其余 %s 条见 Information/日志" % (len(failure_reasons) - 5))
+                lines.append("  - ... See Information / Log for %s additional entries" % (len(failure_reasons) - 5))
         return lines
 
     def _build_model_statistic_summary_lines(self, result, limit=8):
@@ -1540,31 +5187,31 @@ class MainWindow(QMainWindow):
         model_count = len(getattr(result, "rows", []) or [])
 
         lines = []
-        lines.append("BioGeoBEARS 模型检测完成")
+        lines.append("BioGeoBEARS model comparison completed")
         lines.append("")
-        lines.append(f"有效模型数: {result.effective_model_count}")
-        lines.append(f"失败模型数: {result.failed_model_count}")
-        lines.append(f"比较准则: {criterion}")
+        lines.append(f"Successful models: {result.effective_model_count}")
+        lines.append(f"Failed models: {result.failed_model_count}")
+        lines.append(f"Comparison criterion: {criterion}")
 
         if best_row is not None:
             delta_value = self._get_bgb_model_test_delta(best_row, criterion)
-            lines.append(f"推荐模型: {best_row.display_name}")
-            lines.append(f"模型权重: {self._fmt_float(best_row.weight)}")
+            lines.append(f"Recommended model: {best_row.display_name}")
+            lines.append(f"Model weight: {self._fmt_float(best_row.weight)}")
             lines.append(f"Δ{criterion}: {self._fmt_float(delta_value)}")
             lines.append("")
             lines.append(
-                f"判读: 该模型是在当前 {model_count} 个候选模型中，"
-                "综合拟合效果和模型复杂度后获得最高支持的模型。"
+                f"Interpretation: among the {model_count} candidate models, this model has the highest support "
+                "after accounting for fit and model complexity."
             )
         else:
-            lines.append("推荐模型: 无")
+            lines.append("Recommended model: None")
             lines.append("")
-            lines.append("判读: 未能确定推荐模型。请检查运行诊断信息。")
+            lines.append("Interpretation: no recommended model could be determined. Check the run diagnostics.")
 
         lines.append("")
-        lines.append("简要说明:")
-        lines.append("AICc 越小越好；ΔAICc 越接近 0，模型越接近最佳模型；")
-        lines.append("模型权重表示当前候选模型集合中的相对支持度。")
+        lines.append("Notes:")
+        lines.append("Lower AICc is better; a smaller delta AICc indicates a model closer to the best model.")
+        lines.append("Model weights represent relative support within the current candidate set.")
 
         return "\n".join(lines)
 
@@ -1581,7 +5228,7 @@ class MainWindow(QMainWindow):
     def _build_diva_status_text(self, result):
         node_count = len(getattr(result, "node_results", {}) or {})
         warning_count = len(getattr(result, "parse_warnings", []) or [])
-        return f"DIVA 完成：节点数={node_count}，警告数={warning_count}"
+        return f"DIVA completed: nodes={node_count}, warnings={warning_count}"
 
     def _build_sdiva_status_text(self, result):
         warning_count = len(getattr(result, "parse_warnings", []) or [])
@@ -1591,15 +5238,15 @@ class MainWindow(QMainWindow):
         effective_count = int(getattr(result, "effective_tree_count", 0) or legacy_count)
         failed_count = int(getattr(result, "failed_tree_count", 0) or 0)
         return (
-            f"S-DIVA 完成：有效树={effective_count}/{input_count}，"
-            f"失败={failed_count}，节点数={node_count}，警告数={warning_count}"
+            f"S-DIVA completed: effective trees={effective_count}/{input_count}, "
+            f"failed={failed_count}, nodes={node_count}, warnings={warning_count}"
         )
 
     def _build_dec_status_text(self, result):
         node_count = len(getattr(result, "node_results", {}) or {})
         warning_count = len(getattr(result, "parse_warnings", []) or [])
         model_name = str(getattr(result, "model_name", "DEC") or "DEC")
-        return f"{model_name} 完成：节点数={node_count}，警告数={warning_count}"
+        return f"{model_name} completed: nodes={node_count}, warnings={warning_count}"
 
     def _build_sdec_status_text(self, result):
         input_tree_count = int(getattr(result, "input_tree_count", 0) or 0)
@@ -1607,8 +5254,8 @@ class MainWindow(QMainWindow):
         failed_tree_count = int(getattr(result, "failed_tree_count", 0) or 0)
         node_count = len(getattr(result, "node_results", {}) or {})
         return (
-            f"S-DEC 完成：有效树={effective_tree_count}/{input_tree_count}，"
-            f"失败={failed_tree_count}，节点数={node_count}"
+            f"S-DEC completed: effective trees={effective_tree_count}/{input_tree_count}, "
+            f"failed={failed_tree_count}, nodes={node_count}"
         )
 
     def _build_biogeobears_status_text(self, result):
@@ -1619,10 +5266,10 @@ class MainWindow(QMainWindow):
         if input_tree_count > 1 or method_name.startswith("S-BioGeoBEARS"):
             failed_tree_count = int(getattr(result, "failed_tree_count", 0) or 0)
             return (
-                f"{method_name} 完成：有效树={effective_tree_count}/{input_tree_count}，"
-                f"失败={failed_tree_count}，节点数={node_count}"
+                f"{method_name} completed: effective trees={effective_tree_count}/{input_tree_count}, "
+                f"failed={failed_tree_count}, nodes={node_count}"
             )
-        return f"{method_name} 完成：节点数={node_count}"
+        return f"{method_name} completed: nodes={node_count}"
 
     def _build_trait_status_text(self, result):
         method_name = str(getattr(result, "model_name", "") or "Trait Reconstruction")
@@ -1659,15 +5306,15 @@ class MainWindow(QMainWindow):
 
     def _get_consensus_tree_summary_text(self):
         if self.current_tree is None:
-            return "未导入"
+            return 'Not imported'
 
         try:
             leaf_count = len(self.current_tree.get_leaf_names())
         except Exception:
             leaf_count = 0
 
-        tree_name = self.current_tree_path if self.current_tree_path else "已导入"
-        return f"{tree_name} | 叶节点数={leaf_count}"
+        tree_name = self.current_tree_path if self.current_tree_path else 'Imported'
+        return f"{tree_name} | tips={leaf_count}"
 
     def _refresh_consensus_tree_summary(self):
         self.tree_collection_panel.set_consensus_tree_summary(
@@ -1741,10 +5388,11 @@ class MainWindow(QMainWindow):
             self._update_taxon_match()
 
         self._refresh_consensus_tree_summary()
-        self._refresh_result_window_if_open()
+        if self.current_project is None:
+            self._refresh_result_window_if_open()
         QTimer.singleShot(0, self._preserve_workspace_split)
 
-    def _load_matrix_from_path(self, file_path):
+    def _load_matrix_from_path(self, file_path, preferred_column=None):
         matrix = self.matrix_reader.read(file_path)
         self.current_matrix = matrix
         state_columns = [
@@ -1752,7 +5400,10 @@ class MainWindow(QMainWindow):
             for col in list(getattr(matrix, "state_columns", []) or [])
             if str(col).strip()
         ]
-        self.current_selected_trait_column = state_columns[0] if state_columns else ""
+        preferred = str(preferred_column or "").strip()
+        self.current_selected_trait_column = (
+            preferred if preferred in state_columns else (state_columns[0] if state_columns else "")
+        )
         self.current_matrix_profiles = self._build_matrix_profiles(
             matrix,
             preferred_column=self.current_selected_trait_column,
@@ -1769,10 +5420,139 @@ class MainWindow(QMainWindow):
         self.matrix_preview.load_matrix(matrix, selected_trait_column=self.current_selected_trait_column)
         self.append_run_log("Load States Successfully: %s" % file_path)
         self._update_taxon_match()
-        self._refresh_result_window_if_open()
+        # Project callers update object IDs and clear the old result after loading.
+        if self.current_project is None:
+            self._refresh_result_window_if_open()
         QTimer.singleShot(0, self._preserve_workspace_split)
 
-    def open_spatial_data_manager(self):
+    def _load_project_spatial_sources(self, force=False):
+        if self.current_project is None:
+            if self.current_spatial_project is None:
+                self.current_spatial_project = SpatialDataProject()
+            return self.current_spatial_project
+
+        active_occurrence_id = self.current_project.active_object_ids.get("occurrence", "")
+        active_area_id = self.current_project.active_object_ids.get("area_definition", "")
+        active_range_id = self.current_project.active_object_ids.get("range_matrix", "")
+        active_assignment_id = self.current_project.active_object_ids.get(
+            "spatial_assignment",
+            "",
+        )
+        occurrence_item = self.current_project.object_by_id(
+            active_occurrence_id
+        )
+        area_item = self.current_project.object_by_id(
+            active_area_id
+        )
+        range_item = self.current_project.object_by_id(active_range_id)
+        assignment_item = self.current_project.object_by_id(
+            active_assignment_id
+        )
+        if occurrence_item is None and area_item is None:
+            if self.current_spatial_project is None:
+                self.current_spatial_project = SpatialDataProject()
+            return self.current_spatial_project
+
+        occurrence_path = (
+            self.project_service.verify_object_path(self.current_project, occurrence_item)
+            if occurrence_item is not None
+            else None
+        )
+        area_path = (
+            self.project_service.verify_object_path(self.current_project, area_item)
+            if area_item is not None
+            else None
+        )
+        current = self.current_spatial_project
+        if current is not None and not force:
+            occurrence_matches = (
+                occurrence_path is None
+                and not list(getattr(current, "occurrences", []) or [])
+            ) or (
+                occurrence_path is not None
+                and Path(str(getattr(current, "occurrence_source_path", "") or "")).resolve()
+                == occurrence_path.resolve()
+            )
+            area_matches = (
+                area_path is None
+                and not list(getattr(current, "areas", []) or [])
+            ) or (
+                area_path is not None
+                and Path(str(getattr(current, "area_source_path", "") or "")).resolve()
+                == area_path.resolve()
+            )
+            identity_matches = all(
+                (
+                    str(getattr(current, "_project_occurrence_object_id", "") or "")
+                    == str(active_occurrence_id or ""),
+                    str(getattr(current, "_project_area_object_id", "") or "")
+                    == str(active_area_id or ""),
+                    str(getattr(current, "_project_range_matrix_object_id", "") or "")
+                    == str(active_range_id or ""),
+                    str(getattr(current, "_project_assignment_object_id", "") or "")
+                    == str(active_assignment_id or ""),
+                )
+            )
+            if occurrence_matches and area_matches and identity_matches:
+                return current
+
+        spatial_project = SpatialDataProject()
+        if occurrence_path is not None:
+            records, issues = self.spatial_data_service.import_occurrences_csv(
+                str(occurrence_path)
+            )
+            spatial_project.occurrences = records
+            spatial_project.occurrence_source_path = str(occurrence_path)
+            spatial_project.qa_issues.extend(issues)
+        if area_path is not None:
+            areas, issues = self.spatial_data_service.import_area_geojson(str(area_path))
+            spatial_project.areas = areas
+            spatial_project.area_source_path = str(area_path)
+            spatial_project.qa_issues.extend(issues)
+
+        range_metadata = dict(getattr(range_item, "metadata", {}) or {})
+        range_matches_sources = (
+            range_item is not None
+            and self.current_matrix is not None
+            and range_metadata.get("generated_from_occurrence_object_id")
+            == (occurrence_item.object_id if occurrence_item is not None else "")
+            and range_metadata.get("generated_from_area_definition_object_id")
+            == (area_item.object_id if area_item is not None else "")
+        )
+        if range_matches_sources:
+            spatial_project.encoded_matrix = self.current_matrix
+            assignment_metadata = dict(getattr(assignment_item, "metadata", {}) or {})
+            if (
+                assignment_item is not None
+                and assignment_item.object_type == "spatial_assignment"
+                and assignment_metadata.get("range_matrix_object_id") == range_item.object_id
+                and assignment_item.generated_by_run_id == range_item.generated_by_run_id
+            ):
+                assignment_path = self.project_service.verify_object_path(
+                    self.current_project,
+                    assignment_item,
+                )
+                spatial_project.encoded_audit_rows = (
+                    self.spatial_data_service.read_encoding_audit_csv(
+                        str(assignment_path)
+                    )
+                )
+        spatial_project._project_occurrence_object_id = str(active_occurrence_id or "")
+        spatial_project._project_area_object_id = str(active_area_id or "")
+        spatial_project._project_range_matrix_object_id = str(active_range_id or "")
+        spatial_project._project_assignment_object_id = str(active_assignment_id or "")
+        self.current_spatial_project = spatial_project
+        return spatial_project
+
+    def open_spatial_data_manager(self, initial_imports=None):
+        if self._analysis_input_change_blocked():
+            return
+        if self.current_project is not None:
+            try:
+                self._load_project_spatial_sources()
+            except Exception as exc:
+                QMessageBox.critical(self, "Open Spatial Data Failed", str(exc))
+                return
         tree_taxa = []
         if self.current_tree is not None:
             try:
@@ -1780,18 +5560,55 @@ class MainWindow(QMainWindow):
             except Exception:
                 tree_taxa = []
         matrix_taxa = list(getattr(self.current_matrix, "taxa_names", []) or []) if self.current_matrix is not None else []
+        matching_source_names = {}
+        if self.current_project is not None:
+            for role, key in (("tree", "active_tree"), ("range_matrix", "active_matrix")):
+                item = self.current_project.object_by_id(self.current_project.active_object_ids.get(role, ""))
+                if item is not None:
+                    matching_source_names[key] = item.name
+            matching_source_names["tree"] = matching_source_names.get("active_tree", "")
+        if self.current_matrix is not None and not matching_source_names.get("active_matrix"):
+            matching_source_names["active_matrix"] = str(getattr(self.current_matrix, "source_path", ""))
+        def prepare_import(project, path):
+            if not self._prepare_spatial_import(project, path):
+                return False
+            if initial_imports:
+                for role in ("occurrence", "area_definition"):
+                    self._register_project_spatial_source(project, role)
+                self._refresh_project_explorer()
+            return True
+
         dialog = SpatialDataManagerDialog(
             service=self.spatial_data_service,
             project=self.current_spatial_project,
             tree_taxa=tree_taxa,
             matrix_taxa=matrix_taxa,
             apply_matrix_callback=self._apply_spatial_encoded_matrix,
+            prepare_import_callback=prepare_import,
+            initial_imports=initial_imports if isinstance(initial_imports, (list, tuple)) else None,
+            matching_source_names=matching_source_names,
             parent=self,
         )
         dialog.exec_()
         self.current_spatial_project = dialog.project()
+        if self.current_project is not None:
+            try:
+                self._register_project_spatial_source(
+                    self.current_spatial_project,
+                    "occurrence",
+                )
+                self._register_project_spatial_source(
+                    self.current_spatial_project,
+                    "area_definition",
+                )
+                self.project_service.save(self.current_project)
+                self._refresh_project_explorer()
+            except Exception as exc:
+                QMessageBox.critical(self, "Save Spatial Data Failed", str(exc))
 
     def open_region_geojson_builder(self):
+        if self._analysis_input_change_blocked():
+            return
         dialog = RegionGeoJsonBuilderDialog(
             spatial_service=self.spatial_data_service,
             load_areas_callback=self._load_spatial_areas_from_builder,
@@ -1800,43 +5617,313 @@ class MainWindow(QMainWindow):
         dialog.exec_()
 
     def _load_spatial_areas_from_builder(self, areas, source_path, issues):
-        from domain.models.spatial_data import SpatialDataProject
-
-        if self.current_spatial_project is None:
-            self.current_spatial_project = SpatialDataProject()
-        self.current_spatial_project.areas = list(areas or [])
-        self.current_spatial_project.area_source_path = str(source_path or "")
-        self.current_spatial_project.qa_issues.extend(list(issues or []))
-        self.current_spatial_project.encoded_matrix = None
-        self.current_spatial_project.encoded_audit_rows = []
+        previous = self.current_spatial_project or SpatialDataProject()
+        candidate = replace(previous, areas=list(areas or []), area_source_path=str(source_path or ""),
+                            qa_issues=list(previous.qa_issues) + list(issues or []),
+                            encoded_matrix=None, encoded_audit_rows=[])
+        if not self._prepare_spatial_import(candidate, source_path):
+            return False
+        self.current_spatial_project = candidate
         self.append_run_log(
             "Loaded region GeoJSON areas into spatial project: %s area(s) from %s"
             % (len(self.current_spatial_project.areas), source_path)
         )
+        if self.current_project is not None:
+            self._register_project_spatial_source(
+                self.current_spatial_project,
+                "area_definition",
+            )
+            self._refresh_project_explorer()
+        return True
 
-    def _apply_spatial_encoded_matrix(self, matrix):
-        self.current_matrix = matrix
-        state_columns = [
-            str(col).strip()
-            for col in list(getattr(matrix, "state_columns", []) or [])
-            if str(col).strip()
-        ]
-        self.current_selected_trait_column = state_columns[0] if state_columns else ""
-        self.current_matrix_profiles = self._build_matrix_profiles(
-            matrix,
-            preferred_column=self.current_selected_trait_column,
+    def _prepare_spatial_import(self, spatial_project, source_path):
+        if self.current_project is not None:
+            return True
+        if not spatial_project.occurrences and not spatial_project.areas:
+            raise ValueError("No occurrence records or area polygons were found. Choose a file containing spatial data.")
+        inputs = []
+        with TemporaryDirectory(prefix="rasp5_spatial_") as temporary:
+            if spatial_project.occurrences:
+                path = Path(temporary) / "occurrences.csv"
+                self.spatial_data_service.write_occurrences_csv(spatial_project.occurrences, path)
+                origin = spatial_project.occurrence_source_path or str(source_path)
+                inputs.append({
+                    "source_path": str(path), "display_path": origin, "object_type": "occurrence",
+                    "name": Path(origin).stem,
+                    "metadata": {
+                        "record_count": len(spatial_project.occurrences),
+                        "representation": "effective_occurrence_records",
+                        "effective_records_sha256": self.spatial_data_service.occurrence_records_fingerprint(
+                            spatial_project.occurrences),
+                        "source_origin": origin, "imported_from": origin,
+                    },
+                })
+            if spatial_project.areas:
+                path = Path(temporary) / "areas.geojson"
+                self.spatial_data_service.write_area_geojson(spatial_project.areas, path)
+                origin = spatial_project.area_source_path or str(source_path)
+                inputs.append({
+                    "source_path": str(path), "display_path": origin, "object_type": "area_definition",
+                    "name": Path(origin).stem,
+                    "metadata": {
+                        "area_count": len(spatial_project.areas),
+                        "area_codes": [area.area_code for area in spatial_project.areas],
+                        "representation": "effective_geometry_labels_and_colors",
+                        "source_origin": origin, "imported_from": origin,
+                    },
+                })
+            if not self._create_project_for_import(inputs, Path(source_path).stem):
+                return False
+        for role, attribute in (("occurrence", "occurrence_source_path"),
+                                ("area_definition", "area_source_path")):
+            item = self.current_project.object_by_id(self.current_project.active_object_ids.get(role, ""))
+            if item is not None:
+                setattr(spatial_project, attribute, str(self.project_service.resolve_object_path(self.current_project, item)))
+        self.current_spatial_project = spatial_project
+        self._refresh_project_explorer()
+        return True
+
+    def _register_project_spatial_source(self, spatial_project, object_type):
+        if self.current_project is None or spatial_project is None:
+            return None
+        if object_type == "occurrence":
+            source_text = str(getattr(spatial_project, "occurrence_source_path", "") or "")
+            records = list(getattr(spatial_project, "occurrences", []) or [])
+            if not records:
+                return None
+            metadata = {
+                "record_count": len(records),
+                "representation": "effective_occurrence_records",
+                "effective_records_sha256": (
+                    self.spatial_data_service.occurrence_records_fingerprint(records)
+                ),
+            }
+            role = "occurrence"
+            suffix = ".csv"
+        elif object_type == "area_definition":
+            source_text = str(getattr(spatial_project, "area_source_path", "") or "")
+            areas = list(getattr(spatial_project, "areas", []) or [])
+            if not areas:
+                return None
+            metadata = {
+                "area_count": len(areas),
+                "area_codes": [str(getattr(area, "area_code", "") or "") for area in areas],
+                "representation": "effective_geometry_labels_and_colors",
+            }
+            role = "area_definition"
+            suffix = ".geojson"
+        else:
+            raise ValueError("Unsupported spatial project object type: %s" % object_type)
+        source_name = Path(source_text).stem if source_text else object_type.replace("_", " ")
+        source_path = Path(source_text) if source_text else None
+        if source_path is not None and not source_path.is_absolute():
+            source_path = Path(self.current_project.root_path) / source_path
+        active_source_item = self.current_project.object_by_id(
+            self.current_project.active_object_ids.get(role, "")
         )
-        self.current_sdiva_config = None
-        self.current_dec_config = None
-        self.current_bayestraits_config = None
-        self.current_phytools_config = None
-        self.current_sphytools_config = None
-        self.current_ape_config = None
-        self.current_sape_config = None
-        self._clear_analysis_results(clear_diva=True, clear_sdiva=True)
+        use_source_file = False
+        if (
+            object_type == "occurrence"
+            and source_path is not None
+            and source_path.is_file()
+            and active_source_item is not None
+            and dict(active_source_item.metadata or {}).get("representation")
+            == "effective_occurrence_records"
+            and dict(active_source_item.metadata or {}).get("effective_records_sha256")
+            == metadata["effective_records_sha256"]
+        ):
+            try:
+                active_source_path = self.project_service.verify_object_path(
+                    self.current_project,
+                    active_source_item,
+                )
+                use_source_file = active_source_path.resolve() == source_path.resolve()
+            except (FileNotFoundError, ValueError):
+                use_source_file = False
+        if use_source_file:
+            item = self.project_service.import_data_object(
+                self.current_project,
+                source_path,
+                object_type,
+                name=source_name,
+                metadata=metadata,
+            )
+        else:
+            with TemporaryDirectory(prefix="rasp5_spatial_") as temporary_root:
+                normalized_path = Path(temporary_root) / ("effective" + suffix)
+                if object_type == "occurrence":
+                    self.spatial_data_service.write_occurrences_csv(records, normalized_path)
+                else:
+                    self.spatial_data_service.write_area_geojson(areas, normalized_path)
+                item = self.project_service.import_data_object(
+                    self.current_project,
+                    normalized_path,
+                    object_type,
+                    name=source_name,
+                    metadata=metadata,
+                )
+        item.metadata.update(metadata)
+        item.metadata.setdefault("source_origin", source_text)
+        if item.metadata.get("source_origin"):
+            item.metadata["imported_from"] = item.metadata["source_origin"]
+        managed_path = self.project_service.resolve_object_path(self.current_project, item)
+        if object_type == "occurrence":
+            spatial_project.occurrence_source_path = str(managed_path)
+        else:
+            spatial_project.area_source_path = str(managed_path)
+        self.project_service.set_active_object(self.current_project, role, item.object_id)
+        return item
 
-        self.matrix_preview.load_matrix(matrix, selected_trait_column=self.current_selected_trait_column)
-        self.append_run_log("Apply spatial encoded matrix: %s" % str(getattr(matrix, "source_path", "") or "spatial://encoded_occurrences"))
+    def _apply_spatial_encoded_matrix(self, matrix, spatial_project=None, encoding_config=None):
+        if spatial_project is not None:
+            self.current_spatial_project = spatial_project
+        project_item = None
+        assignment_item = None
+        matrix_path = ""
+        if self.current_project is not None:
+            if self.current_spatial_project is None:
+                raise ValueError("Spatial occurrences and area definitions are not loaded.")
+            occurrence_item = self._register_project_spatial_source(
+                self.current_spatial_project,
+                "occurrence",
+            )
+            area_item = self._register_project_spatial_source(
+                self.current_spatial_project,
+                "area_definition",
+            )
+            input_ids = [
+                item.object_id
+                for item in (occurrence_item, area_item)
+                if item is not None
+            ]
+            requested_config = dict(encoding_config or {})
+            requested_config["area_codes"] = list(
+                getattr(matrix, "state_columns", []) or []
+            )
+            run = self.project_service.begin_analysis_run(
+                self.current_project,
+                "Spatial range encoding",
+                input_ids,
+                requested_config=requested_config,
+            )
+            try:
+                run_dir = self.project_service.resolve_relative_path(
+                    self.current_project,
+                    run.run_directory,
+                )
+                matrix_path = str(run_dir / "range_matrix.csv")
+                assignment_path = str(run_dir / "spatial_assignment.csv")
+                self.spatial_data_service.write_state_matrix_csv(matrix, matrix_path)
+                audit_rows = list(
+                    getattr(self.current_spatial_project, "encoded_audit_rows", []) or []
+                )
+                self.spatial_data_service.write_encoding_audit_csv(
+                    audit_rows,
+                    assignment_path,
+                )
+                diagnostics = self.spatial_data_service.build_encoding_diagnostics(
+                    occurrences=list(
+                        getattr(self.current_spatial_project, "occurrences", []) or []
+                    ),
+                    areas=list(getattr(self.current_spatial_project, "areas", []) or []),
+                    matrix=matrix,
+                    audit_rows=audit_rows,
+                )
+                project_item = self.project_service.register_result_object(
+                    self.current_project,
+                    run.run_id,
+                    object_type="range_matrix",
+                    name="Spatial range matrix %s" % run.run_id,
+                    result_path=matrix_path,
+                    metadata={
+                        "row_count": int(matrix.row_count()),
+                        "state_columns": list(getattr(matrix, "state_columns", []) or []),
+                        "matrix_role": "range",
+                        "generated_from_occurrence_object_id": (
+                            occurrence_item.object_id if occurrence_item is not None else ""
+                        ),
+                        "generated_from_area_definition_object_id": (
+                            area_item.object_id if area_item is not None else ""
+                        ),
+                    },
+                )
+                assignment_item = self.project_service.register_result_object(
+                    self.current_project,
+                    run.run_id,
+                    object_type="spatial_assignment",
+                    name="Spatial assignment %s" % run.run_id,
+                    result_path=assignment_path,
+                    metadata={
+                        "row_count": len(audit_rows),
+                        "status_counts": dict(diagnostics.get("status_counts", {}) or {}),
+                        "range_matrix_object_id": project_item.object_id,
+                    },
+                )
+                project_item.metadata["spatial_assignment_object_id"] = assignment_item.object_id
+                self.project_service.complete_analysis_run(
+                    self.current_project,
+                    run.run_id,
+                    effective_parameters={
+                        "taxon_count": int(matrix.row_count()),
+                        "area_count": len(list(getattr(matrix, "state_columns", []) or [])),
+                        "area_codes": list(getattr(matrix, "state_columns", []) or []),
+                        "assignment_diagnostics": diagnostics,
+                    },
+                    engine={"name": "RASP5 spatial encoder"},
+                )
+            except Exception as exc:
+                self._record_project_run_failure(
+                    self.current_project,
+                    run.run_id,
+                    str(exc),
+                )
+                raise
+            self._load_matrix_from_path(matrix_path)
+            self.project_service.set_active_object(
+                self.current_project,
+                "range_matrix",
+                project_item.object_id,
+            )
+            self.project_service.set_active_object(
+                self.current_project,
+                "spatial_assignment",
+                assignment_item.object_id,
+            )
+            self.project_service.set_active_object(self.current_project, "trait_dataset", "")
+            self._clear_project_reconstruction_selection()
+            self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
+            self.project_service.save(self.current_project)
+            self.current_spatial_project.encoded_matrix = self.current_matrix
+            self._refresh_project_explorer(select_object_id=project_item.object_id)
+        else:
+            self.current_matrix = matrix
+            state_columns = [
+                str(col).strip()
+                for col in list(getattr(matrix, "state_columns", []) or [])
+                if str(col).strip()
+            ]
+            self.current_selected_trait_column = state_columns[0] if state_columns else ""
+            self.current_matrix_profiles = self._build_matrix_profiles(
+                matrix,
+                preferred_column=self.current_selected_trait_column,
+            )
+            self.current_sdiva_config = None
+            self.current_dec_config = None
+            self.current_bayestraits_config = None
+            self.current_phytools_config = None
+            self.current_sphytools_config = None
+            self.current_ape_config = None
+            self.current_sape_config = None
+            self._clear_analysis_results(clear_diva=True, clear_sdiva=True)
+            self.matrix_preview.load_matrix(
+                matrix,
+                selected_trait_column=self.current_selected_trait_column,
+            )
+
+        self.append_run_log(
+            "Apply spatial encoded matrix: %s"
+            % str(matrix_path or getattr(matrix, "source_path", "") or "spatial://encoded_occurrences")
+        )
         self._set_center_info(
             "Spatial encoded matrix applied.\n"
             "Taxa: %d\n"
@@ -1864,6 +5951,10 @@ class MainWindow(QMainWindow):
             if str(col).strip()
         ]
         if column not in state_columns:
+            return
+        if column == str(self.current_selected_trait_column or ""):
+            return
+        if self._analysis_input_change_blocked():
             return
         self.current_selected_trait_column = column
         if self.current_bayestraits_config is not None and column in list(getattr(self.current_bayestraits_config, "trait_columns", []) or []):
@@ -2052,14 +6143,15 @@ class MainWindow(QMainWindow):
             for _taxon, bits in list(bit_rows or [])
         ]
 
-    def _make_coded_range_matrix(self, profile):
+    def _make_coded_range_matrix(self, profile, source_matrix=None):
         area_names = list(profile.get("area_names") or [])
         bit_rows = list(profile.get("rows") or [])
         area_codes, label_to_code, code_to_label = self._build_area_code_mapping(area_names)
+        source_matrix = source_matrix if source_matrix is not None else self.current_matrix
 
         row_by_name = {
             str(row.get("Name", "") or "").strip(): row
-            for row in list(getattr(self.current_matrix, "rows", []) or [])
+            for row in list(getattr(source_matrix, "rows", []) or [])
         }
         rows = []
         ids = []
@@ -2079,7 +6171,7 @@ class MainWindow(QMainWindow):
             taxa_names=taxa_names,
             state_columns=list(area_codes),
             rows=rows,
-            source_path=str(getattr(self.current_matrix, "source_path", "") or ""),
+            source_path=str(getattr(source_matrix, "source_path", "") or ""),
         )
         matrix.area_label_to_code = dict(label_to_code)
         matrix.area_code_to_label = dict(code_to_label)
@@ -2139,6 +6231,9 @@ class MainWindow(QMainWindow):
         }
 
     def _range_matrix_profile(self):
+        draft = self._analysis_input_draft
+        if draft and draft.get("range_matrix"):
+            return dict(draft.get("input_profile") or {})
         return dict((self.current_matrix_profiles or {}).get("range") or {})
 
     def _aligned_bit_rows_for_current_tree(self, bit_rows):
@@ -2318,7 +6413,7 @@ class MainWindow(QMainWindow):
 
     def _load_project_from_paths(self, consensus_tree_path, tree_collection_path, matrix_path):
         if not consensus_tree_path and not tree_collection_path and not matrix_path:
-            raise ValueError("未选择任何可导入文件。")
+            raise ValueError("No files have been selected for import.")
 
         self._validate_project_import_paths(
             consensus_tree_path=consensus_tree_path,
@@ -2326,33 +6421,46 @@ class MainWindow(QMainWindow):
             matrix_path=matrix_path,
         )
 
+        if self.current_project is None:
+            inputs = [
+                {"source_path": str(path), "object_type": role,
+                 "metadata": self._validate_project_input(path, role)}
+                for path, role in ((consensus_tree_path, "tree"),
+                                   (tree_collection_path, "tree_set"),
+                                   (matrix_path, "range_matrix")) if path
+            ]
+            if not self._create_project_for_import(inputs, Path(inputs[0]["source_path"]).parent.name):
+                return False
+
         imported = []
         if consensus_tree_path:
-            self._load_tree_from_path(consensus_tree_path)
-            imported.append("共识树: %s" % consensus_tree_path)
+            self._import_and_load_tree(consensus_tree_path)
+            imported.append("Consensus tree: %s" % consensus_tree_path)
         if tree_collection_path:
-            self._load_tree_collection_from_path(tree_collection_path)
-            imported.append("树集合: %s" % tree_collection_path)
+            self._import_and_load_tree_collection(tree_collection_path)
+            imported.append("Tree set: %s" % tree_collection_path)
         if matrix_path:
-            self._load_matrix_from_path(matrix_path)
-            imported.append("分布矩阵: %s" % matrix_path)
+            self._import_and_load_matrix(matrix_path)
+            imported.append("Range matrix: %s" % matrix_path)
 
-        self._set_center_info("一键导入完成\n\n" + "\n".join(imported))
-        self._set_status_message("一键导入完成")
+        self._set_center_info("Folder import completed\n\n" + "\n".join(imported))
+        self._set_status_message("Folder import completed")
 
     def open_project_folder(self):
-        folder_path = QFileDialog.getExistingDirectory(
-            self,
-            "Select Project Folder",
-            "",
-        )
+        if self._analysis_input_change_blocked():
+            return
+        folder_path = self._choose_directory("Select Data Folder")
         if not folder_path:
             return
+        self._import_data_folder(folder_path)
 
+    def _import_data_folder(self, folder_path):
+        if self._analysis_input_change_blocked():
+            return
         try:
             plan = self.project_import_service.scan(folder_path)
             if not plan.has_any_candidates():
-                QMessageBox.warning(self, "No Importable Files Found", "所选文件夹中未识别到树文件、树集合或分布矩阵。")
+                QMessageBox.warning(self, "No Importable Files Found", "No tree, tree set, or range matrix was recognized in the selected folder.")
                 return
             selected = self._select_project_import_paths(plan)
             if selected is None:
@@ -2363,9 +6471,9 @@ class MainWindow(QMainWindow):
             return
 
         self._run_ui_task(
-            progress_text="正在一键导入项目",
-            done_text="项目导入完成",
-            error_progress_text="项目导入失败",
+            progress_text="Importing project folder",
+            done_text="Project import completed",
+            error_progress_text="Project import failed",
             error_title="Quick Import Failed",
             task=lambda: self._load_project_from_paths(
                 consensus_tree_path,
@@ -2375,6 +6483,8 @@ class MainWindow(QMainWindow):
         )
 
     def open_tree_file(self):
+        if self._analysis_input_change_blocked():
+            return
         file_path = self._choose_file(
             "Select Tree File",
             "Tree Files (*.tre *.tree *.nwk *.newick *.nex *.nexus *.txt);;All Files (*)",
@@ -2383,14 +6493,16 @@ class MainWindow(QMainWindow):
             return
 
         self._run_ui_task(
-            progress_text="正在读取树文件",
-            done_text="树文件加载完成",
-            error_progress_text="树文件加载失败",
+            progress_text="Reading tree file",
+            done_text="Tree file loaded",
+            error_progress_text="Tree file loading failed",
             error_title="Open Failed",
-            task=lambda: self._load_tree_from_path(file_path),
+            task=lambda: self._import_and_load_tree(file_path),
         )
 
     def open_matrix_file(self):
+        if self._analysis_input_change_blocked():
+            return
         file_path = self._choose_file(
             "Select Matrix File",
             "Table Files (*.csv *.tsv *.txt *.xlsx);;Excel Files (*.xlsx);;All Files (*)",
@@ -2399,14 +6511,34 @@ class MainWindow(QMainWindow):
             return
 
         self._run_ui_task(
-            progress_text="正在读取矩阵文件",
-            done_text="矩阵文件加载完成",
-            error_progress_text="矩阵文件加载失败",
+            progress_text="Reading matrix file",
+            done_text="Matrix file loaded",
+            error_progress_text="Matrix file loading failed",
             error_title="Open Failed",
-            task=lambda: self._load_matrix_from_path(file_path),
+            task=lambda: self._import_and_load_matrix(file_path),
+        )
+
+    def open_trait_matrix_file(self):
+        if self._analysis_input_change_blocked():
+            return
+        file_path = self._choose_file(
+            "Import Trait Dataset",
+            "Table Files (*.csv *.tsv *.txt *.xlsx);;Excel Files (*.xlsx);;All Files (*)",
+        )
+        if not file_path:
+            return
+
+        self._run_ui_task(
+            progress_text="Reading trait data",
+            done_text="Trait data loaded",
+            error_progress_text="Trait data loading failed",
+            error_title="Trait Dataset Import Failed",
+            task=lambda: self._import_and_load_matrix(file_path, object_type="trait_dataset"),
         )
 
     def open_tree_collection_file(self):
+        if self._analysis_input_change_blocked():
+            return
         file_path = self._choose_file(
             "Import Tree Set",
             "Tree Collection Files (*.nex *.nexus *.tre *.trees *.txt);;All Files (*)",
@@ -2415,17 +6547,17 @@ class MainWindow(QMainWindow):
             return
 
         self._run_ui_task(
-            progress_text="正在导入树集合",
-            done_text="树集合导入完成",
-            error_progress_text="树集合导入失败",
+            progress_text="Importing tree set",
+            done_text="Tree set imported",
+            error_progress_text="Tree set import failed",
             error_title="Tree Set Import Failed",
-            task=lambda: self._load_tree_collection_from_path(file_path),
+            task=lambda: self._import_and_load_tree_collection(file_path),
         )
 
     def _on_pre_burnin_changed(self, value: int):
         self.tree_collection_options.pre_burnin = max(0, int(value))
         self._recompute_tree_collection_state()
-        self._set_status_message("载入前舍弃参数已更新；重新导入树集合后生效。")
+        self._set_status_message("Pre-import burn-in updated. Reimport the tree set to apply it.")
 
     def _on_post_burnin_changed(self, value: int):
         self.tree_collection_options.post_burnin = max(0, int(value))
@@ -2547,6 +6679,21 @@ class MainWindow(QMainWindow):
         on_finished,
         on_progress=None,
     ):
+        self._set_task_run()
+        run = None
+        if self.current_project is not None:
+            run = next((run for run in reversed(self.current_project.runs) if run.status == "running"), None)
+            if run is not None:
+                self._logging_run_id = run.run_id
+                self._set_task_run(run)
+                self.append_run_log("Analysis: %s\nRun: %s" % (run.method, run.run_id))
+                for identity in run.input_object_ids:
+                    item = self.current_project.object_by_id(identity)
+                    if item:
+                        self.append_run_log("%s: %s (%s)" % (item.object_type, item.name, item.relative_path))
+                if self._analysis_input_draft:
+                    self.append_run_log(self._analysis_input_draft.get("matching_summary", ""))
+                self.append_run_log("Requested parameters:\n" + json.dumps(run.requested_config, ensure_ascii=False, indent=2))
         action.setEnabled(False)
         self.progress_panel.set_busy_indeterminate(busy_text)
         self._series_progress_log_buckets = {}
@@ -2566,9 +6713,26 @@ class MainWindow(QMainWindow):
         worker.finished.connect(on_finished)
         if on_progress is not None and hasattr(worker, "progress"):
             worker.progress.connect(on_progress)
+        if run is not None:
+            self.project_explorer.select_run(run.run_id)
         worker.start()
 
     def _finish_analysis_worker(self, worker_attr_name, action):
+        save_error = ""
+        try:
+            if self.current_project is not None and self._logging_run_id:
+                run = self.current_project.run_by_id(self._logging_run_id)
+                if run is not None:
+                    self.append_run_log("Status: %s" % run.status)
+                    if run.error_message:
+                        self.append_run_log(run.error_message)
+                    log = str(Path(run.run_directory) / "rasp.log").replace("\\", "/")
+                    if log not in run.log_paths:
+                        run.log_paths.append(log)
+                    self.project_service.save(self.current_project)
+        except OSError as exc:
+            save_error = str(exc)
+        self._logging_run_id = ""
         worker = getattr(self, worker_attr_name, None)
         if worker is not None:
             try:
@@ -2579,6 +6743,25 @@ class MainWindow(QMainWindow):
 
         if action is not None:
             action.setEnabled(True)
+        self._refresh_project_explorer()
+        log_error = self._run_log_write_error
+        self._run_log_write_error = ""
+        if save_error or log_error:
+            details = []
+            if save_error:
+                details.append(
+                    "The final project record could not be saved. Check free disk space "
+                    "and write permission, then use File > Save Project to retry the "
+                    "project save.\n\n%s" % save_error)
+            if log_error:
+                details.append(
+                    "Some run-log lines could not be saved to disk. They remain in "
+                    "View > Application Log; saving the project does not recover missing log lines.\n\n%s"
+                    % log_error)
+            QMessageBox.critical(
+                self, "Cannot Save Run Record",
+                "The background task has ended.\n\n" + "\n\n".join(details),
+            )
 
     def _append_analysis_result_to_run_log(self, method_name, result):
         payloads = []
@@ -2648,7 +6831,61 @@ class MainWindow(QMainWindow):
 
         return prefix + (" " + detail if detail else "")
 
-    def _attach_heuristic_event_summary(self, result, method_name):
+    def _pending_project_range_input_profile(self):
+        if self.current_project is None:
+            return {}
+        for attr_name in (
+            "_pending_diva_project_run_id",
+            "_pending_sdiva_project_run_id",
+            "_pending_dec_project_run_id",
+            "_pending_sdec_project_run_id",
+            "_pending_biogeobears_project_run_id",
+            "_pending_sbgb_project_run_id",
+            "_pending_bayarea_project_run_id",
+            "_pending_bbm_project_run_id",
+        ):
+            run_id = str(getattr(self, attr_name, "") or "")
+            run = self.current_project.run_by_id(run_id) if run_id else None
+            if run is None:
+                continue
+            profile = dict(run.requested_config.get("input_profile", {}) or {})
+            if profile:
+                return profile
+        return {}
+
+    def _range_matrix_view_for_input_profile(self, input_profile):
+        if self.current_matrix is None:
+            raise ValueError("The analysis input matrix is not active.")
+        recorded = dict(input_profile or {})
+        profiles = self._build_matrix_profiles(
+            self.current_matrix,
+            preferred_column=recorded.get("preferred_column", ""),
+        )
+        profile = dict(profiles.get("range") or {})
+        if recorded.get("mode") == "binary" and recorded.get("source_columns"):
+            profile = self._binary_range_profile(self.current_matrix.rows, recorded["source_columns"])
+        if not profile.get("area_names") or not profile.get("rows"):
+            raise ValueError("The recorded range-matrix representation is no longer available.")
+        for key in ("mode", "source_columns", "area_names"):
+            expected = recorded.get(key)
+            if expected in (None, "", []):
+                continue
+            actual = profile.get(key)
+            if isinstance(expected, list):
+                expected = [str(value) for value in expected]
+                actual = [str(value) for value in list(actual or [])]
+            else:
+                expected = str(expected)
+                actual = str(actual or "")
+            if actual != expected:
+                raise ValueError(
+                    "The active matrix no longer matches the analysis input profile (%s)."
+                    % key
+                )
+        profile["rows"] = self._aligned_bit_rows_for_current_tree(profile["rows"])
+        return self._make_coded_range_matrix(profile)
+
+    def _attach_heuristic_event_summary(self, result, method_name, input_profile=None):
         if result is None:
             return result
         actual_name = str(getattr(result, "model_name", "") or method_name or "")
@@ -2662,9 +6899,29 @@ class MainWindow(QMainWindow):
         ):
             return result
 
-        range_matrix = self._current_range_matrix_view_silent()
-        if range_matrix is None:
-            range_matrix = self._current_range_matrix_view_silent(preferred_column="")
+        recorded_profile = (
+            self._pending_project_range_input_profile()
+            if input_profile is None
+            else dict(input_profile or {})
+        )
+        if recorded_profile:
+            try:
+                range_matrix = self._range_matrix_view_for_input_profile(recorded_profile)
+            except Exception as exc:
+                try:
+                    warnings = list(getattr(result, "parse_warnings", []) or [])
+                    warnings.append(
+                        "Heuristic event summary skipped: the analysis input profile "
+                        "could not be restored (%s)." % exc
+                    )
+                    result.parse_warnings = warnings
+                except Exception:
+                    pass
+                return result
+        else:
+            range_matrix = self._current_range_matrix_view_silent()
+            if range_matrix is None:
+                range_matrix = self._current_range_matrix_view_silent(preferred_column="")
         if range_matrix is None:
             try:
                 warnings = list(getattr(result, "parse_warnings", []) or [])
@@ -2692,51 +6949,76 @@ class MainWindow(QMainWindow):
 
     def _apply_diva_result(self, result):
         result = self._attach_heuristic_event_summary(result, "DIVA")
-        self.current_result = result
-        self.current_method_name = "DIVA"
-        self.progress_panel.set_done("DIVA 运行完成")
-        self._update_analysis_feedback("DIVA", result)
-        self._append_analysis_result_to_run_log("DIVA", result)
-        self.open_result_window()
+        project_item = self._register_project_diva_result(result)
+        if self.current_project is None:
+            self.current_result = result
+            self.current_method_name = "DIVA"
+        self._finish_range_result(result, "DIVA", project_item)
+
+    def _finish_range_result(self, result, method_name, project_item):
+        if self.current_project is not None:
+            if project_item is None:
+                raise ValueError(
+                    "The %s result was not registered in the active project." % method_name
+                )
+            self._remember_project_reconstruction_result(
+                project_item, method_name, result
+            )
+
+        self.progress_panel.set_done("%s completed" % method_name)
+        self._update_analysis_feedback(method_name, result)
+        self._append_analysis_result_to_run_log(method_name, result)
+        if self.current_project is None:
+            self.open_result_window()
+        else:
+            self._set_status_message("%s completed. Select its analysis to view the results." % method_name)
 
     def _apply_sdiva_result(self, result):
         result = self._attach_heuristic_event_summary(result, "S-DIVA")
-        self.current_sdiva_result = result
-        self.current_method_name = "S-DIVA"
-        self.progress_panel.set_done("S-DIVA 运行完成")
-        self._update_analysis_feedback("S-DIVA", result)
-        self._append_analysis_result_to_run_log("S-DIVA", result)
-        self.open_result_window()
+        project_item = self._register_project_sdiva_result(result)
+        if self.current_project is None:
+            self.current_sdiva_result = result
+            self.current_method_name = "S-DIVA"
+        self._finish_range_result(result, "S-DIVA", project_item)
 
     def _apply_dec_result(self, result):
         result = self._attach_heuristic_event_summary(result, "DEC")
-        self.current_dec_result = result
-        self.current_method_name = "DEC"
-        self.progress_panel.set_done("DEC 运行完成")
-        self._update_analysis_feedback("DEC", result)
-        self._append_analysis_result_to_run_log("DEC", result)
-        self.open_result_window()
+        project_item = self._register_project_dec_result(result)
+        if self.current_project is None:
+            self.current_dec_result = result
+            self.current_method_name = "DEC"
+        self._finish_range_result(result, "DEC", project_item)
 
     def _apply_sdec_result(self, result):
         result = self._attach_heuristic_event_summary(result, "S-DEC")
-        self.current_sdec_result = result
-        self.current_method_name = "S-DEC"
-        self.progress_panel.set_done("S-DEC 运行完成")
-        self._update_analysis_feedback("S-DEC", result)
-        self._append_analysis_result_to_run_log("S-DEC", result)
-        self.open_result_window()
+        project_item = self._register_project_sdec_result(result)
+        if self.current_project is None:
+            self.current_sdec_result = result
+            self.current_method_name = "S-DEC"
+        self._finish_range_result(result, "S-DEC", project_item)
 
     def _apply_biogeobears_result(self, result):
         result = self._attach_heuristic_event_summary(result, str(getattr(result, "model_name", "") or "BioGeoBEARS"))
-        self.current_biogeobears_result = result
+        display_method = str(getattr(result, "model_name", "") or "BioGeoBEARS")
+        project_item = self._register_project_sbgb_result(result)
+        if project_item is None:
+            project_item = self._register_project_biogeobears_result(result)
+        if project_item is None:
+            project_item = self._register_project_bayarea_result(result)
+        if project_item is None:
+            project_item = self._register_project_bbm_result(result)
+        if self.current_project is None:
+            self.current_biogeobears_result = result
+            self.current_method_name = display_method
         self.current_bgb_bsm_event_result = None
-        self.current_method_name = str(getattr(result, "model_name", "") or "BioGeoBEARS")
-        self.progress_panel.set_done(f"{self.current_method_name} 运行完成")
-        self._update_analysis_feedback(self.current_method_name, result)
-        self._append_analysis_result_to_run_log(self.current_method_name, result)
-        self.open_result_window()
+        self._current_bsm_project_object_id = ""
+        self._finish_range_result(result, display_method, project_item)
 
     def _apply_trait_result(self, result):
+        if self.current_project is not None:
+            project_item = self._register_project_trait_result(result)
+            self._finish_range_result(result, result.model_name, project_item)
+            return
         self.current_trait_result = result
         self.current_method_name = str(getattr(result, "model_name", "") or "Trait Reconstruction")
         self.progress_panel.set_done("%s run finished" % self.current_method_name)
@@ -2753,6 +7035,14 @@ class MainWindow(QMainWindow):
                 "Trait reconstruction unavailable",
                 self._trait_reconstruction_failure_message(result),
             )
+
+    def _complete_trait_run(self, result):
+        try:
+            self._apply_trait_result(result)
+        except Exception as exc:
+            self._fail_pending_project_trait_run(str(exc))
+            self.progress_panel.set_error("Trait result registration failed")
+            QMessageBox.critical(self, "Trait Result Registration Failed", str(exc))
 
     def _open_diva_config_dialog(self):
         range_context = self._current_range_matrix_context("Cannot configure")
@@ -2794,16 +7084,21 @@ class MainWindow(QMainWindow):
                 self._current_range_matrix_view_silent() or self.current_matrix,
             ),
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
     def run_diva(self):
+        if self.diva_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if not self.current_tree:
-            QMessageBox.warning(self, "Cannot Run", "请先导入树文件。")
+            QMessageBox.warning(self, "Cannot Run", "Import a tree file first.")
             return
         if not self.current_matrix:
-            QMessageBox.warning(self, "Cannot Run", "请先导入矩阵文件。")
+            QMessageBox.warning(self, "Cannot Run", "Import a matrix file first.")
             return
 
         config = self._open_diva_config_dialog()
@@ -2816,6 +7111,12 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("DIVA", range_matrix, config=config):
             return
 
+        try:
+            project_run_id = self._begin_project_diva_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start DIVA", str(exc))
+            return
+
         worker = DivaRunWorker(
             service=self.diva_service,
             tree=self.current_tree,
@@ -2823,23 +7124,30 @@ class MainWindow(QMainWindow):
             tree_name="t1",
             distribution_name="d1",
             config=config,
+            run_name=project_run_id or None,
         )
 
         self._start_analysis_worker(
             worker_attr_name="diva_worker",
             worker=worker,
             action=self.run_diva_action,
-            busy_text="正在运行 DIVA",
+            busy_text="Running DIVA",
             on_success=self._on_diva_finished,
             on_failed=self._on_diva_failed,
             on_finished=self._on_diva_worker_finished,
         )
 
     def _on_diva_finished(self, result):
-        self._apply_diva_result(result)
+        try:
+            self._apply_diva_result(result)
+        except Exception as exc:
+            self._fail_pending_project_diva_run(str(exc))
+            self.progress_panel.set_error("DIVA result registration failed")
+            QMessageBox.critical(self, "DIVA Result Registration Failed", str(exc))
 
     def _on_diva_failed(self, message):
-        self.progress_panel.set_error("DIVA 运行失败")
+        self._fail_pending_project_diva_run(message)
+        self.progress_panel.set_error("DIVA failed")
         QMessageBox.critical(self, "DIVA Run Failed", message)
 
     def _on_diva_worker_finished(self):
@@ -2850,7 +7158,7 @@ class MainWindow(QMainWindow):
 
     def _open_sdiva_config_dialog(self):
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Configure", "请先导入状态矩阵。")
+            QMessageBox.warning(self, "Cannot Configure", "Import a state matrix first.")
             return None
 
         range_context = self._current_range_matrix_context("Cannot configure")
@@ -2858,7 +7166,7 @@ class MainWindow(QMainWindow):
             return None
         area_names, _taxon_ranges = range_context
         if not area_names:
-            QMessageBox.warning(self, "Cannot Configure", "未能从状态矩阵中识别区域。")
+            QMessageBox.warning(self, "Cannot Configure", "No areas could be identified in the state matrix.")
             return None
 
         range_matrix_for_fossils = self._current_range_matrix_view_silent() or self.current_matrix
@@ -2893,7 +7201,7 @@ class MainWindow(QMainWindow):
                 self._current_range_matrix_view_silent() or self.current_matrix,
             ),
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -2922,7 +7230,7 @@ class MainWindow(QMainWindow):
             config=current_config,
             parent=self,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -2951,7 +7259,7 @@ class MainWindow(QMainWindow):
             config=current_config,
             parent=self,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -2978,7 +7286,7 @@ class MainWindow(QMainWindow):
             config=dialog_config,
             parent=self,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3029,7 +7337,7 @@ class MainWindow(QMainWindow):
             config=dialog_config,
             parent=self,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3098,7 +7406,7 @@ class MainWindow(QMainWindow):
             tree_set_available=False,
             parent=self,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3149,7 +7457,7 @@ class MainWindow(QMainWindow):
             title=title,
             method_keys=allowed_methods,
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3180,7 +7488,7 @@ class MainWindow(QMainWindow):
             parent=self,
             title="S-BioGeoBEARS",
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3220,7 +7528,7 @@ class MainWindow(QMainWindow):
             parent=self,
             title="BioGeoBEARS",
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3261,7 +7569,7 @@ class MainWindow(QMainWindow):
             parent=self,
             title="Compare Models Using BioGeoBEARS",
         )
-        if dialog.exec_() != QDialog.Accepted:
+        if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()
 
@@ -3402,16 +7710,21 @@ class MainWindow(QMainWindow):
         return sanitized
 
     def run_sdiva(self):
+        if self.sdiva_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入状态矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a state matrix first.")
             return
 
         if not self.current_prepared_tree_entries:
-            QMessageBox.warning(self, "Cannot Run", "当前没有可用于分析的树集合。")
+            QMessageBox.warning(self, "Cannot Run", "No tree set is available for analysis.")
             return
 
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         config = self._open_sdiva_config_dialog()
@@ -3429,6 +7742,12 @@ class MainWindow(QMainWindow):
         ):
             return
 
+        try:
+            project_run_id = self._begin_project_sdiva_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start S-DIVA", str(exc))
+            return
+
         worker = SDivaRunWorker(
             service=self.sdiva_service,
             tree_entries=self.current_prepared_tree_entries,
@@ -3436,13 +7755,14 @@ class MainWindow(QMainWindow):
             reference_tree=self.current_tree,
             distribution_name="d1",
             config=config,
+            run_directory_name=project_run_id or None,
         )
 
         self._start_analysis_worker(
             worker_attr_name="sdiva_worker",
             worker=worker,
             action=self.run_sdiva_action,
-            busy_text="正在运行 S-DIVA...",
+            busy_text="Running S-DIVA...",
             on_success=self._on_sdiva_finished,
             on_failed=self._on_sdiva_failed,
             on_finished=self._on_sdiva_worker_finished,
@@ -3450,10 +7770,16 @@ class MainWindow(QMainWindow):
         )
 
     def _on_sdiva_finished(self, result):
-        self._apply_sdiva_result(result)
+        try:
+            self._apply_sdiva_result(result)
+        except Exception as exc:
+            self._fail_pending_project_sdiva_run(str(exc))
+            self.progress_panel.set_error("S-DIVA result registration failed")
+            QMessageBox.critical(self, "S-DIVA Result Registration Failed", str(exc))
 
     def _on_sdiva_failed(self, message):
-        self.progress_panel.set_error("S-DIVA 运行失败")
+        self._fail_pending_project_sdiva_run(message)
+        self.progress_panel.set_error("S-DIVA failed")
         QMessageBox.critical(self, "S-DIVA Run Failed", message)
 
     def _on_sdiva_worker_finished(self):
@@ -3465,21 +7791,26 @@ class MainWindow(QMainWindow):
     def _on_sdiva_progress(self, done, total, message):
         self._on_series_progress("S-DIVA", done, total, message)
 
-    def run_dec(self):
+    def run_dec(self, prepared_config=None):
+        if self.dec_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域 presence/absence 矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import an area presence/absence matrix first.")
             return
 
         engine_path = Path(self.dec_service.runner.resolve_engine_path())
         if not engine_path.exists():
-            QMessageBox.warning(self, "Cannot Run", "未找到 lagrange-ng.exe，请先配置 DEC 引擎。")
+            QMessageBox.warning(self, "Cannot Run", "lagrange-ng.exe was not found. Configure the DEC engine first.")
             return
 
-        config = self._open_dec_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_dec_config_dialog()
         if config is None:
             return
         self.current_dec_config = config
@@ -3489,11 +7820,17 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("DEC", range_matrix, config=config):
             return
 
+        try:
+            project_run_id = self._begin_project_dec_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start DEC", str(exc))
+            return
+
         worker = DECRunWorker(
             service=self.dec_service,
             tree=self.current_tree,
             matrix=range_matrix,
-            run_name="dec_debug",
+            run_name=project_run_id or None,
             config=config,
             scale_tree_to_root_age=True,
         )
@@ -3502,17 +7839,23 @@ class MainWindow(QMainWindow):
             worker_attr_name="dec_worker",
             worker=worker,
             action=self.run_dec_action,
-            busy_text="正在运行 DEC",
+            busy_text="Running DEC",
             on_success=self._on_dec_finished,
             on_failed=self._on_dec_failed,
             on_finished=self._on_dec_worker_finished,
         )
 
     def _on_dec_finished(self, result):
-        self._apply_dec_result(result)
+        try:
+            self._apply_dec_result(result)
+        except Exception as exc:
+            self._fail_pending_project_dec_run(str(exc))
+            self.progress_panel.set_error("DEC result registration failed")
+            QMessageBox.critical(self, "DEC Result Registration Failed", str(exc))
 
     def _on_dec_failed(self, message):
-        self.progress_panel.set_error("DEC 运行失败")
+        self._fail_pending_project_dec_run(message)
+        self.progress_panel.set_error("DEC failed")
         QMessageBox.critical(self, "DEC Run Failed", message)
 
     def _on_dec_worker_finished(self):
@@ -3523,22 +7866,27 @@ class MainWindow(QMainWindow):
 
 
     def run_sdec(self):
+        if self.sdec_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         tree_entries = list(getattr(self, "current_prepared_tree_entries", []) or [])
         if not tree_entries:
-            QMessageBox.warning(self, "Cannot Run", "请先导入树集并完成可分析树准备。")
+            QMessageBox.warning(self, "Cannot Run", "Import a tree set and prepare the analysis trees first.")
             return
 
         engine_path = Path(self.dec_service.runner.resolve_engine_path())
         if not engine_path.exists():
-            QMessageBox.warning(self, "Cannot Run", "未找到 lagrange-ng.exe，请先配置 DEC 引擎。")
+            QMessageBox.warning(self, "Cannot Run", "lagrange-ng.exe was not found. Configure the DEC engine first.")
             return
 
         config = self._open_sdec_config_dialog()
@@ -3556,20 +7904,31 @@ class MainWindow(QMainWindow):
         ):
             return
 
+        try:
+            project_run_id = self._begin_project_sdec_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start S-DEC", str(exc))
+            return
+
         worker = SDECRunWorker(
             service=self.sdec_service,
             reference_tree=self.current_tree,
             matrix=range_matrix,
             tree_entries=tree_entries,
-            run_name_prefix="sdec_debug",
+            run_name_prefix=(
+                "%s/per_tree/sdec" % project_run_id
+                if project_run_id
+                else "sdec_debug"
+            ),
             config=config,
+            run_directory_name=project_run_id or None,
         )
 
         self._start_analysis_worker(
             worker_attr_name="sdec_worker",
             worker=worker,
             action=self.run_sdec_action,
-            busy_text="正在运行 S-DEC",
+            busy_text="Running S-DEC",
             on_success=self._on_sdec_finished,
             on_failed=self._on_sdec_failed,
             on_finished=self._on_sdec_worker_finished,
@@ -3577,10 +7936,16 @@ class MainWindow(QMainWindow):
         )
 
     def _on_sdec_finished(self, result):
-        self._apply_sdec_result(result)
+        try:
+            self._apply_sdec_result(result)
+        except Exception as exc:
+            self._fail_pending_project_sdec_run(str(exc))
+            self.progress_panel.set_error("S-DEC result registration failed")
+            QMessageBox.critical(self, "S-DEC Result Registration Failed", str(exc))
 
     def _on_sdec_failed(self, message):
-        self.progress_panel.set_error("S-DEC 运行失败")
+        self._fail_pending_project_sdec_run(message)
+        self.progress_panel.set_error("S-DEC failed")
         QMessageBox.critical(self, "S-DEC Run Failed", message)
 
     def _on_sdec_worker_finished(self):
@@ -3594,12 +7959,17 @@ class MainWindow(QMainWindow):
 
 
     def run_bayarea(self):
+        if self.bayarea_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入带枝长的树文件。")
+            QMessageBox.warning(self, "Cannot Run", "Import a tree with branch lengths first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         try:
@@ -3619,11 +7989,18 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("BayArea", range_matrix, config=config):
             return
 
+        try:
+            project_run_id = self._begin_project_bayarea_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start BayArea", str(exc))
+            return
+
         worker = BayAreaRunWorker(
             service=self.bayarea_service,
             tree=self.current_tree,
             matrix=range_matrix,
             config=config,
+            run_name=(project_run_id + "/bayarea") if project_run_id else None,
         )
         worker.cancelled.connect(self._on_bayarea_cancelled)
 
@@ -3631,7 +8008,7 @@ class MainWindow(QMainWindow):
             worker_attr_name="bayarea_worker",
             worker=worker,
             action=self.run_bayarea_action,
-            busy_text="正在运行 BayArea",
+            busy_text="Running BayArea",
             on_success=self._on_bayarea_finished,
             on_failed=self._on_bayarea_failed,
             on_finished=self._on_bayarea_worker_finished,
@@ -3650,13 +8027,21 @@ class MainWindow(QMainWindow):
         self.progress_panel.set_busy_indeterminate("Stopping BayArea ...")
 
     def _on_bayarea_cancelled(self, message):
+        self._fail_pending_project_bayarea_run(
+            str(message or "BayArea run cancelled.")
+        )
         self.progress_panel.set_idle("BayArea cancelled")
         self.append_run_log(str(message or "BayArea run cancelled."))
 
     def _on_bayarea_finished(self, result):
-        result = self._prompt_bayarea_burnin(result)
-        self._warn_bayarea_convergence(result)
-        self._apply_biogeobears_result(result)
+        try:
+            result = self._prompt_bayarea_burnin(result)
+            self._warn_bayarea_convergence(result)
+            self._apply_biogeobears_result(result)
+        except Exception as exc:
+            self._fail_pending_project_bayarea_run(str(exc))
+            self.progress_panel.set_error("BayArea result registration failed")
+            QMessageBox.critical(self, "BayArea Result Registration Failed", str(exc))
 
     def _warn_bayarea_convergence(self, result):
         stats = dict(getattr(result, "model_statistics", {}) or {})
@@ -3739,7 +8124,8 @@ class MainWindow(QMainWindow):
         return reparsed
 
     def _on_bayarea_failed(self, message):
-        self.progress_panel.set_error("BayArea 运行失败")
+        self._fail_pending_project_bayarea_run(message)
+        self.progress_panel.set_error("BayArea failed")
         QMessageBox.critical(self, "BayArea Run Failed", message)
 
     def _on_bayarea_worker_finished(self):
@@ -3750,12 +8136,17 @@ class MainWindow(QMainWindow):
         )
 
     def run_bbm(self):
+        if self.bbm_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         try:
@@ -3775,11 +8166,17 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("BBM", range_matrix, config=config):
             return
 
+        try:
+            project_run_id = self._begin_project_bbm_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start BBM", str(exc))
+            return
+
         worker = BBMRunWorker(
             service=self.bbm_service,
             tree=self.current_tree,
             matrix=range_matrix,
-            run_name="bbm_debug",
+            run_name=(project_run_id + "/bbm") if project_run_id else "bbm_debug",
             config=config,
         )
 
@@ -3787,17 +8184,23 @@ class MainWindow(QMainWindow):
             worker_attr_name="bbm_worker",
             worker=worker,
             action=self.run_bbm_action,
-            busy_text="正在运行 BBM",
+            busy_text="Running BBM",
             on_success=self._on_bbm_finished,
             on_failed=self._on_bbm_failed,
             on_finished=self._on_bbm_worker_finished,
         )
 
     def _on_bbm_finished(self, result):
-        self._apply_biogeobears_result(result)
+        try:
+            self._apply_biogeobears_result(result)
+        except Exception as exc:
+            self._fail_pending_project_bbm_run(str(exc))
+            self.progress_panel.set_error("BBM result registration failed")
+            QMessageBox.critical(self, "BBM Result Registration Failed", str(exc))
 
     def _on_bbm_failed(self, message):
-        self.progress_panel.set_error("BBM 运行失败")
+        self._fail_pending_project_bbm_run(message)
+        self.progress_panel.set_error("BBM failed")
         QMessageBox.critical(self, "BBM Run Failed", message)
 
     def _on_bbm_worker_finished(self):
@@ -3807,12 +8210,14 @@ class MainWindow(QMainWindow):
         )
 
     def run_bayestraits(self):
+        if self.current_project is not None and self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入参考/共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a reference or consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入性状矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a trait matrix first.")
             return
 
         try:
@@ -3833,30 +8238,37 @@ class MainWindow(QMainWindow):
         if not self._confirm_bayestraits_runtime(config):
             return
 
+        try:
+            project_run_id = self._begin_project_trait_run("BayesTraits", config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start BayesTraits", str(exc))
+            return
+
         worker = BayesTraitsRunWorker(
             service=self.bayestraits_service,
-            reference_tree=self.current_tree,
-            matrix=self.current_matrix,
+            reference_tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix),
             tree_entries=[],
-            run_name="bayestraits_debug",
-            config=config,
+            run_name=project_run_id or "bayestraits_debug",
+            config=deepcopy(config),
         )
 
         self._start_analysis_worker(
             worker_attr_name="bayestraits_worker",
             worker=worker,
             action=self.run_bayestraits_action,
-            busy_text="正在运行 BayesTraits",
+            busy_text="Running BayesTraits",
             on_success=self._on_bayestraits_finished,
             on_failed=self._on_bayestraits_failed,
             on_finished=self._on_bayestraits_worker_finished,
         )
 
     def _on_bayestraits_finished(self, result):
-        self._apply_trait_result(result)
+        self._complete_trait_run(result)
 
     def _on_bayestraits_failed(self, message):
-        self.progress_panel.set_error("BayesTraits 运行失败")
+        self._fail_pending_project_trait_run(message)
+        self.progress_panel.set_error("BayesTraits failed")
         QMessageBox.critical(self, "BayesTraits Run Failed", message)
 
     def _on_bayestraits_worker_finished(self):
@@ -3940,6 +8352,8 @@ class MainWindow(QMainWindow):
         return tips, internals
 
     def run_phytools(self):
+        if self.current_project is not None and self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a reference/consensus tree first.")
             return
@@ -3965,12 +8379,17 @@ class MainWindow(QMainWindow):
             self.current_selected_trait_column = trait_column
             self.matrix_preview.set_selected_trait_column(trait_column)
 
+        try:
+            project_run_id = self._begin_project_trait_run("phytools", config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start phytools", str(exc))
+            return
         worker = PhytoolsRunWorker(
             service=self.phytools_service,
-            tree=self.current_tree,
-            matrix=self.current_matrix,
-            config=config,
-            run_name="phytools_debug",
+            tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix),
+            config=deepcopy(config),
+            run_name=project_run_id or "phytools_debug",
         )
         self._start_analysis_worker(
             worker_attr_name="phytools_worker",
@@ -3983,9 +8402,10 @@ class MainWindow(QMainWindow):
         )
 
     def _on_phytools_finished(self, result):
-        self._apply_trait_result(result)
+        self._complete_trait_run(result)
 
     def _on_phytools_failed(self, message):
+        self._fail_pending_project_trait_run(message)
         self.progress_panel.set_error("phytools run failed")
         QMessageBox.critical(self, "phytools run failed", message)
 
@@ -3996,6 +8416,8 @@ class MainWindow(QMainWindow):
         )
 
     def run_ape(self):
+        if self.current_project is not None and self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a reference/consensus tree first.")
             return
@@ -4021,12 +8443,17 @@ class MainWindow(QMainWindow):
             self.current_selected_trait_column = trait_column
             self.matrix_preview.set_selected_trait_column(trait_column)
 
+        try:
+            project_run_id = self._begin_project_trait_run("ape", config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start ape", str(exc))
+            return
         worker = PhytoolsRunWorker(
             service=self.phytools_service,
-            tree=self.current_tree,
-            matrix=self.current_matrix,
-            config=config,
-            run_name="ape_debug",
+            tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix),
+            config=deepcopy(config),
+            run_name=project_run_id or "ape_debug",
         )
         self._start_analysis_worker(
             worker_attr_name="ape_worker",
@@ -4039,9 +8466,10 @@ class MainWindow(QMainWindow):
         )
 
     def _on_ape_finished(self, result):
-        self._apply_trait_result(result)
+        self._complete_trait_run(result)
 
     def _on_ape_failed(self, message):
+        self._fail_pending_project_trait_run(message)
         self.progress_panel.set_error("ape run failed")
         QMessageBox.critical(self, "ape run failed", message)
 
@@ -4052,6 +8480,8 @@ class MainWindow(QMainWindow):
         )
 
     def run_sphytools(self):
+        if self.current_project is not None and self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a reference/consensus tree first.")
             return
@@ -4082,13 +8512,19 @@ class MainWindow(QMainWindow):
             self.current_selected_trait_column = trait_column
             self.matrix_preview.set_selected_trait_column(trait_column)
 
+        try:
+            project_run_id = self._begin_project_trait_run("S-phytools", config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start S-phytools", str(exc))
+            return
         worker = SPhytoolsRunWorker(
             service=self.sphytools_service,
-            reference_tree=self.current_tree,
-            matrix=self.current_matrix,
+            reference_tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix),
             tree_entries=tree_entries,
-            config=config,
+            config=deepcopy(config),
             run_name_prefix="sphytools_debug",
+            run_directory_name=project_run_id or None,
         )
         self._start_analysis_worker(
             worker_attr_name="sphytools_worker",
@@ -4102,9 +8538,10 @@ class MainWindow(QMainWindow):
         )
 
     def _on_sphytools_finished(self, result):
-        self._apply_trait_result(result)
+        self._complete_trait_run(result)
 
     def _on_sphytools_failed(self, message):
+        self._fail_pending_project_trait_run(message)
         self.progress_panel.set_error("S-phytools run failed")
         QMessageBox.critical(self, "S-phytools run failed", message)
 
@@ -4118,6 +8555,8 @@ class MainWindow(QMainWindow):
         self._on_series_progress("S-phytools", done, total, message)
 
     def run_sape(self):
+        if self.current_project is not None and self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a reference/consensus tree first.")
             return
@@ -4148,13 +8587,19 @@ class MainWindow(QMainWindow):
             self.current_selected_trait_column = trait_column
             self.matrix_preview.set_selected_trait_column(trait_column)
 
+        try:
+            project_run_id = self._begin_project_trait_run("S-ape", config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start S-ape", str(exc))
+            return
         worker = SPhytoolsRunWorker(
             service=self.sphytools_service,
-            reference_tree=self.current_tree,
-            matrix=self.current_matrix,
+            reference_tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix),
             tree_entries=tree_entries,
-            config=config,
+            config=deepcopy(config),
             run_name_prefix="sape_debug",
+            run_directory_name=project_run_id or None,
         )
         self._start_analysis_worker(
             worker_attr_name="sape_worker",
@@ -4168,9 +8613,10 @@ class MainWindow(QMainWindow):
         )
 
     def _on_sape_finished(self, result):
-        self._apply_trait_result(result)
+        self._complete_trait_run(result)
 
     def _on_sape_failed(self, message):
+        self._fail_pending_project_trait_run(message)
         self.progress_panel.set_error("S-ape run failed")
         QMessageBox.critical(self, "S-ape run failed", message)
 
@@ -4185,17 +8631,22 @@ class MainWindow(QMainWindow):
 
 
     def run_sbgb(self):
+        if self.sbgb_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         tree_entries = list(getattr(self, "current_prepared_tree_entries", []) or [])
         if not tree_entries:
-            QMessageBox.warning(self, "Cannot Run", "请先导入树集合并完成可分析树准备。")
+            QMessageBox.warning(self, "Cannot Run", "Import a tree set and prepare the analysis trees first.")
             return
 
         try:
@@ -4227,20 +8678,31 @@ class MainWindow(QMainWindow):
         ):
             return
 
+        try:
+            project_run_id = self._begin_project_sbgb_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start S-BioGeoBEARS", str(exc))
+            return
+
         worker = SBGBRunWorker(
             service=self.sbgb_service,
             reference_tree=self.current_tree,
             matrix=range_matrix,
             tree_entries=tree_entries,
-            run_name_prefix=f"sbgb_{model_name.lower()}",
+            run_name_prefix=(
+                "%s/per_tree/sbgb_%s" % (project_run_id, model_name.lower())
+                if project_run_id
+                else f"sbgb_{model_name.lower()}"
+            ),
             config=config,
+            run_directory_name=project_run_id or None,
         )
 
         self._start_analysis_worker(
             worker_attr_name="sbgb_worker",
             worker=worker,
             action=self.run_sbgb_action,
-            busy_text=f"正在运行 S-BGB-{display_model}",
+            busy_text=f"Running S-BGB-{display_model}",
             on_success=self._on_sbgb_finished,
             on_failed=self._on_sbgb_failed,
             on_finished=self._on_sbgb_worker_finished,
@@ -4248,10 +8710,16 @@ class MainWindow(QMainWindow):
         )
 
     def _on_sbgb_finished(self, result):
-        self._apply_biogeobears_result(result)
+        try:
+            self._apply_biogeobears_result(result)
+        except Exception as exc:
+            self._fail_pending_project_sbgb_run(str(exc))
+            self.progress_panel.set_error("S-BioGeoBEARS result registration failed")
+            QMessageBox.critical(self, "S-BioGeoBEARS Result Registration Failed", str(exc))
 
     def _on_sbgb_failed(self, message):
-        self.progress_panel.set_error("S-BGB 运行失败")
+        self._fail_pending_project_sbgb_run(message)
+        self.progress_panel.set_error("S-BGB failed")
         QMessageBox.critical(self, "S-BioGeoBEARS Run Failed", message)
 
     def _on_sbgb_progress(self, completed, total, _message):
@@ -4265,7 +8733,7 @@ class MainWindow(QMainWindow):
         total = max(1, int(total or 1))
         completed = max(0, int(completed or 0))
         percent = int(100.0 * completed / total)
-        text = "S-BGB 运行中：已完成 %s/%s 棵树" % (completed, total)
+        text = "S-BGB running: %s/%s trees completed" % (completed, total)
         self.progress_panel.set_progress(percent, text)
         self._set_status_message(text)
 
@@ -4299,12 +8767,18 @@ class MainWindow(QMainWindow):
         if isinstance(model_name, bool):
             model_name = None
 
+        if self.biogeobears_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "A reconstruction analysis is already running.")
+            return
+
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         try:
@@ -4329,14 +8803,6 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("BioGeoBEARS", range_matrix, config=config):
             return
 
-        worker = BioGeoBEARSRunWorker(
-            service=self.biogeobears_service,
-            tree=self._copy_tree_for_worker(self.current_tree),
-            matrix=range_matrix,
-            run_name=f"bgb_{effective_model_name.lower()}_debug",
-            config=config,
-        )
-
         if effective_model_name not in {
             "DEC",
             "DECJ",
@@ -4345,24 +8811,44 @@ class MainWindow(QMainWindow):
             "BAYAREALIKE",
             "BAYAREALIKEJ",
         }:
-            QMessageBox.warning(self, "Cannot Run", f"未知 BioGeoBEARS 模型：{model_name}")
+            QMessageBox.warning(self, "Cannot Run", f"Unknown BioGeoBEARS model: {model_name}")
             return
+
+        try:
+            project_run_id = self._begin_project_biogeobears_run(config)
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start BioGeoBEARS", str(exc))
+            return
+
+        worker = BioGeoBEARSRunWorker(
+            service=self.biogeobears_service,
+            tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=range_matrix,
+            run_name=project_run_id or None,
+            config=config,
+        )
 
         self._start_analysis_worker(
             worker_attr_name="biogeobears_worker",
             worker=worker,
             action=self.run_bgb_action,
-            busy_text=f"正在运行 BioGeoBEARS-{display_model}",
+            busy_text=f"Running BioGeoBEARS-{display_model}",
             on_success=self._on_biogeobears_finished,
             on_failed=self._on_biogeobears_failed,
             on_finished=self._on_biogeobears_worker_finished,
         )
 
     def _on_biogeobears_finished(self, result):
-        self._apply_biogeobears_result(result)
+        try:
+            self._apply_biogeobears_result(result)
+        except Exception as exc:
+            self._fail_pending_project_biogeobears_run(str(exc))
+            self.progress_panel.set_error("BioGeoBEARS result registration failed")
+            QMessageBox.critical(self, "BioGeoBEARS Result Registration Failed", str(exc))
 
     def _on_biogeobears_failed(self, message):
-        self.progress_panel.set_error("BioGeoBEARS 运行失败")
+        self._fail_pending_project_biogeobears_run(message)
+        self.progress_panel.set_error("BioGeoBEARS failed")
         QMessageBox.critical(self, "BioGeoBEARS Run Failed", message)
 
     def _on_biogeobears_worker_finished(self):
@@ -4372,6 +8858,38 @@ class MainWindow(QMainWindow):
         )
 
     def generate_biogeobears_bsm_events(self):
+        if self.biogeobears_bsm_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "An analysis is already running.")
+            return
+        source_config = self.current_biogeobears_config
+        range_matrix = None
+        if self.current_project is not None:
+            context = self._active_project_reconstruction_context()
+            if context is None or context.get("project_method") != "BioGeoBEARS":
+                QMessageBox.information(
+                    self,
+                    "BioGeoBEARS BSM Events",
+                    "Select a single-tree BioGeoBEARS result in Project Explorer first.",
+                )
+                return
+            try:
+                context = self._active_project_reconstruction_context(load_if_needed=True)
+                source_item = self.current_project.object_by_id(context["project_object_id"])
+                source_run = self.current_project.run_by_id(source_item.generated_by_run_id)
+                range_matrix = self._range_matrix_view_for_input_profile(
+                    dict(source_run.requested_config.get("input_profile", {}) or {})
+                )
+                config_payload = self._project_biogeobears_config_payload(source_item)
+                source_config = SBGBConfig.from_preset_json_text(
+                    json.dumps({"config": config_payload}),
+                    area_names=list(range_matrix.state_columns),
+                    taxon_ranges=list(range_matrix.range_taxon_ranges),
+                )
+            except Exception as exc:
+                QMessageBox.warning(self, "Cannot Prepare BSM", str(exc))
+                return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a consensus tree first.")
             return
@@ -4380,7 +8898,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", "Please import a range matrix first.")
             return
 
-        if self.current_biogeobears_config is None:
+        if source_config is None:
             QMessageBox.information(
                 self,
                 "BioGeoBEARS BSM Events",
@@ -4394,15 +8912,21 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", str(exc))
             return
 
-        dialog = BSMRunConfigDialog(self.current_biogeobears_config, self)
+        dialog = BSMRunConfigDialog(source_config, self)
+        if self.current_project is not None:
+            inputs = [self.current_project.object_by_id(value) for value in source_run.input_object_ids]
+            dialog.set_source_summary("Source result: %s\n%s" % (source_item.name, "\n".join(
+                "%s: %s" % (item.object_type.replace("_", " ").title(), item.name)
+                for item in inputs if item is not None)))
         if dialog.exec_() != QDialog.Accepted:
             return
 
-        range_matrix = self._current_range_matrix_view("Cannot run")
+        if self.current_project is None:
+            range_matrix = self._current_range_matrix_view("Cannot run")
         if range_matrix is None:
             return
 
-        bsm_config = deepcopy(self.current_biogeobears_config)
+        bsm_config = deepcopy(source_config)
         values = dialog.values()
         bsm_nummaps = int(values["bsm_nummaps"])
         bsm_seed = int(values["bsm_seed"])
@@ -4424,11 +8948,25 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("BioGeoBEARS BSM Events", range_matrix, config=bsm_config):
             return
 
+        try:
+            project_run_id = self._begin_project_bsm_run(
+                bsm_config,
+                bsm_nummaps,
+                bsm_seed,
+                bsm_maxtries,
+            )
+        except Exception as exc:
+            QMessageBox.critical(self, "Cannot Start BSM", str(exc))
+            return
+
         worker = BioGeoBEARSBSMEventWorker(
             service=self.biogeobears_service,
             tree=self._copy_tree_for_worker(self.current_tree),
             matrix=range_matrix,
-            run_name="bgb_%s_bsm_events" % effective_model_name.lower(),
+            run_name=(
+                project_run_id
+                or "bgb_%s_bsm_events" % effective_model_name.lower()
+            ),
             config=bsm_config,
             nummaps=bsm_nummaps,
             seed=bsm_seed,
@@ -4448,14 +8986,25 @@ class MainWindow(QMainWindow):
 
     def _on_biogeobears_bsm_finished(self, result):
         self.current_bgb_bsm_event_result = result
+        try:
+            project_item = self._register_project_bsm_result(result)
+        except Exception as exc:
+            self._fail_pending_project_bsm_run(str(exc))
+            self.progress_panel.set_error("BioGeoBEARS BSM result registration failed")
+            QMessageBox.critical(self, "BSM Result Registration Failed", str(exc))
+            return
         summary = dict(getattr(result, "summary", {}) or {})
         event_count = int(summary.get("normalized_event_count", len(getattr(result, "events", []) or [])) or 0)
         self.progress_panel.set_done("BioGeoBEARS BSM events generated")
         self.append_run_log("BioGeoBEARS BSM events generated: %d" % event_count)
-        self.append_run_log("Open [Biogeographic Event Analysis -> BSM Event Table Viewer] to inspect events.")
+        if self.current_project is None:
+            self.append_run_log("Open [Biogeographic Event Analysis -> BSM Event Table Viewer] to inspect events.")
+        elif project_item is not None:
+            self._set_status_message("BSM event set added to project. Double-click it to inspect events.")
         self._refresh_result_window_if_open()
 
     def _on_biogeobears_bsm_failed(self, message):
+        self._fail_pending_project_bsm_run(message)
         self.progress_panel.set_error("BioGeoBEARS BSM failed")
         QMessageBox.critical(self, "BioGeoBEARS BSM failed", message)
 
@@ -4469,8 +9018,13 @@ class MainWindow(QMainWindow):
         self._update_bsm_load_progress(completed, total, message)
 
     def load_existing_biogeobears_bsm_result(self):
+        if self.biogeobears_bsm_load_worker is not None or (
+            self.current_project is not None and self._project_reconstruction_running()
+        ):
+            QMessageBox.warning(self, "Analysis Running", "An analysis is already running.")
+            return
         default_path = str(self._default_bsm_result_open_path())
-        source_path, _selected_filter = QFileDialog.getOpenFileName(
+        source_path, _selected_filter = get_open_file_name(
             self,
             "Load Existing BioGeoBEARS BSM Result",
             default_path,
@@ -4479,9 +9033,42 @@ class MainWindow(QMainWindow):
         if not source_path:
             return
 
+        destination_directory = None
+        if self.current_project is not None:
+            try:
+                source_bsm_dir = self.biogeobears_service._resolve_existing_bsm_directory(
+                    Path(source_path)
+                )
+                if source_bsm_dir is None:
+                    raise FileNotFoundError(
+                        "Could not find BSM event tables in the selected result."
+                    )
+                project_run_id = self._begin_project_bsm_import(source_path)
+                try:
+                    self.project_service.relative_path(
+                        self.current_project,
+                        source_bsm_dir,
+                    )
+                    source_is_managed = True
+                except ValueError:
+                    source_is_managed = False
+                if not source_is_managed:
+                    run = self.current_project.run_by_id(project_run_id)
+                    destination_directory = str(
+                        self.project_service.resolve_relative_path(
+                            self.current_project,
+                            run.run_directory,
+                        )
+                    )
+            except Exception as exc:
+                self._fail_pending_project_bsm_run(str(exc))
+                QMessageBox.critical(self, "Cannot Import BSM", str(exc))
+                return
+
         worker = BioGeoBEARSBSMLoadWorker(
             service=self.biogeobears_service,
             source_path=source_path,
+            destination_directory=destination_directory,
         )
         self._start_analysis_worker(
             worker_attr_name="biogeobears_bsm_load_worker",
@@ -4524,6 +9111,13 @@ class MainWindow(QMainWindow):
 
     def _on_existing_biogeobears_bsm_loaded(self, result):
         self.current_bgb_bsm_event_result = result
+        try:
+            project_item = self._register_project_bsm_result(result)
+        except Exception as exc:
+            self._fail_pending_project_bsm_run(str(exc))
+            self.progress_panel.set_error("BSM import registration failed")
+            QMessageBox.critical(self, "BSM Import Registration Failed", str(exc))
+            return
         preview_count = len(getattr(result, "events", []) or [])
         summary = dict(getattr(result, "summary", {}) or {})
         maps = summary.get("nummaps", "")
@@ -4542,17 +9136,22 @@ class MainWindow(QMainWindow):
         )
         self.append_run_log("Open [Biogeographic Event Analysis -> BSM Event Table Viewer] or [BSM Network Map Editor].")
         self._refresh_result_window_if_open()
-        QMessageBox.information(
-            self,
-            "BioGeoBEARS BSM loaded",
-            "Loaded existing BSM result.\n"
-            "Stochastic maps: %s\n"
-            "Raw event rows: %d\n"
-            "Event table preview rows: %d\n"
-            "Event index: %s\n"
-            "Load time: %.3f seconds"
-            % (maps or "unknown", total_rows, preview_count, index_status, elapsed),
-        )
+        if self.current_project is None:
+            QMessageBox.information(
+                self,
+                "BioGeoBEARS BSM loaded",
+                "Loaded existing BSM result.\n"
+                "Stochastic maps: %s\n"
+                "Raw event rows: %d\n"
+                "Event table preview rows: %d\n"
+                "Event index: %s\n"
+                "Load time: %.3f seconds"
+                % (maps or "unknown", total_rows, preview_count, index_status, elapsed),
+            )
+        elif project_item is not None:
+            self._set_status_message(
+                "Existing BSM result imported into the project. Double-click it to inspect events."
+            )
 
     def _on_existing_biogeobears_bsm_load_progress(self, completed, total, message):
         self._update_bsm_load_progress(completed, total, message)
@@ -4569,6 +9168,7 @@ class MainWindow(QMainWindow):
         self._set_status_message(text)
 
     def _on_existing_biogeobears_bsm_load_failed(self, message):
+        self._fail_pending_project_bsm_run(message)
         self.progress_panel.set_error("Load existing BioGeoBEARS BSM failed")
         QMessageBox.critical(self, "Load existing BioGeoBEARS BSM failed", message)
 
@@ -4579,12 +9179,14 @@ class MainWindow(QMainWindow):
         )
 
     def run_biogeobears_model_test(self):
+        if self._analysis_input_change_blocked():
+            return
         if self.current_tree is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入共识树。")
+            QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
         if self.current_matrix is None:
-            QMessageBox.warning(self, "Cannot Run", "请先导入区域矩阵。")
+            QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
         config = self._open_biogeobears_model_test_config_dialog()
@@ -4597,19 +9199,27 @@ class MainWindow(QMainWindow):
         if not self._run_range_preflight("BioGeoBEARS Model Test", range_matrix, config=config):
             return
 
+        try:
+            project_run_id = self._begin_project_range_run(
+                "BioGeoBEARS Model Test", config.to_preset_dict(), "_pending_model_comparison_project_run_id",
+            )
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start Model Comparison", str(exc))
+            return
         worker = BioGeoBEARSModelTestWorker(
             service=self.biogeobears_model_test_service,
-            tree=self.current_tree,
-            matrix=range_matrix,
+            tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(range_matrix),
             run_name_prefix="bgb_model_test_debug",
-            config=config,
+            config=deepcopy(config),
+            run_directory_name=project_run_id or None,
         )
 
         self._start_analysis_worker(
             worker_attr_name="biogeobears_model_test_worker",
             worker=worker,
             action=self.run_bgb_model_test_action,
-            busy_text="正在运行 BioGeoBEARS 模型检测",
+            busy_text="Running BioGeoBEARS model comparison",
             on_success=self._on_biogeobears_model_test_finished,
             on_failed=self._on_biogeobears_model_test_failed,
             on_finished=self._on_biogeobears_model_test_worker_finished,
@@ -4617,11 +9227,28 @@ class MainWindow(QMainWindow):
         )
 
     def _on_biogeobears_model_test_finished(self, result):
+        if self.current_project is not None:
+            try:
+                item = self._register_project_model_comparison(result)
+            except Exception as exc:
+                self._fail_pending_project_model_comparison(str(exc))
+                self.progress_panel.set_error("Model comparison could not be saved")
+                QMessageBox.critical(self, "Model Comparison Save Failed", str(exc))
+                return
+            self._set_center_info(self._build_biogeobears_model_test_summary_text(result))
+            if result.effective_model_count:
+                self.progress_panel.set_done("Model comparison completed")
+            else:
+                self.progress_panel.set_error("All candidate models failed; comparison report saved")
+            self.append_run_log("Model comparison saved: %s successful, %s failed models" % (
+                result.effective_model_count, result.failed_model_count,
+            ))
+            return
         self.current_biogeobears_model_test_result = result
-        self.progress_panel.set_done("BioGeoBEARS 模型检测完成")
+        self.progress_panel.set_done("BioGeoBEARS model comparison completed")
         self._set_center_info(self._build_biogeobears_model_test_summary_text(result))
         self._set_status_message(
-            f"BioGeoBEARS 模型检测完成：最佳模型={result.best_display_name or '无'}"
+            f"BioGeoBEARS model comparison completed: best model={result.best_display_name or 'None'}"
         )
         self.append_run_log("Best model: %s" % (result.best_display_name or "None"))
         self.append_run_log("Process end at %s" % self._current_timestamp())
@@ -4629,7 +9256,8 @@ class MainWindow(QMainWindow):
         self._show_biogeobears_model_test_dialog(result)
 
     def _on_biogeobears_model_test_failed(self, message):
-        self.progress_panel.set_error("BioGeoBEARS 模型检测失败")
+        self._fail_pending_project_model_comparison(message)
+        self.progress_panel.set_error("BioGeoBEARS model comparison failed")
         QMessageBox.critical(self, "BioGeoBEARS Model Test Failed", message)
 
     def _on_biogeobears_model_test_progress(self, completed, total, _message):
@@ -4641,18 +9269,12 @@ class MainWindow(QMainWindow):
         self._set_status_message(text)
 
     def _on_biogeobears_model_test_worker_finished(self):
-        worker = getattr(self, "biogeobears_model_test_worker", None)
-        if worker is not None:
-            try:
-                worker.deleteLater()
-            except Exception:
-                pass
-        self.biogeobears_model_test_worker = None
+        self._finish_analysis_worker(
+            worker_attr_name="biogeobears_model_test_worker", action=self.run_bgb_model_test_action,
+        )
+        self._refresh_project_explorer()
 
-        if hasattr(self, "run_bgb_model_test_action") and self.run_bgb_model_test_action is not None:
-            self.run_bgb_model_test_action.setEnabled(True)
-
-    def _show_biogeobears_model_test_dialog(self, result):
+    def _show_biogeobears_model_test_dialog(self, result, project_item=None, activate=True):
         from PyQt5.QtGui import QFont
         from PyQt5.QtCore import Qt
         from PyQt5.QtWidgets import (
@@ -4660,9 +9282,18 @@ class MainWindow(QMainWindow):
             QDialogButtonBox,
             QTabWidget,
             QVBoxLayout,
+            QHBoxLayout,
+            QComboBox,
+            QPushButton,
         )
 
+        if self._model_comparison_dialog is not None:
+            self._model_comparison_dialog.close()
+            self._model_comparison_dialog.deleteLater()
+            self._model_comparison_dialog = None
         dialog = QDialog(self)
+        dialog.result = result
+        dialog.project_object_id = project_item.object_id if project_item is not None else ""
         dialog.setWindowTitle("Compare Models Using BioGeoBEARS")
         dialog.resize(1120, 700)
         configure_resizable_window(dialog)
@@ -4735,17 +9366,46 @@ class MainWindow(QMainWindow):
 
         tabs = QTabWidget(dialog)
         tabs.addTab(self._build_bgb_model_test_lrt_tab(result), "LRT")
-        tabs.addTab(self._build_bgb_model_test_overview_tab(result), "概览")
-        tabs.addTab(self._build_bgb_model_test_table_tab(result), "模型比较")
-        tabs.addTab(self._build_bgb_model_test_explain_tab(result), "模型说明")
-        tabs.addTab(self._build_bgb_model_test_diagnostics_tab(result), "运行诊断")
+        tabs.addTab(self._build_bgb_model_test_overview_tab(result), "Overview")
+        tabs.addTab(self._build_bgb_model_test_table_tab(result), "Model Comparison")
+        tabs.addTab(self._build_bgb_model_test_explain_tab(result), "Model Guide")
+        tabs.addTab(self._build_bgb_model_test_diagnostics_tab(result), "Diagnostics")
         main_layout.addWidget(tabs)
+
+        if project_item is not None:
+            model_actions = QHBoxLayout()
+            model_combo = QComboBox(dialog)
+            model_combo.setObjectName("comparisonModel")
+            for row in result.rows:
+                identity = result.model_result_object_ids.get(row.model_name, "")
+                if identity:
+                    model_combo.addItem(row.display_name, identity)
+                    if row.model_name == result.best_model_name:
+                        model_combo.setCurrentIndex(model_combo.count() - 1)
+            view_button = QPushButton("View Tree", dialog)
+            view_button.setObjectName("viewComparisonTree")
+            view_button.setEnabled(model_combo.count() > 0)
+            view_button.clicked.connect(lambda: self._activate_project_object(str(model_combo.currentData() or "")))
+            bsm_button = QPushButton("Generate BSM", dialog)
+            bsm_button.setEnabled(model_combo.count() > 0)
+            bsm_button.clicked.connect(lambda: self._generate_project_bsm_for_result(str(model_combo.currentData() or "")))
+            model_actions.addWidget(model_combo, 1)
+            model_actions.addWidget(view_button)
+            model_actions.addWidget(bsm_button)
+            main_layout.addLayout(model_actions)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Close, dialog)
         button_box.rejected.connect(dialog.reject)
         main_layout.addWidget(button_box)
 
-        dialog.exec_()
+        if project_item is not None:
+            self._model_comparison_dialog = dialog
+            dialog.show()
+            if activate:
+                dialog.raise_()
+                dialog.activateWindow()
+        else:
+            dialog.exec_()
 
     def _build_bgb_model_test_overview_tab(self, result):
         from PyQt5.QtWidgets import QSizePolicy, QVBoxLayout, QWidget
@@ -4756,11 +9416,12 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
 
         best_row = self._get_bgb_model_test_best_row(result)
+        model_count = len(result.rows)
         criterion = str(getattr(result, "criterion_used", "") or "AICc")
 
         card, card_layout = self._make_bgb_card()
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        card_layout.addWidget(self._make_bgb_section_title("检测结论"))
+        card_layout.addWidget(self._make_bgb_section_title("Comparison Result"))
         card_layout.addSpacing(8)
 
         if best_row is not None:
@@ -4769,38 +9430,38 @@ class MainWindow(QMainWindow):
             card_layout.setSpacing(8)
 
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<b>推荐模型：</b>{best_row.display_name}"
+                f"<b>Recommended model: </b>{best_row.display_name}"
             ))
             card_layout.addSpacing(8)
 
             # 比较准则、模型权重、ΔAICc 竖版排列
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<b>比较准则：</b>{criterion}"
+                f"<b>Comparison criterion: </b>{criterion}"
             ))
             card_layout.addSpacing(8)
 
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<b>模型权重：</b>{self._fmt_float(best_row.weight)}"
+                f"<b>Model weight: </b>{self._fmt_float(best_row.weight)}"
             ))
             card_layout.addSpacing(8)
 
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<b>Δ{criterion}：</b>{self._fmt_float(delta_value)}"
+                f"<b>Δ{criterion}: </b>{self._fmt_float(delta_value)}"
             ))
             card_layout.addSpacing(8)
 
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<b>支持等级：</b>{support_label}"
+                f"<b>Support: </b>{support_label}"
             ))
             card_layout.addSpacing(8)
 
             card_layout.addWidget(self._make_bgb_inline_label(
-                f"<span style='color:#374151;'>在当前 {model_count} 个 BioGeoBEARS 候选模型中，"
-                f"<b>{best_row.display_name}</b> 在拟合效果和模型复杂度之间取得了最佳平衡。</span>"
+                f"<span style='color:#374151;'>Among the {model_count} BioGeoBEARS candidate models, "
+                f"<b>{best_row.display_name}</b> provides the best balance between fit and model complexity.</span>"
             ))
         else:
             card_layout.addWidget(self._make_bgb_paragraph(
-                "未能确定推荐模型。所有模型可能均失败，或模型比较指标缺失。请查看“运行诊断”页。"
+                "No recommended model could be determined. All models may have failed, or comparison metrics may be missing. See Diagnostics."
             ))
 
         if getattr(result, "warnings", None):
@@ -4808,7 +9469,7 @@ class MainWindow(QMainWindow):
                 f"<p style='margin: 0 0 8px 0;'>• {str(w)}</p>"
                 for w in result.warnings
             )
-            card_layout.addWidget(self._make_bgb_section_title("警告"))
+            card_layout.addWidget(self._make_bgb_section_title('Warnings'))
             card_layout.addWidget(self._make_bgb_html_label(
                 f"<div style='line-height:160%; color:#92400e;'>{warning_html}</div>"
             ))
@@ -4832,16 +9493,16 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(widget)
 
         headers = [
-            "模型",
+            'Model',
             "lnL",
-            "参数数 k",
+            "Parameters (k)",
             "AIC",
             "AICc",
             "ΔAIC",
             "ΔAICc",
-            "模型权重",
-            "支持等级",
-            "状态",
+            "Model weight",
+            "Support",
+            'Status',
         ]
 
 
@@ -4885,7 +9546,7 @@ class MainWindow(QMainWindow):
                 self._fmt_float(row.delta_aicc),
                 self._fmt_float(row.weight),
                 support_label,
-                "成功" if row.success else "失败",
+                'Succeeded' if row.success else 'Failed',
             ]
 
             for c, value in enumerate(values):
@@ -4971,46 +9632,46 @@ class MainWindow(QMainWindow):
         layout.setSpacing(18)
 
         metric_card, metric_layout = self._make_bgb_card()
-        metric_layout.addWidget(self._make_bgb_section_title("指标含义"))
+        metric_layout.addWidget(self._make_bgb_section_title("Interpreting Metrics"))
 
         metric_layout.setSpacing(8)
 
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>lnL</b>：log likelihood，对数似然。数值越大，表示模型对数据拟合越好。"
+            "<b>lnL</b>: log likelihood. Higher values indicate a better fit to the data."
         ))
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>k</b>：自由参数数量。参数越多，模型越复杂。"
+            "<b>k</b>: number of free parameters. More parameters mean greater model complexity."
         ))
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>AIC</b>：综合拟合度和模型复杂度的模型选择指标，越小越好。"
+            "<b>AIC</b>: model selection criterion combining fit and complexity. Lower is better."
         ))
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>AICc</b>：AIC 的小样本校正版。物种数较少时通常优先使用 AICc。"
+            "<b>AICc</b>: small-sample correction to AIC, generally preferred for smaller taxon samples."
         ))
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>ΔAICc</b>：该模型与最佳模型之间的 AICc 差值。最佳模型的 ΔAICc 为 0。"
+            "<b>ΔAICc</b>: AICc difference from the best model. The best model has delta AICc = 0."
         ))
         metric_layout.addWidget(self._make_bgb_inline_label(
-            "<b>模型权重</b>：当前候选模型集合中的相对支持度，不代表绝对真实概率。"
+            "<b>Model weight</b>: relative support within the candidate model set, not an absolute probability of being true."
         ))
         layout.addWidget(metric_card)
 
         rule_card, rule_layout = self._make_bgb_card()
-        rule_layout.addWidget(self._make_bgb_section_title("支持等级含义说明"))
+        rule_layout.addWidget(self._make_bgb_section_title("Interpreting Support"))
 
         rule_layout.setSpacing(8)
 
         rule_layout.addWidget(self._make_bgb_inline_label(
-            "<b>Δ ≤ 2</b>：强支持，或与最佳模型差异较小。"
+            "<b>Δ ≤ 2</b>: strong support, or little difference from the best model."
         ))
         rule_layout.addWidget(self._make_bgb_inline_label(
-            "<b>2 < Δ ≤ 4</b>：中等支持。"
+            "<b>2 &lt; Δ ≤ 4</b>: moderate support."
         ))
         rule_layout.addWidget(self._make_bgb_inline_label(
-            "<b>4 < Δ ≤ 10</b>：弱支持。"
+            "<b>4 &lt; Δ ≤ 10</b>: weak support."
         ))
         rule_layout.addWidget(self._make_bgb_inline_label(
-            "<b>Δ > 10</b>：支持度很低。"
+            "<b>Δ > 10</b>: very low support."
         ))
         layout.addWidget(rule_card)
 
@@ -5024,29 +9685,29 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(widget)
 
         lines = []
-        lines.append("BioGeoBEARS 模型检测运行诊断")
+        lines.append("BioGeoBEARS Model Comparison Diagnostics")
         lines.append("")
-        lines.append(f"有效模型数: {getattr(result, 'effective_model_count', 0)}")
-        lines.append(f"失败模型数: {getattr(result, 'failed_model_count', 0)}")
-        lines.append(f"比较准则: {getattr(result, 'criterion_used', '')}")
-        lines.append(f"最佳模型: {getattr(result, 'best_display_name', '') or '无'}")
+        lines.append(f"Successful models: {getattr(result, 'effective_model_count', 0)}")
+        lines.append(f"Failed models: {getattr(result, 'failed_model_count', 0)}")
+        lines.append(f"Comparison criterion: {getattr(result, 'criterion_used', '')}")
+        lines.append(f"Best model: {getattr(result, 'best_display_name', '') or 'None'}")
         lines.append("")
 
         for row in result.rows:
             lines.append("=" * 60)
-            lines.append(f"模型: {row.display_name}")
-            lines.append(f"内部名称: {row.model_name}")
-            lines.append(f"状态: {'成功' if row.success else '失败'}")
+            lines.append(f"Model: {row.display_name}")
+            lines.append(f"Internal name: {row.model_name}")
+            lines.append(f"Status: {'Succeeded' if row.success else 'Failed'}")
             lines.append(f"workdir: {row.workdir}")
             lines.append(f"output_json: {row.output_json_path}")
             if row.error_message:
-                lines.append("错误信息:")
+                lines.append("Error:")
                 lines.append(row.error_message)
             lines.append("")
 
         if getattr(result, "warnings", None):
             lines.append("=" * 60)
-            lines.append("警告:")
+            lines.append("Warnings:")
             for warning in result.warnings:
                 lines.append(f"- {warning}")
 
@@ -5100,22 +9761,22 @@ class MainWindow(QMainWindow):
 
     def _classify_bgb_model_support(self, delta_value):
         if delta_value is None:
-            return "无法判断"
+            return "Not available"
 
         try:
             delta = float(delta_value)
         except Exception:
-            return "无法判断"
+            return "Not available"
 
         if delta == 0:
-            return "最佳模型"
+            return "Best model"
         if delta <= 2:
-            return "强支持"
+            return "Strong support"
         if delta <= 4:
-            return "中等支持"
+            return "Moderate support"
         if delta <= 10:
-            return "弱支持"
-        return "支持度很低"
+            return "Weak support"
+        return "Very low support"
 
     def _build_bgb_scroll_tab(self, inner_widget):
         from PyQt5.QtWidgets import QScrollArea, QVBoxLayout, QWidget

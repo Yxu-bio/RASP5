@@ -59,6 +59,14 @@ class BioGeoBEARSResult:
     information_text: str = ""
     time_summary_text: str = ""
 
+    run_directory: str = ""
+    results_json_path: str = ""
+    generated_config_path: str = ""
+    log_paths: List[str] = field(default_factory=list)
+    engine_paths: Dict[str, str] = field(default_factory=dict)
+    requested_config: Dict[str, object] = field(default_factory=dict)
+    effective_parameters: Dict[str, object] = field(default_factory=dict)
+
 
     def get_node_result(self, node_key: str) -> Optional[BioGeoBEARSNodeResult]:
         if not node_key:

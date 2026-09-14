@@ -20,7 +20,7 @@ class SDivaNodeResult:
     @property
     def display_text(self) -> str:
         if not self.states:
-            return "无"
+            return 'None'
         parts = []
         for state in self.states:
             percent = self.state_supports.get(state, 0.0)

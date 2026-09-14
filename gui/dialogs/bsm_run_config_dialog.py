@@ -11,6 +11,7 @@ from PyQt5.QtWidgets import (
 from application.services.bsm_sampling_diagnostics_service import BSMSamplingDiagnosticsService
 from domain.models.sbgb_config import SBGB_MODEL_DISPLAY
 from gui.window_behavior import configure_resizable_window
+from gui.presentation import button_style
 
 
 DEFAULT_BSM_NUMMAPS = 100
@@ -47,12 +48,10 @@ class BSMRunConfigDialog(QDialog):
         self.maxtries_spin.setMaximum(10000000)
         self.maxtries_spin.setValue(DEFAULT_BSM_MAXTRIES_PER_BRANCH)
 
-        note = QLabel(
-            "Generate stochastic biogeographic maps and extract ana.events / clado.events "
-            "for the current BioGeoBEARS model.",
-            self,
-        )
-        note.setWordWrap(True)
+        self.source_summary = QLabel(self)
+        self.source_summary.setWordWrap(True)
+        self.source_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.source_summary.hide()
 
         form = QFormLayout()
         form.addRow("Model:", QLabel(model_label, self))
@@ -61,15 +60,23 @@ class BSMRunConfigDialog(QDialog):
         form.addRow("Max tries per branch:", self.maxtries_spin)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)
+        self.buttons = buttons
+        buttons.button(QDialogButtonBox.Ok).setText("Generate BSM")
+        button_style(buttons.button(QDialogButtonBox.Ok), "Play", primary=True)
+        button_style(buttons.button(QDialogButtonBox.Cancel), "X")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(note)
+        layout.addWidget(self.source_summary)
         layout.addLayout(form)
         layout.addWidget(self.sampling_note)
         layout.addWidget(buttons)
         self._refresh_sampling_note()
+
+    def set_source_summary(self, text):
+        self.source_summary.setText(str(text))
+        self.source_summary.setVisible(bool(text))
 
     def _refresh_sampling_note(self, *args):
         diagnostics = self.sampling_diagnostics.describe_count(self.maps_spin.value())

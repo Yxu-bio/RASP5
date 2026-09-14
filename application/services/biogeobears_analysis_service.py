@@ -1,6 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -94,7 +95,7 @@ class BioGeoBEARSAnalysisService:
             run_output = self.runner.run(run_files)
         except Exception as exc:
             raise RuntimeError(
-                "BioGeoBEARS 运行失败。\n"
+                "BioGeoBEARS failed.\n"
                 "workdir: {workdir}\n"
                 "treefile: {treefile}\n"
                 "geogfile: {geogfile}\n"
@@ -112,7 +113,51 @@ class BioGeoBEARSAnalysisService:
 
         result = self.parse_run_files(tree=tree, run_files=run_files)
         result.config = config
+        result.run_directory = str(run_files.workdir)
+        result.results_json_path = str(run_files.output_json_path)
+        result.generated_config_path = str(run_files.areas_json_path)
+        result.log_paths = [str(run_files.stdout_log_path), str(run_files.stderr_log_path)]
+        result.engine_paths = {
+            "rscript": str(run_output.rscript_path),
+            "wrapper": str(run_output.script_path),
+        }
+        result.requested_config = dict(config.to_preset_dict())
+        output_payload = json.loads(run_files.output_json_path.read_text(encoding="utf-8"))
+        result.effective_parameters = {
+            "generated": {
+                "model_name": run_files.model_name,
+                "max_range_size": run_files.max_range_size,
+                "include_null_range": run_files.include_null_range,
+                "null_range_mode": run_files.null_range_mode,
+                "cores": run_files.cores,
+                "period_times": list(run_files.period_times or []),
+                "time_matrix_kind": run_files.time_matrix_kind,
+                "root_age": run_files.root_age,
+                "scale_tree_to_root_age": run_files.scale_tree_to_root_age,
+            },
+            "engine_reported": self._portable_run_value(
+                dict(output_payload.get("attributes", {}) or {}),
+                run_files.workdir,
+            ),
+        }
         return result
+
+    def _portable_run_value(self, value, workdir):
+        if isinstance(value, dict):
+            return {
+                str(key): self._portable_run_value(item, workdir)
+                for key, item in value.items()
+            }
+        if isinstance(value, (list, tuple)):
+            return [self._portable_run_value(item, workdir) for item in value]
+        if isinstance(value, str):
+            try:
+                path = Path(value)
+                if path.is_absolute():
+                    return path.resolve().relative_to(Path(workdir).resolve()).as_posix()
+            except (OSError, ValueError):
+                pass
+        return value
 
     def generate_bsm_events(
         self,
@@ -171,7 +216,7 @@ class BioGeoBEARSAnalysisService:
             shutil.rmtree(str(bsm_dir))
 
         try:
-            self.runner.run(
+            run_output = self.runner.run(
                 run_files,
                 bsm_outdir=bsm_dir,
                 bsm_nummaps=int(nummaps),
@@ -185,7 +230,7 @@ class BioGeoBEARSAnalysisService:
             )
         except Exception as exc:
             raise RuntimeError(
-                "BioGeoBEARS BSM 运行失败。\n"
+                "BioGeoBEARS BSM failed.\n"
                 "workdir: {workdir}\n"
                 "treefile: {treefile}\n"
                 "geogfile: {geogfile}\n"
@@ -201,12 +246,61 @@ class BioGeoBEARSAnalysisService:
                 )
             )
 
-        return self._load_existing_bsm_lightweight(
+        result = self._load_existing_bsm_lightweight(
             output_json_path=run_files.output_json_path,
             bsm_dir=bsm_dir,
             source_path=run_files.workdir,
             progress_callback=progress_callback,
         )
+        result.result_index_path = str(bsm_dir / self.BSM_INDEX_FILENAME)
+        result.generated_config_path = str(run_files.areas_json_path)
+        result.log_paths = [str(run_files.stdout_log_path), str(run_files.stderr_log_path)]
+        result.engine_paths = {
+            "rscript": str(run_output.rscript_path),
+            "wrapper": str(run_output.script_path),
+        }
+        result.requested_config = {
+            "model_config": dict(config.to_preset_dict()),
+            "bsm_nummaps": int(nummaps),
+            "bsm_seed": int(seed),
+            "bsm_maxnum_maps_to_try": (
+                None if maxnum_maps_to_try is None else int(maxnum_maps_to_try)
+            ),
+            "bsm_maxtries_per_branch": int(maxtries_per_branch),
+        }
+        output_payload = json.loads(run_files.output_json_path.read_text(encoding="utf-8"))
+        result.effective_parameters = {
+            "generated": {
+                "model_name": run_files.model_name,
+                "max_range_size": run_files.max_range_size,
+                "include_null_range": run_files.include_null_range,
+                "null_range_mode": run_files.null_range_mode,
+                "cores": run_files.cores,
+                "period_times": list(run_files.period_times or []),
+                "time_matrix_kind": run_files.time_matrix_kind,
+                "root_age": run_files.root_age,
+                "scale_tree_to_root_age": run_files.scale_tree_to_root_age,
+                "bsm_nummaps": int(nummaps),
+                "bsm_seed": int(seed),
+                "bsm_maxnum_maps_to_try": (
+                    None if maxnum_maps_to_try is None else int(maxnum_maps_to_try)
+                ),
+                "bsm_maxtries_per_branch": int(maxtries_per_branch),
+            },
+            "engine_reported": self._portable_run_value(
+                dict(output_payload.get("attributes", {}) or {}),
+                run_files.workdir,
+            ),
+            "event_summary": {
+                "nummaps": int(result.summary.get("nummaps", 0) or 0),
+                "ana_rows": int(result.summary.get("ana_rows", 0) or 0),
+                "clado_rows": int(result.summary.get("clado_rows", 0) or 0),
+                "normalized_event_count": int(
+                    result.summary.get("normalized_event_count", 0) or 0
+                ),
+            },
+        }
+        return result
 
     def load_existing_bsm_events(
         self,
@@ -245,6 +339,78 @@ class BioGeoBEARSAnalysisService:
             progress_callback=progress_callback,
             force_rebuild_index=force_rebuild_index,
         )
+
+    def stage_existing_bsm_events(
+        self,
+        source_path,
+        destination_directory,
+        progress_callback=None,
+    ):
+        source = Path(source_path)
+        if not source.exists():
+            raise FileNotFoundError("BSM source path does not exist: %s" % source)
+        source_bsm_dir = self._resolve_existing_bsm_directory(source)
+        if source_bsm_dir is None:
+            raise FileNotFoundError(
+                "Could not find BSM event tables in the selected result."
+            )
+
+        destination_root = Path(destination_directory)
+        destination_root.mkdir(parents=True, exist_ok=True)
+        destination_bsm_dir = destination_root / "bsm"
+        if destination_bsm_dir.exists():
+            raise FileExistsError(
+                "The project BSM import directory already exists: %s"
+                % destination_bsm_dir
+            )
+        self._emit_bsm_load_progress(
+            progress_callback,
+            0,
+            0,
+            "Copying BSM result into the project ...",
+        )
+        shutil.copytree(str(source_bsm_dir), str(destination_bsm_dir), copy_function=shutil.copy2)
+
+        source_output_json = self._find_existing_bgb_output_json(source, source_bsm_dir)
+        if source_output_json.is_file():
+            try:
+                source_output_json.resolve().relative_to(source_bsm_dir.resolve())
+            except ValueError:
+                shutil.copy2(
+                    str(source_output_json),
+                    str(destination_root / "bgb_result.json"),
+                )
+
+        result = self.load_existing_bsm_events(
+            str(destination_bsm_dir),
+            progress_callback=progress_callback,
+        )
+        summary = dict(result.summary or {})
+        result.requested_config = {"imported_source_path": str(source.resolve())}
+        result.effective_parameters = {
+            "imported_existing_result": True,
+            "event_summary": {
+                "nummaps": int(summary.get("nummaps", 0) or 0),
+                "ana_rows": int(summary.get("ana_rows", 0) or 0),
+                "clado_rows": int(summary.get("clado_rows", 0) or 0),
+                "normalized_event_count": int(
+                    summary.get("normalized_event_count", 0) or 0
+                ),
+            },
+        }
+        areas_path = destination_root / "areas.json"
+        result.generated_config_path = str(areas_path) if areas_path.is_file() else ""
+        result.log_paths = [
+            str(path)
+            for path in (
+                destination_root / "bgb_stdout.log",
+                destination_root / "bgb_stderr.log",
+                destination_bsm_dir / "rasp_export_existing_bsm_events.stdout.log",
+                destination_bsm_dir / "rasp_export_existing_bsm_events.stderr.log",
+            )
+            if path.is_file()
+        ]
+        return result
 
     def _resolve_existing_bsm_directory(self, source):
         source = Path(source)
@@ -399,6 +565,7 @@ class BioGeoBEARSAnalysisService:
         result = BioGeoBEARSEventResult(
             source_output_json_path=str(output_json_path),
             source_run_directory=str(Path(source_path)),
+            result_index_path=str(bsm_dir / self.BSM_INDEX_FILENAME),
         )
         result.summary = {"enabled": True, "directory": str(bsm_dir), "source": "loaded_existing_bsm_result"}
         if Path(output_json_path).exists():
@@ -676,6 +843,13 @@ class BioGeoBEARSAnalysisService:
             seen.add(key)
             unique.append(path)
         return unique
+
+    def bsm_provenance_source_paths(self, bsm_dir, output_json_path=None):
+        """Return every source file whose contents can affect a loaded BSM result."""
+        return self._bsm_index_source_paths(
+            bsm_dir,
+            output_json_path=output_json_path,
+        )
 
     def _bsm_index_file_signature(self, bsm_dir, path):
         bsm_dir = Path(bsm_dir)

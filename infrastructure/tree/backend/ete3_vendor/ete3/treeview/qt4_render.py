@@ -124,6 +124,20 @@ class _EmptyItem(QGraphicsItem):
     def paint(self, *args, **kargs):
         return
 
+
+class _NodeArcItem(QGraphicsPathItem):
+    def __init__(self, node):
+        super(_NodeArcItem, self).__init__()
+        self.node = node
+
+    def shape(self):
+        # An open circular arc has no filled interior. Qt's default path
+        # shape includes the invisible area between the arc and its chord,
+        # which otherwise intercepts clicks on unrelated nodes inside it.
+        stroker = QtGui.QPainterPathStroker()
+        stroker.setWidth(max(1.0, self.pen().widthF()))
+        return stroker.createStroke(self.path())
+
 class _TreeItem(QGraphicsRectItem):
     def __init__(self, parent=None):
         QGraphicsRectItem.__init__(self)
@@ -304,7 +318,10 @@ def render(root_node, img, hide_root=False):
     mainRect = parent.rect()
 
     if mode == "c":
-        tree_radius = crender.render_circular(root_node, n2i, rot_step)
+        tree_radius = crender.render_circular(
+            root_node, n2i, rot_step,
+            preserve_branch_lengths=img.rasp_annotation_layout is not None,
+        )
         mainRect.adjust(-tree_radius, -tree_radius, tree_radius, tree_radius)
     else:
         iwidth = n2i[root_node].fullRegion.width()
@@ -323,6 +340,9 @@ def render(root_node, img, hide_root=False):
 
     # rotate if necessary in circular images. flip and adjust if mirror orientation.
     adjust_faces_to_tranformations(img, mainRect, n2i, n2f, TREE_LAYERS)
+
+    if img.rasp_annotation_layout is not None:
+        mainRect = mainRect.united(img.rasp_annotation_layout(parent, n2i, n2f, img))
 
     # Rotate main image if necessary
     parent.setRect(mainRect)
@@ -627,6 +647,9 @@ def render_node_content(node, n2i, n2f, img):
     # face_start_x = nodeR.width() - facesR.width() - vlw
     face_start_x = max(0, nodeR.width() - facesR.width() - vlw)
     ball_start_x = face_start_x - ball_size
+    if img.mode == "c" and img.rasp_annotation_layout is not None:
+        ball_start_x = branch_length - ball_size / 2.0
+        item.content.setZValue(1)
 
     if ball_size:
         if node.img_style["shape"] == "sphere":
@@ -729,7 +752,7 @@ def render_node_content(node, n2i, n2f, img):
     # Vertical line
     if not _leaf(node):
         if img.mode == "c":
-            vt_line = QGraphicsPathItem()
+            vt_line = _NodeArcItem(node) if img.rasp_annotation_layout is not None else QGraphicsPathItem()
 
         elif img.mode == "r":
             vt_line = _LineItem(item)
@@ -819,7 +842,13 @@ def render_floatings(n2i, n2f, img, float_layer, float_behind_layer):
             except AttributeError:
                 xtra = 0
 
-            if img.mode == "c":
+            if img.rasp_annotation_layout is not None:
+                # RASP node faces mark the branch endpoint, not its start or
+                # ETE's extra spacing for labels.
+                fb.setTransform(QTransform())
+                endpoint = item.content.mapToItem(parent_layer, item.branch_length, item.center)
+                fb.setPos(endpoint.x() - fb.w / 2.0, endpoint.y() - fb.h / 2.0)
+            elif img.mode == "c":
                 # Floatings are positioned over branches
                 crender.rotate_and_displace(fb, item.rotation, fb.h, item.radius - item.nodeRegion.width() + xtra)
                 # Floatings are positioned starting from the node circle

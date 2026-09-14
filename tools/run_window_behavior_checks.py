@@ -15,10 +15,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QWidget
+from PyQt5.QtCore import QPoint, Qt
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import QAbstractButton, QApplication, QDialog, QDialogButtonBox, QDockWidget, QFileDialog, QWidget
 
 from application.services.spatial_data_service import SpatialDataService
+from application.services.project_service import ProjectService
 from application.services.heuristic_event_summary_service import HeuristicEventSummaryService
 from gui.dialogs.bayarea_config_dialog import BayAreaConfigDialog
 from gui.dialogs.bayarea_tracer_dialog import BayAreaTracerDialog
@@ -30,6 +32,7 @@ from gui.dialogs.bsm_run_config_dialog import BSMRunConfigDialog
 from gui.dialogs.dec_config_dialog import DECConfigDialog
 from gui.dialogs.phytools_config_dialog import PhytoolsConfigDialog
 from gui.dialogs.project_import_dialog import ProjectImportDialog
+from gui.dialogs.new_project_dialog import NewProjectDialog
 from gui.dialogs.region_geojson_builder_dialog import RegionGeoJsonBuilderDialog
 from gui.dialogs.result_view_window import ContinuousFigureGroupDialog, ResultViewWindow
 from gui.dialogs.sbgb_config_dialog import SBGBConfigDialog
@@ -92,8 +95,10 @@ def _assert_all_dialog_classes_configured():
 def _assert_ad_hoc_dialogs_configured():
     main_source = (ROOT / "gui" / "main_window.py").read_text(encoding="utf-8")
     assert main_source.count("dialog = QDialog(self)") == 2
-    assert main_source.count("configure_resizable_window(dialog)") == 3
-    assert 'dialog = QFileDialog(self, title, "")' in main_source
+    assert main_source.count("configure_resizable_window(dialog)") >= 4
+    assert 'dialog = QFileDialog(self, title, initial_path(self, "import"))' in main_source
+    assert "def _choose_directory(self, title):" in main_source
+    assert "dialog.setFileMode(QFileDialog.Directory)" in main_source
     for relative_path in [
         "gui/dialogs/spatial_data_manager_dialog.py",
         "gui/dialogs/region_geojson_builder_dialog.py",
@@ -115,6 +120,8 @@ def _assert_result_window_refresh_policy():
     refresh_calls = []
     owner = SimpleNamespace(
         current_result_window=SimpleNamespace(isVisible=lambda: False),
+        current_trait_statistics_dialog=None,
+        current_project=None,
         _update_result_window=lambda activate: refresh_calls.append(activate),
     )
     MainWindow._refresh_result_window_if_open(owner)
@@ -125,14 +132,26 @@ def _assert_result_window_refresh_policy():
     assert refresh_calls == [False], "A visible result window should refresh without activation."
 
     refresh_calls[:] = []
+    owner.current_result_window = None
+    owner.current_project = object()
+    owner.current_trait_statistics_dialog = SimpleNamespace(isVisible=lambda: True)
+    MainWindow._refresh_result_window_if_open(owner)
+    assert refresh_calls == [False], "Visible project statistics should refresh without activation."
+
+    refresh_calls[:] = []
+    owner.current_trait_statistics_dialog = SimpleNamespace(isVisible=lambda: False)
+    MainWindow._refresh_result_window_if_open(owner)
+    assert refresh_calls == [], "Closed statistics must not reopen during refresh."
+
+    refresh_calls[:] = []
     MainWindow.open_result_window(owner)
     assert refresh_calls == [True], "An explicit View action should activate the result window."
 
 
 def _assert_run_directories_are_not_deleted_automatically():
     source = (ROOT / "gui" / "main_window.py").read_text(encoding="utf-8-sig")
-    assert "self._cleanup_old_run_artifacts(" not in source, (
-        "MainWindow must not silently delete complete analysis directories at startup or shutdown."
+    assert "_cleanup_old_run_artifacts" not in source, (
+        "MainWindow must not contain age-based deletion of complete analysis directories."
     )
 
 
@@ -199,6 +218,67 @@ def _assert_information_overview_tracks_selected_node():
     assert "Event Route" not in overview
     assert panel.info_raw_text.toPlainText() == raw_text
     panel.close()
+
+
+def _assert_fixed_main_panels(app, evidence_dir=None):
+    host = MainWindow()
+    host.resize(1100, 740)
+    host.show()
+
+    def verify(name):
+        QTest.qWait(100)
+        for dock, area in ((host.project_dock, Qt.LeftDockWidgetArea),
+                           (host.progress_dock, Qt.BottomDockWidgetArea)):
+            assert dock.isVisible() and not dock.isFloating()
+            assert dock.features() == QDockWidget.NoDockWidgetFeatures
+            assert dock.allowedAreas() == area and host.dockWidgetArea(dock) == area
+            assert not dock.toggleViewAction().isVisible()
+            for button_name in ("qt_dockwidget_closebutton", "qt_dockwidget_floatbutton"):
+                button = dock.findChild(QAbstractButton, button_name)
+                assert button is None or not button.isVisible(), button_name
+        if evidence_dir is not None:
+            Path(evidence_dir).mkdir(parents=True, exist_ok=True)
+            assert host.grab().save(str(Path(evidence_dir) / (name + ".png")))
+
+    verify("main_fixed_panels")
+    for dock in (host.project_dock, host.progress_dock):
+        QTest.mouseDClick(dock, Qt.LeftButton, pos=QPoint(45, 10))
+        QTest.mousePress(dock, Qt.LeftButton, pos=QPoint(45, 10))
+        QTest.mouseMove(dock, QPoint(145, 65), 50)
+        QTest.mouseRelease(dock, Qt.LeftButton, pos=QPoint(145, 65))
+    verify("title_double_click_and_drag")
+    popup = host.createPopupMenu()
+    visible_actions = [action for action in popup.actions() if action.isVisible()]
+    assert host.project_dock.toggleViewAction() not in visible_actions
+    assert host.progress_dock.toggleViewAction() not in visible_actions
+    assert host.application_log_dock.toggleViewAction() in visible_actions
+    popup.close()
+    for width in (310, 430):
+        host.resizeDocks([host.project_dock], [width], Qt.Horizontal)
+        app.processEvents()
+        assert abs(host.project_dock.width() - width) <= 2
+    host.resize(900, 620)
+    verify("main_small")
+    host.showMaximized()
+    verify("main_maximized")
+    host.showNormal()
+    host.progress_panel.set_busy_indeterminate("Running DEC")
+    cancelled = []
+    host.progress_panel.set_cancel_handler(lambda: cancelled.append(True))
+    verify("task_running")
+    assert host.progress_panel.progress_bar.isVisible()
+    assert host.progress_panel.cancel_button.isVisible()
+    QTest.mouseClick(host.progress_panel.cancel_button, Qt.LeftButton)
+    assert cancelled == [True]
+    host.progress_panel.set_done("Completed")
+    verify("task_completed")
+    assert not host.progress_panel.cancel_button.isVisible()
+    host.application_log_dock.toggleViewAction().trigger()
+    app.processEvents()
+    assert host.application_log_dock.isVisible()
+    host.application_log_dock.close()
+    verify("optional_log_closed")
+    host.close()
 
 
 def _assert_main_file_dialog_policy():
@@ -368,7 +448,8 @@ def main():
             (BSMRunConfigDialog(), "Generate BioGeoBEARS BSM Events"),
             (DECConfigDialog(["A", "B"]), "DEC"),
             (PhytoolsConfigDialog(["Trait"]), "phytools"),
-            (ProjectImportDialog(plan), "Quick Import Project"),
+            (ProjectImportDialog(plan), "Quick Import Data Folder"),
+            (NewProjectDialog(ProjectService(), tmp), "New RASP5 Project"),
             (ContinuousFigureGroupDialog(), "Continuous Trait Figure Group"),
             (RegionGeoJsonBuilderDialog(spatial_service=SpatialDataService()), "Region GeoJSON Builder"),
             (SBGBConfigDialog(["A", "B"]), "BioGeoBEARS"),
@@ -406,7 +487,7 @@ def main():
     )
     assert "N0024" not in result_window.node_info_panel.selected_node_title.text()
     assert "N0024" not in result_window.statusBar().currentMessage()
-    assert result_window.statusBar().currentMessage() == "当前节点: 已选择内部节点"
+    assert result_window.statusBar().currentMessage() == "Selected node: Internal node selected"
     standard_payload = SimpleNamespace(display_node_id="22", clade_key="A|B")
     result_window.current_result = object()
     result_window.result_adapter = object()
@@ -422,7 +503,7 @@ def main():
                 "clade_signature": "A|B",
             }
         )
-    assert result_window.statusBar().currentMessage() == "当前节点: node 22"
+    assert result_window.statusBar().currentMessage() == "Selected node: node 22"
     assert "N0024" not in result_window.node_info_panel.selected_node_title.text()
     result_window.close()
 
@@ -433,6 +514,7 @@ def main():
     _assert_run_directories_are_not_deleted_automatically()
     _assert_information_overview_tracks_selected_node()
     _assert_main_file_dialog_policy()
+    _assert_fixed_main_panels(app)
     _assert_closed_tree_view_stays_closed(app)
     _assert_literal_titles_are_english()
     app.processEvents()

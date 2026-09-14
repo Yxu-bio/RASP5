@@ -191,7 +191,7 @@ def get_min_radius(w, h, angle, xoffset):
 
     return r, off
 
-def render_circular(root_node, n2i, rot_step):
+def render_circular(root_node, n2i, rot_step, preserve_branch_lengths=False):
     max_r = 0.0
     for node in root_node.traverse('preorder', is_leaf_fn=_leaf):
         item = n2i[node]
@@ -201,7 +201,13 @@ def render_circular(root_node, n2i, rot_step):
         parent_radius = n2i[node.up].radius if node.up and node.up in n2i else item.xoff
         angle = rot_step if _leaf(node) else item.angle_span
 
-        if hasattr(item, "radius"):
+        if preserve_branch_lengths:
+            # RASP annotations are overlays. Node/label widths must not add
+            # artificial radial distance to the actual branch lengths.
+            r = parent_radius + item.branch_length
+            xoffset = 0
+            item.radius = r
+        elif hasattr(item, "radius"):
             r = item.radius
             xoffset = 0
         else:

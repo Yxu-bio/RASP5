@@ -50,8 +50,8 @@ class DECRunner:
                 return candidate.resolve()
 
         raise FileNotFoundError(
-            "未找到 Lagrange-NG 引擎。请确认 lagrange-ng.exe 已存在，"
-            "并在 DECAnalysisService 中配置 engine_path。"
+            "Lagrange-NG engine not found. Check that lagrange-ng.exe exists "
+            "and configure engine_path in DECAnalysisService."
         )
 
     def run(self, run_files: DECRunFiles, env_overrides=None) -> DECRunOutput:
@@ -82,7 +82,7 @@ class DECRunner:
         stderr_text = proc.stderr if proc.stderr is not None else ""
 
         if proc.returncode != 0:
-            detail = stderr_text.strip() or stdout_text.strip() or "DEC 引擎运行失败"
+            detail = stderr_text.strip() or stdout_text.strip() or "DEC engine failed"
             raise RuntimeError(
                 "lagrange-ng.exe process exited abnormally.\n"
                 f"workdir: {run_files.workdir}\n"
@@ -141,7 +141,7 @@ class DECRunner:
     def _resolve_required_output(self, workdir: Path, *, exact: Path, suffix: str) -> Path:
         found = self._resolve_optional_output(workdir, exact=exact, suffix=suffix)
         if found is None:
-            raise FileNotFoundError(f"DEC 运行完成，但未找到输出文件：*{suffix}")
+            raise FileNotFoundError(f"DEC completed, but the output file was not found: *{suffix}")
         return found
 
     def _resolve_optional_output(self, workdir: Path, *, exact: Path, suffix: str) -> Optional[Path]:

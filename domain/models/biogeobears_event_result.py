@@ -44,5 +44,12 @@ class BioGeoBEARSEventResult:
     precomputed_bsm_node_rows: List[Dict] = field(default_factory=list)
     precomputed_bsm_network_available: bool = False
 
+    result_index_path: str = ""
+    generated_config_path: str = ""
+    log_paths: List[str] = field(default_factory=list)
+    engine_paths: Dict[str, str] = field(default_factory=dict)
+    requested_config: Dict[str, object] = field(default_factory=dict)
+    effective_parameters: Dict[str, object] = field(default_factory=dict)
+
     information_text: str = ""
     time_summary_text: str = ""

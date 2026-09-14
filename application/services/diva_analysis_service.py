@@ -32,6 +32,7 @@ class DivaAnalysisService:
         distribution_name: str = "d1",
         config=None,
         timeout_seconds: int = 120,
+        run_name: str = None,
     ):
         dataset = self.dataset_builder.build(
             tree=tree,
@@ -40,7 +41,7 @@ class DivaAnalysisService:
             distribution_name=distribution_name,
         )
 
-        run_dir = self._make_run_dir(tree_name, distribution_name)
+        run_dir = self._make_run_dir(tree_name, distribution_name, run_name=run_name)
 
         exporter = DivaBatchExporter(str(run_dir))
         batch_path = exporter.export(dataset, config=config)
@@ -67,11 +68,27 @@ class DivaAnalysisService:
             extra_files=[],
             return_code=runner_result["return_code"],
         )
+        result.requested_config = config.to_preset_dict() if config is not None else {}
+        result.effective_parameters = {
+            "exclude_command": str(config.to_diva_exclude_command() or "") if config is not None else "",
+            "fossil_command": str(config.to_diva_fossil_command() or "") if config is not None else "",
+            "optimize_command": (
+                str(config.to_diva_optimize_command(taxon_count=len(dataset.taxa_order)) or "")
+                if config is not None
+                else "optimize;"
+            ),
+            "return_code": int(runner_result["return_code"]),
+        }
+        result.engine_path = str(self.diva_exe_path)
 
         self._write_run_manifest(result)
         return result
 
-    def _make_run_dir(self, tree_name: str, distribution_name: str) -> Path:
+    def _make_run_dir(self, tree_name: str, distribution_name: str, run_name: str = None) -> Path:
+        if str(run_name or "").strip():
+            run_dir = self.work_root / str(run_name).strip()
+            run_dir.mkdir(parents=True, exist_ok=True)
+            return run_dir
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         run_dir = self.work_root / f"{stamp}_{tree_name}_{distribution_name}"
         run_dir.mkdir(parents=True, exist_ok=True)

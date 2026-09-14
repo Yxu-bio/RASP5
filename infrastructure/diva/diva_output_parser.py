@@ -22,7 +22,7 @@ class DivaOutputParser:
     def parse_log_file(self, log_file: str, dataset) -> DivaResult:
         path = Path(log_file)
         if not path.exists():
-            raise FileNotFoundError(f"DIVA 控制台日志不存在: {log_file}")
+            raise FileNotFoundError(f"DIVA console log does not exist: {log_file}")
 
         text = path.read_text(encoding="utf-8", errors="ignore")
         result = DivaResult(dataset=dataset)
@@ -58,7 +58,7 @@ class DivaOutputParser:
 
             terminal_indices = self._parse_terminal_spec(terminal_spec)
             if not terminal_indices:
-                result.parse_warnings.append(f"无法解析 terminals: {terminal_spec}")
+                result.parse_warnings.append(f"Cannot parse terminals: {terminal_spec}")
                 continue
 
             clade_key = self._terminals_to_clade_key(terminal_indices, dataset)
@@ -74,7 +74,7 @@ class DivaOutputParser:
             )
 
         if not hit:
-            result.parse_warnings.append("日志中未找到 'node ... (anc. of terminals ...): ...' 结果行。")
+            result.parse_warnings.append("No 'node ... (anc. of terminals ...): ...' result lines were found in the log.")
 
         return result
 
@@ -115,7 +115,7 @@ class DivaOutputParser:
         taxa = []
         for idx in terminal_indices:
             if idx not in dataset.index_to_name:
-                raise ValueError(f"DIVA 输出中的 terminal {idx} 不在 index_to_name 中")
+                raise ValueError(f"DIVA output terminal {idx} is not in index_to_name.")
             taxa.append(dataset.index_to_name[idx])
 
         return "|".join(sorted(taxa))

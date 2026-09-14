@@ -1,3 +1,4 @@
+import copy
 import json
 import math
 
@@ -38,6 +39,7 @@ class BioGeoBEARSModelTestService:
         config,
         run_name_prefix="bgb_model_test",
         progress_callback=None,
+        run_directory_name=None,
     ):
         if config is None:
             raise ValueError("BioGeoBEARS model-test config is required.")
@@ -56,6 +58,15 @@ class BioGeoBEARSModelTestService:
         test_j_models = config_kwargs["test_j_models"]
 
         model_names = self._model_names_for_test(test_j_models)
+        service = self.biogeobears_service
+        run_root = None
+        if run_directory_name:
+            run_root = (service.work_root / str(run_directory_name)).resolve()
+            if service.work_root.resolve() not in run_root.parents:
+                raise ValueError("Model comparison run directory must be inside its work root.")
+            service = copy.copy(service)
+            service.work_root = run_root / "models"
+            run_name_prefix = "model_comparison"
 
         result = BioGeoBEARSModelTestResult()
         result.result_note = (
@@ -65,7 +76,7 @@ class BioGeoBEARSModelTestService:
 
         run_files_by_model = {}
         for model_name in model_names:
-            run_files_by_model[model_name] = self.biogeobears_service.build_run_files(
+            run_files_by_model[model_name] = service.build_run_files(
                 tree=tree,
                 matrix=matrix,
                 model_name=model_name,
@@ -97,8 +108,11 @@ class BioGeoBEARSModelTestService:
                     "%s %s %s" % (job_id, status, message or ""),
                 )
 
-        batch_workdir = self.biogeobears_service.work_root / ("%s_batch" % run_name_prefix)
-        batch_output = self.biogeobears_service.run_batch(
+        batch_workdir = (
+            run_root / "batch" if run_root is not None
+            else service.work_root / ("%s_batch" % run_name_prefix)
+        )
+        batch_output = service.run_batch(
             [run_files_by_model[model_name] for model_name in model_names],
             batch_workdir=batch_workdir,
             batch_name=run_name_prefix,
@@ -107,6 +121,13 @@ class BioGeoBEARSModelTestService:
         )
 
         result.result_note += " batch_workdir=%s" % batch_workdir
+        result.run_directory = str(run_root or batch_workdir)
+        result.generated_config_path = str(batch_output.manifest_path)
+        result.log_paths = [str(batch_output.stdout_log_path), str(batch_output.stderr_log_path)]
+        result.engine_paths = {
+            "rscript_executable": str(batch_output.rscript_path),
+            "biogeobears_wrapper": str(batch_output.script_path),
+        }
         failure_messages = self._read_batch_failures(getattr(batch_output, "summary_path", None))
 
         for model_name in model_names:
@@ -116,13 +137,15 @@ class BioGeoBEARSModelTestService:
             row = BioGeoBEARSModelTestRow(
                 model_name=model_name,
                 display_name=display_name,
+                workdir=str(run_files_by_model[model_name].workdir),
+                output_json_path=str(run_files_by_model[model_name].output_json_path),
             )
 
             try:
                 run_files = run_files_by_model[model_name]
                 if model_name in failure_messages and not run_files.output_json_path.exists():
                     raise RuntimeError(failure_messages[model_name])
-                model_result = self.biogeobears_service.parse_run_files(
+                model_result = service.parse_run_files(
                     tree=tree,
                     run_files=run_files,
                 )
@@ -137,8 +160,12 @@ class BioGeoBEARSModelTestService:
                 row.num_params = int(num_params) if num_params is not None else None
                 row.sample_size = int(sample_size) if sample_size is not None else None
 
-                row.workdir = self._extract_workdir_from_note(getattr(model_result, "result_note", ""))
-                row.output_json_path = str(run_files.output_json_path)
+                model_config = copy.deepcopy(config)
+                model_config.model_name = model_name
+                model_result.config = model_config
+                model_result.run_directory = row.workdir
+                model_result.results_json_path = row.output_json_path
+                model_result.generated_config_path = str(run_files.areas_json_path)
                 result.model_results[model_name] = model_result
 
                 self._fill_information_criteria(row)
@@ -206,7 +233,7 @@ class BioGeoBEARSModelTestService:
 
         if not success_rows:
             result.criterion_used = "AIC"
-            result.warnings.append("所有 BioGeoBEARS 模型均未成功完成。")
+            result.warnings.append("No BioGeoBEARS model completed successfully.")
             return
 
         min_aic = min(row.aic for row in success_rows)
@@ -230,7 +257,7 @@ class BioGeoBEARSModelTestService:
             result.criterion_used = "AIC"
             self._fill_weights(success_rows, criterion="aic")
             best = min(success_rows, key=lambda x: x.aic)
-            result.warnings.append("部分模型无法计算 AICc，模型权重已基于 AIC 计算。")
+            result.warnings.append("AICc could not be calculated for some models; model weights were calculated using AIC.")
 
         result.best_model_name = best.model_name
         result.best_display_name = best.display_name

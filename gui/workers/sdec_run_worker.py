@@ -15,6 +15,7 @@ class SDECRunWorker(QThread):
         tree_entries,
         run_name_prefix="sdec",
         config=None,
+        run_directory_name=None,
     ):
         super().__init__()
         self.service = service
@@ -23,6 +24,7 @@ class SDECRunWorker(QThread):
         self.tree_entries = list(tree_entries or [])
         self.run_name_prefix = run_name_prefix
         self.config = config
+        self.run_directory_name = run_directory_name
 
     def run(self):
         try:
@@ -33,6 +35,7 @@ class SDECRunWorker(QThread):
                 run_name_prefix=self.run_name_prefix,
                 config=self.config,
                 progress_callback=self.progress.emit,
+                run_directory_name=self.run_directory_name,
             )
         except Exception as exc:
             self.failed.emit(str(exc))

@@ -11,6 +11,10 @@ is a feature-complete beta candidate, not a final public release. Scientific
 results should be checked against the recorded engine output and the method's
 own assumptions before publication.
 
+The current application interface is English. Chinese/English switching is
+planned for a later version; user data and existing raw logs retain their
+original text.
+
 ## What is implemented
 
 ### Ancestral distribution reconstruction
@@ -28,7 +32,10 @@ own assumptions before publication.
 
 - BayesTraits discrete and continuous model workflows.
 - `ape` and `phytools` single-tree methods.
-- S-phytools tree-set reconstruction.
+- S-phytools and S-ape tree-set reconstruction with explicit clade coverage.
+- Model statistics and ancestral-node estimates are separate outputs.
+  BayesTraits continuous-node root sampling is corrected; older affected results
+  require a new run. See the [root-sampling fix](docs/BayesTraits_Root_Sampling_Fix_20260914.md).
 - Continuous ancestral-state rendering and optional experimental presentation
   exports. DTT and publication-style A/B/C exports remain experimental.
 
@@ -86,6 +93,32 @@ checks; it does not replace Windows engine or GUI validation.
 
 ## Basic workflow
 
+For persistent work, start with **File -> New RASP5 Project...**. Enter a
+project name, choose its parent **Location**, and click **Create**. RASP5
+automatically creates and opens the child folder shown under **Project folder**;
+you do not need to create that folder yourself. The suggested name is `New
+Project`, or `New Project 2` and so on when already taken. Existing folders are
+never overwritten. Use **Open RASP5 Project...** to reopen an existing project.
+
+Imported
+trees, tree sets, and matrices become project objects; DIVA/S-DIVA, DEC/S-DEC,
+and BioGeoBEARS/S-BioGeoBEARS runs keep their inputs, requested/effective
+parameters, logs, and native outputs. BayArea and BBM use the same persistent
+run/result lifecycle. A
+BioGeoBEARS result can create a linked BSM event set, while an existing BSM
+bundle can be copied into the project as a standalone result. Spatial Data
+Manager can also persist occurrence sources, effective area definitions,
+the generated range matrix, and its assignment audit. A manually imported
+range matrix can explicitly attach or detach a compatible area definition for
+map visualization. Edited BSM circle/map layouts can be saved as downstream
+project objects and reopened with their linked BSM result. Moving the complete
+project folder does not break these relative links. A selected run can be
+exported with its upstream dependencies, or explicitly deleted with downstream
+reference checks. `Clear Project Cache` never removes completed run folders. See
+[the project workflow v2 guide](docs/RASP5_project_workflow_v2.md).
+
+The original projectless session workflow remains available:
+
 1. Load a reference/consensus tree or a tree collection.
 2. Load a matrix containing binary geographic areas or trait columns.
 3. Select the relevant column profile in the matrix.
@@ -124,6 +157,7 @@ The authoritative task book and evidence reports are:
 - [WP1 test evidence](docs/WP1_%E6%B5%8B%E8%AF%95%E4%BA%8B%E5%AE%9E%E6%8A%A5%E5%91%8A_20260827.md)
 - [WP2 numerical baselines](docs/WP2_%E5%8F%82%E6%95%B0%E4%BC%A0%E6%92%AD%E4%B8%8E%E6%95%B0%E5%80%BC%E5%9F%BA%E5%87%86_20260827.md)
 - [WP5 spatial/BSM closure](docs/WP5_spatial_bsm_closure_20260828.md)
+- [GUI audit Phase 4 closeout](docs/GUI_Audit_Phase4_20260907.md)
 
 Compact regression datasets are organized under `data/benchmarks/` and
 `data/fixtures/`. Runtime outputs belong under `runs/` and are intentionally not
@@ -134,6 +168,7 @@ End-to-end GUI workflows are documented in:
 - [Psychotria ancestral-range reconstruction](docs/tutorials/Psychotria_end_to_end.md)
 - [BayArea DISTANCE NORM multi-chain convergence](docs/tutorials/BayArea_distance_norm_convergence.md)
 - [Primate trait reconstruction](docs/tutorials/Primate_trait_end_to_end.md)
+- [Current BayesTraits scope and output interpretation](BayesTraits功能说明与新旧差异说明.md)
 - [Dore Ponerinae spatial and BSM workflow](docs/tutorials/Dore_spatial_bsm_end_to_end.md)
 
 ## Scientific and software boundaries

@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 from pathlib import Path
 
 from application.services.dec_dataset_builder import DECDatasetBuilder
@@ -97,6 +98,18 @@ class DECAnalysisService:
                 if warning not in result.parse_warnings:
                     result.parse_warnings.append(warning)
 
+        result.run_directory = str(run_files.workdir)
+        result.results_json_path = str(run_output.results_json_path)
+        result.nodes_tree_path = str(run_output.nodes_tree_path)
+        result.generated_config_path = str(run_files.config_path)
+        result.log_path = str(run_files.log_path)
+        result.engine_path = str(run_output.engine_path)
+        result.requested_config = dict(config.to_preset_dict())
+        result.effective_parameters = {
+            "generated": self._json_compatible(config_values),
+            "engine_reported": self._read_engine_parameters(run_output.results_json_path),
+        }
+
         result.result_note = (
             result.result_note
             + f" workdir={run_files.workdir}"
@@ -105,6 +118,24 @@ class DECAnalysisService:
         if self._has_period_area_bits(period_include_area_bits) or self._has_period_area_bits(period_exclude_area_bits):
             result.result_note += " native_range_constraints=lagrange-ng-period-area-mask"
         return result
+
+    def _read_engine_parameters(self, results_json_path):
+        payload = json.loads(Path(results_json_path).read_text(encoding="utf-8"))
+        return self._json_compatible(payload.get("params", []))
+
+    def _json_compatible(self, value):
+        if hasattr(value, "__dataclass_fields__"):
+            return {
+                str(name): self._json_compatible(getattr(value, name))
+                for name in value.__dataclass_fields__
+            }
+        if isinstance(value, dict):
+            return {str(key): self._json_compatible(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [self._json_compatible(item) for item in value]
+        if value is None or isinstance(value, (str, int, float, bool)):
+            return value
+        return str(value)
 
     def _has_period_area_bits(self, value) -> bool:
         if isinstance(value, str):

@@ -27,7 +27,7 @@ class TreeCollectionInfoPanel(QWidget):
         self.label_bifurcating_count = QLabel("0")
         self.label_loaded_count = QLabel("0")
         self.label_analysis_count = QLabel("0")
-        self.label_consensus_tree = QLabel("未导入")
+        self.label_consensus_tree = QLabel('Not imported')
 
         # -----------------------------
         # 可编辑参数
@@ -40,7 +40,7 @@ class TreeCollectionInfoPanel(QWidget):
         self.spin_post_burnin.setMinimum(0)
         self.spin_post_burnin.setMaximum(10**9)
 
-        self.check_random_sampling = QCheckBox("启用随机树抽样")
+        self.check_random_sampling = QCheckBox("Enable random tree sampling")
 
         self.spin_random_sample_size = QSpinBox()
         self.spin_random_sample_size.setMinimum(0)
@@ -50,18 +50,18 @@ class TreeCollectionInfoPanel(QWidget):
         # -----------------------------
         # 表单布局
         # -----------------------------
-        group = QGroupBox("树")
+        group = QGroupBox('Trees')
         form = QFormLayout()
-        form.addRow("原始树总数", self.label_raw_tree_count)
-        form.addRow("解析失败数", self.label_parse_error_count)
-        form.addRow("导入的二歧树数量", self.label_bifurcating_count)
-        form.addRow("载入前舍弃", self.spin_pre_burnin)
-        form.addRow("载入后舍弃", self.spin_post_burnin)
-        form.addRow("随机树", self.spin_random_sample_size)
+        form.addRow("Total trees in file", self.label_raw_tree_count)
+        form.addRow("Parse failures", self.label_parse_error_count)
+        form.addRow("Imported bifurcating trees", self.label_bifurcating_count)
+        form.addRow("Pre-import burn-in", self.spin_pre_burnin)
+        form.addRow("Post-import burn-in", self.spin_post_burnin)
+        form.addRow("Random sample size", self.spin_random_sample_size)
         form.addRow("", self.check_random_sampling)
-        form.addRow("当前已载入树数", self.label_loaded_count)
-        form.addRow("当前分析树数", self.label_analysis_count)
-        form.addRow("当前共识树", self.label_consensus_tree)
+        form.addRow("Loaded trees", self.label_loaded_count)
+        form.addRow("Analysis trees", self.label_analysis_count)
+        form.addRow("Consensus tree", self.label_consensus_tree)
         group.setLayout(form)
 
         layout = QVBoxLayout()
@@ -119,4 +119,4 @@ class TreeCollectionInfoPanel(QWidget):
         self.label_analysis_count.setText(str(max(0, int(analysis_count))))
 
     def set_consensus_tree_summary(self, text: str) -> None:
-        self.label_consensus_tree.setText(text or "未导入")
+        self.label_consensus_tree.setText(text or 'Not imported')

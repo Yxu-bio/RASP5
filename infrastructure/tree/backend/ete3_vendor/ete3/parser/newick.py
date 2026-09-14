@@ -360,6 +360,8 @@ def _parse_extra_features(node, NHX_string):
         except ValueError as e:
             raise NewickError('Invalid NHX format %s' %field)
         node.add_feature(pname, pvalue)
+        if pname == "support":
+            node._rasp_input_support = float(pvalue)
 
 def compile_matchers(formatcode):
     matchers = {}
@@ -434,6 +436,15 @@ def _read_node_data(subnw, current_node, node_type, matcher, formatcode):
 
         if data[0] is not None and data[0] != '':
             node.add_feature(container1, converterFn1(data[0].strip()))
+            # Display provenance only. Keep ETE's name/support and serialization
+            # unchanged, and distinguish explicit support=1 from its default.
+            if node_type not in ('leaf', 'single'):
+                try:
+                    value = float(data[0].strip())
+                    if 0.0 <= value <= 100.0:
+                        node._rasp_input_support = value
+                except ValueError:
+                    pass
 
         if data[1] is not None and data[1] != '':
             node.add_feature(container2, converterFn2(data[1][1:].strip()))

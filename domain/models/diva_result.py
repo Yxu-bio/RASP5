@@ -21,7 +21,7 @@ class DivaNodeResult:
     def display_text(self) -> str:
         if self.states:
             return " ".join(self.states)
-        return "无"
+        return 'None'
 
     @property
     def ambiguity_count(self) -> int:
@@ -52,6 +52,10 @@ class DivaResult:
     area_order: List[str] = field(default_factory=list)
     area_colors: Dict[str, str] = field(default_factory=dict)
     state_area_members: Dict[str, List[str]] = field(default_factory=dict)
+
+    requested_config: Dict[str, object] = field(default_factory=dict)
+    effective_parameters: Dict[str, object] = field(default_factory=dict)
+    engine_path: str = ""
 
     def get_node_result(self, node_key: str) -> Optional[DivaNodeResult]:
         if not node_key:

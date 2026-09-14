@@ -58,7 +58,12 @@ class BioGeoBEARSModelTestResult:
     failed_model_count: int = 0
 
     model_results: Dict[str, object] = field(default_factory=dict)
+    model_result_object_ids: Dict[str, str] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
     teststable_path: str = ""
+    run_directory: str = ""
+    generated_config_path: str = ""
+    log_paths: List[str] = field(default_factory=list)
+    engine_paths: Dict[str, str] = field(default_factory=dict)
 
     result_note: str = "BioGeoBEARS model test."

@@ -1,272 +1,57 @@
 # BayesTraits 功能说明与新旧差异说明
 
-## 当前实现范围
+更新：2026-09-14。本文替代早期“仅移植 MultiState”的说明，描述当前 RASP5 界面与封装，不代表 BayesTraits 软件的全部能力。
 
-Python 版当前接入的是旧版 RASP 实际暴露的 BayesTraits 功能：
+## 当前范围
 
-- BayesTraits MultiState
-- Maximum Likelihood
-- MCMC
-- 节点选择
-- Fossil 节点状态约束
-- HyperPriorAll / RevJumpHP / RestrictAll / stones
-- Other commands 自定义命令
-- 使用当前共识树，或使用已经准备好的树集合
-- 运行后生成树图结果和 `analysis_result.log`
+| 模型 | 输入 | RASP5 中的结果 |
+| --- | --- | --- |
+| MultiState | 一个离散性状 | 所选节点的状态概率；ML 或 MCMC |
+| Continuous: Random Walk (Model A) | 一个连续性状 | 模型统计；或 MCMC 内部节点估计 |
+| Continuous: Directional (Model B) | 一个连续性状 | 模型统计；或 MCMC 内部节点估计 |
+| Independent Contrast | 一个连续性状 | 模型统计，不生成祖先节点树 |
+| Independent Contrast: Correlation | 至少两个连续性状 | 模型统计，不生成祖先节点树 |
+| Fat Tail | 一个连续性状 | MCMC 模型统计；不能据此声称已实现完整祖先节点重建 |
 
-旧版源码里 BayesTraits 配置窗口列出了多个 BayesTraits 模型，但模型下拉框被禁用，实际默认只能运行 MultiState。因此 Python 版第一阶段也只实现 MultiState。
+模型 A/B 的内部节点估计使用 SaveModels / LoadModels 两阶段流程。根节点直接使用建模阶段的 Alpha 样本，其余内部节点使用第二阶段的未知值估计。选择该输出会要求 MCMC；ML 模型拟合不能冒充内部节点估计。
 
-## 输入文件
+**2026-09-14 根采样修复：** 之前 RASP 把根节点也传给 AddMRCA，与模型已经估计的 Alpha 重复，导致加载模型的采样被锁住。现在不再创建这个重复未知变量，但完整保留根节点结果。相同数据、种子和参数的双次运行已通过针对性复测；未更换引擎、延长链或改变先验。**旧结果仍需整次重跑，不能只替换根节点，因为其他节点也受采样锁定影响。** 详情见[修复与回归记录](docs/BayesTraits_Root_Sampling_Fix_20260914.md)。这不代表任意数据或模型都已收敛。
 
-运行时会在 `runs/bayestraits/<run_name>/` 下生成：
+## 当前操作方式
 
-- `trait.trees`
-- `trait.dat`
-- `trait.ini`
-- `trait.dat.Log.txt`
-- `bayestraits_stdout.log`
-- `bayestraits_stderr.log`
-- `analysis_result.log`
-- `bayestraits_manifest.json`
+1. 打开或建立项目，点击 New Analysis。
+2. 选择 BayesTraits，明确选择 Reference tree、Trait dataset 和 Trait column；可在输入页直接 Import。
+3. 查看 Taxon matching，再进入配置。模型与 Output 决定得到节点估计还是仅得到统计量。
+4. 连续模型可选 none、log、log10。变换属于分析设置，不是单纯换配色；对数变换要求相关观测值为正数。
+5. 运行完成后，从 Analyses 中打开结果，查看该次运行的 Inputs and Parameters、Log 和原始配置。改变当前浏览的另一列不会改变旧结果。
+6. 节点结果可显示树图、图例和表格；统计结果进入独立统计窗口，不应强行生成树图。
 
-调用方式与旧版 RASP 一致：
+当前项目流程把 BayesTraits 作为单参考树入口；不会因为项目中有树集合就静默改用它。树集合性状分析使用 S-phytools / S-ape。底层存在的旧树集合参数不等于当前 GUI 已交付 S-BayesTraits；后者仍不在本版范围。
 
-```text
-BayesTraitsV5.exe trait.trees trait.dat < trait.ini
-```
+## 离散状态与地理范围不同
 
-## 配置项
+Trait dataset 的类别不是 geographic range：
 
-### Model
+- MultiState 原生编码 AB 表示 A/B 不确定状态，不表示同时占据两个地理区域。
+- 自动类别映射会将完整类别名称映射到引擎符号，并保存映射；不要把同一单元格在两种编码下的解释混用。
+- 节点约束使用所选节点及其后代类群定义；结果显示编号与引擎内部标签不必逐字相同。
+- 选择哪些节点决定 RASP5 展示哪些节点的结果。未显示不能解释为该节点状态概率为零。
 
-固定为 `MultiState`。
+## 怎样解释输出
 
-这是旧版 RASP 的真实可见功能。旧版源码虽然列出了 Discrete、Continuous、Independent Contrast 等模型，但 UI 禁用了模型选择。
+- ML 的 Mean / Minimum / Maximum 描述已记录拟合行，不是后验均值或可信区间。
+- MCMC 的 Logged rows 是日志行数，不是有效样本数 ESS。
+- 最小值和最大值不是 95% 区间；节点结果里的区间必须按其单独标注解释。
+- 完成、退出码为零、后验均值稳定或单链 ESS 较大，都不能单独证明收敛。
+- 连续估计的显示尺度和颜色尺度可能不同，应记录实际采用的尺度；反变换不等于重新运行原尺度模型。
+- 原始日志、种子、先验、变换、分析参数及引擎版本应随分析保存。
 
-### Analysis
+RASP5 目前不在 GUI 中自动完成全套多链收敛判定。具体复测与外部诊断步骤见[Primate 教程](docs/tutorials/Primate_trait_end_to_end.md)。
 
-支持：
+## 文件与版本
 
-- `Maximum Likelihood`
-- `MCMC`
+项目运行位于该项目的 runs/<run_id>/，参数、日志和结果由项目引用；不要再假定所有结果都位于旧的全局 runs/bayestraits/。独立案例脚本可自行指定输出根目录。
 
-对应旧版命令：
+当前绑定的 exe 为 engines/bayestraits/BayesTraitsV5.exe；具体版本以该次运行的 provenance 和引擎输出为准。上游新版本存在不代表 RASP5 已自动更换。
 
-```text
-1
-1
-```
-
-或：
-
-```text
-1
-2
-```
-
-第一行 `1` 是 MultiState，第二行是分析方式。
-
-### Trait column
-
-选择矩阵中哪一列作为 BayesTraits 性状列。
-
-例如矩阵为：
-
-```text
-ID,Name,State
-1,TaxonA,A
-2,TaxonB,B
-3,TaxonC,AB
-```
-
-则 `State` 会写入 `trait.dat`：
-
-```text
-1    A
-2    B
-3    AB
-```
-
-`AB` 在 BayesTraits MultiState 中表示 A/B 不确定状态，不是地理范围 AB。
-
-### Node reconstruction / fossilisation
-
-节点表支持：
-
-- `Select`：是否输出该节点的祖先状态概率
-- `Fossil`：给该节点施加状态约束
-
-生成命令示例：
-
-```text
-AddTag TNode24 1 5 12 18
-AddNode Node24 TNode24
-Fossil FNode24 TNode24 A
-```
-
-### MCMC && ML
-
-默认值按旧版 RASP：
-
-- `Iterations = 5050000`
-- `Sample = 10000`
-- `BurnIn = 50000`
-- `MLTries = 100`
-
-ML 模式只写：
-
-```text
-MLTries 100
-```
-
-MCMC 模式写：
-
-```text
-Sample 10000
-Iterations 5050000
-BurnIn 50000
-```
-
-### Priors / Stones
-
-保留旧版下拉项：
-
-- `HyperPriorAll gamma 0 10 0 10`
-- `HyperPriorAll exponential 0 10`
-- `HyperPriorAll beta 0 100 0 50`
-- `HyperPriorAll uniform 0 100 0 100`
-- `RevJumpHP gamma 0 10 0 10`
-- `RevJumpHP exponential 0 10`
-- `RevJumpHP beta 0 100 0 50`
-- `RevJumpHP uniform 0 100 0 100`
-- `RestrictAll 1`
-- `stones 100 10000`
-
-`RevJumpHP` 和 `RestrictAll` 互斥，按旧版 UI 逻辑处理。
-
-### Advanced
-
-新增两个辅助项：
-
-- `Use prepared tree set when available`
-- `Auto-map categorical values to BayesTraits symbols`
-
-`Use prepared tree set when available` 默认在已经导入树集合时开启，符合旧版 BayesTraits 位于 On Trees 菜单下的逻辑。没有树集合时自动退回单棵共识树。
-
-`Auto-map categorical values` 是 Python 版增强项。旧版要求性状状态是连续字母，例如 A/B/C；Python 版可以把 `red/blue/green` 自动映射为 A/B/C 后传给 BayesTraits，并在 manifest 中保存映射。
-
-## 结果解析
-
-Python 版读取 `trait.dat.Log.txt` 中的概率表，例如：
-
-```text
-Tree No  Lh  qAB  qBA  Root P(A)  Root P(B)  Node24 P(A)  Node24 P(B)
-```
-
-对每个选中节点，按输出样本/树逐行平均，然后归一化为百分比。
-
-## 与旧版 RASP 的主要差异
-
-### 0. 菜单位置
-
-旧版 BayesTraits 菜单位于 `On Trees` 下：
-
-```text
-MultiState Reconstruction in BayesTraits
-```
-
-Python 版把它放到单独的：
-
-```text
-Trait Reconstruction -> BayesTraits MultiState
-```
-
-原因是 BayesTraits 这里做的是性状祖先状态重建，不是祖先分布区重建。运行逻辑仍优先使用已准备好的树集合。
-
-### 1. 引擎接入方式
-
-旧版：
-
-- 使用 `Plug-ins\BayesTraits.exe`
-- 工作目录是旧版 `temp`
-- 依赖 Plug-ins 目录中的 DLL
-
-Python 版：
-
-- 使用 `engines/bayestraits/BayesTraitsV5.exe`
-- 工作目录是 `runs/bayestraits/...`
-- 使用官方 BayesTraits V5.0.2 Win64 单文件 exe，不再保留旧 RASP Plug-ins 中的 V3.0.1 exe/DLL
-
-### 2. 运行目录
-
-旧版所有运行产物集中写入 `temp`。
-
-Python 版每次运行独立目录，避免覆盖和污染：
-
-```text
-runs/bayestraits/bayestraits_debug/
-```
-
-### 3. 树集合处理
-
-旧版 BayesTraits 菜单挂在 On Trees 下，运行时会从树集合导出 `trait.trees`。如果启用随机抽样，就导出随机树。
-
-Python 版：
-
-- 已导入并准备树集合时，可用树集合运行
-- 没有树集合时允许用当前共识树运行
-
-这是增强项，不会阻断单树测试。
-
-### 4. 节点映射
-
-旧版用 `Poly_Node` 和旧数组顺序生成 `AddTag TNodeX ...`。
-
-Python 版用当前 reference tree 的后序 internal node 顺序生成节点号，并用 clade leaf IDs 写 `AddTag`。
-
-一般情况下节点号与当前 Python 图上显示一致；如果后续要逐字符复刻旧版 `trait.ini`，需要再统一审计所有性状/生物地理方法的节点编号逻辑。
-
-### 5. 概率缩放
-
-旧版源码在读取 BayesTraits 概率时有一段 `* area_count` 的处理。按实际 BayesTraits 输出，`NodeX P(A) + NodeX P(B) + ...` 本身应约等于 1。
-
-Python 版采用正常概率解释：
-
-- 先对样本/树平均
-- 再归一化到总和 100%
-
-这避免出现 A 100%、B 100% 这类总和超过 100% 的显示。
-
-### 6. State View
-
-旧版运行后会显示 Tree View 和 State View。
-
-Python 版当前：
-
-- 打开通用 Result View
-- 原始 `trait.dat.Log.txt` 保留在 run 目录
-- 尚未单独复刻旧版 State View 窗口
-
-后续如果需要，可以加一个只读 log viewer，并放到 `View` 菜单。
-
-## 已做烟测
-
-使用 `data/benchmarks/psychotria`：
-
-- `Psychotria.tree`
-- `distribution.csv`
-- `dataset.trees`
-
-已完成：
-
-- 单棵共识树 ML 短跑
-- 树集合前 2 棵 ML 短跑
-- BayesTraits 输出解析
-- `analysis_result.log` 生成
-- 结果对象生成
-
-## 后续建议
-
-1. 用旧版 RASP 同数据同参数跑一组 BayesTraits MultiState，对比节点概率。
-2. 决定是否要完整复刻旧版 State View。
-3. 决定是否开放 BayesTraits 其他模型。旧版 UI 没有真正开放这些模型，因此这属于新增功能，不是旧版复刻必需项。
+官方科学方法与命令语法参见 [BayesTraits V5 手册](https://www.evolution.reading.ac.uk/BayesTraitsV5.0.0/Files/BayesTraitsV5.0.0-Manual.pdf)，RASP5 实际开放范围以本文和当前配置界面为准。

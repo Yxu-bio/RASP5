@@ -64,7 +64,8 @@ def init_scene(t, layout, ts):
         ts.layout_fn  = layout
 
     if not _QApp:
-        _QApp = QApplication(["ETE"])
+        # Embedded RASP views already own the application's event dispatcher.
+        _QApp = QApplication.instance() or QApplication(["ETE"])
 
     scene  = _TreeScene()
 	#ts._scale = None
@@ -152,7 +153,7 @@ def get_img(t, w=None, h=None, layout=None, tree_style = None,
             header=None, units="px", dpi=90, return_format="%%return"):
     global _QApp
     if not _QApp:
-        _QApp = QApplication(["ETE"])
+        _QApp = QApplication.instance() or QApplication(["ETE"])
 
     r = RenderThread(t, layout, tree_style, w, h, dpi, units, return_format)
     r.start()

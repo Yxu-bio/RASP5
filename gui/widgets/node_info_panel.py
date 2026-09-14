@@ -8,6 +8,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QGridLayout,
+    QScrollArea,
     QLabel,
     QTabWidget,
     QTableWidget,
@@ -27,6 +28,7 @@ from PyQt5.QtWidgets import (
 )
 
 from domain.services.range_state_color_mapper import RangeStateColorMapper
+from gui.presentation import code_font
 
 
 TOTAL_EVENTS_LABEL = "Total events"
@@ -86,7 +88,8 @@ class LegacyTimeDiagramWidget(QWidget):
         self.x_grid_step = 0.0
         self.y_grid_step = 0.0
         self.reverse_time_axis = False
-        self.setMinimumHeight(220)
+        self.y_axis_title = "Event / node weight"
+        self.setMinimumHeight(260)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
     def set_plot_data(
@@ -124,10 +127,24 @@ class LegacyTimeDiagramWidget(QWidget):
             painter.end()
             return
 
-        left = 42
+        font = QFont(self.font())
+        font.setPointSize(9)
+        painter.setFont(font)
+        legend_items = []
+        legend_x, legend_y = 8, 6
+        if self.show_legend:
+            for name in self._series_names():
+                if not self._series_visible(name):
+                    continue
+                item_width = painter.fontMetrics().horizontalAdvance(name) + 42
+                if legend_x > 8 and legend_x + item_width > self.width() - 8:
+                    legend_x, legend_y = 8, legend_y + 22
+                legend_items.append((name, legend_x, legend_y))
+                legend_x += item_width
+        left = 62
         right = 18
-        top = 30
-        bottom = 34
+        top = legend_y + 28 if legend_items else 16
+        bottom = 54
         width = max(1, self.width() - left - right)
         height = max(1, self.height() - top - bottom)
 
@@ -149,7 +166,6 @@ class LegacyTimeDiagramWidget(QWidget):
 
         grid_pen = QPen(QColor("#d6d6d6"), 1)
         axis_pen = QPen(QColor("#222222"), 1)
-        painter.setFont(QFont("Tahoma", 8))
         painter.setPen(grid_pen)
 
         for tick in self._tick_values(max_time, self.x_grid_step):
@@ -167,11 +183,22 @@ class LegacyTimeDiagramWidget(QWidget):
             painter.drawLine(left, int(y), left + width, int(y))
             label = self._format_number(tick)
             painter.setPen(QColor("#333333"))
-            painter.drawText(0, int(y - 8), left - 4, 16, Qt.AlignRight | Qt.AlignVCenter, label)
+            painter.drawText(20, int(y - 8), left - 24, 16, Qt.AlignRight | Qt.AlignVCenter, label)
             painter.setPen(grid_pen)
 
         painter.setPen(axis_pen)
         painter.drawRect(left, top, width, height)
+        painter.drawText(left, self.height() - 25, width, 22, Qt.AlignCenter, "Time (root-time scale)")
+        painter.save()
+        title_width = painter.fontMetrics().horizontalAdvance(self.y_axis_title)
+        if title_width > height - 8:
+            axis_font = QFont(painter.font())
+            axis_font.setPointSizeF(axis_font.pointSizeF() * max(1, height - 8) / title_width)
+            painter.setFont(axis_font)
+        painter.translate(16, top + height / 2)
+        painter.rotate(-90)
+        painter.drawText(int(-height / 2), -12, height, 22, Qt.AlignCenter, self.y_axis_title)
+        painter.restore()
 
         series_names = self._series_names()
         for name in series_names:
@@ -216,19 +243,15 @@ class LegacyTimeDiagramWidget(QWidget):
             self._draw_point_items(painter, point_items)
 
         if self.show_legend:
-            legend_x = left + 8
-            legend_y = top + 8
-            visible_names = [name for name in series_names if self._series_visible(name)]
-            for index, name in enumerate(visible_names):
-                y = legend_y + index * 18
+            for name, legend_x, y in legend_items:
                 painter.setPen(QPen(QColor(self._series_color(name)), 2))
-                painter.drawLine(legend_x, y + 8, legend_x + 26, y + 8)
+                painter.drawLine(legend_x, y + 8, legend_x + 20, y + 8)
                 if self.show_points:
                     painter.setBrush(QBrush(QColor(self._series_color(name))))
                     painter.setPen(QPen(QColor("#111111"), 1))
-                    painter.drawEllipse(QPointF(legend_x + 34, y + 8), 3.5, 3.5)
+                    painter.drawEllipse(QPointF(legend_x + 10, y + 8), 3.5, 3.5)
                 painter.setPen(QColor("#222222"))
-                painter.drawText(legend_x + 44, y, 140, 16, Qt.AlignLeft | Qt.AlignVCenter, name)
+                painter.drawText(legend_x + 28, y, painter.fontMetrics().horizontalAdvance(name) + 2, 20, Qt.AlignLeft | Qt.AlignVCenter, name)
 
         painter.end()
 
@@ -383,6 +406,7 @@ class LegacyTimePanel(QWidget):
         controls.setContentsMargins(0, 0, 0, 0)
         controls.setHorizontalSpacing(6)
         controls.setVerticalSpacing(4)
+        controls.setColumnStretch(1, 1)
 
         self.mode_combo = QComboBox(self)
         self.mode_combo.addItem("Event", "event")
@@ -423,9 +447,9 @@ class LegacyTimePanel(QWidget):
 
         self.single_clade_check = QCheckBox("Single Clade", self)
         self.single_clade_check.toggled.connect(self._redraw)
-        self.parent_event_check = QCheckBox("Events happened on parent node", self)
+        self.parent_event_check = QCheckBox("Events at parent nodes", self)
         self.parent_event_check.toggled.connect(self._redraw)
-        self.parent_event_check.setToolTip("Events happened on parent node")
+        self.parent_event_check.setToolTip("Event mode: place weights at parent-node ages. Parentless events are omitted; Single Clade can add a parent-age contribution to the node density baseline.")
         self.show_points_check = QCheckBox("Show Point", self)
         self.show_points_check.toggled.connect(self._redraw)
         self.show_lines_check = QCheckBox("Show Line", self)
@@ -440,6 +464,9 @@ class LegacyTimePanel(QWidget):
 
         self.node_combo = QComboBox(self)
         self.node_combo.currentIndexChanged.connect(self._redraw)
+        for combo in (self.mode_combo, self.series_combo, self.node_combo):
+            combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+            combo.setMinimumWidth(72)
 
         self.calculate_button = QPushButton("Calculate", self)
         self.calculate_button.clicked.connect(self._redraw)
@@ -451,52 +478,79 @@ class LegacyTimePanel(QWidget):
 
         controls.addWidget(QLabel("Mode:"), 0, 0)
         controls.addWidget(self.mode_combo, 0, 1)
-        controls.addWidget(QLabel("Show:"), 0, 2)
-        controls.addWidget(self.series_combo, 0, 3)
-        controls.addWidget(QLabel("Root time:"), 1, 0)
-        controls.addWidget(self.root_time_spin, 1, 1)
-        controls.addWidget(QLabel("Unit time:"), 1, 2)
-        controls.addWidget(self.unit_time_spin, 1, 3)
-        controls.addWidget(QLabel("X Spacing:"), 2, 0)
-        controls.addWidget(self.x_spacing_spin, 2, 1)
-        controls.addWidget(QLabel("Y Spacing:"), 2, 2)
-        controls.addWidget(self.y_spacing_spin, 2, 3)
-        controls.addWidget(QLabel("Node:"), 3, 0)
-        controls.addWidget(self.node_combo, 3, 1, 1, 3)
+        controls.addWidget(QLabel("Show:"), 1, 0)
+        controls.addWidget(self.series_combo, 1, 1)
+        controls.addWidget(QLabel("Node:"), 2, 0)
+        controls.addWidget(self.node_combo, 2, 1)
+        numeric_controls = QGridLayout()
+        for index, (text, spin) in enumerate((("Root time", self.root_time_spin),
+                ("Unit time", self.unit_time_spin), ("X spacing", self.x_spacing_spin),
+                ("Y spacing", self.y_spacing_spin))):
+            row, column = divmod(index, 2)
+            numeric_controls.addWidget(QLabel(text), row * 2, column)
+            numeric_controls.addWidget(spin, row * 2 + 1, column)
+            spin.setMaximumWidth(16777215)
+            spin.setMinimumWidth(72)
+            spin.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        self.root_time_spin.setToolTip("Scale the tree's node ages to this root time. Units are supplied by the tree or user, not assumed to be Ma.")
+        self.unit_time_spin.setToolTip("Controls the existing Gaussian smoothing bandwidth: unit time x root time / number of included events.")
 
         checks = QGridLayout()
         checks.setContentsMargins(0, 0, 0, 0)
         checks.setHorizontalSpacing(8)
         checks.setVerticalSpacing(2)
         checks.addWidget(self.single_clade_check, 0, 0)
-        checks.addWidget(self.parent_event_check, 0, 1)
-        checks.addWidget(self.show_points_check, 1, 0)
-        checks.addWidget(self.show_lines_check, 1, 1)
-        checks.addWidget(self.show_legend_check, 2, 0)
-        checks.addWidget(self.reverse_time_check, 2, 1)
+        checks.addWidget(self.reverse_time_check, 0, 1)
+        checks.addWidget(self.parent_event_check, 1, 0, 1, 2)
+        checks.addWidget(self.show_points_check, 2, 0)
+        checks.addWidget(self.show_lines_check, 2, 1)
+        checks.addWidget(self.show_legend_check, 3, 0, 1, 2)
 
         bottom_controls = QHBoxLayout()
         bottom_controls.setContentsMargins(0, 0, 0, 0)
         bottom_controls.addWidget(self.calculate_button)
         bottom_controls.addWidget(self.save_diagram_button)
-        bottom_controls.addWidget(self.progress, 1)
+        self.progress.hide()
+        bottom_controls.addStretch()
 
         self.diagram = LegacyTimeDiagramWidget(self)
         self.output_text = QTextEdit(self)
         self.output_text.setReadOnly(True)
         self.output_text.setAcceptRichText(False)
         self.output_text.setLineWrapMode(QTextEdit.NoWrap)
-        self.output_text.setStyleSheet("font-family: Consolas, 'Courier New', monospace;")
+        self.output_text.setFont(code_font())
+        self.values_table = QTableWidget(self)
+        self.values_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.values_table.setWordWrap(False)
+        self.values_table.verticalHeader().setMinimumSectionSize(18)
+        self.values_table.verticalHeader().setDefaultSectionSize(max(24, self.fontMetrics().height() + 4))
+        self.values_table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
+        self.values_table.setMinimumHeight(80)
+        self.output_tabs = QTabWidget(self)
+        self.output_tabs.addTab(self.values_table, "Values")
+        self.output_tabs.addTab(self.output_text, "Raw Text")
 
         splitter = QSplitter(Qt.Vertical, self)
         splitter.addWidget(self.diagram)
-        splitter.addWidget(self.output_text)
+        splitter.addWidget(self.output_tabs)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
 
-        layout.addLayout(controls)
-        layout.addLayout(checks)
-        layout.addLayout(bottom_controls)
+        commands = QWidget(self)
+        commands_layout = QVBoxLayout(commands)
+        commands_layout.setContentsMargins(0, 0, 4, 0)
+        commands_layout.addLayout(controls)
+        commands_layout.addLayout(numeric_controls)
+        commands_layout.addLayout(checks)
+        commands_layout.addLayout(bottom_controls)
+        self.controls_scroll = QScrollArea(self)
+        self.controls_scroll.setFrameShape(QScrollArea.NoFrame)
+        self.controls_scroll.setWidgetResizable(True)
+        self.controls_scroll.setWidget(commands)
+        self.controls_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.controls_scroll.setMinimumHeight(100)
+        self.controls_scroll.setMaximumHeight(240)
+        layout.addWidget(self.controls_scroll)
         layout.addWidget(splitter, 1)
         self.setMinimumWidth(260)
 
@@ -530,6 +584,7 @@ class LegacyTimePanel(QWidget):
         self.current_node_payloads = []
         self.selected_clade_key = ""
         self.output_text.setText("No time/event data is available.")
+        self.values_table.setRowCount(0)
         self.diagram.set_plot_data(
             series_rows=[],
             point_rows=[],
@@ -607,6 +662,7 @@ class LegacyTimePanel(QWidget):
         if not data or not events:
             fallback = str(getattr(self.current_result, "time_summary_text", "") or "No time/event data is available.")
             self.output_text.setText(fallback)
+            self.values_table.setRowCount(0)
             self.diagram.set_plot_data(
                 series_rows=[],
                 point_rows=[],
@@ -625,6 +681,22 @@ class LegacyTimePanel(QWidget):
         rows, points = self._calculate_rows(events, mode)
         text = self._format_rows(rows, mode)
         self.output_text.setText(text)
+        names = self._series_names(mode)
+        self.values_table.setColumnCount(len(names) + 1)
+        self.values_table.setHorizontalHeaderLabels(["Time"] + names)
+        self.values_table.setRowCount(len(rows))
+        for index, row in enumerate(rows):
+            values = [row.get("label_time", row["time"])] + [row["values"].get(name, 0.0) for name in names]
+            for column, value in enumerate(values):
+                item = QTableWidgetItem(self._format_number(value))
+                item.setToolTip(str(value))
+                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.values_table.setItem(index, column, item)
+        for column, name in enumerate(["Time"] + names):
+            self.values_table.horizontalHeaderItem(column).setToolTip(name)
+            self.values_table.setColumnWidth(column, max(70, min(130, self.fontMetrics().horizontalAdvance(name) + 20)))
+        self.diagram.y_axis_title = "Area weight" if mode == "area" else "Event / node weight"
+        self.diagram.setToolTip("Lines show unnormalised Gaussian-weighted sums from heuristic node reconstructions; points show unsmoothed weights. Not BSM events or a probability density.")
         self.diagram.set_plot_data(
             series_rows=rows,
             point_rows=points,
@@ -877,7 +949,7 @@ class NodeInfoPanel(QWidget):
         self.list_table.setAlternatingRowColors(True)
         self.list_table.verticalHeader().setVisible(False)
         self.list_table.horizontalHeader().setStretchLastSection(True)
-        self.list_table.cellClicked.connect(self._on_list_table_clicked)
+        self.list_table.currentCellChanged.connect(self._on_list_table_current_changed)
         self.list_table.setStyleSheet(
             """
             QTableWidget::item:selected {
@@ -890,7 +962,7 @@ class NodeInfoPanel(QWidget):
             }
             """
         )
-        self.list_tab_layout.addWidget(self.list_table, 3)
+        self.list_table.setMinimumHeight(self._table_height(self.list_table, 3))
 
         self.inner_tabs = QTabWidget()
 
@@ -899,13 +971,26 @@ class NodeInfoPanel(QWidget):
         self.legend_layout.setContentsMargins(4, 4, 4, 4)
         self.legend_layout.setSpacing(6)
 
-        self.selected_node_title = QLabel("当前未选中节点")
+        self.selected_node_title = QLabel("No node selected")
         self.selected_node_title.setWordWrap(True)
-        self.legend_layout.addWidget(self.selected_node_title)
 
         self.legend_note = QLabel("")
         self.legend_note.setWordWrap(True)
-        self.legend_layout.addWidget(self.legend_note)
+        details = QWidget()
+        details_layout = QVBoxLayout(details)
+        details_layout.setContentsMargins(0, 0, 4, 0)
+        details_layout.addWidget(self.selected_node_title)
+        details_layout.addWidget(self.legend_note)
+        self.node_details_scroll = QScrollArea()
+        self.node_details_scroll.setFrameShape(QScrollArea.NoFrame)
+        self.node_details_scroll.setWidgetResizable(True)
+        self.node_details_scroll.setWidget(details)
+        self.node_details_scroll.setMinimumHeight(60)
+        self.node_details_scroll.setMaximumHeight(120)
+        for label in (self.selected_node_title, self.legend_note):
+            label.setTextFormat(Qt.PlainText)
+            label.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.legend_layout.addWidget(self.node_details_scroll)
 
         self.legend_table = QTableWidget()
         self.legend_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -913,6 +998,7 @@ class NodeInfoPanel(QWidget):
         self.legend_table.setAlternatingRowColors(True)
         self.legend_table.verticalHeader().setVisible(False)
         self.legend_table.horizontalHeader().setStretchLastSection(True)
+        self.legend_table.setMinimumHeight(self._table_height(self.legend_table, 3))
         self.legend_layout.addWidget(self.legend_table, 1)
 
         self.color_tab = QWidget()
@@ -920,7 +1006,7 @@ class NodeInfoPanel(QWidget):
         self.color_layout.setContentsMargins(4, 4, 4, 4)
         self.color_layout.setSpacing(6)
 
-        self.color_tip = QLabel("双击颜色单元格可修改状态颜色，并同步刷新树渲染。")
+        self.color_tip = QLabel("Double-click a color cell to change the state color and update the tree.")
         self.color_tip.setWordWrap(True)
         self.color_layout.addWidget(self.color_tip)
 
@@ -935,7 +1021,14 @@ class NodeInfoPanel(QWidget):
 
         self.inner_tabs.addTab(self.legend_tab, "Legend")
         self.inner_tabs.addTab(self.color_tab, "Color")
-        self.list_tab_layout.addWidget(self.inner_tabs, 2)
+        self.list_splitter = QSplitter(Qt.Vertical)
+        self.list_splitter.setChildrenCollapsible(False)
+        self.list_splitter.addWidget(self.list_table)
+        self.list_splitter.addWidget(self.inner_tabs)
+        self.list_splitter.setStretchFactor(0, 3)
+        self.list_splitter.setStretchFactor(1, 2)
+        self.list_splitter.setSizes([300, 240])
+        self.list_tab_layout.addWidget(self.list_splitter)
 
         self.info_tab = QWidget()
         self.info_layout = QVBoxLayout(self.info_tab)
@@ -952,7 +1045,7 @@ class NodeInfoPanel(QWidget):
         self.info_raw_text.setReadOnly(True)
         self.info_raw_text.setAcceptRichText(False)
         self.info_raw_text.setLineWrapMode(QTextEdit.NoWrap)
-        self.info_raw_text.setStyleSheet("font-family: Consolas, 'Courier New', monospace;")
+        self.info_raw_text.setFont(code_font())
         self.info_tabs.addTab(self.info_placeholder, "Overview")
         self.info_tabs.addTab(self.info_raw_text, "Raw details")
         self.info_layout.addWidget(self.info_tabs)
@@ -974,7 +1067,16 @@ class NodeInfoPanel(QWidget):
         self.clear_info()
 
     def minimumSizeHint(self):
-        return QSize(260, 420)
+        margins = self.main_layout.contentsMargins()
+        list_height = self.list_tab.minimumSizeHint().height()
+        return QSize(260, max(420, list_height + self.top_tabs.tabBar().sizeHint().height() +
+                              margins.top() + margins.bottom() + 2))
+
+    @staticmethod
+    def _table_height(table, rows):
+        return (table.horizontalHeader().sizeHint().height() +
+                rows * table.verticalHeader().defaultSectionSize() +
+                table.horizontalScrollBar().sizeHint().height() + 2 * table.frameWidth())
 
     def sizeHint(self):
         return QSize(320, 700)
@@ -987,7 +1089,7 @@ class NodeInfoPanel(QWidget):
         self.list_table.setRowCount(0)
         self.list_table.setColumnCount(0)
 
-        self.selected_node_title.setText("当前未选中节点")
+        self.selected_node_title.setText("No node selected")
         self.legend_note.setText("")
 
         self.legend_table.clear()
@@ -1055,16 +1157,18 @@ class NodeInfoPanel(QWidget):
             return
 
         name = str(payload.get("name", "") or "")
+        if name == "<内部节点>":
+            name = "<internal node>"
         clade = str(payload.get("clade_signature", "") or "")
 
         lines = []
         if name:
-            lines.append(f"名称: {name}")
+            lines.append(f"Name: {name}")
         if clade:
             lines.append(f"Clade: {clade}")
 
-        self.selected_node_title.setText("\n".join(lines) if lines else "当前未选中节点")
-        self.legend_note.setText("当前节点暂无方法结果，下面显示全局状态图例。")
+        self.selected_node_title.setText("\n".join(lines) if lines else "No node selected")
+        self.legend_note.setText("No method result is available for this node. The global state legend is shown below.")
         self._show_global_legend(title_override=self.selected_node_title.text())
         self._refresh_information_overview()
 
@@ -1153,6 +1257,10 @@ class NodeInfoPanel(QWidget):
             value = getattr(result, attr, None)
             if value not in (None, ""):
                 summary_rows.append([label, str(value)])
+        stats = dict(getattr(result, "model_statistics", {}) or {})
+        if stats.get("bayestraits_model") and stats.get("sample_count") is not None:
+            label = "Logged samples" if stats.get("analysis_method") == "MCMC" else "Logged rows"
+            summary_rows.append([label, str(stats["sample_count"])])
         parts.append(self._information_table(summary_rows))
 
         if events:
@@ -1225,7 +1333,7 @@ class NodeInfoPanel(QWidget):
 
         node_id = str(getattr(payload, "display_node_id", "") or "").strip()
         node_name = str((self.current_payload or {}).get("name", "") or "").strip()
-        if node_name == "<内部节点>":
+        if node_name in ("<internal node>", "<内部节点>"):
             node_name = ""
         heading = "Node %s" % node_id if node_id else "Selected internal node"
         if node_name:
@@ -1268,7 +1376,7 @@ class NodeInfoPanel(QWidget):
         if support_summary and support_summary != state_summary:
             rows.append(["Support", support_summary])
         event_summary = str(getattr(payload, "event_summary", "") or "").strip()
-        unavailable = ("not available", "无事件摘要", "不适用")
+        unavailable = ("not available", "no event summary", "not applicable", "无事件摘要", "不适用")
         if event_summary and not any(marker in event_summary.lower() for marker in unavailable):
             rows.append(["Event summary", event_summary])
         if rows:
@@ -1354,7 +1462,9 @@ class NodeInfoPanel(QWidget):
         self.list_table.setCurrentItem(None)
         self.list_table.blockSignals(False)
 
-    def _on_list_table_clicked(self, row: int, column: int) -> None:
+    def _on_list_table_current_changed(self, row: int, column: int, previous_row: int, previous_column: int) -> None:
+        if row == previous_row:
+            return
         item = self.list_table.item(row, 0)
         if item is None:
             return
@@ -1394,7 +1504,7 @@ class NodeInfoPanel(QWidget):
         self.list_table.setRowCount(len(rows))
         self.list_table.setColumnCount(2)
         summary_header = "Continuous value" if self._is_continuous_result() else "Optimal reconstruction"
-        self.list_table.setHorizontalHeaderLabels(["节点号", summary_header])
+        self.list_table.setHorizontalHeaderLabels(["Node", summary_header])
 
         for row_idx, (display_id, summary, clade_key) in enumerate(rows):
             id_item = QTableWidgetItem(display_id)
@@ -1406,9 +1516,11 @@ class NodeInfoPanel(QWidget):
         self.list_table.resizeColumnsToContents()
         self.list_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.list_table.horizontalHeader().setStretchLastSection(True)
+        self.list_table.setMinimumHeight(self._table_height(self.list_table, 3))
+        self.updateGeometry()
 
     def _list_state_summary(self, payload, compact=False) -> str:
-        summary = str(getattr(payload, "state_summary", "") or "无")
+        summary = str(getattr(payload, "state_summary", "") or 'None')
         if not compact or self._is_continuous_result():
             return summary
 
@@ -1460,17 +1572,19 @@ class NodeInfoPanel(QWidget):
         clade = ""
         if tree_payload:
             name = str(tree_payload.get("name", "") or "")
+            if name == "<内部节点>":
+                name = "<internal node>"
             clade = str(tree_payload.get("clade_signature", "") or "")
 
         lines = []
         if name:
-            lines.append(f"名称: {name}")
+            lines.append(f"Name: {name}")
 
         display_node_id = str(getattr(standard_payload, "display_node_id", "") or "").strip()
         if display_node_id:
-            lines.append(f"节点号: {display_node_id}")
+            lines.append(f"Node: {display_node_id}")
         elif getattr(standard_payload, "display_id_source", ""):
-            lines.append("节点号: 未映射")
+            lines.append("Node: not mapped")
 
         if clade:
             lines.append(f"Clade: {clade}")
@@ -1479,7 +1593,7 @@ class NodeInfoPanel(QWidget):
         if support_summary:
             lines.append(support_summary)
 
-        self.selected_node_title.setText("\n".join(lines) if lines else "当前未选中节点")
+        self.selected_node_title.setText("\n".join(lines) if lines else "No node selected")
 
         interpretation_note = str(getattr(standard_payload, "interpretation_note", "") or "")
         self.legend_note.setText(interpretation_note)
@@ -1535,7 +1649,7 @@ class NodeInfoPanel(QWidget):
                 ])
             color_column = 2
         elif state_supports:
-            headers = ["状态", "加权计数", "支持比例(%)", "颜色"]
+            headers = ['State', "Weighted count", "Support (%)", 'Color']
             for state in states or list(state_supports.keys()):
                 rows.append([
                     state,
@@ -1545,7 +1659,7 @@ class NodeInfoPanel(QWidget):
                 ])
             color_column = 3
         elif pie_labels and pie_percents:
-            headers = ["状态", "比例(%)", "颜色"]
+            headers = ['State', "Proportion (%)", 'Color']
             for idx, state in enumerate(pie_labels):
                 percent = pie_percents[idx] if idx < len(pie_percents) else 0.0
                 rows.append([
@@ -1555,13 +1669,13 @@ class NodeInfoPanel(QWidget):
                 ])
             color_column = 2
         elif states:
-            headers = ["状态", "颜色"]
+            headers = ['State', 'Color']
             for state in states:
                 rows.append([state, color_map.get(state, "#808080")])
             color_column = 1
         else:
-            headers = ["字段", "内容"]
-            rows = [["说明", "当前节点无可展示图例字段"]]
+            headers = ['Field', 'Value']
+            rows = [['Note', "No legend fields are available for this node."]]
 
         self._populate_table(
             self.legend_table,
@@ -1596,7 +1710,7 @@ class NodeInfoPanel(QWidget):
             return
         old_color = color_item.data(Qt.UserRole) or "#808080"
 
-        qcolor = QColorDialog.getColor(QColor(old_color), self, f"选择状态颜色：{state}")
+        qcolor = QColorDialog.getColor(QColor(old_color), self, f"Choose state color: {state}")
         if not qcolor.isValid():
             return
 
@@ -1609,13 +1723,13 @@ class NodeInfoPanel(QWidget):
 
     def _show_global_legend_legacy_old(self, title_override: str = "") -> None:
         if self.current_result is None:
-            self.selected_node_title.setText(title_override or "当前未选中节点")
+            self.selected_node_title.setText(title_override or "No node selected")
             self.legend_note.setText("")
             self._clear_legend_table()
             return
 
-        self.selected_node_title.setText(title_override or "当前未选中节点")
-        self.legend_note.setText("当前未选中节点，下面显示全局状态图例。")
+        self.selected_node_title.setText(title_override or "No node selected")
+        self.legend_note.setText("No node selected. The global state legend is shown below.")
 
         state_order = list(getattr(self.current_result, "state_order", []) or [])
         state_colors = dict(getattr(self.current_result, "state_colors", {}) or {})
@@ -1626,7 +1740,7 @@ class NodeInfoPanel(QWidget):
 
         self._populate_table(
             self.legend_table,
-            headers=["状态", "颜色"],
+            headers=['State', 'Color'],
             rows=rows,
             color_column=1,
             color_text_mode="blank",
@@ -1815,6 +1929,9 @@ class NodeInfoPanel(QWidget):
         table.resizeColumnsToContents()
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         table.horizontalHeader().setStretchLastSection(True)
+        if table is self.legend_table:
+            table.setMinimumHeight(self._table_height(table, 3))
+            self.updateGeometry()
 
     def _range_color_segments(self, state):
         if self.current_result is None:

@@ -92,6 +92,10 @@ class BayesTraitsConfigDialog(QDialog):
         self.prior_group = self._build_prior_group()
         self.advanced_group = self._build_advanced_group()
         right_content_layout.addWidget(self.model_group)
+        self.result_note = QLabel(right_content)
+        self.result_note.setWordWrap(True)
+        self.result_note.setTextFormat(Qt.PlainText)
+        right_content_layout.addWidget(self.result_note)
         right_content_layout.addWidget(self.runtime_group)
         right_content_layout.addWidget(self.prior_group)
         right_content_layout.addWidget(self.advanced_group)
@@ -381,6 +385,20 @@ class BayesTraitsConfigDialog(QDialog):
         max_traits = int(spec.get("max_traits", 0) or 0)
         self.trait_table.setVisible(max_traits == 0 or max_traits > 1)
         self._enforce_trait_selection_for_model()
+
+        if is_multistate:
+            note = "State probabilities for the selected nodes; unselected nodes have no displayed estimate."
+        elif continuous_asr:
+            note = ("Estimates and 95% posterior intervals for all internal nodes. "
+                    "The root uses model-building Alpha samples; other nodes use loaded-model MCMC.")
+        else:
+            note = "Model-level statistics only. This output does not contain internal-node ancestral estimates."
+        if is_mcmc:
+            note += " Run completion does not establish convergence; inspect chains and effective sample sizes."
+        self.result_note.setText(note)
+        self.analysis_combo.setToolTip(
+            "Internal-node continuous reconstruction requires MCMC." if continuous_asr else
+            "This model supports MCMC only." if forced_method else "")
 
     def _exclusive_rjhp_resall(self):
         sender = self.sender()

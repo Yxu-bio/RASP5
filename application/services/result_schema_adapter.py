@@ -27,8 +27,8 @@ class NodePayloadSchema:
     state_counts: Dict[str, float] = field(default_factory=dict)
     state_supports: Dict[str, float] = field(default_factory=dict)
 
-    event_summary: str = "不适用"
-    time_summary: str = "暂不实现"
+    event_summary: str = 'Not applicable'
+    time_summary: str = 'Not implemented'
     interpretation_note: str = ""
 
     raw_method_payload: Dict[str, Any] = field(default_factory=dict)
@@ -106,7 +106,7 @@ class BaseResultSchemaAdapter:
     @staticmethod
     def _stringify_states(states):
         clean = [str(x).strip() for x in states if str(x).strip()]
-        return " ".join(clean) if clean else "无"
+        return " ".join(clean) if clean else 'None'
 
     @staticmethod
     def _to_raw_payload(node_result):
@@ -180,7 +180,7 @@ class ResultSchemaAdapterFactory:
             return BioGeoBEARSResultSchemaAdapter(result)
         if class_name == "ContinuousTraitResult":
             return ContinuousTraitResultSchemaAdapter(result)
-        raise TypeError("暂不支持的结果类型: %s" % class_name)
+        raise TypeError("Unsupported result type: %s" % class_name)
 
 
 class DivaResultSchemaAdapter(BaseResultSchemaAdapter):
@@ -199,8 +199,8 @@ class DivaResultSchemaAdapter(BaseResultSchemaAdapter):
             has_time_model=True,
             display_id_source="diva_native_node_id",
             result_semantics_note=(
-                "DIVA 的内部节点结果表示最优状态集合。若一个节点存在多个状态，"
-                "饼图仅表示等优并列，不表示统计概率。"
+                "DIVA internal-node results represent optimal state sets. If a node has multiple states, "
+                "the pie shows equally optimal alternatives, not statistical probabilities."
             ),
             warnings=warnings,
         )
@@ -237,7 +237,7 @@ class DivaResultSchemaAdapter(BaseResultSchemaAdapter):
             state_labels=state_labels,
             state_text=state_text,
             state_summary=state_text,
-            support_summary=support_summary or "等优状态数: %s" % ambiguity_count,
+            support_summary=support_summary or "Equally optimal states: %s" % ambiguity_count,
             ambiguity_count=ambiguity_count,
             supporting_tree_count=1,
             total_tree_count=1,
@@ -245,7 +245,7 @@ class DivaResultSchemaAdapter(BaseResultSchemaAdapter):
             state_supports=state_supports,
             event_summary=str(getattr(node_result, "event_summary", "") or "DIVA heuristic event summary is not available."),
             time_summary=str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs."),
-            interpretation_note="多个状态表示等优重建，不表示概率。",
+            interpretation_note="Multiple states indicate equally optimal reconstructions, not probabilities.",
             raw_method_payload=self._to_raw_payload(node_result),
         )
 
@@ -279,8 +279,8 @@ class SDivaResultSchemaAdapter(BaseResultSchemaAdapter):
             has_time_model=True,
             display_id_source="reference_tree_diva_node_id",
             result_semantics_note=(
-                "S-DIVA 在树集合上聚合 clade 状态支持；同一棵树在同一 clade 上"
-                "存在多个等优状态时，按等权分摊该树的 1 份权重。"
+                "S-DIVA aggregates clade state support across a tree set. If a clade in one tree "
+                "has multiple equally optimal states, that tree contributes a total weight of one, divided equally among them."
             ),
             warnings=warnings,
         )
@@ -308,7 +308,7 @@ class SDivaResultSchemaAdapter(BaseResultSchemaAdapter):
         for state in state_labels:
             percent = float(state_supports.get(state, 0.0))
             summary_parts.append("%s(%.1f%%)" % (state, percent))
-        state_text = " ".join(summary_parts) if summary_parts else "无"
+        state_text = " ".join(summary_parts) if summary_parts else 'None'
 
         ref_map = dict(getattr(self.result, "reference_diva_node_ids", {}) or {})
         display_node_id = self._safe_text(ref_map.get(clade_key, ""))
@@ -330,7 +330,7 @@ class SDivaResultSchemaAdapter(BaseResultSchemaAdapter):
             state_labels=state_labels,
             state_text=state_text,
             state_summary=state_text,
-            support_summary="支持树数: %s / %s；未匹配: %s" % (
+            support_summary="Supporting trees: %s / %s; unmatched: %s" % (
                 supporting_tree_count,
                 total_tree_count,
                 unmatched_tree_count,
@@ -343,7 +343,7 @@ class SDivaResultSchemaAdapter(BaseResultSchemaAdapter):
             state_supports=state_supports,
             event_summary=str(getattr(node_result, "event_summary", "") or "S-DIVA heuristic event summary is not available."),
             time_summary=str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs."),
-            interpretation_note="比例表示聚合支持，不是单树概率。",
+            interpretation_note="Proportions represent aggregated support, not single-tree probabilities.",
             raw_method_payload=self._to_raw_payload(node_result),
         )
 
@@ -357,9 +357,9 @@ class DECResultSchemaAdapter(BaseResultSchemaAdapter):
         result_note = str(getattr(self.result, "result_note", "") or "").strip()
 
         semantics_note = (
-            "DEC 结果表示祖先分布范围及事件解释。"
-            "当前窄版接入先统一节点状态、事件摘要和显示编号，"
-            "不在这一层展开完整事件时序。"
+            "DEC results describe ancestral ranges and event interpretations. "
+            "This adapter standardizes node states, event summaries and display IDs; "
+            "it does not expand complete event histories."
         )
         if result_note:
             semantics_note = semantics_note + " " + result_note
@@ -423,15 +423,15 @@ class DECResultSchemaAdapter(BaseResultSchemaAdapter):
             state_labels=state_labels,
             state_text=state_text,
             state_summary=state_text,
-            support_summary=support_summary or event_summary or "无状态支持",
+            support_summary=support_summary or event_summary or "No state support",
             ambiguity_count=len(state_labels),
             supporting_tree_count=1,
             total_tree_count=1,
             state_counts={},
             state_supports=state_supports,
-            event_summary=event_summary or "当前节点无事件摘要。",
+            event_summary=event_summary or "No event summary is available for this node.",
             time_summary=str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs."),
-            interpretation_note="DEC 窄版结果：统一展示分布状态与事件摘要。",
+            interpretation_note="DEC result: range states and event summaries.",
             raw_method_payload=self._to_raw_payload(node_result),
         )
 
@@ -507,7 +507,7 @@ class SDECResultSchemaAdapter(BaseResultSchemaAdapter):
             getattr(node_result, "unmatched_tree_count", max(0, total_tree_count - supporting_tree_count))
             or 0
         )
-        support_summary = "支持树数: %s / %s；未匹配: %s" % (
+        support_summary = "Supporting trees: %s / %s; unmatched: %s" % (
             supporting_tree_count,
             total_tree_count,
             unmatched_tree_count,
@@ -538,7 +538,7 @@ class SDECResultSchemaAdapter(BaseResultSchemaAdapter):
 
     def _format_state_supports(self, state_supports):
         if not state_supports:
-            return "无状态支持"
+            return "No state support"
         items = sorted(state_supports.items(), key=lambda x: (-float(x[1]), x[0]))
         return " ".join(f"{k}({float(v):.1f}%)" for k, v in items[:5])
 
@@ -719,8 +719,10 @@ class ContinuousTraitResultSchemaAdapter(BaseResultSchemaAdapter):
             state_summary=summary,
             support_summary=support_summary,
             ambiguity_count=0,
-            supporting_tree_count=int(getattr(node_result, "sample_count", 0) or 0),
-            total_tree_count=int(getattr(node_result, "sample_count", 0) or 0),
+            supporting_tree_count=(int(getattr(node_result, "sample_count", 0) or 0)
+                                   if uncertainty_kind == "across_tree_percentile_interval"
+                                   else int(getattr(self.result, "effective_tree_count", 1))),
+            total_tree_count=int(getattr(self.result, "effective_tree_count", 1)),
             state_counts={},
             state_supports={},
             event_summary="Continuous trait %s" % uncertainty_kind.replace("_", " "),
@@ -745,13 +747,13 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
         is_tree_set = actual_name.startswith("S-BioGeoBEARS") or input_tree_count > 1
 
         semantics_note = (
-            "BioGeoBEARS 第一版通过外部 Rscript 调用 BioGeoBEARS，"
-            "当前接入单树 DEC / DEC+J，并读取节点祖先状态概率。"
+            "BioGeoBEARS is run through an external Rscript process; "
+            "the adapter reads node ancestral-state probabilities for single-tree DEC / DEC+J."
         )
         if actual_name.startswith("BayesTraits"):
             semantics_note = (
-                "BayesTraits MultiState 通过外部 BayesTraitsV5.exe 运行，"
-                "当前节点显示的是性状祖先状态概率。"
+                "BayesTraits MultiState is run through BayesTraitsV5.exe; "
+                "nodes display ancestral trait-state probabilities."
             )
         elif actual_name.startswith("phytools"):
             semantics_note = (
@@ -760,13 +762,13 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             )
         elif actual_name.startswith("BBM"):
             semantics_note = (
-                "BBM 通过 MrBayes restriction-data 运行，"
-                "当前节点显示的是区域存在/缺失边际概率组合后的范围概率。"
+                "BBM uses MrBayes restriction data; "
+                "nodes display range probabilities combined from area presence/absence marginal probabilities."
             )
         elif actual_name.startswith("BayArea"):
             semantics_note = (
-                "BayArea 通过外部 BayArea runner 运行，"
-                "当前节点显示的是 BayArea 后验祖先范围概率。"
+                "BayArea is run through an external BayArea runner; "
+                "nodes display BayArea posterior ancestral-range probabilities."
             )
         if result_note:
             semantics_note = semantics_note + " " + result_note
@@ -804,7 +806,7 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             or 0
         )
         if str(getattr(self.result, "model_name", "") or "").startswith("S-BioGeoBEARS"):
-            support_summary = "支持树数: %s / %s；未匹配: %s" % (
+            support_summary = "Supporting trees: %s / %s; unmatched: %s" % (
                 supporting_tree_count,
                 total_tree_count,
                 unmatched_tree_count,
@@ -832,15 +834,15 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             event_summary=str(getattr(node_result, "event_summary", "") or ""),
             time_summary=str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs."),
             interpretation_note=(
-                "当前节点显示的是 BayesTraits 的性状祖先状态概率。"
+                "Nodes display BayesTraits ancestral trait-state probabilities."
                 if str(getattr(self.result, "model_name", "") or "").startswith("BayesTraits")
-                else "当前节点显示的是 BioGeoBEARS 的祖先状态概率。"
+                else "Nodes display BioGeoBEARS ancestral-state probabilities."
             ),
             raw_method_payload=self._to_raw_payload(node_result),
         )
 
     def _format_state_supports(self, state_supports):
         if not state_supports:
-            return "无状态支持"
+            return "No state support"
         items = sorted(state_supports.items(), key=lambda x: (-float(x[1]), x[0]))
         return " ".join(f"{k}({float(v):.1f}%)" for k, v in items[:5])

@@ -36,6 +36,7 @@ from PyQt5.QtWidgets import (
 
 from application.services.bsm_dispersal_network_service import BSMDispersalNetworkService
 from gui.window_behavior import configure_resizable_window
+from gui.file_dialog_paths import get_save_file_name
 
 
 class _NetworkGraphicsView(QGraphicsView):
@@ -334,6 +335,17 @@ class BSMEventTableDialog(QDialog):
                 getattr(event, "extirpation_from", ""),
             ])
         self._fill_table(self.events_table, headers, rows)
+        labels = ["Scope", "Map / sample", "Time", "Node", "Branch", "Event type",
+                  "Event", "Source range", "Target range", "Dispersal to", "Extirpation from"]
+        explanations = {"scope": "Anagenetic: along a branch. Cladogenetic: at a lineage split.",
+                        "sample_id": "Stochastic map / sample identifier from the result.",
+                        "event_type": "Engine event code; original event text is shown alongside.",
+                        "time": "Event time as reported by the source result (tree time units)."}
+        for index, (key, label) in enumerate(zip(headers, labels)):
+            header = self.events_table.horizontalHeaderItem(index)
+            header.setText(label)
+            header.setToolTip(explanations.get(key, label) + "\nSource field: " + key)
+        self.events_table.resizeColumnsToContents()
 
     def _populate_time_table(self):
         rows = self._current_time_series()
@@ -1207,7 +1219,7 @@ class BSMEventTableDialog(QDialog):
         return ("%.*f" % (int(decimals), number)).rstrip("0").rstrip(".")
 
     def _export_events_csv(self):
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export BSM Events",
             "",
@@ -1299,7 +1311,7 @@ class BSMEventTableDialog(QDialog):
         if not rows:
             QMessageBox.information(self, "Export time CSV", "The filtered time table is empty.")
             return
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export BSM Time Summary",
             "",
@@ -1376,7 +1388,7 @@ class BSMEventTableDialog(QDialog):
         if not rows:
             QMessageBox.information(self, "Export raw CSV", "The selected raw table is empty.")
             return
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export Raw BSM Table",
             "",
@@ -1408,7 +1420,7 @@ class BSMEventTableDialog(QDialog):
         if not network:
             QMessageBox.information(self, "Export edge CSV", "No BSM dispersal network is available.")
             return
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export BSM Dispersal Network Edges",
             "",
@@ -1428,7 +1440,7 @@ class BSMEventTableDialog(QDialog):
         if not network:
             QMessageBox.information(self, "Export node CSV", "No BSM dispersal network is available.")
             return
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export BSM Dispersal Network Nodes",
             "",
@@ -1455,7 +1467,7 @@ class BSMEventTableDialog(QDialog):
                 "No visible network edge has map coordinates. Load area GeoJSON before exporting map features.",
             )
             return
-        path, _selected = QFileDialog.getSaveFileName(
+        path, _selected = get_save_file_name(
             self,
             "Export BSM Dispersal Network GeoJSON",
             "",

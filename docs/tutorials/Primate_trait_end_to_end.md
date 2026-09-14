@@ -1,66 +1,160 @@
-# Primate trait reconstruction
+# Primate trait analysis
 
-This case contains continuous and categorical traits in the same matrix. It
-checks that RASP5 uses the selected trait column rather than treating the whole
-file as a geographic range matrix.
+Updated 2026-09-14. This tutorial follows the current project workflow.
+All example output below belongs in a separate D: folder; the original fixtures
+and existing projects are not modified.
 
-## Inputs
+## Inputs and purpose
 
-- Reference tree: `data/benchmarks/primate/Trees_States/Primates.tree`
-- Trait matrix: `data/benchmarks/primate/Trees_States/characters.csv`
-- Tree set: `data/benchmarks/primate/Trees_States/100Trees.trees`
+Use these repository fixtures:
+- data/benchmarks/primate/Trees_States/Primates.tree: 42-tip reference tree.
+- data/benchmarks/primate/Trees_States/characters.csv: mixed trait table.
+- data/benchmarks/primate/Trees_States/100Trees.trees: tree sample.
 
-Continuous columns include brain size, body mass, latitude, precipitation, and
-temperature. `Sociality` is categorical. Some other continuous cells are
-missing by design and are useful for checking missing-data messages.
+Brain size species mean is continuous; Sociality is categorical. The fixture
+also has intentionally missing cells. Do not treat all columns as area codes.
+These examples demonstrate workflow, not a claim that one model is suitable
+for every trait.
 
-## Fast continuous reconstruction
+## Discrete workflow
 
-1. Open `Primates.tree` with **File > Open Tree File**.
-2. Open `characters.csv` with **File > Open Matrix File**.
-3. Select a cell or column in `Brain size species mean`.
-4. Select **Trait Reconstruction > On Consensus Tree > phytools**.
-5. Choose **Continuous: fastAnc** and keep data transformation at `none` for
-   this first check.
-6. Run the analysis and open the continuous-trait result tree.
-7. Inspect the color legend, node table, estimation source, analysis scale, and
-   uncertainty metadata. Toggle rectangular/circular display only after the
-   initial result has rendered.
+1. Create a project under D:/RASP5_Trait_Tutorial using New Project, or open an
+   existing tutorial project.
+2. Choose New Analysis, then ape.
+3. Select/import the reference tree and import characters.csv as Trait dataset
+   using the Import buttons in the input page.
+4. Select Sociality as Trait column. Check Matching, then Configure Analysis.
+5. Select Discrete: ace (ER). Confirm the configuration to start.
+6. Select the completed analysis and use Open Result. Check the node table,
+   state legend and selected-node values. The reference has 41 internal nodes.
+7. Inspect the run's inputs, parameters and log. Save an edited tree layout
+   with Save to Project or export a figure/node summary.
+8. Start another analysis to try a different model; retain the first result
+   for comparison. Merely selecting another dataset does not change it.
 
-For positive size measurements, a `log` or `log10` input transformation may be
-scientifically appropriate. RASP5 transforms tip values before estimation.
-Display and color scales can then show the modeled scale or back-transformed
-original units; record both choices in a publication.
+ER has one transition rate, SYM shares each forward/reverse rate, and ARD allows
+separate directional rates. More parameters do not automatically make a model
+appropriate. These are likelihood-based estimates, not Bayesian posterior
+probabilities. See the [ape documentation](https://search.r-project.org/CRAN/refmans/ape/html/ace.html).
 
-## BayesTraits model statistics versus node reconstruction
+## Continuous workflow on the same data
 
-1. Select **Trait Reconstruction > On Consensus Tree > BayesTraits**.
-2. Choose Continuous Model A or Model B.
-3. An ML run returns model-level statistics. It is not presented as a full set
-   of internal-node ancestral values.
-4. To estimate internal continuous node values, choose MCMC and enable the
-   continuous ancestral-state reconstruction output. BayesTraits then uses its
-   saved-model/unknown-value workflow.
-5. Start with the supplied small primate tree. Check convergence and effective
-   sample sizes before interpreting posterior summaries.
+1. Choose New Analysis, then phytools. Select the same tree and trait dataset.
+2. Select Brain size species mean.
+3. In configuration choose Continuous: fastAnc + 95% CI and transform none.
+4. Run and open the result. Inspect node values, the color legend and the
+   95% confidence interval columns. This case also returns 41 internal nodes.
+5. Check the displayed value scale and color scale separately. Changing a
+   display scale does not refit the model.
+6. fastAnc without CI gives point estimates only. anc.Bayes gives MCMC
+   estimates and requires additional diagnostics. anc.ML variants remain
+   experimental; a failure is not silently replaced by another estimator.
 
-BayesTraits MCMC output and phytools estimates answer related but not identical
-questions. Differences are not automatically errors.
+An input log/log10 transform changes the modeled data and requires positive
+values. Decide it from the scientific question, not to make the plot look
+better. RASP5 does not infer physical units from a column name; retain the
+dataset's unit definitions when reporting values.
 
-## Tree-set reconstruction
+## Tree-set workflow
 
-1. Import `100Trees.trees` with **File > Import Tree Set**.
-2. Select **Trait Reconstruction > On Trees > S-phytools**.
-3. Choose a continuous method and an explicit tree sample count and seed.
-4. Confirm that the result reports across-tree support/uncertainty and the
-   effective number of trees.
+1. Choose S-phytools for continuous data or S-ape for categorical data.
+2. Select the reference tree, trait dataset, trait column and imported tree set.
+3. Set tree discard/sampling explicitly. Tree burn-in counts trees; it is not
+   the same field as an MCMC iteration burn-in.
+4. Start with three trees to check the workflow. Three trees are not a
+   sufficient uncertainty study simply because the analysis succeeds.
+5. In S-phytools results, Trees with clade counts successful trees contributing
+   that node; Successful trees is the overall successful run count.
+6. The aggregate interval describes the distribution of tree-specific node
+   estimates for exact matching clades. It does not combine within-tree CIs
+   and is not a pooled Bayesian posterior interval.
+7. Retain source-tree indices and per-tree outputs. Inspect low-coverage clades
+   before interpreting an aggregate.
 
-S-BayesTraits is intentionally not part of the RASP5 5.0 scope. Large Bayesian
-tree-set jobs should not be inferred from the single-tree BayesTraits menu.
+S-BayesTraits is not part of the current GUI workflow. Importing a tree set
+does not silently switch a single-tree BayesTraits analysis to that set.
 
-## Artifacts to retain
+## BayesTraits outputs
 
-Keep the normalized result, native engine log, selected trait and transform,
-seed/MCMC settings when applicable, and `rasp5_provenance.json`. A model-
-statistics result and an ancestral-node result are separate result types and
-should not be reported interchangeably.
+Choose BayesTraits in New Analysis, then select Model and Output:
+
+- MultiState: state probabilities for selected nodes.
+- Continuous Model A/B, Model statistics only: model-level fits, no ancestral
+  node tree. Selecting ML does not imply internal-node reconstruction.
+- Continuous Model A/B, All internal-node reconstruction (MCMC): two-stage
+  saved-model/unknown-value estimation. The root comes from model-building Alpha
+  samples; other nodes come from the loaded-model stage.
+- Independent Contrast, Correlation and Fat Tail: statistics-only in the
+  current RASP5 interface.
+
+The statistics table's Logged rows is not ESS. Minimum/maximum are extrema,
+not uncertainty intervals. See the [current BayesTraits scope](../../BayesTraits功能说明与新旧差异说明.md).
+
+**Root-sampling fix, 2026-09-14:** the earlier Model A test was trapped by a
+redundant root AddMRCA. The root is now retained using model-building Alpha,
+without adding a second unknown variable for it. The same paired case now visits
+thousands of models and gives consistent repeat estimates. Older affected
+analyses must be rerun in full; reopening a saved result does not correct it.
+See [the fix and regression evidence](../BayesTraits_Root_Sampling_Fix_20260914.md).
+Passing this case does not certify convergence on a user's different data.
+
+## Reproduce the recorded case
+
+The developer environment command is:
+
+~~~powershell
+& E:/Anaconda3/envs/RASP/python.exe -B tools/run_trait_tutorial_case.py --workdir D:/RASP5_Trait_Case
+~~~
+
+Use a new empty directory. The script uses the existing bundled engines.
+It runs fastAnc CI and ace ER on the original 42-tip tree, and both tree-set
+methods on three original sampled trees. For BayesTraits it extracts a genuine
+12-tip subtree, preserving its internal branch lengths and observed values.
+No synthetic ages, new observations or artificial ultrametric adjustment
+are introduced. The subset tree and trait CSV are retained in inputs/.
+
+Two independent Model A runs use log10 brain size, seeds 20260914/20260915,
+500,000 iterations per stage, burn-in 100,000 and sampling every 100 iterations.
+Those are recorded test settings, not universally recommended defaults.
+Both model-building and node-estimation logs are retained.
+
+Outputs include:
+- report.json and normalized result snapshots;
+- native configuration, logs and provenance under phytools/, series/, bayestraits/;
+- model_build/node_estimate chain CSVs and diagnostics CSVs;
+- trace PDFs and diagnostic_session.txt.
+
+The script's completed status means execution finished. It does not certify
+convergence. The [original findings](../Trait_Refinement_20260914.md) are retained
+as historical evidence; the [follow-up fix](../BayesTraits_Root_Sampling_Fix_20260914.md)
+records the new checks.
+
+## Check Bayesian output before interpretation
+
+1. Check the exact input column, transform, prior, seed and generated commands.
+2. Inspect both stages, not only the final node table.
+3. Compare independent runs. Inspect traces and whether the loaded Model No
+   actually changes; a fixed model with varying node draws needs investigation.
+   For the displayed root, inspect Alpha in the model-building log, not Alpha
+   from the node-estimation log. Root and other-node arrays are not row-matched
+   draws from one joint chain; current tree displays summarize nodes individually.
+4. Use effective sample size per chain and cross-chain diagnostics together.
+   A large ESS within one chain can coexist with inconsistent independent runs.
+5. The provided R script uses coda's classical Gelman-Rubin PSRF, not
+   rank-normalized split R-hat. Constants receive NA rather than being declared
+   converged. A repeated-run disagreement is not fixed by simply averaging it.
+6. Investigate parameterization and sampling behavior before lengthening a
+   problematic chain. Preserve failed or inconsistent outputs.
+
+The external diagnostic script does not change RASP5 estimates. For the
+definitions and limitations see [coda effectiveSize](https://search.r-project.org/CRAN/refmans/coda/html/effectiveSize.html)
+and [coda gelman.diag](https://search.r-project.org/CRAN/refmans/coda/html/gelman.diag.html).
+The saved-model workflow is described in the [BayesTraits V5 manual, pp. 45-46](https://www.evolution.reading.ac.uk/BayesTraitsV5.0.0/Files/BayesTraitsV5.0.0-Manual.pdf).
+
+## Save and restore
+
+Each project analysis owns its inputs, chosen trait column, parameters and log.
+Close and reopen the project, then select the saved analysis and Open Result;
+it should not require recomputation. Keep a separately saved figure when
+manual tree layout edits matter. Input data, numerical output and figure
+layout are different objects and should not be reported interchangeably.

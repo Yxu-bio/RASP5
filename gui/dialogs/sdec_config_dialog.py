@@ -1,4 +1,5 @@
 from itertools import combinations
+from dataclasses import replace
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
@@ -25,6 +26,8 @@ from PyQt5.QtWidgets import (
 
 from domain.models.sdec_config import SDECConfig, SDECMRCAConstraint
 from gui.window_behavior import configure_resizable_window
+from gui.icons import icon
+from gui.presentation import button_style
 
 
 class CheckableAreaComboBox(QComboBox):
@@ -111,20 +114,26 @@ class SDECConfigDialog(QDialog):
 
     def accept(self):
         try:
-            self._config = self._collect_config()
-            self._config.validate()
-            self._validate_root_age_periods(self._config)
+            self._config = self.validated_config()
         except Exception as exc:
             QMessageBox.warning(self, "Invalid configuration", str(exc))
             return
         super().accept()
 
+    def validated_config(self):
+        config = self._collect_config()
+        config.validate()
+        self._validate_root_age_periods(config)
+        return config
+
     def _build_ui(self):
         menu_bar = QMenuBar(self)
-        operation_menu = menu_bar.addMenu("Operation")
+        operation_menu = menu_bar.addMenu("Settings")
         refresh_action = operation_menu.addAction("Refresh State Preview")
-        save_action = operation_menu.addAction("Save Setting")
-        load_action = operation_menu.addAction("Load Setting")
+        save_action = operation_menu.addAction("Save Settings...")
+        load_action = operation_menu.addAction("Load Settings...")
+        save_action.setIcon(icon("Save"))
+        load_action.setIcon(icon("FolderOpen"))
         refresh_action.triggered.connect(self._refresh_state_preview)
         save_action.triggered.connect(self._save_settings)
         load_action.triggered.connect(self._load_settings)
@@ -138,16 +147,18 @@ class SDECConfigDialog(QDialog):
         self.thread_spin.setMaximum(256)
 
         self.reset_button = QPushButton("Reset", self)
-        self.ok_button = QPushButton("OK", self)
+        self.ok_button = QPushButton("Run %s" % self.windowTitle(), self)
+        self.ok_button.setDefault(True)
         self.cancel_button = QPushButton("Cancel", self)
+        button_style(self.reset_button, "RotateCcw")
+        button_style(self.ok_button, "Play", primary=True)
+        button_style(self.cancel_button, "X")
         self.reset_button.clicked.connect(self._reset_config)
         self.ok_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
 
         bottom = QHBoxLayout()
         bottom.addStretch(1)
-        bottom.addWidget(QLabel(self.threads_label_text, self))
-        bottom.addWidget(self.thread_spin)
         bottom.addWidget(self.reset_button)
         bottom.addWidget(self.ok_button)
         bottom.addWidget(self.cancel_button)
@@ -155,6 +166,16 @@ class SDECConfigDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setMenuBar(menu_bar)
         layout.setContentsMargins(6, 6, 6, 6)
+        common = QHBoxLayout()
+        common.addWidget(QLabel("Maximum areas:", self))
+        common.addWidget(self.max_areas_spin)
+        common.addSpacing(12)
+        common.addWidget(QLabel("Root age:", self))
+        common.addWidget(self.root_age_edit, 1)
+        common.addSpacing(12)
+        common.addWidget(QLabel(self.threads_label_text, self))
+        common.addWidget(self.thread_spin)
+        layout.addLayout(common)
         layout.addWidget(self.tabs, 1)
         layout.addLayout(bottom)
 
@@ -167,21 +188,22 @@ class SDECConfigDialog(QDialog):
         self.dispersal_table = QTableWidget(page)
         self.dispersal_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.dispersal_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.dispersal_table.setMinimumWidth(560)
+        left = QWidget(page)
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.addWidget(QLabel("Dispersal multipliers", left))
+        left_layout.addWidget(self.dispersal_table, 1)
+        left.setMinimumWidth(240)
 
         right = QWidget(page)
-        right.setMinimumWidth(460)
+        right.setMinimumWidth(300)
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(8, 0, 0, 0)
 
-        range_row = QHBoxLayout()
-        range_row.addWidget(QLabel("Maximum areas:", right))
-        self.max_areas_spin = QSpinBox(right)
+        self.max_areas_spin = QSpinBox(self)
         self.max_areas_spin.setMinimum(1)
         self.max_areas_spin.setMaximum(max(1, len(self.area_names)))
         self.max_areas_spin.valueChanged.connect(self._refresh_state_preview)
-        range_row.addWidget(self.max_areas_spin)
-        range_row.addStretch(1)
 
         self.state_preview_table = QTableWidget(right)
         self.state_preview_table.setColumnCount(1)
@@ -190,12 +212,15 @@ class SDECConfigDialog(QDialog):
         self.state_preview_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.state_preview_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.state_preview_table.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.state_preview_table.setMaximumHeight(150)
-
-        root_row = QHBoxLayout()
-        root_row.addWidget(QLabel("Root age:", right))
-        self.root_age_edit = QLineEdit(right)
-        root_row.addWidget(self.root_age_edit)
+        self.root_age_edit = QLineEdit(self)
+        self.root_age_edit.setMinimumWidth(70)
+        self.constraint_pages = QTabWidget(right)
+        self.constraint_pages.addTab(self.state_preview_table, "State Preview")
+        period_page = QWidget(right)
+        period_layout = QVBoxLayout(period_page)
+        period_layout.setContentsMargins(4, 4, 4, 4)
+        self.constraint_pages.addTab(period_page, "Time Strata")
+        right_layout.addWidget(self.constraint_pages)
 
         period_buttons = QHBoxLayout()
         self.add_period_button = QPushButton("Add", right)
@@ -206,19 +231,17 @@ class SDECConfigDialog(QDialog):
         period_buttons.addWidget(self.remove_period_button)
 
         self.period_table = QTableWidget(right)
+        self.period_table.setMinimumHeight(60)
         self.period_table.setColumnCount(1)
         self.period_table.setHorizontalHeaderLabels(["Time"])
         self.period_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.period_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
 
-        right_layout.addLayout(range_row)
-        right_layout.addWidget(QLabel("State Preview", right))
-        right_layout.addWidget(self.state_preview_table, 1)
-        right_layout.addLayout(root_row)
-        right_layout.addLayout(period_buttons)
-        right_layout.addWidget(self.period_table, 1)
+        period_layout.addWidget(self.period_table, 1)
+        period_layout.addLayout(period_buttons)
 
         self.period_area_rules_table = QTableWidget(right)
+        self.period_area_rules_table.setMinimumHeight(60)
         self.period_area_rules_table.setColumnCount(2)
         self.period_area_rules_table.setHorizontalHeaderLabels(["Include area", "Exclude areas"])
         self.period_area_rules_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -232,15 +255,16 @@ class SDECConfigDialog(QDialog):
         file_buttons.addWidget(self.export_period_button)
         file_buttons.addWidget(self.import_period_button)
 
-        right_layout.addWidget(QLabel("Period Area Rules", right))
-        right_layout.addWidget(self.period_area_rules_table, 1)
-        right_layout.addLayout(file_buttons)
+        period_layout.addWidget(QLabel("Period Area Rules", right))
+        period_layout.addWidget(self.period_area_rules_table, 1)
+        period_layout.addLayout(file_buttons)
 
-        splitter.addWidget(self.dispersal_table)
+        splitter.addWidget(left)
         splitter.addWidget(right)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
-        splitter.setSizes([640, 480])
+        splitter.setChildrenCollapsible(False)
+        splitter.setSizes([480, 400])
         layout.addWidget(splitter, 1)
         return page
 
@@ -289,8 +313,13 @@ class SDECConfigDialog(QDialog):
         left_layout.addLayout(pickers, 1)
 
         self.mrca_table = QTableWidget(page)
-        self.mrca_table.setColumnCount(4)
-        self.mrca_table.setHorizontalHeaderLabels(["Taxon1", "Taxon2", "Range", ""])
+        self.mrca_table.setColumnCount(3)
+        self.mrca_table.setHorizontalHeaderLabels(["Taxon1", "Taxon2", "Range"])
+        self.mrca_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.mrca_table.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.mrca_table.itemSelectionChanged.connect(self._update_mrca_remove_button)
+        self.remove_mrca_button.setEnabled(False)
+        self.remove_mrca_button.setToolTip("Remove the selected constraint rows.")
         self.mrca_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
         self.mrca_table.horizontalHeader().setStretchLastSection(True)
         self.mrca_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
@@ -320,6 +349,7 @@ class SDECConfigDialog(QDialog):
         config = SDECConfig.default_for_areas(self.area_names)
         config.root_age = self.root_age
         self._apply_root_age_default_period(config)
+        self._config = config
         self._load_config(config)
 
     def _apply_root_age_default_period(self, config):
@@ -668,10 +698,13 @@ class SDECConfigDialog(QDialog):
         self._append_mrca_row(taxon1, taxon2, range_name)
 
     def _remove_mrca_constraint(self):
-        for row in range(self.mrca_table.rowCount() - 1, -1, -1):
-            item = self.mrca_table.item(row, 3)
-            if item is not None and item.checkState() == Qt.Checked:
-                self.mrca_table.removeRow(row)
+        rows = {index.row() for index in self.mrca_table.selectionModel().selectedRows()}
+        for row in sorted(rows, reverse=True):
+            self.mrca_table.removeRow(row)
+        self._update_mrca_remove_button()
+
+    def _update_mrca_remove_button(self):
+        self.remove_mrca_button.setEnabled(bool(self.mrca_table.selectionModel().selectedRows()))
 
     def _append_mrca_row(self, taxon1, taxon2, range_name):
         row = self.mrca_table.rowCount()
@@ -680,10 +713,6 @@ class SDECConfigDialog(QDialog):
             item = QTableWidgetItem(str(value))
             item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
             self.mrca_table.setItem(row, col, item)
-        remove_item = QTableWidgetItem("")
-        remove_item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsUserCheckable)
-        remove_item.setCheckState(Qt.Unchecked)
-        self.mrca_table.setItem(row, 3, remove_item)
 
     def _has_mrca_taxon_pair(self, taxon1, taxon2):
         requested = {str(taxon1).strip(), str(taxon2).strip()}
@@ -716,7 +745,7 @@ class SDECConfigDialog(QDialog):
 
     def _collect_config(self):
         range_config = self._collect_range_config()
-        return SDECConfig(
+        return replace(self._config,
             area_names=list(self.area_names),
             range_matrix=range_config.range_matrix,
             include_ranges=range_config.include_ranges,

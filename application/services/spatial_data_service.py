@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -52,6 +53,10 @@ class SpatialDataService:
             taxon_field = self._find_field(field_map, self.TAXON_FIELDS)
             lat_field = self._find_field(field_map, self.LATITUDE_FIELDS)
             lon_field = self._find_field(field_map, self.LONGITUDE_FIELDS)
+            source_row_field = self._find_field(
+                field_map,
+                ["source_row", "row_index", "original_row"],
+            )
             missing = []
             if not taxon_field:
                 missing.append("taxon")
@@ -94,12 +99,18 @@ class SpatialDataService:
                     issues.append(SpatialQAIssue("warning", "duplicate_taxon_coordinate", "Duplicate taxon coordinate rounded to 6 decimals.", row=row_index, taxon=taxon))
                     duplicate_warning_count += 1
                 seen_points.add(point_key)
+                source_row_index = row_index
+                if source_row_field:
+                    try:
+                        source_row_index = int(clean.get(source_row_field, "") or row_index)
+                    except (TypeError, ValueError):
+                        source_row_index = row_index
                 records.append(
                     OccurrenceRecord(
                         taxon=taxon,
                         latitude=lat,
                         longitude=lon,
-                        row_index=row_index,
+                        row_index=source_row_index,
                         country=self._value_by_alias(clean, ["country"]),
                         locality=self._value_by_alias(clean, ["locality", "location"]),
                         year=self._value_by_alias(clean, ["year"]),
@@ -464,6 +475,84 @@ class SpatialDataService:
                 writer.writerow(dict((header, row.get(header, "")) for header in headers))
         return path
 
+    def write_occurrences_csv(self, occurrences, file_path: str):
+        path = Path(file_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        headers = [
+            "taxon",
+            "latitude",
+            "longitude",
+            "source_row",
+            "country",
+            "locality",
+            "year",
+            "source",
+            "uncertainty_m",
+        ]
+        with path.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=headers)
+            writer.writeheader()
+            for record in list(occurrences or []):
+                writer.writerow(self._occurrence_export_row(record))
+        return path
+
+    def occurrence_records_fingerprint(self, occurrences):
+        digest = hashlib.sha256()
+        for record in list(occurrences or []):
+            payload = json.dumps(
+                self._occurrence_export_row(record),
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            digest.update(payload.encode("utf-8"))
+            digest.update(b"\n")
+        return digest.hexdigest()
+
+    def _occurrence_export_row(self, record):
+        return {
+            "taxon": str(getattr(record, "taxon", "") or ""),
+            "latitude": float(getattr(record, "latitude", 0.0) or 0.0),
+            "longitude": float(getattr(record, "longitude", 0.0) or 0.0),
+            "source_row": int(getattr(record, "row_index", 0) or 0),
+            "country": str(getattr(record, "country", "") or ""),
+            "locality": str(getattr(record, "locality", "") or ""),
+            "year": str(getattr(record, "year", "") or ""),
+            "source": str(getattr(record, "source", "") or ""),
+            "uncertainty_m": str(getattr(record, "uncertainty_m", "") or ""),
+        }
+
+    def write_area_geojson(self, areas, file_path: str):
+        path = Path(file_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        area_list = list(areas or [])
+        features = []
+        for area in area_list:
+            properties = dict(getattr(area, "properties", {}) or {})
+            properties.update({
+                "area_code": str(getattr(area, "area_code", "") or ""),
+                "display_name": str(getattr(area, "display_name", "") or ""),
+                "color": str(getattr(area, "color", "") or ""),
+                "group": str(getattr(area, "group", "") or ""),
+            })
+            features.append({
+                "type": "Feature",
+                "id": str(getattr(area, "geometry_id", "") or getattr(area, "area_code", "") or ""),
+                "properties": properties,
+                "geometry": dict(getattr(area, "geometry", {}) or {}),
+            })
+        crs = str(getattr(area_list[0], "crs", "EPSG:4326") or "EPSG:4326") if area_list else "EPSG:4326"
+        payload = {
+            "type": "FeatureCollection",
+            "crs": {"type": "name", "properties": {"name": crs}},
+            "features": features,
+        }
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        return path
+
     def write_area_mapping_csv(self, areas, file_path: str):
         path = Path(file_path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -594,6 +683,31 @@ class SpatialDataService:
                     "coordinate_status": self._coordinate_status_label(status),
                 })
         return path
+
+    def read_encoding_audit_csv(self, file_path: str):
+        path = Path(file_path)
+        if not path.is_file():
+            raise FileNotFoundError("Spatial assignment file does not exist: %s" % file_path)
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            rows = []
+            for data in reader:
+                matched_areas = [
+                    value.strip()
+                    for value in str(data.get("matched_areas", "") or "").split(",")
+                    if value.strip()
+                ]
+                rows.append(
+                    EncodedOccurrenceAuditRow(
+                        row_index=int(data.get("row_index", 0) or 0),
+                        taxon=str(data.get("taxon", "") or ""),
+                        longitude=float(data.get("longitude", 0.0) or 0.0),
+                        latitude=float(data.get("latitude", 0.0) or 0.0),
+                        matched_areas=matched_areas,
+                        status=str(data.get("status", "unmatched") or "unmatched"),
+                    )
+                )
+        return rows
 
     def save_project_json(self, project, file_path: str):
         path = Path(file_path)

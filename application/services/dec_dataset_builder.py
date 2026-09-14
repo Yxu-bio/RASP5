@@ -175,11 +175,11 @@ class DECDatasetBuilder:
         columns = list(getattr(matrix, "state_columns", []) or [])
         columns = [str(c).strip() for c in columns if str(c).strip() and c not in ("ID", "Name")]
         if not columns:
-            raise ValueError("DEC 矩阵未找到可用状态列。要求至少包含 Name 列和 1 个状态列。")
+            raise ValueError("No usable state columns were found in the DEC matrix. Include a Name column and at least one state column.")
 
         raw_rows = list(getattr(matrix, "rows", []) or [])
         if not raw_rows:
-            raise ValueError("DEC 矩阵为空。")
+            raise ValueError("The DEC matrix is empty.")
 
         mode = self._detect_matrix_mode(raw_rows, columns)
 
@@ -187,7 +187,7 @@ class DECDatasetBuilder:
             area_names = columns
             for name in area_names:
                 if any(ch.isspace() for ch in name):
-                    raise ValueError(f"区域名 '{name}' 含空格。第一版请先使用无空格区域名。")
+                    raise ValueError(f"Area name '{name}' contains spaces. Use area names without spaces for this input.")
             rows = self._collect_binary_rows(raw_rows, area_names)
             return area_names, rows
 
@@ -235,24 +235,24 @@ class DECDatasetBuilder:
             if not taxon:
                 continue
             if taxon in seen:
-                raise ValueError(f"DEC 矩阵中存在重复物种名：{taxon}")
+                raise ValueError(f"Duplicate taxon in the DEC matrix: {taxon}")
             if any(ch.isspace() for ch in taxon):
-                raise ValueError(f"物种名 '{taxon}' 含空格。第一版请先使用无空格 taxon 名。")
+                raise ValueError(f"Taxon name '{taxon}' contains spaces. Use taxon names without spaces for this input.")
 
             bit_string = "".join(self._normalize_presence_value(row.get(col, "")) for col in area_names)
 
             if "1" not in bit_string:
                 raise ValueError(
-                    f"DEC 物种 '{taxon}' 的分布为空。"
-                    f"当前导出行为：{bit_string}。"
-                    "Lagrange-NG 不接受全 0 tip range。请检查该物种的区域编码。"
+                    f"DEC taxon '{taxon}' has an empty range. "
+                    f"Exported row: {bit_string}. "
+                    "Lagrange-NG does not accept an all-zero tip range. Check the area encoding for this taxon."
                 )
 
             rows.append((taxon, bit_string))
             seen.add(taxon)
 
         if not rows:
-            raise ValueError("DEC 矩阵没有可导出的有效行。")
+            raise ValueError("The DEC matrix has no valid rows to export.")
         return rows
 
     def _collect_encoded_rows(
@@ -268,9 +268,9 @@ class DECDatasetBuilder:
             if not taxon:
                 continue
             if taxon in seen:
-                raise ValueError(f"DEC 矩阵中存在重复物种名：{taxon}")
+                raise ValueError(f"Duplicate taxon in the DEC matrix: {taxon}")
             if any(ch.isspace() for ch in taxon):
-                raise ValueError(f"物种名 '{taxon}' 含空格。第一版请先使用无空格 taxon 名。")
+                raise ValueError(f"Taxon name '{taxon}' contains spaces. Use taxon names without spaces for this input.")
 
             state_parts = []
             for col in columns:
@@ -283,15 +283,15 @@ class DECDatasetBuilder:
 
             if not tokens:
                 raise ValueError(
-                    f"DEC 物种 '{taxon}' 的状态编码为空或无法形成有效区域集合：{state_text!r}。"
-                    "Lagrange-NG 不接受空分布 tip range。"
+                    f"DEC taxon '{taxon}' has empty or invalid range encoding: {state_text!r}. "
+                    "Lagrange-NG does not accept an empty tip range."
                 )
 
             encoded_rows.append((taxon, state_text, tokens))
             seen.add(taxon)
 
         if not encoded_rows:
-            raise ValueError("DEC 矩阵没有可导出的有效行。")
+            raise ValueError("The DEC matrix has no valid rows to export.")
 
         area_names = self._infer_area_names_from_encoded_rows(encoded_rows)
         rows = []
@@ -302,7 +302,7 @@ class DECDatasetBuilder:
 
             if "1" not in bit_string:
                 raise ValueError(
-                    f"DEC 物种 '{taxon}' 的状态编码 {state_text!r} 导出后为空分布：{bit_string}。"
+                    f"DEC taxon '{taxon}' with encoding {state_text!r} produces an empty range: {bit_string}."
                 )
 
             rows.append((taxon, bit_string))
@@ -335,8 +335,8 @@ class DECDatasetBuilder:
             return [ch.upper() for ch in text]
 
         raise ValueError(
-            f"DEC 状态编码无法解析：{state_text!r}。"
-            "第一版支持 A/B/AB/ABC 或 A,B / A+B / A|B 这类写法。"
+            f"Cannot parse DEC range encoding: {state_text!r}. "
+            "Supported formats include A/B/AB/ABC and A,B / A+B / A|B."
         )
 
     def _infer_area_names_from_encoded_rows(
@@ -351,7 +351,7 @@ class DECDatasetBuilder:
                     areas.append(token)
 
         if not areas:
-            raise ValueError("DEC 编码矩阵中未解析出任何区域。")
+            raise ValueError("No areas could be parsed from the encoded DEC matrix.")
 
         areas.sort(key=lambda x: (len(x), x))
         return areas
@@ -370,14 +370,14 @@ class DECDatasetBuilder:
         except Exception:
             pass
 
-        raise ValueError(f"DEC 矩阵包含非 0/1 值：{value!r}。第一版只接受 presence/absence 矩阵。")
+        raise ValueError(f"Non-binary value in the DEC matrix: {value!r}. This input requires a presence/absence matrix.")
 
     def _validate_tree_and_matrix(self, tree, rows: Sequence[Tuple[str, str]]) -> None:
         if tree is None:
-            raise ValueError("DEC 缺少树对象。")
+            raise ValueError("No tree was provided for DEC.")
 
         if not hasattr(tree, "get_leaf_names"):
-            raise ValueError("当前树对象不支持 get_leaf_names()，无法导出 DEC 输入。")
+            raise ValueError("The tree object does not support get_leaf_names(); DEC input cannot be exported.")
 
         tree_taxa = list(tree.get_leaf_names())
         matrix_taxa = [name for name, _ in rows]
@@ -392,11 +392,11 @@ class DECDatasetBuilder:
             parts = []
             if missing_in_matrix:
                 preview = ", ".join(missing_in_matrix[:10])
-                parts.append(f"树中有但矩阵中缺失：{preview}")
+                parts.append(f"Present in the tree but missing from the matrix: {preview}")
             if missing_in_tree:
                 preview = ", ".join(missing_in_tree[:10])
-                parts.append(f"矩阵中有但树中缺失：{preview}")
-            raise ValueError("DEC 的树和矩阵 taxon 不一致。 " + "；".join(parts))
+                parts.append(f"Present in the matrix but missing from the tree: {preview}")
+            raise ValueError("Tree and matrix taxa do not match for DEC.  " + '; '.join(parts))
 
     def _choose_max_areas(
             self,
@@ -404,7 +404,7 @@ class DECDatasetBuilder:
             user_value: Optional[int],
     ) -> int:
         if not rows:
-            raise ValueError("DEC 矩阵为空，无法确定 max_areas。")
+            raise ValueError("The DEC matrix is empty; max_areas cannot be determined.")
 
         area_count = len(rows[0][1])
 
@@ -414,7 +414,7 @@ class DECDatasetBuilder:
 
         value = int(user_value)
         if value <= 0:
-            raise ValueError("DEC 的 max_areas 必须大于 0。")
+            raise ValueError("DEC max_areas must be greater than 0.")
 
         return max(1, min(value, area_count))
 
@@ -430,7 +430,7 @@ class DECDatasetBuilder:
                 tree_path.write_text(newick + ("\n" if not newick.endswith("\n") else ""), encoding="utf-8")
                 return
 
-        raise ValueError("当前树对象不支持 write()，无法导出 DEC treefile。")
+        raise ValueError("The tree object does not support write(); the DEC treefile cannot be exported.")
 
     def _normalize_root_age(self, root_age) -> Optional[float]:
         try:

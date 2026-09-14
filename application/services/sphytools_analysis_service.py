@@ -38,6 +38,7 @@ class SPhytoolsAnalysisService:
         config,
         run_name_prefix="sphytools",
         progress_callback=None,
+        run_directory_name=None,
     ):
         if reference_tree is None:
             raise ValueError("S-phytools requires a reference/consensus tree.")
@@ -56,11 +57,22 @@ class SPhytoolsAnalysisService:
         method_kind = phytools_method_kind(config.method)
         run_label = "S-phytools" if method_kind == "continuous" else "S-ape"
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        if run_directory_name:
+            run_name_prefix = Path(str(run_name_prefix or "sphytools")).name
         run_name_prefix = "%s_%s" % (str(run_name_prefix or "sphytools"), stamp)
         worker_count = min(max(1, int(getattr(config, "threads", 1) or 1)), len(tree_entries))
-        aggregate_run_dir = self.work_root / run_name_prefix
+        phytools_service = self.phytools_service
+        if run_directory_name:
+            aggregate_run_dir = (self.work_root / str(run_directory_name)).resolve()
+            if self.work_root.resolve() not in aggregate_run_dir.parents:
+                raise ValueError("S-phytools run directory must be inside its work root.")
+            # A run-local service keeps parallel/project jobs off the shared work root.
+            phytools_service = copy.copy(self.phytools_service)
+            phytools_service.work_root = aggregate_run_dir / "per_tree"
+        else:
+            aggregate_run_dir = self.work_root / run_name_prefix
         aggregate_run_dir.mkdir(parents=True, exist_ok=True)
-        phytools_runner = self.phytools_service.runner
+        phytools_runner = phytools_service.runner
         write_run_provenance(
             aggregate_run_dir,
             analysis="%s aggregate" % run_label,
@@ -89,6 +101,7 @@ class SPhytoolsAnalysisService:
             worker_count=worker_count,
             progress_callback=progress_callback,
             run_label=run_label,
+            phytools_service=phytools_service,
         )
 
         if method_kind == "continuous":
@@ -122,6 +135,7 @@ class SPhytoolsAnalysisService:
         worker_count,
         progress_callback,
         run_label,
+        phytools_service=None,
     ):
         jobs = list(enumerate(tree_entries, start=1))
         if worker_count <= 1:
@@ -133,6 +147,7 @@ class SPhytoolsAnalysisService:
                     matrix=matrix,
                     config=config,
                     run_name_prefix=run_name_prefix,
+                    phytools_service=phytools_service,
                 )
                 results.append(item)
                 self._emit_progress(progress_callback, len(results), len(jobs), item, run_label)
@@ -148,6 +163,7 @@ class SPhytoolsAnalysisService:
                     matrix=matrix,
                     config=config,
                     run_name_prefix=run_name_prefix,
+                    phytools_service=phytools_service,
                 )
                 for idx, entry in jobs
             ]
@@ -157,12 +173,14 @@ class SPhytoolsAnalysisService:
                 self._emit_progress(progress_callback, len(results), len(jobs), item, run_label)
         return sorted(results, key=lambda item: int(item.get("tree_index", 0) or 0))
 
-    def _run_one_tree(self, *, idx, entry, matrix, config, run_name_prefix):
+    def _run_one_tree(self, *, idx, entry, matrix, config, run_name_prefix, phytools_service=None):
         tree = getattr(entry, "parsed_tree", None)
+        if phytools_service is None:
+            phytools_service = self.phytools_service
         try:
             tree_config = copy.deepcopy(config)
             tree_config.threads = 1
-            result = self.phytools_service.analyze(
+            result = phytools_service.analyze(
                 tree=tree,
                 matrix=matrix,
                 config=tree_config,

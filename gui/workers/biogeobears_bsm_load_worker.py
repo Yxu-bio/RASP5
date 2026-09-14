@@ -6,17 +6,25 @@ class BioGeoBEARSBSMLoadWorker(QThread):
     failed = pyqtSignal(str)
     progress = pyqtSignal(int, int, str)
 
-    def __init__(self, *, service, source_path):
+    def __init__(self, *, service, source_path, destination_directory=None):
         super().__init__()
         self.service = service
         self.source_path = source_path
+        self.destination_directory = destination_directory
 
     def run(self):
         try:
-            result = self.service.load_existing_bsm_events(
-                self.source_path,
-                progress_callback=self.progress.emit,
-            )
+            if self.destination_directory:
+                result = self.service.stage_existing_bsm_events(
+                    self.source_path,
+                    self.destination_directory,
+                    progress_callback=self.progress.emit,
+                )
+            else:
+                result = self.service.load_existing_bsm_events(
+                    self.source_path,
+                    progress_callback=self.progress.emit,
+                )
         except Exception as exc:
             self.failed.emit(str(exc))
             return

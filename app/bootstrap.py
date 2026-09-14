@@ -53,7 +53,7 @@ class ApplicationBootstrap:
 
         if not vendor_root.exists():
             raise FileNotFoundError(
-                f"未找到 ete3 vendor 目录: {vendor_root}"
+                f"Bundled ete3 directory not found: {vendor_root}"
             )
 
         vendor_root_str = str(vendor_root)
@@ -64,7 +64,7 @@ class ApplicationBootstrap:
         try:
             import ete3  # noqa: F401
         except Exception as exc:
-            raise ImportError(f"导入内嵌 ete3 失败: {exc}") from exc
+            raise ImportError(f"Failed to import bundled ete3: {exc}") from exc
 
     def configure_qt_paths(self) -> None:
         """Use the bundled PyQt plugin path without relying on a relocated Qt prefix."""
@@ -72,14 +72,14 @@ class ApplicationBootstrap:
             import PyQt5
             from PyQt5.QtCore import QCoreApplication
         except Exception as exc:
-            raise ImportError(f"导入 PyQt5 运行时失败: {exc}") from exc
+            raise ImportError(f"Failed to import the PyQt5 runtime: {exc}") from exc
 
         qt_root = Path(PyQt5.__file__).resolve().parent / "Qt5"
         plugin_root = qt_root / "plugins"
         platform_plugins = plugin_root / "platforms"
         if not plugin_root.is_dir() or not platform_plugins.is_dir():
             raise FileNotFoundError(
-                f"未找到 PyQt5 插件目录: {plugin_root}"
+                f"PyQt5 plugin directory not found: {plugin_root}"
             )
 
         os.environ["QT_PLUGIN_PATH"] = str(plugin_root)
@@ -91,9 +91,14 @@ class ApplicationBootstrap:
         try:
             from PyQt5.QtWidgets import QApplication
         except Exception as exc:
-            raise ImportError(f"导入 PyQt5 失败: {exc}") from exc
+            raise ImportError(f"Failed to import PyQt5: {exc}") from exc
 
         app = QApplication(sys.argv)
+        from gui.presentation import apply_interface_style, interface_font
+        apply_interface_style(app)
+        app.setFont(interface_font())
+        from gui.icons import icon
+        app.setWindowIcon(icon("Network", "accent"))
         app.setApplicationName("RASP5")
         app.setApplicationVersion(__version__)
         app.setOrganizationName("RASP5")

@@ -30,7 +30,7 @@ class SDECNodeResult:
     def display_text(self) -> str:
         if self.states:
             return " ".join(self.states)
-        return "无"
+        return 'None'
 
     @property
     def ambiguity_count(self) -> int:

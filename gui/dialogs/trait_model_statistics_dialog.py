@@ -1,6 +1,8 @@
 import csv
 from pathlib import Path
 
+from PyQt5.QtCore import Qt
+
 from PyQt5.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -19,6 +21,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.window_behavior import configure_resizable_window
+from application.services.result_table_service import ResultTableService
 
 
 class TraitModelStatisticsDialog(QDialog):
@@ -36,6 +39,7 @@ class TraitModelStatisticsDialog(QDialog):
 
         summary = QLabel(self._summary_text(), self)
         summary.setWordWrap(True)
+        summary.setTextFormat(Qt.PlainText)
         layout.addWidget(summary)
 
         tabs = QTabWidget(self)
@@ -43,6 +47,10 @@ class TraitModelStatisticsDialog(QDialog):
         tabs.addTab(self._build_log_tab(self._analysis_log_path()), "Analysis log")
         tabs.addTab(self._build_log_tab(self._output_log_path()), "Raw output")
         layout.addWidget(tabs, 1)
+        self.interpretation_note = QLabel(ResultTableService.trait_statistics_note(self.result), self)
+        self.interpretation_note.setTextFormat(Qt.PlainText)
+        self.interpretation_note.setWordWrap(True)
+        layout.addWidget(self.interpretation_note)
 
         buttons = QHBoxLayout()
         export_button = QPushButton("Export CSV", self)
@@ -57,7 +65,7 @@ class TraitModelStatisticsDialog(QDialog):
     def _build_statistics_tab(self):
         table = QTableWidget(self)
         table.setColumnCount(5)
-        table.setHorizontalHeaderLabels(["Parameter", "Mean", "Minimum", "Maximum", "N"])
+        table.setHorizontalHeaderLabels(["Parameter", "Mean", "Minimum", "Maximum", "Logged rows"])
         table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
         rows = self._summary_rows()
@@ -89,7 +97,7 @@ class TraitModelStatisticsDialog(QDialog):
             "Model: %s" % str(getattr(self.result, "model_name", "") or "Trait model"),
             "Analysis: %s" % str(stats.get("analysis_method", "") or "not reported"),
             "Traits: %s" % ", ".join(str(x) for x in list(stats.get("trait_columns", []) or []) if str(x)),
-            "Samples/rows: %s" % str(stats.get("sample_count", getattr(self.result, "effective_tree_count", 0))),
+            "Logged rows: %s" % str(stats.get("sample_count", "Not reported")),
         ]
         note = str(getattr(self.result, "result_note", "") or "").strip()
         if note:

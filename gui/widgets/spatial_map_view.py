@@ -1,10 +1,9 @@
 from collections import defaultdict
 
-from PyQt5.QtCore import QPointF, Qt, QTimer, pyqtSignal
-from PyQt5.QtGui import QColor, QBrush, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt5.QtCore import QPointF, QSize, Qt, QTimer, pyqtSignal
+from PyQt5.QtGui import QColor, QBrush, QIcon, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt5.QtWidgets import (
     QCheckBox,
-    QFormLayout,
     QGraphicsEllipseItem,
     QGraphicsItem,
     QGraphicsPathItem,
@@ -18,9 +17,12 @@ from PyQt5.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QTextEdit,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
+
+from gui.icons import icon
 
 
 class _SpatialGraphicsView(QGraphicsView):
@@ -30,13 +32,49 @@ class _SpatialGraphicsView(QGraphicsView):
         self.setDragMode(QGraphicsView.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
         self.setResizeAnchor(QGraphicsView.AnchorUnderMouse)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # Scene bounds must not dictate the height of the containing dialog.
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+        self.setMinimumHeight(140)
+        self._fit_pending = False
+        self._auto_fit = False
+
+    def sizeHint(self):
+        return QSize(640, 360)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(0, self._fit_if_pending)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._auto_fit:
+            self._fit_pending = True
+            QTimer.singleShot(0, self._fit_if_pending)
+
+    def _fit_if_pending(self):
+        if self._fit_pending:
+            self.fit_to_scene()
 
     def wheelEvent(self, event):
+        self._auto_fit = False
+        self._fit_pending = False
         factor = 1.15 if event.angleDelta().y() > 0 else 1.0 / 1.15
         self.scale(factor, factor)
 
+    def mouseMoveEvent(self, event):
+        before = (self.horizontalScrollBar().value(), self.verticalScrollBar().value())
+        super().mouseMoveEvent(event)
+        after = (self.horizontalScrollBar().value(), self.verticalScrollBar().value())
+        if event.buttons() & Qt.LeftButton and before != after:
+            self._auto_fit = False
+            self._fit_pending = False
+
     def fit_to_scene(self):
+        # A hidden tab still has placeholder geometry, not its eventual viewport.
+        self._auto_fit = True
+        self._fit_pending = True
+        if not self.isVisible():
+            return
         scene = self.scene()
         if scene is None:
             return
@@ -44,7 +82,9 @@ class _SpatialGraphicsView(QGraphicsView):
         if rect.isNull():
             rect = scene.sceneRect()
         if not rect.isNull():
-            self.fitInView(rect.adjusted(-20, -20, 20, 20), Qt.KeepAspectRatio)
+            self._fit_pending = False
+            fit_rect = rect.adjusted(-20, -20, 20, 20).united(scene.sceneRect())
+            self.fitInView(fit_rect, Qt.KeepAspectRatio)
 
 
 class SpatialMapView(QWidget):
@@ -99,6 +139,7 @@ class SpatialMapView(QWidget):
         self._area_items_by_code = {}
         self._suppress_selection_signal = False
         self._selection_highlight_items = []
+        self._view_initialized = False
 
         self.scene = QGraphicsScene(self)
         self.scene.selectionChanged.connect(self._on_selection_changed)
@@ -117,6 +158,10 @@ class SpatialMapView(QWidget):
         self.status_filter_checkboxes = {}
         for status in ["matched", "unmatched", "multi_area", "raw"]:
             checkbox = QCheckBox(self.STATUS_LABELS[status], self)
+            swatch = QPixmap(12, 12)
+            swatch.fill(self.STATUS_COLORS[status])
+            checkbox.setIcon(QIcon(swatch))
+            checkbox.setIconSize(QSize(12, 12))
             checkbox.setChecked(True)
             checkbox.toggled.connect(self.refresh)
             self.status_filter_checkboxes[status] = checkbox
@@ -131,13 +176,14 @@ class SpatialMapView(QWidget):
         self.refresh_button.clicked.connect(self.refresh)
         self.draw_all_button = QPushButton("Draw All Points", self)
         self.draw_all_button.clicked.connect(self._draw_all_points)
-        self.fit_button = QPushButton("Fit", self)
+        self.fit_button = QToolButton(self)
+        self.fit_button.setIcon(icon("Scan"))
+        self.fit_button.setToolTip("Fit map")
+        self.fit_button.setAccessibleName("Fit map")
         self.fit_button.clicked.connect(self.view.fit_to_scene)
 
         self.summary_label = QLabel("Load occurrences and area polygons to preview spatial data.", self)
         self.summary_label.setWordWrap(True)
-        self.legend_label = QLabel(self._legend_html(), self)
-        self.legend_label.setTextFormat(Qt.RichText)
 
         self.info_text = QTextEdit(self)
         self.info_text.setReadOnly(True)
@@ -148,35 +194,35 @@ class SpatialMapView(QWidget):
 
     def _build_ui(self):
         root = QHBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(8)
         left = QVBoxLayout()
-        controls = QGroupBox("Map preview", self)
-        controls_layout = QHBoxLayout(controls)
-        controls_layout.addWidget(self.show_areas_check)
-        controls_layout.addWidget(self.show_points_check)
-        controls_layout.addWidget(self.show_labels_check)
-        controls_layout.addSpacing(12)
-        controls_layout.addWidget(QLabel("Point preview limit", controls))
-        controls_layout.addWidget(self.point_limit_spin)
-        controls_layout.addSpacing(12)
-        controls_layout.addWidget(self.refresh_button)
-        controls_layout.addWidget(self.draw_all_button)
-        controls_layout.addWidget(self.fit_button)
-        controls_layout.addStretch(1)
-        status_filters = QGroupBox("Point status filter", self)
-        status_filter_layout = QHBoxLayout(status_filters)
-        for status in ["matched", "unmatched", "multi_area", "raw"]:
-            status_filter_layout.addWidget(self.status_filter_checkboxes[status])
-        status_filter_layout.addStretch(1)
+        controls = QWidget(self)
+        controls_layout = QVBoxLayout(controls)
+        controls_layout.setContentsMargins(0, 0, 0, 0)
+        layer_row = QHBoxLayout()
+        layer_row.addWidget(self.show_areas_check)
+        layer_row.addWidget(self.show_points_check)
+        layer_row.addWidget(self.show_labels_check)
+        layer_row.addStretch(1)
+        preview_row = QHBoxLayout()
+        preview_row.addWidget(QLabel("Point preview limit", controls))
+        preview_row.addWidget(self.point_limit_spin)
+        preview_row.addSpacing(12)
+        preview_row.addWidget(self.refresh_button)
+        preview_row.addWidget(self.draw_all_button)
+        preview_row.addWidget(self.fit_button)
+        preview_row.addStretch(1)
+        controls_layout.addLayout(layer_row)
+        controls_layout.addLayout(preview_row)
         left.addWidget(controls)
-        left.addWidget(status_filters)
         left.addWidget(self.view, 1)
         left.addWidget(self.summary_label)
 
-        right = QGroupBox("Selection and legend", self)
+        right = QGroupBox("Point status and selection", self)
         right_layout = QVBoxLayout(right)
-        form = QFormLayout()
-        form.addRow("Legend", self.legend_label)
-        right_layout.addLayout(form)
+        for status in ["matched", "unmatched", "multi_area", "raw"]:
+            right_layout.addWidget(self.status_filter_checkboxes[status])
         right_layout.addWidget(self.info_text, 1)
 
         root.addLayout(left, 1)
@@ -184,9 +230,9 @@ class SpatialMapView(QWidget):
 
     def set_project(self, project):
         self._project = project
-        self.refresh()
+        self.refresh(fit_view=True)
 
-    def refresh(self):
+    def refresh(self, *_args, fit_view=False):
         self.scene.clear()
         self._drawn_area_count = 0
         self._drawn_point_count = 0
@@ -214,7 +260,9 @@ class SpatialMapView(QWidget):
 
         self.scene.setSceneRect(self.scene.itemsBoundingRect().adjusted(-30, -30, 30, 30))
         self._update_summary(project, point_rows, visible_point_rows)
-        QTimer.singleShot(0, self.view.fit_to_scene)
+        if fit_view or not self._view_initialized:
+            self.view.fit_to_scene()
+            self._view_initialized = True
 
     def drawn_area_count(self):
         return self._drawn_area_count
@@ -279,6 +327,7 @@ class SpatialMapView(QWidget):
         return True
 
     def _set_empty_summary(self):
+        self._view_initialized = False
         self.scene.setSceneRect(0, 0, 900, 520)
         self.summary_label.setText("Load occurrences and area polygons to preview spatial data.")
         self._last_summary_lines = [
@@ -333,7 +382,11 @@ class SpatialMapView(QWidget):
             color = self._area_color(area, index)
             item = QGraphicsPathItem(path)
             item.setBrush(QBrush(QColor(color.red(), color.green(), color.blue(), 42)))
-            item.setPen(QPen(QColor(color.red(), color.green(), color.blue(), 180), 0.8))
+            outline = color.darker(180)
+            outline.setAlpha(220)
+            pen = QPen(outline, 0.9)
+            pen.setCosmetic(True)
+            item.setPen(pen)
             item.setFlag(QGraphicsItem.ItemIsSelectable, True)
             item.setZValue(0)
             item.setToolTip("Area: %s" % getattr(area, "area_code", ""))
@@ -669,13 +722,3 @@ class SpatialMapView(QWidget):
             return "%.6f" % float(value)
         except Exception:
             return str(value)
-
-    def _legend_html(self):
-        parts = []
-        for status in ["matched", "unmatched", "multi_area", "raw"]:
-            color = self.STATUS_COLORS[status]
-            parts.append(
-                '<span style="color: rgb(%d,%d,%d);">&#9679;</span> %s'
-                % (color.red(), color.green(), color.blue(), self.STATUS_LABELS[status])
-            )
-        return "<br/>".join(parts)

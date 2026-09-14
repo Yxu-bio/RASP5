@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import re
 
+from infrastructure.io.csv_matrix_reader import CsvMatrixReader
+
 
 @dataclass
 class ProjectImportCandidate:
@@ -47,7 +49,7 @@ class ProjectImportPlan:
 class ProjectImportService:
     TREE_EXTENSIONS = {".tree", ".tre", ".nwk", ".newick", ".nex", ".nexus", ".txt"}
     COLLECTION_EXTENSIONS = {".trees", ".nex", ".nexus", ".tre", ".txt"}
-    MATRIX_EXTENSIONS = {".csv", ".tsv", ".txt"}
+    MATRIX_EXTENSIONS = {".csv", ".tsv", ".txt", ".xlsx"}
     IGNORED_DIRS = {
         ".git",
         ".idea",
@@ -64,7 +66,7 @@ class ProjectImportService:
     def scan(self, root_dir):
         root = Path(root_dir)
         if not root.exists() or not root.is_dir():
-            raise ValueError("项目文件夹不存在: %s" % root_dir)
+            raise ValueError("Project folder does not exist: %s" % root_dir)
 
         consensus = []
         collections = []
@@ -156,6 +158,12 @@ class ProjectImportService:
         return score
 
     def _looks_like_matrix(self, path):
+        if path.suffix.lower() == ".xlsx":
+            try:
+                matrix = CsvMatrixReader().read(str(path))
+                return bool(matrix.state_columns and matrix.rows)
+            except Exception:
+                return False
         try:
             sample = path.read_text(encoding="utf-8-sig", errors="ignore")[:4096]
         except Exception:

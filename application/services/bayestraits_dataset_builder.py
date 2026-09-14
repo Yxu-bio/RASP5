@@ -125,6 +125,7 @@ class BayesTraitsDatasetBuilder:
                 model_save_path=model_save_path,
                 config=config,
                 node_records=node_records,
+                root_clade_key="|".join(sorted(taxon_names)),
             )
             commands_path = estimate_commands_path
         else:
@@ -169,6 +170,11 @@ class BayesTraitsDatasetBuilder:
                 ) if continuous_asr else {},
             },
         )
+        if continuous_asr:
+            run_files.extra_metadata.update({
+                "continuous_asr_root_source": "model_build_alpha",
+                "continuous_asr_root_clade_key": "|".join(sorted(taxon_names)),
+            })
         self._write_manifest(run_files)
         return run_files
 
@@ -454,7 +460,7 @@ class BayesTraitsDatasetBuilder:
         lines.append("run")
         commands_path.write_text("\n".join(lines) + "\n", encoding="ascii", errors="ignore")
 
-    def _write_continuous_asr_commands(self, *, model_save_commands_path, estimate_commands_path, model_save_path, config, node_records) -> None:
+    def _write_continuous_asr_commands(self, *, model_save_commands_path, estimate_commands_path, model_save_path, config, node_records, root_clade_key) -> None:
         model = normalize_bayestraits_model(getattr(config, "model", "CONTINUOUS_RANDOM_WALK"))
         model_spec = BAYESTRAITS_MODELS[model]
 
@@ -470,6 +476,10 @@ class BayesTraitsDatasetBuilder:
         self._append_extra_command_lines(estimate_lines, config)
         estimate_lines.append("LoadModels %s" % Path(model_save_path).name)
         for record in list(node_records or []):
+            # Alpha already estimates the root. An AddMRCA root creates a
+            # near-zero-length pseudo-tip and traps loaded-model proposals.
+            if record.get("clade_key") == root_clade_key:
+                continue
             node_id = str(record.get("display_node_id", "") or "").strip()
             if not node_id:
                 continue

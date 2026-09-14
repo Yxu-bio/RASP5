@@ -24,7 +24,7 @@ class DECNodeResult:
     def display_text(self) -> str:
         if self.states:
             return " ".join(self.states)
-        return "无"
+        return 'None'
 
     @property
     def ambiguity_count(self) -> int:
@@ -52,6 +52,17 @@ class DECResult:
     # 方法级说明，窄版先保留
     model_name: str = "DEC"
     result_note: str = ""
+
+    # Runtime artifact metadata used by the project workflow. Paths remain
+    # ordinary strings so result objects stay independent from pathlib/Qt.
+    run_directory: str = ""
+    results_json_path: str = ""
+    nodes_tree_path: str = ""
+    generated_config_path: str = ""
+    log_path: str = ""
+    engine_path: str = ""
+    requested_config: Dict[str, object] = field(default_factory=dict)
+    effective_parameters: Dict[str, object] = field(default_factory=dict)
 
     def get_node_result(self, node_key: str) -> Optional[DECNodeResult]:
         if not node_key:

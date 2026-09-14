@@ -30,6 +30,7 @@ from domain.models.bayarea_config import (
     normalize_bayarea_model_type,
 )
 from gui.window_behavior import configure_resizable_window
+from gui.presentation import button_style
 
 
 class BayAreaConfigDialog(QDialog):
@@ -67,8 +68,9 @@ class BayAreaConfigDialog(QDialog):
         super().accept()
 
     def _build_ui(self):
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
+        columns = QHBoxLayout()
 
         left = self._build_geo_group()
         left.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
@@ -106,6 +108,11 @@ class BayAreaConfigDialog(QDialog):
         self.reset_button = QPushButton("Reset", self)
         self.ok_button = QPushButton("OK", self)
         self.cancel_button = QPushButton("Cancel", self)
+        for button, name in ((self.save_setting_button, "Save"),
+                             (self.load_setting_button, "FolderOpen"),
+                             (self.reset_button, "RotateCcw"), (self.cancel_button, "X")):
+            button_style(button, name)
+        button_style(self.ok_button, "Check", primary=True)
         self.save_setting_button.clicked.connect(self._save_settings)
         self.load_setting_button.clicked.connect(self._load_settings)
         self.reset_button.clicked.connect(self._reset_config)
@@ -117,10 +124,10 @@ class BayAreaConfigDialog(QDialog):
         buttons.addWidget(self.reset_button)
         buttons.addWidget(self.ok_button)
         buttons.addWidget(self.cancel_button)
-        right_layout.addLayout(buttons)
-
-        layout.addWidget(left, 1)
-        layout.addWidget(right, 1)
+        columns.addWidget(left, 1)
+        columns.addWidget(right, 1)
+        layout.addLayout(columns, 1)
+        layout.addLayout(buttons)
 
     def _build_geo_group(self):
         group = QGroupBox("Geographic data", self)

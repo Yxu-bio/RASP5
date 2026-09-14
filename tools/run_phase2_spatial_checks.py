@@ -623,7 +623,7 @@ def _check_network_editor(workdir, app, result, areas, matrix):
     manual_signature = _layout_signature(map_dialog.manual_edge_layout[key])
     assert manual_signature == _layout_signature(map_dialog.edge_layout[key])
 
-    map_dialog.width_scale_edit.setText("1.8")
+    map_dialog.width_scale_spin.setValue(1.8)
     map_dialog.redraw_edges_only()
     app.processEvents()
     assert _layout_signature(map_dialog.edge_layout[key]) == manual_signature
@@ -653,18 +653,34 @@ def _check_network_editor(workdir, app, result, areas, matrix):
     layout_payload = json.loads(layout_path.read_text(encoding="utf-8"))
     assert layout_payload["format"] == "rasp5_bsm_network_layout"
     assert layout_payload["version"] == 2
+    assert layout_payload["resolved_layout_mode"] == "map"
     assert layout_payload["controls"]["edge_width_scale"] == "1.8"
     assert layout_payload["network_ref"]["format"] == "rasp5_bsm_dispersal_network"
     assert _layout_signature(layout_payload["edges"][key]) == manual_signature
 
-    restored = BSMNetworkMapEditorDialog(result, area_records=areas, range_matrix=matrix)
-    restored.threshold_edit.setText("0")
-    restored.refresh_network(reset_layout=False)
-    with patch.object(QFileDialog, "getOpenFileName", return_value=(str(layout_path), "")):
-        restored.load_layout()
+    restored = BSMNetworkMapEditorDialog(
+        result,
+        area_records=areas,
+        range_matrix=matrix,
+        initial_layout_path=str(layout_path),
+    )
     app.processEvents()
+    assert restored.layout_mode_combo.currentData() == "map"
+    assert restored._active_layout_mode == "map"
     assert _layout_signature(restored.edge_layout[key]) == manual_signature
     assert _layout_signature(restored.manual_edge_layout[key]) == manual_signature
+
+    try:
+        BSMNetworkMapEditorDialog(
+            result,
+            area_records=[],
+            range_matrix=matrix,
+            initial_layout_path=str(layout_path),
+        )
+    except ValueError as exc:
+        assert "requires its spatial area definition" in str(exc)
+    else:
+        raise AssertionError("A saved map layout must not silently load as a circle network.")
 
     circle = BSMNetworkMapEditorDialog(result, area_records=[], range_matrix=matrix)
     circle.threshold_edit.setText("0")
@@ -684,7 +700,7 @@ def _check_network_editor(workdir, app, result, areas, matrix):
         key, "curve", QPointF(float(circle_curve[0]) - 25.0, float(circle_curve[1]) + 40.0),
     )
     circle_signature = _layout_signature(circle.manual_edge_layout[key])
-    circle.width_scale_edit.setText("2.2")
+    circle.width_scale_spin.setValue(2.2)
     circle.redraw_edges_only()
     app.processEvents()
     assert _layout_signature(circle.edge_layout[key]) == circle_signature

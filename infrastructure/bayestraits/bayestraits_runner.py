@@ -178,8 +178,9 @@ class BayesTraitsRunner:
                 if target.exists():
                     target.unlink()
                 path.rename(target)
-            except OSError:
-                pass
+            except OSError as exc:
+                if name.lower() == "trait.dat.log.txt":
+                    raise RuntimeError("Could not preserve the model-building log for root estimation: %s" % target) from exc
 
     def _locate_output_log(self, workdir: Path):
         candidates = [

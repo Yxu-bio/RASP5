@@ -75,6 +75,7 @@ class SBGBAnalysisService:
         config,
         run_name_prefix="sbgb",
         progress_callback=None,
+        run_directory_name=None,
     ):
         tree_entries = list(tree_entries or [])
         if not tree_entries:
@@ -108,7 +109,7 @@ class SBGBAnalysisService:
         taxa_order, name_to_index, index_to_name = self._build_global_taxon_order(matrix)
         self._validate_tree_taxa(reference_tree, name_to_index, "reference tree")
 
-        run_dir = self._make_run_dir(model_name)
+        run_dir = self._make_run_dir(model_name, run_directory_name)
         bgb_runner = self.biogeobears_service.runner
         write_run_provenance(
             run_dir,
@@ -739,7 +740,11 @@ class SBGBAnalysisService:
         except Exception:
             pass
 
-    def _make_run_dir(self, model_name: str) -> Path:
+    def _make_run_dir(self, model_name: str, run_directory_name=None) -> Path:
+        if run_directory_name:
+            run_dir = self.work_root / str(run_directory_name)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            return run_dir
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         run_dir = self.work_root / ("legacy_sbgb_%s_%s" % (model_name.lower(), stamp))
         run_dir.mkdir(parents=True, exist_ok=True)

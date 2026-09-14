@@ -74,17 +74,17 @@ class ExportService:
 
     def export_tree_png(self, renderer, file_path: str) -> None:
         if renderer is None:
-            raise ValueError("当前没有可导出的结果")
+            raise ValueError("No result is available to export.")
         renderer.export_tree_png(file_path)
 
     def export_tree_svg(self, renderer, file_path: str) -> None:
         if renderer is None:
-            raise ValueError("当前没有可导出的结果")
+            raise ValueError("No result is available to export.")
         renderer.export_tree_svg(file_path)
 
     def export_tree_pdf(self, renderer, file_path: str) -> None:
         if renderer is None:
-            raise ValueError("当前没有可导出的结果")
+            raise ValueError("No result is available to export.")
         renderer.export_tree_pdf(file_path)
 
     def export_continuous_publication_figure(self, result, file_path: str, method_name: str = "") -> None:
@@ -93,7 +93,7 @@ class ExportService:
 
     def export_result_csv(self, result, file_path: str, method_name: str = "") -> None:
         if result is None:
-            raise ValueError("当前没有可导出的结果")
+            raise ValueError("No result is available to export.")
 
         standard_result = self._adapt_result(result, method_name=method_name)
         method_summary = standard_result.method_summary
@@ -193,7 +193,7 @@ class ExportService:
 
     def export_result_summary_json(self, result, file_path: str, method_name: str = "") -> None:
         if result is None:
-            raise ValueError("当前没有可导出的结果")
+            raise ValueError("No result is available to export.")
 
         standard_result = self._adapt_result(result, method_name=method_name)
         data = {

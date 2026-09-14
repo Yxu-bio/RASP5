@@ -52,6 +52,9 @@ class ETEAdapter:
 
         # 饼图与叶节点样式
         self._pie_size = 24
+        from infrastructure.tree.tree_figure_layout import default_tree_layout
+        self._manual_layout = default_tree_layout()
+        self._layout_explicit = False
         self._pie_opacity = 0.65
         self._pie_shift_x = 6
         self._leaf_node_size = 10
@@ -67,6 +70,8 @@ class ETEAdapter:
         self._last_newick = newick_text
         self.tree = Tree(newick_text, format=1)
         self._leaf_count = sum(1 for _node in self.tree.iter_leaves())
+        if not self._layout_explicit:
+            self._manual_layout = self.default_tree_layout()
         self._assign_node_ids()
         self.tree_style = self._build_tree_style()
 
@@ -77,6 +82,8 @@ class ETEAdapter:
             self._assign_node_ids()
         else:
             self._leaf_count = 0
+        if not self._layout_explicit:
+            self._manual_layout = self.default_tree_layout()
         self.tree_style = self._build_tree_style()
 
     def _assign_node_ids(self) -> None:
@@ -97,8 +104,9 @@ class ETEAdapter:
         # Leaf labels are added explicitly in the layout callback so the tip
         # state marker always stays inside the label in both tree modes.
         ts.show_leaf_name = False
-        ts.show_branch_length = self._show_branch_length
-        ts.show_branch_support = self._show_branch_support
+        ts.show_branch_length = False
+        ts.show_branch_support = False
+        ts.rasp_annotation_layout = self._add_annotations
         ts.show_scale = False
         ts.complete_branch_lines_when_necessary = bool(self._continuous_result is not None)
         ts.extra_branch_line_type = 1
@@ -112,8 +120,35 @@ class ETEAdapter:
 
         ts.min_leaf_separation = 1 if overview else 6
         ts.branch_vertical_margin = 0 if overview else self._branch_vertical_margin
+        if self._tree_mode == "r":
+            # Keep space for labels above/below an edge even while hidden, so
+            # toggling numbers never changes the tree geometry or Fit scale.
+            ts.tree_width = 600
+            if not overview:
+                ts.min_leaf_separation = 48
         ts.allow_face_overlap = bool(overview)
         ts.root_opening_factor = 0.04 if overview else 0.25
+        if self._tree_mode == "c" and self.tree is not None:
+            # A stable tree radius independent of name/number dimensions.
+            distances = {}
+            for node in self.tree.traverse("preorder"):
+                distances[node] = distances.get(node.up, 0.0) + node.dist
+            distance = max(distances.values())
+            if distance == 0.0 and all(node.dist == 0.0 for node in distances):
+                from ete3 import TextFace
+                # Zero-height trees still need distinct, selectable nodes.
+                # Only display spacing changes; labels retain the input zeros.
+                ts.force_topology = True
+                depths = {}
+                for node in self.tree.traverse("preorder"):
+                    depths[node] = depths.get(node.up, 0) + 1
+                distance = max(depths.values())
+                ts.title.add_face(TextFace(
+                    "Topology spacing: all input branch lengths are zero",
+                    fsize=9, fgcolor="#555555",
+                ), column=0)
+            ts.scale = (550.0 if self.is_large_tree() else 360.0) / distance if distance > 0 else 1.0
+            ts.allow_face_overlap = True
         ts.margin_left = 10
         ts.margin_right = 10
         ts.margin_top = 10
@@ -153,15 +188,12 @@ class ETEAdapter:
 
     def set_show_leaf_name(self, flag: bool) -> None:
         self._show_leaf_name = bool(flag)
-        self.tree_style = self._build_tree_style()
 
     def set_show_branch_length(self, flag: bool) -> None:
         self._show_branch_length = bool(flag)
-        self.tree_style = self._build_tree_style()
 
     def set_show_branch_support(self, flag: bool) -> None:
         self._show_branch_support = bool(flag)
-        self.tree_style = self._build_tree_style()
 
     def set_branch_vertical_margin(self, value: int) -> None:
         self._branch_vertical_margin = int(value)
@@ -170,7 +202,7 @@ class ETEAdapter:
     def set_tree_mode(self, mode: str) -> None:
         mode = (mode or "r").strip().lower()
         if mode not in ("r", "c"):
-            raise ValueError(f"不支持的树模式: {mode}")
+            raise ValueError(f"Unsupported tree mode: {mode}")
         self._tree_mode = mode
         self.tree_style = self._build_tree_style()
 
@@ -186,17 +218,28 @@ class ETEAdapter:
     def apply_diva_result(self, diva_result) -> None:
         self._diva_result = diva_result
         self._continuous_result = None
+        if not self._layout_explicit:
+            self._manual_layout = self.default_tree_layout()
         self.tree_style = self._build_tree_style()
 
     def apply_continuous_result(self, continuous_result) -> None:
         self._continuous_result = continuous_result
         self._diva_result = None
+        if not self._layout_explicit:
+            self._manual_layout = self.default_tree_layout()
         self.tree_style = self._build_tree_style()
 
     def apply_leaf_states(self, leaf_state_map: dict, state_colors: dict) -> None:
         self._leaf_state_map = dict(leaf_state_map or {})
         self._leaf_state_colors = dict(state_colors or {})
         self.tree_style = self._build_tree_style()
+
+    def tip_state_legend(self) -> list:
+        if self.tree is None or self._continuous_result is not None:
+            return []
+        states = {self._leaf_state_map.get(str(leaf.name), "") for leaf in self.tree.iter_leaves()}
+        return [(state, [self._leaf_state_colors.get(state, "#808080")])
+                for state in sorted(states) if state]
 
     def _build_clade_signature(self, node) -> str:
         cache_key = id(node)
@@ -213,10 +256,81 @@ class ETEAdapter:
         return signature
 
     def _base_branch_color(self) -> str:
-        return "#87939e" if self._use_overview_profile() else "#000000"
+        return "#5e6b77" if self._use_overview_profile() else "#000000"
+
+    def _annotation_flags(self):
+        return {"names": self._show_leaf_name, "lengths": self._show_branch_length,
+                "support": self._show_branch_support}
+
+    def _add_annotations(self, parent, n2i, n2f, style):
+        from infrastructure.tree.tree_annotations import add_tree_annotations
+        from infrastructure.tree.tree_figure_layout import register_tree_layout
+        bounds = add_tree_annotations(parent, n2i, n2f, style, self._annotation_flags())
+        return bounds.united(register_tree_layout(
+            parent, n2i, n2f, style, self._build_clade_signature,
+            self._diva_result is not None, self._manual_layout,
+        ))
+
+    def tree_layout(self):
+        from infrastructure.tree.tree_figure_layout import copy_tree_layout
+        return copy_tree_layout(self._manual_layout)
+
+    def default_tree_layout(self):
+        from infrastructure.tree.tree_figure_layout import default_tree_layout
+        state = default_tree_layout()
+        # Keep dense-tree overview markers compact, and leave saved scales unchanged.
+        if self._diva_result is not None and not self.is_large_tree():
+            state["pie_scale"] = 1.8
+        return state
+
+    def reset_tree_layout(self):
+        self.set_tree_layout(self.default_tree_layout())
+        self._layout_explicit = False
+
+    def layout_root(self):
+        if self._scene is not None:
+            items = list(self._scene.master_item.childItems())
+            while items:
+                item = items.pop()
+                if hasattr(item, "_rasp_layout_labels"):
+                    return item
+                items.extend(item.childItems())
+        return None
+
+    def set_tree_layout(self, state):
+        from infrastructure.tree.tree_figure_layout import apply_tree_layout, copy_tree_layout
+        self._manual_layout = copy_tree_layout(state)
+        self._layout_explicit = True
+        root = self.layout_root()
+        if root is not None:
+            bounds = apply_tree_layout(root, self._manual_layout, self._tree_mode)
+            # Recompute the edit envelope, so undo/reset removes empty canvas
+            # left by distant labels without rebuilding branch geometry.
+            center = self._view.mapToScene(self._view.viewport().rect().center())
+            scene_bounds = root.mapRectToScene(root._rasp_unedited_bounds.united(bounds))
+            scene_bounds.adjust(-self.tree_style.margin_left, -self.tree_style.margin_top,
+                                self.tree_style.margin_right, self.tree_style.margin_bottom)
+            for item in root.parentItem().childItems():
+                if item is not root:
+                    scene_bounds = scene_bounds.united(item.sceneBoundingRect())
+            self._scene.setSceneRect(scene_bounds)
+            self._view.centerOn(center)
+            self._view.viewport().update()
+
+    def update_annotation_visibility(self, kind):
+        if self._scene is None or (kind == "names" and self._tree_mode != "c"):
+            return False
+        flags = self._annotation_flags()
+        for item in self._scene.items():
+            if hasattr(item, "_rasp_annotations"):
+                for label in item._rasp_annotations:
+                    label.setVisible(flags[label.kind])
+                self._view.viewport().update()
+                return True
+        return False
 
     def _add_leaf_name_face(self, node, taxon_name: str) -> None:
-        if not self._show_leaf_name or not taxon_name:
+        if self._tree_mode == "c" or not self._show_leaf_name or not taxon_name:
             return
         from ete3 import TextFace, faces
 
@@ -507,7 +621,7 @@ class ETEAdapter:
                 line_color=line_color,
             )
         pie.opacity = 0.95 if is_selected else self._pie_opacity
-        pie.margin_left = self._pie_shift_x
+        pie.margin_left = 0
 
         faces.add_face_to_node(pie, node, column=0, position="float")
 
@@ -560,19 +674,19 @@ class ETEAdapter:
 
     def get_tree_summary(self) -> str:
         if self.tree is None:
-            return "未加载树"
+            return "No tree loaded"
 
         leaf_names = self.tree.get_leaf_names()
-        return f"树已加载：叶节点数={len(leaf_names)}，taxa={leaf_names}"
+        return f"Tree loaded: tips={len(leaf_names)}, taxa={leaf_names}"
 
     def show_tree_window(self) -> None:
         if self.tree is None:
-            raise ValueError("当前没有可显示的树")
+            raise ValueError("No tree is available to display.")
         self.tree.show(tree_style=self.tree_style)
 
     def build_embedded_view(self):
         if self.tree is None:
-            raise ValueError("当前没有可显示的树")
+            raise ValueError("No tree is available to display.")
 
         from ete3.treeview.qt4_gui import _TreeView
         from ete3.treeview.qt4_render import _TreeScene
@@ -671,8 +785,8 @@ class ETEAdapter:
         return None
 
     def build_selected_node_info(self, node: object) -> SelectedNodeInfo:
-        name = getattr(node, "name", "") or "<内部节点>"
-        node_id = getattr(node, "_rasp_id", "") or "<未分配ID>"
+        name = getattr(node, "name", "") or "<internal node>"
+        node_id = getattr(node, "_rasp_id", "") or "<unassigned ID>"
         clade_signature = self._build_clade_signature(node)
 
         is_leaf = False
@@ -704,7 +818,7 @@ class ETEAdapter:
         self._click_callback = callback
 
         if self._view is None:
-            raise ValueError("树视图尚未构建，无法绑定点击事件")
+            raise ValueError("The tree view has not been built; click events cannot be bound.")
 
         view = self._view
         original_mouse_release = view.mouseReleaseEvent
@@ -716,12 +830,12 @@ class ETEAdapter:
             try:
                 item = view.itemAt(event.pos())
                 if item is None:
-                    callback({"error": "未点击到可识别节点"})
+                    callback({"error": "No recognizable node was clicked."})
                     return
 
                 node = adapter.extract_node_from_item(item)
                 if node is None:
-                    callback({"error": "点击到图元，但未识别出对应节点"})
+                    callback({"error": "A graphic item was clicked, but no corresponding node was identified."})
                     return
 
                 if bool(getattr(node, "_rasp_dummy", False)):
@@ -731,7 +845,7 @@ class ETEAdapter:
                 info = adapter.build_selected_node_info(node)
                 callback(info.to_dict())
             except Exception as exc:
-                callback({"error": f"节点识别失败: {exc}"})
+                callback({"error": f"Node identification failed: {exc}"})
 
         view.mouseReleaseEvent = patched_mouse_release
 
@@ -745,17 +859,17 @@ class ETEAdapter:
 
     def export_png(self, file_path: str) -> None:
         if self.tree is None:
-            raise ValueError("当前没有可导出的树")
+            raise ValueError("No tree is available to export.")
         self.tree.render(file_path, tree_style=self.tree_style, w=2000, units="px")
 
     def export_svg(self, file_path: str) -> None:
         if self.tree is None:
-            raise ValueError("当前没有可导出的树")
+            raise ValueError("No tree is available to export.")
         self.tree.render(file_path, tree_style=self.tree_style)
 
     def export_pdf(self, file_path: str) -> None:
         if self.tree is None:
-            raise ValueError("当前没有可导出的树")
+            raise ValueError("No tree is available to export.")
         self.tree.render(file_path, tree_style=self.tree_style)
 
     def select_node_by_clade_key(self, clade_key: str) -> Optional[dict]:

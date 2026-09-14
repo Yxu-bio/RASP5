@@ -44,7 +44,8 @@ class RegionGeoJsonBuilderDialog(QDialog):
         self._load_presets()
 
     def reject(self):
-        if self.worker is not None and self.worker.isRunning():
+        worker = self.worker
+        if worker is not None and worker.isRunning():
             reply = QMessageBox.question(
                 self,
                 "Cancel build",
@@ -54,8 +55,9 @@ class RegionGeoJsonBuilderDialog(QDialog):
             )
             if reply != QMessageBox.Yes:
                 return
-            self.worker.cancel()
-            if not self.worker.wait(3000):
+            # The finished signal can clear self.worker while the question is open.
+            worker.cancel()
+            if not worker.wait(3000):
                 QMessageBox.information(self, "Cancelling", "Build is still stopping. Please wait before closing.")
                 return
         super().reject()
@@ -677,11 +679,12 @@ class RegionGeoJsonBuilderDialog(QDialog):
             return
         try:
             areas, issues = self.spatial_service.import_area_geojson(output_path)
+            if self.load_areas_callback is not None:
+                if self.load_areas_callback(areas, output_path, issues) is False:
+                    return
         except Exception as exc:
             QMessageBox.critical(self, "Load failed", str(exc))
             return
-        if self.load_areas_callback is not None:
-            self.load_areas_callback(areas, output_path, issues)
         QMessageBox.information(
             self,
             "Areas loaded",

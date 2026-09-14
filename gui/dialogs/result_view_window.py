@@ -1,5 +1,6 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QColor
+from copy import deepcopy
 import math
 
 from PyQt5.QtWidgets import (
@@ -18,9 +19,12 @@ from PyQt5.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QPushButton,
     QSplitter,
+    QStyle,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -31,6 +35,7 @@ from domain.services.range_state_color_mapper import RangeStateColorMapper
 from gui.widgets.node_info_panel import NodeInfoPanel
 from gui.widgets.tree_graph_panel import TreeGraphPanel
 from gui.window_behavior import configure_resizable_window
+from gui.file_dialog_paths import get_save_file_name
 
 
 LINEAGE_RANGE_DYNAMICS_ENABLED = False
@@ -114,6 +119,11 @@ class ContinuousFigureGroupDialog(QDialog):
 
 
 class ResultViewWindow(QMainWindow):
+    save_to_project_requested = pyqtSignal(dict, str)
+    FIGURE_FORMAT = "rasp5_tree_figure"
+    FIGURE_VERSION = 1
+    PALETTE_FIELDS = ("state_colors", "independent_state_colors", "area_colors")
+
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle("Result View")
@@ -124,6 +134,7 @@ class ResultViewWindow(QMainWindow):
         self.current_method_name = ""
         self.current_selected_clade_key = ""
         self.current_payload = None
+        self.project_source_object_id = ""
 
         self.result_adapter = None
         self.standard_node_payloads = {}
@@ -132,6 +143,7 @@ class ResultViewWindow(QMainWindow):
         self._updating_range_color_controls = False
         self._range_color_mode = "independent"
         self._large_tree_tip_count = 0
+        self._legend_dialog = None
 
         self.export_service = ExportService()
         self.leaf_state_map = {}
@@ -163,51 +175,92 @@ class ResultViewWindow(QMainWindow):
         self.splitter.setSizes([1000, 260])
         self.setCentralWidget(self.splitter)
 
+        from gui.widgets.tree_layout_editor import TreeLayoutEditor
+        self.layout_editor = TreeLayoutEditor(self)
+        self.right_layout.addWidget(self.layout_editor)
+        self.layout_editor.hide()
+
         self._build_toolbar()
         self._bind_signals()
 
-        self.statusBar().showMessage("结果窗口已就绪")
+        self.statusBar().showMessage("Result window ready")
 
     def _build_toolbar(self) -> None:
-        toolbar = self.addToolBar("视图工具")
+        from PyQt5.QtCore import QSize
+        from gui.icons import icon
+        toolbar = self.addToolBar("Tree View")
+        toolbar.setIconSize(QSize(18, 18))
+        toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 
-        fit_action = QAction("适应窗口", self)
+        self.save_to_project_action = QAction(icon("Save"), "Save to Project", self)
+        self.save_to_project_action.setObjectName("saveTreeFigureToProject")
+        self.save_to_project_action.setToolTip("Save to Project: tree layout, labels and colors")
+        self.save_to_project_action.setEnabled(False)
+        self.save_to_project_action.triggered.connect(self._save_to_project)
+        toolbar.addAction(self.save_to_project_action)
+        toolbar.addSeparator()
+
+        self.edit_layout_action = QAction("Edit Layout", self)
+        self.edit_layout_action.setIcon(icon("Move"))
+        self.edit_layout_action.setCheckable(True)
+        self.edit_layout_action.setToolTip("Move individual text or text groups; adjust default or selected node pie sizes. Branch endpoints remain fixed.")
+        self.edit_layout_action.toggled.connect(self.layout_editor.set_editing)
+        toolbar.addAction(self.edit_layout_action)
+
+        fit_action = QAction("Fit", self)
         fit_action.triggered.connect(self.tree_panel.fit_to_view)
         toolbar.addAction(fit_action)
 
-        zoom_in_action = QAction("放大", self)
+        zoom_in_action = QAction("Zoom In", self)
         zoom_in_action.triggered.connect(self.tree_panel.zoom_in)
         toolbar.addAction(zoom_in_action)
 
-        zoom_out_action = QAction("缩小", self)
+        zoom_out_action = QAction("Zoom Out", self)
         zoom_out_action.triggered.connect(self.tree_panel.zoom_out)
         toolbar.addAction(zoom_out_action)
 
-        reset_action = QAction("重置", self)
+        reset_action = QAction("Reset", self)
         reset_action.triggered.connect(self.tree_panel.reset_zoom)
         toolbar.addAction(reset_action)
 
+        for action, name in ((fit_action, "Scan"), (zoom_in_action, "ZoomIn"),
+                             (zoom_out_action, "ZoomOut"), (reset_action, "RotateCcw")):
+            action.setIcon(icon(name))
+            action.setToolTip(action.text())
+            button = toolbar.widgetForAction(action)
+            button.setToolButtonStyle(Qt.ToolButtonIconOnly)
+            button.setAccessibleName(action.text())
+
         toolbar.addSeparator()
 
-        self.show_leaf_name_action = QAction("显示名称", self)
+        self.show_leaf_name_action = QAction("Tip Names", self)
         self.show_leaf_name_action.setCheckable(True)
+        self.show_leaf_name_action.setToolTip(
+            "Show tip names. Crowded names appear on zoom, not as a black ring at Fit. SVG/PDF retain fine labels."
+        )
         self.show_leaf_name_action.setChecked(True)
         self.show_leaf_name_action.triggered.connect(self._toggle_leaf_name)
         toolbar.addAction(self.show_leaf_name_action)
 
-        self.show_branch_length_action = QAction("显示分支长度", self)
+        self.show_branch_length_action = QAction("Branch Lengths", self)
         self.show_branch_length_action.setCheckable(True)
+        self.show_branch_length_action.setToolTip(
+            "Show input branch lengths. Fine labels become readable on zoom; hover short branches for exact values."
+        )
         self.show_branch_length_action.setChecked(False)
         self.show_branch_length_action.triggered.connect(self._toggle_branch_length)
         toolbar.addAction(self.show_branch_length_action)
 
-        self.show_branch_support_action = QAction("显示支持率", self)
+        self.show_branch_support_action = QAction("Branch Support", self)
         self.show_branch_support_action.setCheckable(True)
+        self.show_branch_support_action.setToolTip(
+            "Show supplied numeric internal-node labels/support, without rescaling. Missing support is not inferred."
+        )
         self.show_branch_support_action.setChecked(False)
         self.show_branch_support_action.triggered.connect(self._toggle_branch_support)
         toolbar.addAction(self.show_branch_support_action)
 
-        self.circular_tree_action = QAction("环形树", self)
+        self.circular_tree_action = QAction("Circular Tree", self)
         self.circular_tree_action.setCheckable(True)
         self.circular_tree_action.setChecked(False)
         self.circular_tree_action.triggered.connect(self._toggle_circular_tree)
@@ -227,6 +280,17 @@ class ResultViewWindow(QMainWindow):
         self.tree_detail_label_action.setVisible(False)
         self.tree_detail_combo_action.setVisible(False)
 
+        self.addToolBarBreak()
+        toolbar = self.addToolBar("Figure Colors and Export")
+        toolbar.setIconSize(QSize(18, 18))
+        toolbar.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.legend_action = QAction(icon("Table2"), "Legend", self)
+        self.legend_action.setObjectName("generateTreeLegend")
+        self.legend_action.setEnabled(False)
+        self.legend_action.setToolTip("No state colors are available. Load a matrix or a reconstruction result first.")
+        self.legend_action.triggered.connect(self._show_tree_legend)
+        toolbar.addAction(self.legend_action)
+        toolbar.addSeparator()
         self.range_color_label = QLabel("Range colors:", self)
         self.range_color_combo = QComboBox(self)
         self.range_color_combo.addItem("Independent (legacy)", "independent")
@@ -269,15 +333,26 @@ class ResultViewWindow(QMainWindow):
 
         toolbar.addSeparator()
 
-        export_png_action = QAction("导出PNG", self)
+        export_png_action = QAction("Export PNG", self)
         export_png_action.triggered.connect(self._export_png)
-        toolbar.addAction(export_png_action)
+        export_png_action.setToolTip("Export PNG: tree canvas only (default)")
+        self.export_png_button = QToolButton(self)
+        self.export_png_button.setDefaultAction(export_png_action)
+        export_png_action.setIcon(icon("FileImage"))
+        self.export_png_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.export_png_button.setPopupMode(QToolButton.MenuButtonPopup)
+        png_menu = QMenu(self.export_png_button)
+        png_menu.addAction("Tree canvas (default)", self._export_png)
+        self.export_png_legend_action = png_menu.addAction("Tree with global legend...", self._export_png_with_legend)
+        self.export_png_legend_action.setEnabled(False)
+        self.export_png_button.setMenu(png_menu)
+        toolbar.addWidget(self.export_png_button)
 
-        export_svg_action = QAction("导出SVG", self)
+        export_svg_action = QAction("Export SVG", self)
         export_svg_action.triggered.connect(self._export_svg)
         toolbar.addAction(export_svg_action)
 
-        export_csv_action = QAction("导出CSV", self)
+        export_csv_action = QAction("Export CSV", self)
         export_csv_action.triggered.connect(self._export_csv)
         toolbar.addAction(export_csv_action)
 
@@ -285,7 +360,7 @@ class ResultViewWindow(QMainWindow):
         export_node_summary_action.triggered.connect(self._export_node_summary_csv)
         toolbar.addAction(export_node_summary_action)
 
-        export_pdf_action = QAction("导出PDF", self)
+        export_pdf_action = QAction("Export PDF", self)
         export_pdf_action.triggered.connect(self._export_pdf)
         toolbar.addAction(export_pdf_action)
 
@@ -341,12 +416,148 @@ class ResultViewWindow(QMainWindow):
         self.node_info_panel.node_entry_clicked.connect(self._on_node_entry_clicked)
 
     def set_renderer(self, renderer) -> None:
+        self.layout_editor.clear()
         self.renderer = renderer
         set_range_color_mode = getattr(renderer, "set_range_color_mode", None)
         if callable(set_range_color_mode):
             set_range_color_mode(self._range_color_mode)
         self._configure_tree_display_for_renderer()
         self.tree_panel.set_renderer(renderer)
+        self._refresh_legend()
+
+    def set_project_source(self, object_id: str) -> None:
+        object_id = str(object_id or "")
+        if object_id != self.project_source_object_id:
+            if self.renderer is not None:
+                self.renderer.adapter.reset_tree_layout()
+            self.layout_editor.clear()
+            self._range_color_mode = "independent"
+            self.current_selected_clade_key = ""
+            self.current_payload = None
+        self.project_source_object_id = object_id
+        self.save_to_project_action.setEnabled(bool(object_id and self.current_result is not None))
+
+    def _save_to_project(self) -> None:
+        if self.project_source_object_id and self.current_result is not None:
+            self.save_to_project_requested.emit(self.figure_payload(), self.project_source_object_id)
+
+    def figure_payload(self) -> dict:
+        result = self.current_result
+        return {
+            "format": self.FIGURE_FORMAT,
+            "version": self.FIGURE_VERSION,
+            "source_result_object_id": self.project_source_object_id,
+            "result_type": type(result).__name__,
+            "controls": {
+                "circular": self.circular_tree_action.isChecked(),
+                "show_names": self.show_leaf_name_action.isChecked(),
+                "show_branch_lengths": self.show_branch_length_action.isChecked(),
+                "show_branch_support": self.show_branch_support_action.isChecked(),
+                "detail": str(self.tree_detail_combo.currentData()),
+                "range_color_mode": self._range_color_mode,
+                "trait_display_scale": str(getattr(result, "trait_display_scale", "analysis")),
+                "trait_plot_scale": str(getattr(result, "trait_plot_scale", "analysis")),
+            },
+            "palettes": {key: dict(getattr(result, key, {}) or {}) for key in self.PALETTE_FIELDS},
+            "figure_groups": deepcopy(list(getattr(result, "figure_groups", []) or [])),
+            "selected_clade_key": self.current_selected_clade_key,
+            "splitter_sizes": self.splitter.sizes(),
+            "viewport": self.tree_panel.capture_view_state(),
+            "tree_layout": self.renderer.adapter.tree_layout(),
+        }
+
+    @classmethod
+    def validate_figure_payload(cls, payload) -> None:
+        if not isinstance(payload, dict) or payload.get("format") != cls.FIGURE_FORMAT or payload.get("version") != cls.FIGURE_VERSION:
+            raise ValueError("Unsupported RASP5 tree figure format or version.")
+        if "tree_layout" in payload:
+            from infrastructure.tree.tree_figure_layout import validate_tree_layout
+            validate_tree_layout(payload["tree_layout"])
+        controls = payload["controls"]
+        for key in ("circular", "show_names", "show_branch_lengths", "show_branch_support"):
+            if not isinstance(controls[key], bool):
+                raise ValueError("Invalid tree display option: %s" % key)
+        for key, allowed in (
+            ("detail", ("auto", "overview", "detailed")),
+            ("range_color_mode", ("independent", "composition", "biogeobears")),
+            ("trait_display_scale", ("analysis", "original")),
+            ("trait_plot_scale", ("analysis", "original")),
+        ):
+            if controls[key] not in allowed:
+                raise ValueError("Invalid tree display option: %s" % key)
+        for key in cls.PALETTE_FIELDS:
+            for color in payload["palettes"][key].values():
+                if not isinstance(color, str) or not QColor(color).isValid():
+                    raise ValueError("Invalid tree figure color.")
+        sizes = payload["splitter_sizes"]
+        if len(sizes) != 2 or any(not isinstance(value, int) or value < 0 for value in sizes) or sum(sizes) <= 0:
+            raise ValueError("Invalid tree figure panel sizes.")
+        if not isinstance(payload["selected_clade_key"], str) or not isinstance(payload["figure_groups"], list):
+            raise ValueError("Invalid tree figure selection or groups.")
+        state = payload.get("viewport")
+        if state is not None:
+            matrix, center = state["transform"], state["center"]
+            if len(matrix) != 6 or len(center) != 2 or not all(math.isfinite(value) for value in matrix + center):
+                raise ValueError("Invalid tree figure viewport.")
+            if matrix[0] * matrix[3] - matrix[1] * matrix[2] <= 0:
+                raise ValueError("Invalid tree figure zoom.")
+
+    def apply_figure_payload(self, payload) -> None:
+        self.validate_figure_payload(payload)
+        result = self.current_result
+        if payload.get("source_result_object_id") != self.project_source_object_id or payload.get("result_type") != type(result).__name__:
+            raise ValueError("This tree figure belongs to a different analysis result.")
+        from infrastructure.tree.tree_figure_layout import default_tree_layout
+        self.layout_editor.clear()
+        self.renderer.adapter.set_tree_layout(payload.get("tree_layout", default_tree_layout()))
+        controls = payload["controls"]
+        self._updating_tree_display_controls = True
+        try:
+            for key, action, setter in (
+                ("circular", self.circular_tree_action, self.renderer.set_circular_enabled),
+                ("show_names", self.show_leaf_name_action, self.renderer.set_show_leaf_name),
+                ("show_branch_lengths", self.show_branch_length_action, self.renderer.set_show_branch_length),
+                ("show_branch_support", self.show_branch_support_action, self.renderer.set_show_branch_support),
+            ):
+                action.setChecked(controls[key])
+                setter(controls[key])
+            self._set_combo_data(self.tree_detail_combo, controls["detail"])
+            self.renderer.set_display_profile(controls["detail"])
+        finally:
+            self._updating_tree_display_controls = False
+        for key in self.PALETTE_FIELDS:
+            setattr(result, key, dict(payload["palettes"][key]))
+        self._range_color_mode = controls["range_color_mode"]
+        self.current_selected_clade_key = payload["selected_clade_key"]
+        if self._is_continuous_result():
+            result.trait_display_scale = controls["trait_display_scale"]
+            result.trait_plot_scale = controls["trait_plot_scale"]
+            self._apply_continuous_plot_scale_values()
+            self._apply_continuous_display_scale_payloads()
+            if payload["figure_groups"] != self._figure_groups():
+                self._set_figure_groups(payload["figure_groups"], refresh=False)
+        else:
+            for node in result.node_results.values():
+                labels = list(getattr(node, "pie_labels", []) or getattr(node, "states", []) or [])
+                node.pie_colors = [result.state_colors.get(label, "#808080") for label in labels]
+            self.renderer.apply_leaf_states(self.leaf_state_map, result.state_colors)
+        self._configure_range_color_controls()
+        self._configure_continuous_scale_controls()
+        self._rebuild_standard_context()
+        self._sync_node_info_panel()
+        self.renderer.set_result(result)
+        if self._is_range_color_result():
+            self._apply_range_color_mode_to_renderer(rebuild=False)
+        selected_payload = self.renderer.select_node_by_clade_key(self.current_selected_clade_key)
+        self.tree_panel.refresh_tree()
+        self.splitter.setSizes(payload["splitter_sizes"])
+        self.node_info_panel.select_row_by_clade_key(self.current_selected_clade_key)
+        if selected_payload is not None:
+            self._display_payload_only(selected_payload)
+        self._sync_figure_group_buttons()
+        if payload.get("viewport") is not None:
+            self.tree_panel.restore_view_state(payload["viewport"])
+        self._update_context_status()
 
     def _configure_tree_display_for_renderer(self) -> None:
         renderer = self.renderer
@@ -358,6 +569,13 @@ class ResultViewWindow(QMainWindow):
         tip_count = int(get_leaf_count() if callable(get_leaf_count) else 0)
         large_tree = bool(is_large_tree() if callable(is_large_tree) else tip_count >= 500)
         self._large_tree_tip_count = tip_count if large_tree else 0
+        from infrastructure.tree.tree_annotations import input_support
+        tree = getattr(getattr(renderer, "adapter", None), "tree", None)
+        has_support = tree is not None and any(input_support(node) is not None for node in tree.traverse())
+        self.show_branch_support_action.setEnabled(has_support)
+        self.show_branch_support_action.setToolTip(
+            "Show supplied numeric internal-node labels/support, without rescaling." if has_support else
+            "This tree contains no supplied branch support values. Support is not inferred.")
 
         self._updating_tree_display_controls = True
         try:
@@ -369,8 +587,12 @@ class ResultViewWindow(QMainWindow):
             self.tree_detail_combo_action.setVisible(large_tree)
 
             self.show_leaf_name_action.setChecked(not large_tree)
+            self.show_branch_length_action.setChecked(False)
+            self.show_branch_support_action.setChecked(False)
             self.circular_tree_action.setChecked(large_tree)
             renderer.set_show_leaf_name(not large_tree)
+            renderer.set_show_branch_length(False)
+            renderer.set_show_branch_support(False)
             renderer.set_circular_enabled(large_tree)
         finally:
             self._updating_tree_display_controls = False
@@ -380,6 +602,7 @@ class ResultViewWindow(QMainWindow):
             self._temporal_playback_dialog.close()
             self._temporal_playback_dialog = None
         self.current_result = result
+        self.save_to_project_action.setEnabled(bool(self.project_source_object_id and result is not None))
         self._ensure_continuous_plot_values()
         if self._is_continuous_result():
             self._apply_continuous_display_scale_payloads()
@@ -392,6 +615,7 @@ class ResultViewWindow(QMainWindow):
         self._update_context_status()
         if self._is_range_color_result():
             self._apply_range_color_mode_to_renderer(rebuild=True)
+        self._refresh_legend()
 
     def set_window_title_by_method(self, method_name: str) -> None:
         self.current_method_name = method_name or ""
@@ -408,6 +632,7 @@ class ResultViewWindow(QMainWindow):
 
     def set_leaf_state_context(self, leaf_state_map: dict) -> None:
         self.leaf_state_map = dict(leaf_state_map or {})
+        self._refresh_legend()
 
     def set_analysis_context(self, text: str) -> None:
         self.analysis_context_text = str(text or "")
@@ -485,19 +710,21 @@ class ResultViewWindow(QMainWindow):
 
     def _update_context_status(self) -> None:
         method_text = self.current_method_name or "no method"
-        if self._large_tree_tip_count:
-            self.statusBar().showMessage(
-                "Large-tree overview: %d tips; circular layout, compact dominant-state markers, names hidden."
-                % self._large_tree_tip_count
-            )
-        else:
-            self.statusBar().showMessage(
-                "Result View consumes reconstruction result=%s. Information/Time use heuristic event summaries, not BioGeoBEARS BSM."
-                % method_text
-            )
+        mode = "Circular" if self.circular_tree_action.isChecked() else "Rectangular"
+        profile = str(self.tree_detail_combo.currentData() or "auto")
+        overview = profile == "overview" or (profile == "auto" and self._large_tree_tip_count)
+        names = "on" if self.show_leaf_name_action.isChecked() else "off"
+        detail = "overview" if overview else "detailed"
+        style = getattr(getattr(self.renderer, "adapter", None), "tree_style", None)
+        if bool(getattr(style, "force_topology", False)):
+            mode += " (topology spacing; all input lengths are zero)"
+        self.statusBar().showMessage(
+            "%s | %s, %s | Tip names: %s. Zoom in for fine labels; hover a branch for input values."
+            % (method_text, mode, detail, names)
+        )
 
-    def refresh_view(self) -> None:
-        self.tree_panel.refresh_tree()
+    def refresh_view(self, preserve_view: bool = True) -> None:
+        self.tree_panel.refresh_tree(preserve_view=preserve_view)
 
     def _rebuild_standard_context(self) -> None:
         self.result_adapter = None
@@ -521,6 +748,7 @@ class ResultViewWindow(QMainWindow):
             node_payloads=payloads,
         )
         self.node_info_panel.set_range_color_mode(self._range_color_mode)
+        self._refresh_legend()
 
     def _is_continuous_result(self) -> bool:
         return type(self.current_result).__name__ == "ContinuousTraitResult"
@@ -627,6 +855,7 @@ class ResultViewWindow(QMainWindow):
         )
         self.node_info_panel.set_range_color_mode(self._range_color_mode)
         self._apply_range_color_mode_to_renderer(rebuild=True)
+        self._refresh_legend()
 
     def _configure_continuous_scale_controls(self) -> None:
         if not hasattr(self, "continuous_display_combo"):
@@ -818,7 +1047,7 @@ class ResultViewWindow(QMainWindow):
         del groups[index]
         self._set_figure_groups(groups)
 
-    def _set_figure_groups(self, groups: list) -> None:
+    def _set_figure_groups(self, groups: list, refresh: bool = True) -> None:
         if not self._is_continuous_result():
             return
         groups = [self._normalise_figure_group(group, index) for index, group in enumerate(groups or [])]
@@ -839,7 +1068,7 @@ class ResultViewWindow(QMainWindow):
         stats["figure_group_colors"] = dict(self.current_result.figure_group_colors)
         self.current_result.model_statistics = stats
         self._refresh_figure_group_panel()
-        if self.renderer is not None:
+        if refresh and self.renderer is not None:
             self.renderer.set_result(self.current_result)
             if self.current_selected_clade_key:
                 self.renderer.select_node_by_clade_key(self.current_selected_clade_key)
@@ -1096,6 +1325,7 @@ class ResultViewWindow(QMainWindow):
                 self._display_payload_only(payload)
 
     def _display_payload_only(self, payload: dict) -> None:
+        self.layout_editor.sync_selection()
         self.current_payload = payload
         standard_payload = None
 
@@ -1116,12 +1346,12 @@ class ResultViewWindow(QMainWindow):
                 getattr(standard_payload, "display_node_id", "") or ""
             ).strip()
             if display_node_id:
-                status_text = "当前节点: node %s" % display_node_id
+                status_text = "Selected node: node %s" % display_node_id
             else:
                 node_name = str(payload.get("name", "") or "").strip()
-                if not node_name or node_name == "<内部节点>":
-                    node_name = "已选择内部节点"
-                status_text = "当前节点: %s" % node_name
+                if not node_name or node_name in ("<internal node>", "<内部节点>"):
+                    node_name = "Internal node selected"
+                status_text = "Selected node: %s" % node_name
             self.statusBar().showMessage(status_text)
         else:
             self.statusBar().showMessage(str(payload.get("error", "")) if payload else "")
@@ -1251,30 +1481,35 @@ class ResultViewWindow(QMainWindow):
                 )
                 self.renderer.set_result(self.current_result)
                 self.refresh_view()
+        self._refresh_legend()
 
     def _toggle_leaf_name(self, checked: bool) -> None:
         if self.renderer is None:
             return
         self.renderer.set_show_leaf_name(checked)
-        self.refresh_view()
+        self.tree_panel.refresh_annotations("names")
+        self._update_context_status()
 
     def _toggle_branch_length(self, checked: bool) -> None:
         if self.renderer is None:
             return
         self.renderer.set_show_branch_length(checked)
-        self.refresh_view()
+        self.tree_panel.refresh_annotations("lengths")
+        self._update_context_status()
 
     def _toggle_branch_support(self, checked: bool) -> None:
         if self.renderer is None:
             return
         self.renderer.set_show_branch_support(checked)
-        self.refresh_view()
+        self.tree_panel.refresh_annotations("support")
+        self._update_context_status()
 
     def _toggle_circular_tree(self, checked: bool) -> None:
         if self.renderer is None:
             return
         self.renderer.set_circular_enabled(checked)
-        self.refresh_view()
+        self.refresh_view(preserve_view=False)
+        self._update_context_status()
 
     def _on_tree_detail_changed(self, *args) -> None:
         if self._updating_tree_display_controls or self.renderer is None:
@@ -1284,7 +1519,8 @@ class ResultViewWindow(QMainWindow):
             return
         profile = str(self.tree_detail_combo.currentData() or "auto")
         set_profile(profile)
-        self.refresh_view()
+        self.refresh_view(preserve_view=False)
+        self._update_context_status()
 
     def _on_continuous_display_scale_changed(self, *args) -> None:
         if self._updating_continuous_scale_controls or not self._is_continuous_result():
@@ -1318,10 +1554,10 @@ class ResultViewWindow(QMainWindow):
 
     def _export_png(self) -> None:
         if self.renderer is None:
-            QMessageBox.warning(self, "Cannot Export", "当前没有可导出的树。")
+            QMessageBox.warning(self, "Cannot Export", "No tree is available to export.")
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export PNG", "", "PNG Files (*.png)")
+        file_path, _ = get_save_file_name(self, "Export PNG", "", "PNG Files (*.png)")
         if not file_path:
             return
         if not file_path.lower().endswith(".png"):
@@ -1329,16 +1565,16 @@ class ResultViewWindow(QMainWindow):
 
         try:
             self.export_service.export_tree_png(self.renderer, file_path)
-            self.statusBar().showMessage(f"已导出PNG: {file_path}")
+            self.statusBar().showMessage(f"PNG exported: {file_path}")
         except Exception as exc:
             QMessageBox.critical(self, "Export Failed", str(exc))
 
     def _export_svg(self) -> None:
         if self.renderer is None:
-            QMessageBox.warning(self, "Cannot Export", "当前没有可导出的树。")
+            QMessageBox.warning(self, "Cannot Export", "No tree is available to export.")
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export SVG", "", "SVG Files (*.svg)")
+        file_path, _ = get_save_file_name(self, "Export SVG", "", "SVG Files (*.svg)")
         if not file_path:
             return
         if not file_path.lower().endswith(".svg"):
@@ -1346,16 +1582,16 @@ class ResultViewWindow(QMainWindow):
 
         try:
             self.export_service.export_tree_svg(self.renderer, file_path)
-            self.statusBar().showMessage(f"已导出SVG: {file_path}")
+            self.statusBar().showMessage(f"SVG exported: {file_path}")
         except Exception as exc:
             QMessageBox.critical(self, "Export Failed", str(exc))
 
     def _export_csv(self) -> None:
         if self.current_result is None:
-            QMessageBox.warning(self, "Cannot Export", "当前没有可导出的结果。")
+            QMessageBox.warning(self, "Cannot Export", "No result is available to export.")
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export CSV", "", "CSV Files (*.csv)")
+        file_path, _ = get_save_file_name(self, "Export CSV", "", "CSV Files (*.csv)")
         if not file_path:
             return
         if not file_path.lower().endswith(".csv"):
@@ -1367,7 +1603,7 @@ class ResultViewWindow(QMainWindow):
                 file_path,
                 method_name=self.current_method_name,
             )
-            self.statusBar().showMessage(f"已导出CSV: {file_path}")
+            self.statusBar().showMessage(f"CSV exported: {file_path}")
         except Exception as exc:
             QMessageBox.critical(self, "Export Failed", str(exc))
 
@@ -1376,7 +1612,7 @@ class ResultViewWindow(QMainWindow):
             QMessageBox.warning(self, "Export unavailable", "No result is available for export.")
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(
+        file_path, _ = get_save_file_name(
             self,
             "Export Node Summary CSV",
             "",
@@ -1399,10 +1635,10 @@ class ResultViewWindow(QMainWindow):
 
     def _export_pdf(self) -> None:
         if self.renderer is None:
-            QMessageBox.warning(self, "Cannot Export", "当前没有可导出的树。")
+            QMessageBox.warning(self, "Cannot Export", "No tree is available to export.")
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(self, "Export PDF", "", "PDF Files (*.pdf)")
+        file_path, _ = get_save_file_name(self, "Export PDF", "", "PDF Files (*.pdf)")
         if not file_path:
             return
         if not file_path.lower().endswith(".pdf"):
@@ -1410,7 +1646,69 @@ class ResultViewWindow(QMainWindow):
 
         try:
             self.export_service.export_tree_pdf(self.renderer, file_path)
-            self.statusBar().showMessage(f"已导出PDF: {file_path}")
+            self.statusBar().showMessage(f"PDF exported: {file_path}")
+        except Exception as exc:
+            QMessageBox.critical(self, "Export Failed", str(exc))
+
+    def _tree_legend_data(self):
+        if self.renderer is None:
+            return [], "State legend"
+        panel = self.node_info_panel
+        entries = [(label, panel._range_color_segments(label) or [color])
+                   for label, color in panel._legend_rows_for_result()]
+        if self._is_continuous_result():
+            return entries, "Continuous color scale (%s labels)" % getattr(self.current_result, "trait_display_scale", "analysis")
+        adapter = getattr(self.renderer, "adapter", None)
+        tip_legend = getattr(adapter, "tip_state_legend", None)
+        seen = {label for label, _ in entries}
+        if callable(tip_legend):
+            entries.extend((label, colors) for label, colors in tip_legend() if label not in seen)
+        return entries, "State legend" if self.current_result is not None else "Tip states"
+
+    def _refresh_legend(self):
+        entries, title = self._tree_legend_data()
+        self.legend_action.setEnabled(bool(entries))
+        self.export_png_legend_action.setEnabled(bool(entries))
+        self.legend_action.setToolTip(
+            "Generate the full tree legend, preview it, or export it as PNG." if entries else
+            "No state colors are available. Load a matrix or a reconstruction result first."
+        )
+        if self._legend_dialog is not None:
+            self._legend_dialog.set_legend(entries, title)
+
+    def _show_tree_legend(self):
+        entries, title = self._tree_legend_data()
+        if not entries:
+            QMessageBox.information(self, "Tree Legend", "No state colors are available. Load a matrix or a reconstruction result first.")
+            return
+        if self._legend_dialog is None:
+            from gui.dialogs.tree_legend_dialog import TreeLegendDialog
+            self._legend_dialog = TreeLegendDialog(self)
+            self._legend_dialog.export_tree_requested.connect(self._export_png_with_legend)
+        self._legend_dialog.set_legend(entries, title)
+        self._legend_dialog.show()
+        self._legend_dialog.raise_()
+        self._legend_dialog.activateWindow()
+
+    def closeEvent(self, event):
+        if self._legend_dialog is not None:
+            self._legend_dialog.close()
+        super().closeEvent(event)
+
+    def _export_png_with_legend(self) -> None:
+        entries, title = self._tree_legend_data()
+        if not entries:
+            QMessageBox.warning(self, "Cannot Export", "No state colors are available for this tree.")
+            return
+        path, _ = get_save_file_name(self, "Export PNG with Global Legend", "", "PNG Files (*.png)")
+        if not path:
+            return
+        if not path.lower().endswith(".png"):
+            path += ".png"
+        try:
+            from gui.tree_legend_export import export_png_with_legend
+            export_png_with_legend(self.renderer, path, entries, title)
+            self.statusBar().showMessage("Exported PNG with global legend: %s" % path)
         except Exception as exc:
             QMessageBox.critical(self, "Export Failed", str(exc))
 
@@ -1423,7 +1721,7 @@ class ResultViewWindow(QMainWindow):
             )
             return
 
-        file_path, _ = QFileDialog.getSaveFileName(
+        file_path, _ = get_save_file_name(
             self,
             "Export experimental publication-style figure",
             "",
@@ -1447,4 +1745,4 @@ class ResultViewWindow(QMainWindow):
             QMessageBox.critical(self, "Export failed", str(exc))
 
     def _on_node_entry_clicked(self, clade_key: str) -> None:
-        self._set_selected_clade(clade_key, payload=None, toggle=True)
+        self._set_selected_clade(clade_key, payload=None, toggle=False)

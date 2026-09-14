@@ -76,7 +76,7 @@ class BayesTraitsOutputParser:
             "Node probabilities are averaged from the BayesTraits probability table."
         )
         result.input_tree_count = int(run_files.tree_count)
-        result.effective_tree_count = len(data_rows)
+        result.effective_tree_count = self._logged_tree_count(header, data_rows, run_files.tree_count)
         result.config = run_files.config
 
         global_states = []
@@ -110,7 +110,7 @@ class BayesTraitsOutputParser:
                 pie_labels=list(probabilities.keys()),
                 pie_percents=[probabilities[state] for state in probabilities.keys()],
                 pie_colors=[],
-                supporting_tree_count=len(data_rows),
+                supporting_tree_count=result.effective_tree_count,
                 total_tree_count=int(run_files.tree_count),
                 event_summary="BayesTraits MultiState node probabilities",
                 raw_method_payload={
@@ -188,7 +188,7 @@ class BayesTraitsOutputParser:
             % (trait_scale, plot_scale_label, display_scale_label)
         )
         result.input_tree_count = 1
-        result.effective_tree_count = len(rows)
+        result.effective_tree_count = 1
         result.config = run_files.config
         result.trait_name = trait_name
         result.trait_transform = trait_transform
@@ -206,7 +206,7 @@ class BayesTraitsOutputParser:
             if node_id:
                 record_by_estimate["RASP_NODE_%s" % node_id] = record
 
-        node_rows_for_log = []
+        node_columns = []
         for col_idx, column_name in enumerate(list(header or [])):
             match = re.match(r"^Est\s+(RASP_NODE_\S+)\s+-\s+1$", str(column_name).strip())
             if not match:
@@ -215,15 +215,39 @@ class BayesTraitsOutputParser:
             record = record_by_estimate.get(estimate_name)
             if record is None:
                 continue
+            node_columns.append((record, column_name, rows, col_idx, output_log, "node_estimate"))
+
+        root_source = (run_files.extra_metadata or {}).get("continuous_asr_root_source")
+        if root_source == "model_build_alpha":
+            root_key = run_files.extra_metadata.get("continuous_asr_root_clade_key")
+            root_record = next((r for r in run_files.node_records if r.get("clade_key") == root_key), None)
+            model_log = run_files.workdir / "model_build_trait.dat.Log.txt"
+            if root_record is None or not model_log.exists():
+                raise ValueError("BayesTraits root estimate requires its model-building log and root-node record.")
+            model_header, model_rows = self._read_generic_table(model_log)
+            alpha_column = next((i for i, name in enumerate(model_header)
+                                 if re.match(r"^Alpha(?:\s+Trait)?\s+1$", name.strip())), None)
+            if alpha_column is None or not model_rows:
+                raise ValueError("BayesTraits model-building log does not contain Alpha samples for the root.")
+            node_columns.append((root_record, model_header[alpha_column], model_rows,
+                                 alpha_column, model_log, "model_build"))
+
+        node_rows_for_log = []
+        for record, column_name, sample_rows, col_idx, sample_log, sample_stage in node_columns:
             samples = []
-            for row in rows:
+            for row in sample_rows:
                 if col_idx >= len(row):
                     continue
                 try:
                     samples.append(float(row[col_idx]))
                 except Exception:
                     pass
+            if sample_stage == "model_build" and (len(samples) != len(sample_rows) or
+                    not all(math.isfinite(value) for value in samples)):
+                raise ValueError("BayesTraits model-building Alpha samples for the root are incomplete or non-finite.")
             if not samples:
+                if sample_stage == "model_build":
+                    raise ValueError("BayesTraits model-building log has no numeric Alpha samples for the root.")
                 continue
 
             summary = self._continuous_sample_summary(samples)
@@ -248,6 +272,8 @@ class BayesTraitsOutputParser:
                 raw_method_payload={
                     "continuous": True,
                     "estimate_column": str(column_name),
+                    "estimate_stage": sample_stage,
+                    "sample_source": sample_log.name,
                     "terminal_span": str(record.get("terminal_span", "")),
                     "trait_name": trait_name,
                     "trait_transform": trait_transform,
@@ -284,6 +310,10 @@ class BayesTraitsOutputParser:
 
         if not result.node_results:
             raise ValueError("BayesTraits Continuous ASR output did not contain Est RASP_NODE_* columns.")
+        if root_source == "model_build_alpha":
+            expected = {record["clade_key"] for record in run_files.node_records}
+            if set(result.node_results) != expected:
+                raise ValueError("BayesTraits Continuous ASR output is missing internal-node estimates.")
 
         plot_tip_values = self._continuous_plot_tip_values(result.tip_values, trait_transform, trait_plot_scale)
         result.plot_tip_values = plot_tip_values
@@ -346,6 +376,12 @@ class BayesTraitsOutputParser:
             "plot_scale": plot_scale_label,
             "experimental": False,
         }
+        if root_source == "model_build_alpha":
+            result.metadata["continuous_asr_root_source"] = root_source
+            result.metadata["continuous_asr_root_clade_key"] = root_key
+            result.result_note += (
+                " The root uses model-building Alpha samples; non-root nodes use loaded-model MCMC."
+            )
         result.model_statistics.update(result.metadata)
         return result
 
@@ -459,7 +495,7 @@ class BayesTraitsOutputParser:
             "internal-node ancestral states, so RASP does not open an ancestral tree view."
         )
         result.input_tree_count = int(run_files.tree_count)
-        result.effective_tree_count = len(rows)
+        result.effective_tree_count = self._logged_tree_count(header, rows, run_files.tree_count)
         result.config = run_files.config
 
         summaries = self._numeric_column_summaries(header, rows)
@@ -494,6 +530,14 @@ class BayesTraitsOutputParser:
             % self._display_model_name(run_files)
         )
         return result
+
+    @staticmethod
+    def _logged_tree_count(header, rows, input_tree_count):
+        # Repeated MCMC draws from one tree are not additional trees.
+        if int(input_tree_count) == 1:
+            return 1
+        column = [str(name).strip() for name in header].index("Tree No")
+        return len({int(row[column]) for row in rows})
 
     def _read_probability_table(self, path: Path):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -705,6 +749,8 @@ class BayesTraitsOutputParser:
         lines.append("Output=%s" % str(output_log))
         lines.append("ModelSaveCommands=%s" % str(run_files.model_save_commands_path or ""))
         lines.append("EstimateCommands=%s" % str(run_files.estimate_commands_path or ""))
+        if (run_files.extra_metadata or {}).get("continuous_asr_root_source") == "model_build_alpha":
+            lines.append("RootEstimate=Alpha samples from model_build_trait.dat.Log.txt")
         lines.append("[TAXON]")
         for taxon_name in list(run_files.taxon_names or []):
             value = result.tip_values.get(str(taxon_name), "")

@@ -1,4 +1,4 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QEvent, Qt
 from PyQt5.QtWidgets import (
     QComboBox,
     QDialog,
@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QLabel,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
 )
@@ -34,8 +35,10 @@ class PhytoolsConfigDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setMinimumWidth(420)
+        self.resize(540, 540)
         configure_resizable_window(self)
         self.show_threads = bool(show_threads)
+        self.tree_set = title in ("S-phytools", "S-ape")
         allowed = [str(x) for x in list(method_keys or []) if str(x) in PHYTOOLS_METHODS]
         self.method_keys = allowed if allowed else list(PHYTOOLS_METHODS.keys())
         self.trait_columns = [str(x).strip() for x in list(trait_columns or []) if str(x).strip()]
@@ -54,8 +57,11 @@ class PhytoolsConfigDialog(QDialog):
         layout = QVBoxLayout(self)
         group = QGroupBox("Model", self)
         form = QFormLayout(group)
+        form.setRowWrapPolicy(QFormLayout.WrapLongRows)
 
         self.method_combo = QComboBox(group)
+        self.method_combo.setMinimumContentsLength(20)
+        self.method_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         for key in self.method_keys:
             label = PHYTOOLS_METHODS[key]
             self.method_combo.addItem(label, key)
@@ -89,13 +95,17 @@ class PhytoolsConfigDialog(QDialog):
         self.seed_spin.setRange(0, 2147483647)
         self.seed_spin.setValue(1)
         self.experimental_note = QLabel(
-            "Experimental anc.ML methods are exposed for testing only; "
-            "the current bundled R/phytools runtime may fail on Windows.",
+            "Experimental: optimization can fail for some tree/data combinations. "
+            "Failures are reported; no alternative estimator is substituted.",
             group,
         )
         self.experimental_note.setWordWrap(True)
 
         form.addRow("Method", self.method_combo)
+        self.result_note = QLabel(group)
+        self.result_note.setWordWrap(True)
+        self.result_note.setTextFormat(Qt.PlainText)
+        form.addRow("Result", self.result_note)
         form.addRow("Trait", self.trait_combo)
         form.addRow("Trait transform", self.transform_combo)
         self.anc_ml_maxit_label = QLabel("anc.ML maxit", group)
@@ -110,8 +120,17 @@ class PhytoolsConfigDialog(QDialog):
         form.addRow(self.seed_label, self.seed_spin)
         if self.show_threads:
             form.addRow("Threads", self.threads_spin)
+        else:
+            self.threads_spin.hide()
         form.addRow(self.experimental_note)
-        layout.addWidget(group)
+        scroll = self._model_scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setWidget(group)
+        layout.addWidget(scroll, 1)
+        for control in group.findChildren((QComboBox, QSpinBox)):
+            control.setFocusPolicy(Qt.StrongFocus)
+            control.installEventFilter(self)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.Ok | QDialogButtonBox.Cancel | QDialogButtonBox.Reset,
@@ -121,6 +140,13 @@ class PhytoolsConfigDialog(QDialog):
         buttons.rejected.connect(self.reject)
         buttons.button(QDialogButtonBox.Reset).clicked.connect(self._reset_config)
         layout.addWidget(buttons)
+
+    def eventFilter(self, watched, event):
+        if (event.type() == QEvent.Wheel and isinstance(watched, (QComboBox, QSpinBox))
+                and not watched.hasFocus()):
+            self._model_scroll.wheelEvent(event)
+            return True
+        return super().eventFilter(watched, event)
 
     def _load_config(self, config):
         method = normalize_phytools_method(getattr(config, "method", self.method_keys[0]))
@@ -199,3 +225,21 @@ class PhytoolsConfigDialog(QDialog):
         self.seed_label.setVisible(is_bayes)
         self.seed_spin.setVisible(is_bayes)
         self.experimental_note.setVisible(is_experimental)
+        if self.tree_set:
+            note = ("Mean state probabilities across trees containing the reference clade."
+                    if not is_continuous else
+                    "Mean of tree-specific node estimates; 2.5%-97.5% across-tree interval. "
+                    "This is not a pooled posterior interval or a combination of within-tree confidence intervals.")
+        elif method == "FASTANC":
+            note = "Continuous ancestral point estimates. No uncertainty interval is calculated."
+        elif method == "FASTANC_CI":
+            note = "Continuous ancestral estimates with 95% confidence intervals."
+        elif is_bayes:
+            note = "Posterior node estimates and 95% posterior intervals. A completed MCMC run does not establish convergence."
+        elif not is_continuous:
+            rates = {"ACE_ER": "Equal transition rates.", "ACE_SYM": "Equal rates within each forward/reverse pair.",
+                     "ACE_ARD": "Each directional transition has its own rate."}
+            note = "Likelihood-based state probabilities, not Bayesian posterior probabilities. " + rates.get(method, "")
+        else:
+            note = "Continuous ancestral point estimates from anc.ML optimization. No uncertainty interval is calculated."
+        self.result_note.setText(note)

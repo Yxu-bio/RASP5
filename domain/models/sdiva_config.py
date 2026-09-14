@@ -251,6 +251,65 @@ class SDivaConfig:
         ]
         return "\n".join(lines) + "\n"
 
+    def to_preset_dict(self):
+        return {
+            "area_names": list(self.area_names or []),
+            "range_matrix": [list(row) for row in list(self.range_matrix or [])],
+            "include_ranges": list(self.include_ranges or []),
+            "exclude_ranges": list(self.exclude_ranges or []),
+            "fossil_values": list(self.fossil_values or []),
+            "fossil_node_signature": list(self.fossil_node_signature or []),
+            "use_final_tree": bool(self.use_final_tree),
+            "max_areas_enabled": bool(self.max_areas_enabled),
+            "max_areas": int(self.max_areas),
+            "allow_extinction": bool(self.allow_extinction),
+            "allow_reconstruction": bool(self.allow_reconstruction),
+            "max_reconstructions": int(self.max_reconstructions),
+            "random_step_enabled": bool(self.random_step_enabled),
+            "random_step": int(self.random_step),
+            "final_tree_max_enabled": bool(self.final_tree_max_enabled),
+            "max_reconstructions_for_final_tree": int(self.max_reconstructions_for_final_tree),
+            "keep_enabled": bool(self.keep_enabled),
+            "keep_value": int(self.keep_value),
+            "threads": int(self.threads),
+        }
+
+    @classmethod
+    def from_preset_dict(cls, payload):
+        data = dict(payload or {})
+        config = cls.default_for_areas(list(data.get("area_names", []) or []))
+        for name in (
+            "range_matrix",
+            "include_ranges",
+            "exclude_ranges",
+            "fossil_values",
+            "fossil_node_signature",
+            "use_final_tree",
+            "max_areas_enabled",
+            "max_areas",
+            "allow_extinction",
+            "allow_reconstruction",
+            "max_reconstructions",
+            "random_step_enabled",
+            "random_step",
+            "final_tree_max_enabled",
+            "max_reconstructions_for_final_tree",
+            "keep_enabled",
+            "keep_value",
+            "threads",
+        ):
+            if name in data:
+                setattr(config, name, data[name])
+        config.area_names = [str(value) for value in list(config.area_names or [])]
+        config.range_matrix = [list(row) for row in list(config.range_matrix or [])]
+        config.include_ranges = [str(value) for value in list(config.include_ranges or [])]
+        config.exclude_ranges = [str(value) for value in list(config.exclude_ranges or [])]
+        config.fossil_values = [str(value) for value in list(config.fossil_values or [])]
+        config.fossil_node_signature = [
+            str(value) for value in list(config.fossil_node_signature or [])
+        ]
+        return config
+
     def _is_combo_allowed(self, combo) -> bool:
         indexes = [self.area_names.index(area) for area in combo]
         for left, right in combinations(indexes, 2):

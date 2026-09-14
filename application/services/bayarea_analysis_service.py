@@ -58,6 +58,8 @@ class BayAreaAnalysisService:
         result.model_statistics["bayarea_chain_parameters_paths"] = [
             str(result.model_statistics.get("parameters_path", "") or "")
         ]
+        from application.services.bayarea_comparison_service import BayAreaComparisonService
+        BayAreaComparisonService().attach(result)
         return result
 
     def _analyze_single(
@@ -367,6 +369,8 @@ class BayAreaAnalysisService:
         )
         combined.analysis_log_path = str(analysis_log)
         combined.model_statistics["analysis_log_path"] = str(analysis_log)
+        from application.services.bayarea_comparison_service import BayAreaComparisonService
+        BayAreaComparisonService().attach(combined)
         return combined
 
     def _chain_run_record(self, result, run_files):
@@ -487,6 +491,8 @@ class BayAreaAnalysisService:
         )
         reparsed.model_statistics["bayarea_chain_count"] = 1
         reparsed.model_statistics["bayarea_chain_parameters_paths"] = [parameters_path]
+        from application.services.bayarea_comparison_service import BayAreaComparisonService
+        BayAreaComparisonService().attach(reparsed)
         return reparsed
 
     def _parse_existing_chain(self, *, reference_tree, record, burnin, config, fallback_stats):

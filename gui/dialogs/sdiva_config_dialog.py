@@ -26,6 +26,8 @@ from PyQt5.QtWidgets import (
 
 from domain.models.sdiva_config import SDivaConfig
 from gui.window_behavior import configure_resizable_window
+from gui.icons import icon
+from gui.presentation import button_style
 
 
 class SDivaConfigDialog(QDialog):
@@ -90,6 +92,8 @@ class SDivaConfigDialog(QDialog):
         refresh_action = operation_menu.addAction("Refresh the Range List")
         save_action = operation_menu.addAction("Save Setting")
         load_action = operation_menu.addAction("Load Setting")
+        save_action.setIcon(icon("Save"))
+        load_action.setIcon(icon("FolderOpen"))
         refresh_action.triggered.connect(self._refresh_ranges_from_matrix)
         save_action.triggered.connect(self._save_settings)
         load_action.triggered.connect(self._load_settings)
@@ -107,6 +111,8 @@ class SDivaConfigDialog(QDialog):
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.button_box.button(QDialogButtonBox.Ok).setText("Run")
         self.button_box.button(QDialogButtonBox.Cancel).setText("Close")
+        button_style(self.button_box.button(QDialogButtonBox.Ok), "Play", primary=True)
+        button_style(self.button_box.button(QDialogButtonBox.Cancel), "X")
         self.button_box.accepted.connect(self.accept)
         self.button_box.rejected.connect(self.reject)
 

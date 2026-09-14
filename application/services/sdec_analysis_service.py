@@ -66,6 +66,7 @@ class SDECAnalysisService:
         run_name_prefix="sdec",
         config=None,
         progress_callback=None,
+        run_directory_name=None,
     ):
         tree_entries = list(tree_entries or [])
         if not tree_entries:
@@ -91,7 +92,7 @@ class SDECAnalysisService:
         taxa_order, name_to_index, index_to_name = self._build_global_taxon_order(matrix)
         self._validate_tree_taxa(reference_tree, name_to_index, "reference tree")
 
-        run_dir = self._make_run_dir()
+        run_dir = self._make_run_dir(run_directory_name)
         write_run_provenance(
             run_dir,
             analysis="S-DEC aggregate",
@@ -589,7 +590,11 @@ class SDECAnalysisService:
         clean = [str(value).strip() for value in values if str(value).strip()]
         return "#" + "#".join(sorted(clean, key=lambda x: int(x) if x.isdigit() else x)) + "#"
 
-    def _make_run_dir(self) -> Path:
+    def _make_run_dir(self, run_directory_name=None) -> Path:
+        if run_directory_name:
+            run_dir = self.work_root / str(run_directory_name)
+            run_dir.mkdir(parents=True, exist_ok=True)
+            return run_dir
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         run_dir = self.work_root / ("sdec_%s" % stamp)
         run_dir.mkdir(parents=True, exist_ok=True)

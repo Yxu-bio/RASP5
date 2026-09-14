@@ -30,6 +30,8 @@ from domain.models.sbgb_config import (
     normalize_sbgb_null_range_mode,
 )
 from gui.window_behavior import configure_resizable_window
+from gui.icons import icon
+from gui.presentation import button_style
 
 
 class SBGBConfigDialog(QDialog):
@@ -92,6 +94,8 @@ class SBGBConfigDialog(QDialog):
         refresh_action = operation_menu.addAction("Refresh Range List")
         save_action = operation_menu.addAction("Save Setting")
         load_action = operation_menu.addAction("Load Setting")
+        save_action.setIcon(icon("Save"))
+        load_action.setIcon(icon("FolderOpen"))
         refresh_action.triggered.connect(self._refresh_ranges_from_matrix)
         save_action.triggered.connect(self._save_settings)
         load_action.triggered.connect(self._load_settings)
@@ -121,17 +125,28 @@ class SBGBConfigDialog(QDialog):
         self.cores_spin.setVisible(self.show_cores_control)
 
         self.reset_button = QPushButton("Reset", self)
-        self.ok_button = QPushButton("OK", self)
+        self.ok_button = QPushButton("Compare Models" if self.show_test_j_models else
+                                     "Run %s" % self.windowTitle(), self)
+        self.ok_button.setDefault(True)
         self.cancel_button = QPushButton("Cancel", self)
+        button_style(self.reset_button, "RotateCcw")
+        button_style(self.ok_button, "Play", primary=True)
+        button_style(self.cancel_button, "X")
         self.reset_button.clicked.connect(self._reset_config)
         self.ok_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
 
+        model_row = QHBoxLayout()
+        model_label = QLabel("Model:", self)
+        model_label.setVisible(self.show_model_selector)
+        model_row.addWidget(model_label)
+        model_row.addWidget(self.model_combo)
+        model_row.addWidget(self.test_j_models_check)
+        model_row.addSpacing(16)
+        model_row.addWidget(QLabel("Null range:", self))
+        model_row.addWidget(self.null_range_combo)
+        model_row.addStretch(1)
         bottom = QHBoxLayout()
-        bottom.addWidget(self.model_combo)
-        bottom.addWidget(self.test_j_models_check)
-        bottom.addWidget(QLabel("Null range:", self))
-        bottom.addWidget(self.null_range_combo)
         bottom.addStretch(1)
         bottom.addWidget(self.cores_label)
         bottom.addWidget(self.cores_spin)
@@ -142,6 +157,7 @@ class SBGBConfigDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setMenuBar(menu_bar)
         layout.setContentsMargins(6, 6, 6, 6)
+        layout.addLayout(model_row)
         layout.addWidget(self.tabs, 1)
         layout.addLayout(bottom)
 

@@ -15,6 +15,7 @@ class SBGBRunWorker(QThread):
         tree_entries,
         config,
         run_name_prefix="sbgb",
+        run_directory_name=None,
     ):
         super().__init__()
         self.service = service
@@ -22,6 +23,7 @@ class SBGBRunWorker(QThread):
         self.matrix = matrix
         self.tree_entries = list(tree_entries or [])
         self.run_name_prefix = run_name_prefix
+        self.run_directory_name = run_directory_name
         self.config = config
 
     def run(self):
@@ -33,6 +35,7 @@ class SBGBRunWorker(QThread):
                 run_name_prefix=self.run_name_prefix,
                 config=self.config,
                 progress_callback=self.progress.emit,
+                run_directory_name=self.run_directory_name,
             )
         except Exception as exc:
             self.failed.emit(str(exc))

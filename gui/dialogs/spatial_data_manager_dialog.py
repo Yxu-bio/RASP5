@@ -1,23 +1,28 @@
-from PyQt5.QtCore import Qt
+from dataclasses import replace
+
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtWidgets import (
     QAbstractItemView,
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QFileDialog,
-    QGroupBox,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QMessageBox,
     QPushButton,
     QProgressBar,
+    QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
     QVBoxLayout,
+    QWidget,
 )
 
 from domain.models.spatial_data import SpatialDataProject
@@ -26,6 +31,9 @@ from gui.workers.spatial_encoding_worker import SpatialEncodingWorker
 from gui.workers.spatial_occurrence_import_worker import SpatialOccurrenceImportWorker
 from gui.widgets.spatial_map_view import SpatialMapView
 from gui.window_behavior import configure_resizable_window
+from gui.file_dialog_paths import initial_path, remember_path
+from gui.icons import icon
+from gui.presentation import button_style
 
 
 class SpatialDataManagerDialog(QDialog):
@@ -41,16 +49,29 @@ class SpatialDataManagerDialog(QDialog):
         matrix_taxa=None,
         apply_matrix_callback=None,
         parent=None,
+        matching_source_names=None,
+        prepare_import_callback=None,
+        initial_imports=None,
     ):
         super().__init__(parent)
         self.setWindowTitle("Spatial Data Manager")
-        self.setMinimumSize(960, 640)
+        self.setMinimumSize(960, 700)
         configure_resizable_window(self)
         self.service = service
         self._project = project if project is not None else SpatialDataProject()
         self.tree_taxa = list(tree_taxa or [])
         self.matrix_taxa = list(matrix_taxa or [])
+        self.matching_source_names = dict(matching_source_names or {})
+        self._qa_rows = []
         self.apply_matrix_callback = apply_matrix_callback
+        self.prepare_import_callback = prepare_import_callback
+        self._dropped_inputs = list(initial_imports or [])
+        self._drop_import_active = bool(self._dropped_inputs)
+        self._drop_import_ok = False
+        self._drop_import_handling = False
+        self._drop_import_closing = False
+        self._import_close_pending = False
+        self._deferred_import_result = None
         self._show_all_occurrences = False
         self._show_all_audit = False
         self._syncing_spatial_selection = False
@@ -60,72 +81,90 @@ class SpatialDataManagerDialog(QDialog):
 
         self._build_ui()
         self._refresh_all()
+        if self._dropped_inputs:
+            QTimer.singleShot(0, self._import_next_dropped_file)
 
     def project(self):
         return self._project
 
     def reject(self):
-        if self.occurrence_import_worker is not None and self.occurrence_import_worker.isRunning():
-            reply = QMessageBox.question(
-                self,
-                "Cancel occurrence import",
-                "Occurrence import is still running. Cancel it and close this dialog?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
-            )
-            if reply != QMessageBox.Yes:
-                return
-            self.occurrence_import_worker.cancel()
-            if not self.occurrence_import_worker.wait(3000):
-                QMessageBox.information(
-                    self,
-                    "Cancelling",
-                    "Occurrence import is still stopping. Please wait for the cancel operation to finish before closing.",
-                )
-                return
-        if self.area_import_worker is not None and self.area_import_worker.isRunning():
-            reply = QMessageBox.question(
-                self,
-                "Cancel area import",
-                "Area GeoJSON import is still running. Cancel it and close this dialog?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
-            )
-            if reply != QMessageBox.Yes:
-                return
-            self.area_import_worker.cancel()
-            if not self.area_import_worker.wait(3000):
-                QMessageBox.information(
-                    self,
-                    "Cancelling",
-                    "Area import is still stopping. Please wait for the cancel operation to finish before closing.",
-                )
-                return
-        if self.encoding_worker is not None and self.encoding_worker.isRunning():
-            reply = QMessageBox.question(
-                self,
-                "Cancel encoding",
-                "Spatial encoding is still running. Cancel it and close this dialog?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
-            )
-            if reply != QMessageBox.Yes:
-                return
-            self.encoding_worker.cancel()
-            if not self.encoding_worker.wait(3000):
-                QMessageBox.information(
-                    self,
-                    "Cancelling",
-                    "Encoding is still stopping. Please wait for the cancel operation to finish before closing.",
-                )
-                return
-        super().reject()
+        self._import_close_pending = True
+        try:
+            for attribute, title in (("occurrence_import_worker", "Occurrence import"),
+                                     ("area_import_worker", "Area import"),
+                                     ("encoding_worker", "Encoding")):
+                worker = getattr(self, attribute)
+                if worker is None or not worker.isRunning():
+                    continue
+                reply = QMessageBox.question(
+                    self, "Cancel " + title.lower(),
+                    title + " is still running. Cancel it and close this dialog?",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+                if reply != QMessageBox.Yes:
+                    return
+                # Finished signals can clear the member while confirmation is open.
+                worker.cancel()
+                if not worker.wait(3000):
+                    QMessageBox.information(self, "Cancelling", title + " is still stopping. Please wait before closing.")
+                    return
+            self._drop_import_closing = True
+            self._dropped_inputs = []
+            self._drop_import_active = False
+            super().reject()
+        finally:
+            self._import_close_pending = False
+            pending = self._deferred_import_result
+            self._deferred_import_result = None
+            if self.isVisible():
+                if pending is not None:
+                    role, args = pending
+                    callback = (self._on_occurrence_import_succeeded if role == "occurrence"
+                                else self._on_area_import_succeeded)
+                    callback(*args)
+                self._finish_dropped_file()
+
+    def _import_next_dropped_file(self):
+        if not self.isVisible() or not self._dropped_inputs:
+            self._drop_import_active = False
+            self._dropped_inputs = []
+            return
+        self._drop_import_ok = False
+        item = self._dropped_inputs.pop(0)
+        if item["role"] == "occurrence":
+            self._load_occurrences(item["path"])
+        else:
+            self._load_areas(item["path"])
+
+    def _finish_dropped_file(self):
+        if (not self._drop_import_active or self._drop_import_handling or self._import_close_pending
+                or self.occurrence_import_worker is not None or self.area_import_worker is not None):
+            return
+        if not self._drop_import_ok:
+            self._dropped_inputs = []
+        self._import_next_dropped_file()
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(4)
+        command_panel = QWidget(self)
+        command_layout = QVBoxLayout(command_panel)
+        command_layout.setContentsMargins(0, 0, 0, 0)
+        self.command_tabs = QTabWidget(command_panel)
+        command_layout.addWidget(self.command_tabs)
+        self.command_scroll = QScrollArea(self)
+        self.command_scroll.setWidgetResizable(True)
+        self.command_scroll.setFrameShape(QFrame.NoFrame)
+        self.command_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.command_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.command_scroll.setWidget(command_panel)
 
-        toolbar = QGroupBox("Import and encode", self)
-        toolbar_layout = QHBoxLayout(toolbar)
+        toolbar = QWidget(self)
+        toolbar_layout = QVBoxLayout(toolbar)
+        toolbar_layout.setContentsMargins(8, 8, 8, 8)
+        import_row = QHBoxLayout()
+        encode_row = QHBoxLayout()
+        output_row = QHBoxLayout()
         self.load_occurrences_button = QPushButton("Load Occurrences CSV", toolbar)
         self.load_occurrences_button.clicked.connect(self._load_occurrences)
         self.load_areas_button = QPushButton("Load Area GeoJSON", toolbar)
@@ -141,34 +180,42 @@ class SpatialDataManagerDialog(QDialog):
         self.cancel_encode_button.clicked.connect(self._cancel_encoding)
         self.cancel_encode_button.setEnabled(False)
         self.encode_progress_label = QLabel("Ready", toolbar)
+        self.encode_progress_label.setWordWrap(True)
         self.encode_progress_bar = QProgressBar(toolbar)
         self.encode_progress_bar.setRange(0, 100)
         self.encode_progress_bar.setValue(0)
+        self.encode_progress_bar.setFixedWidth(140)
         self.export_button = QPushButton("Export Encoded CSV", toolbar)
         self.export_button.clicked.connect(self._export_matrix)
         self.apply_button = QPushButton("Apply Encoded Matrix", toolbar)
         self.apply_button.clicked.connect(self._apply_matrix)
 
-        toolbar_layout.addWidget(self.load_occurrences_button)
-        toolbar_layout.addWidget(self.load_areas_button)
-        toolbar_layout.addWidget(self.apply_area_edits_button)
-        toolbar_layout.addSpacing(12)
-        toolbar_layout.addWidget(QLabel("Min records per taxon-area", toolbar))
-        toolbar_layout.addWidget(self.min_records_spin)
-        toolbar_layout.addSpacing(12)
-        toolbar_layout.addWidget(self.encode_button)
-        toolbar_layout.addWidget(self.cancel_encode_button)
-        toolbar_layout.addWidget(self.encode_progress_label)
-        toolbar_layout.addWidget(self.encode_progress_bar)
-        toolbar_layout.addWidget(self.export_button)
-        toolbar_layout.addWidget(self.apply_button)
-        toolbar_layout.addStretch(1)
-        layout.addWidget(toolbar)
+        import_row.addWidget(self.load_occurrences_button)
+        import_row.addWidget(self.load_areas_button)
+        import_row.addWidget(self.apply_area_edits_button)
+        import_row.addStretch(1)
+        encode_row.addWidget(QLabel("Min records per taxon-area", toolbar))
+        encode_row.addWidget(self.min_records_spin)
+        encode_row.addSpacing(12)
+        encode_row.addWidget(self.encode_button)
+        encode_row.addWidget(self.cancel_encode_button)
+        encode_row.addStretch(1)
+        output_row.addWidget(self.encode_progress_label, 1)
+        output_row.addWidget(self.encode_progress_bar)
+        output_row.addWidget(self.export_button)
+        output_row.addWidget(self.apply_button)
+        toolbar_layout.addLayout(import_row)
+        toolbar_layout.addLayout(encode_row)
+        toolbar_layout.addLayout(output_row)
+        self.command_tabs.addTab(toolbar, icon("MapPin", "spatial"), "Import and Encode")
 
-        project_toolbar = QGroupBox("Project and exports", self)
+        project_toolbar = QWidget(self)
         project_toolbar_layout = QVBoxLayout(project_toolbar)
+        project_toolbar_layout.setContentsMargins(8, 8, 8, 8)
         project_toolbar_project_row = QHBoxLayout()
+        area_mapping_row = QHBoxLayout()
         project_toolbar_export_row = QHBoxLayout()
+        preview_row = QHBoxLayout()
         self.load_project_button = QPushButton("Load Spatial Project", project_toolbar)
         self.load_project_button.clicked.connect(self._load_project)
         self.save_project_button = QPushButton("Save Spatial Project", project_toolbar)
@@ -193,23 +240,56 @@ class SpatialDataManagerDialog(QDialog):
         self.match_mode_combo.currentIndexChanged.connect(self._refresh_summary)
         project_toolbar_project_row.addWidget(self.load_project_button)
         project_toolbar_project_row.addWidget(self.save_project_button)
-        project_toolbar_project_row.addSpacing(12)
-        project_toolbar_project_row.addWidget(self.load_area_mapping_button)
-        project_toolbar_project_row.addWidget(self.export_area_mapping_button)
-        project_toolbar_project_row.addWidget(self.auto_area_colors_button)
         project_toolbar_project_row.addStretch(1)
+        area_mapping_row.addWidget(self.load_area_mapping_button)
+        area_mapping_row.addWidget(self.export_area_mapping_button)
+        area_mapping_row.addWidget(self.auto_area_colors_button)
+        area_mapping_row.addStretch(1)
         project_toolbar_export_row.addWidget(QLabel("Taxon-name mapping", project_toolbar))
         project_toolbar_export_row.addWidget(self.match_mode_combo)
         project_toolbar_export_row.addSpacing(12)
         project_toolbar_export_row.addWidget(self.export_taxon_matching_button)
         project_toolbar_export_row.addWidget(self.export_audit_button)
-        project_toolbar_export_row.addSpacing(12)
-        project_toolbar_export_row.addWidget(self.show_all_occurrences_button)
-        project_toolbar_export_row.addWidget(self.show_all_audit_button)
         project_toolbar_export_row.addStretch(1)
+        preview_row.addWidget(self.show_all_occurrences_button)
+        preview_row.addWidget(self.show_all_audit_button)
+        preview_row.addStretch(1)
         project_toolbar_layout.addLayout(project_toolbar_project_row)
+        project_toolbar_layout.addLayout(area_mapping_row)
         project_toolbar_layout.addLayout(project_toolbar_export_row)
-        layout.addWidget(project_toolbar)
+        project_toolbar_layout.addLayout(preview_row)
+        self.command_tabs.addTab(project_toolbar, icon("FolderTree", "spatial"), "Project and Mapping")
+        for button, name, tone in (
+            (self.load_occurrences_button, "MapPin", "spatial"),
+            (self.load_areas_button, "Map", "spatial"),
+            (self.apply_area_edits_button, "Check", "accent"),
+            (self.cancel_encode_button, "X", "muted"),
+            (self.export_button, "Download", "muted"),
+            (self.apply_button, "ArrowRight", "accent"),
+            (self.load_project_button, "FolderOpen", "spatial"),
+            (self.save_project_button, "Save", "spatial"),
+            (self.load_area_mapping_button, "FolderOpen", "muted"),
+            (self.export_area_mapping_button, "Download", "muted"),
+            (self.export_taxon_matching_button, "Download", "muted"),
+            (self.export_audit_button, "Download", "muted"),
+        ):
+            button_style(button, name, tone)
+        button_style(self.encode_button, "Table2", primary=True)
+        # Reserve the command pages' natural height; the tables take the remaining space.
+        command_height = self.command_tabs.sizeHint().height()
+        self.command_scroll.setMinimumHeight(command_height)
+        self.command_scroll.setMaximumHeight(command_height)
+        layout.addWidget(self.command_scroll)
+
+        readiness_row = QHBoxLayout()
+        self.readiness_label = QLabel(self)
+        self.readiness_label.setWordWrap(True)
+        self.readiness_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        readiness_row.addWidget(self.readiness_label, 1)
+        self.review_qa_button = QPushButton("Review QA", self)
+        button_style(self.review_qa_button, "Check")
+        readiness_row.addWidget(self.review_qa_button)
+        layout.addLayout(readiness_row)
 
         self.tabs = QTabWidget(self)
         self.occurrence_table = self._new_table()
@@ -229,10 +309,30 @@ class SpatialDataManagerDialog(QDialog):
         self.tabs.addTab(self.area_table, "Areas")
         self.tabs.addTab(self.map_widget, "Map Preview")
         self.tabs.addTab(self.audit_table, "Coordinate encoding audit")
-        self.tabs.addTab(self.summary_text, "Spatial Project QA")
+        self.qa_page = QWidget(self)
+        qa_layout = QVBoxLayout(self.qa_page)
+        qa_layout.setContentsMargins(6, 6, 6, 6)
+        qa_filter_row = QHBoxLayout()
+        self.qa_filter = QComboBox(self)
+        self.qa_filter.addItems(["All issues", "Empty range", "Unassigned coordinate", "Import issue"])
+        self.qa_count_label = QLabel(self)
+        qa_filter_row.addWidget(self.qa_filter)
+        qa_filter_row.addWidget(self.qa_count_label, 1)
+        qa_layout.addLayout(qa_filter_row)
+        self.qa_table = self._new_table()
+        self.qa_table.setMinimumHeight(100)
+        self.qa_table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+        self.summary_text.setMinimumHeight(65)
+        self.summary_text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+        qa_layout.addWidget(self.qa_table, 2)
+        qa_layout.addWidget(self.summary_text, 1)
+        self.qa_filter.currentIndexChanged.connect(self._refresh_qa_rows)
+        self.review_qa_button.clicked.connect(lambda: self.tabs.setCurrentWidget(self.qa_page))
+        self.tabs.addTab(self.qa_page, "Spatial Project QA")
         layout.addWidget(self.tabs, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Close, self)
+        button_style(buttons.button(QDialogButtonBox.Close), "X")
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
@@ -255,7 +355,8 @@ class SpatialDataManagerDialog(QDialog):
         return self._file_name_dialog(title, name_filter, QFileDialog.AcceptSave, QFileDialog.AnyFile)
 
     def _file_name_dialog(self, title, name_filter, accept_mode, file_mode):
-        dialog = QFileDialog(self, title, "")
+        operation = "export" if accept_mode == QFileDialog.AcceptSave else "import"
+        dialog = QFileDialog(self, title, initial_path(self, operation))
         dialog.setOption(QFileDialog.DontUseNativeDialog, True)
         dialog.setAcceptMode(accept_mode)
         dialog.setFileMode(file_mode)
@@ -266,9 +367,10 @@ class SpatialDataManagerDialog(QDialog):
         if dialog.exec_() != QDialog.Accepted:
             return "", ""
         selected_files = dialog.selectedFiles()
-        return (selected_files[0] if selected_files else ""), dialog.selectedNameFilter()
+        selected = remember_path(self, operation, selected_files[0] if selected_files else "")
+        return selected, dialog.selectedNameFilter()
 
-    def _load_occurrences(self):
+    def _load_occurrences(self, file_path=None):
         if self.occurrence_import_worker is not None and self.occurrence_import_worker.isRunning():
             QMessageBox.information(self, "Import in progress", "An occurrence import task is already running.")
             return
@@ -278,10 +380,10 @@ class SpatialDataManagerDialog(QDialog):
         if self.encoding_worker is not None and self.encoding_worker.isRunning():
             QMessageBox.information(self, "Encoding in progress", "Wait for the current spatial encoding task to finish first.")
             return
-        path, _selected = self._open_file_name(
-            "Load occurrences",
-            "CSV/TSV files (*.csv *.tsv *.txt);;All files (*)",
-        )
+        path = file_path if isinstance(file_path, str) else ""
+        if not path:
+            path, _selected = self._open_file_name(
+                "Load occurrences", "CSV/TSV files (*.csv *.tsv *.txt);;All files (*)")
         if not path:
             return
         self.occurrence_import_worker = SpatialOccurrenceImportWorker(
@@ -298,17 +400,40 @@ class SpatialDataManagerDialog(QDialog):
         self.occurrence_import_worker.start()
 
     def _on_occurrence_import_succeeded(self, path, records, issues):
-        self._project.occurrences = records
-        self._project.occurrence_source_path = path
-        self._project.qa_issues.extend(issues)
-        self._project.encoded_matrix = None
-        self._project.encoded_audit_rows = []
+        if self._import_close_pending:
+            self._deferred_import_result = ("occurrence", (path, records, issues))
+            return
+        self._drop_import_handling = True
+        try:
+            self._apply_occurrence_import(path, records, issues)
+        finally:
+            self._drop_import_handling = False
+            self._finish_dropped_file()
+
+    def _apply_occurrence_import(self, path, records, issues):
+        if self._drop_import_closing:
+            return
+        candidate = replace(self._project, occurrences=records, occurrence_source_path=path,
+                            qa_issues=list(self._project.qa_issues) + list(issues),
+                            encoded_matrix=None, encoded_audit_rows=[])
+        try:
+            if not self._accept_import(candidate, path):
+                self.encode_progress_bar.setRange(0, 100)
+                self.encode_progress_bar.setValue(0)
+                self.encode_progress_label.setText("Occurrence import cancelled")
+                return
+        except Exception as exc:
+            self._on_occurrence_import_failed(str(exc))
+            return
         self._show_all_occurrences = False
         self._show_all_audit = False
         self._refresh_all()
         self.encode_progress_bar.setRange(0, 100)
         self.encode_progress_bar.setValue(100)
         self.encode_progress_label.setText("Occurrence import completed")
+        self._drop_import_ok = True
+        if self._drop_import_active:
+            return
         QMessageBox.information(
             self,
             "Occurrences loaded",
@@ -316,6 +441,8 @@ class SpatialDataManagerDialog(QDialog):
         )
 
     def _on_occurrence_import_failed(self, message):
+        if self._drop_import_closing:
+            return
         text = str(message or "Occurrence import failed.")
         self.encode_progress_bar.setRange(0, 100)
         self.encode_progress_bar.setValue(0)
@@ -329,8 +456,9 @@ class SpatialDataManagerDialog(QDialog):
     def _on_occurrence_import_finished(self):
         self._set_encoding_running(False)
         self.occurrence_import_worker = None
+        self._finish_dropped_file()
 
-    def _load_areas(self):
+    def _load_areas(self, file_path=None):
         if self.area_import_worker is not None and self.area_import_worker.isRunning():
             QMessageBox.information(self, "Import in progress", "An area import task is already running.")
             return
@@ -340,10 +468,10 @@ class SpatialDataManagerDialog(QDialog):
         if self.encoding_worker is not None and self.encoding_worker.isRunning():
             QMessageBox.information(self, "Encoding in progress", "Wait for the current spatial encoding task to finish first.")
             return
-        path, _selected = self._open_file_name(
-            "Load area polygons",
-            "GeoJSON files (*.geojson *.json);;All files (*)",
-        )
+        path = file_path if isinstance(file_path, str) else ""
+        if not path:
+            path, _selected = self._open_file_name(
+                "Load area polygons", "GeoJSON files (*.geojson *.json);;All files (*)")
         if not path:
             return
         self.area_import_worker = SpatialAreaImportWorker(
@@ -360,16 +488,39 @@ class SpatialDataManagerDialog(QDialog):
         self.area_import_worker.start()
 
     def _on_area_import_succeeded(self, path, areas, issues):
-        self._project.areas = areas
-        self._project.area_source_path = path
-        self._project.qa_issues.extend(issues)
-        self._project.encoded_matrix = None
-        self._project.encoded_audit_rows = []
+        if self._import_close_pending:
+            self._deferred_import_result = ("area_definition", (path, areas, issues))
+            return
+        self._drop_import_handling = True
+        try:
+            self._apply_area_import(path, areas, issues)
+        finally:
+            self._drop_import_handling = False
+            self._finish_dropped_file()
+
+    def _apply_area_import(self, path, areas, issues):
+        if self._drop_import_closing:
+            return
+        candidate = replace(self._project, areas=areas, area_source_path=path,
+                            qa_issues=list(self._project.qa_issues) + list(issues),
+                            encoded_matrix=None, encoded_audit_rows=[])
+        try:
+            if not self._accept_import(candidate, path):
+                self.encode_progress_bar.setRange(0, 100)
+                self.encode_progress_bar.setValue(0)
+                self.encode_progress_label.setText("Area import cancelled")
+                return
+        except Exception as exc:
+            self._on_area_import_failed(str(exc))
+            return
         self._show_all_audit = False
         self._refresh_all()
         self.encode_progress_bar.setRange(0, 100)
         self.encode_progress_bar.setValue(100)
         self.encode_progress_label.setText("Area import completed")
+        self._drop_import_ok = True
+        if self._drop_import_active:
+            return
         QMessageBox.information(
             self,
             "Areas loaded",
@@ -377,6 +528,8 @@ class SpatialDataManagerDialog(QDialog):
         )
 
     def _on_area_import_failed(self, message):
+        if self._drop_import_closing:
+            return
         text = str(message or "Area import failed.")
         self.encode_progress_bar.setRange(0, 100)
         self.encode_progress_bar.setValue(0)
@@ -390,6 +543,7 @@ class SpatialDataManagerDialog(QDialog):
     def _on_area_import_finished(self):
         self._set_encoding_running(False)
         self.area_import_worker = None
+        self._finish_dropped_file()
 
     def _apply_area_edits(self):
         if not self._project.areas:
@@ -489,11 +643,12 @@ class SpatialDataManagerDialog(QDialog):
         QMessageBox.information(
             self,
             "Encoding completed",
-            "Encoded %d taxa across %d areas. Audit rows: %d."
+            "Encoded %d taxa across %d areas. Audit rows: %d.\n\n%s"
             % (
                 len(getattr(matrix, "taxa_names", []) or []),
                 len(getattr(matrix, "state_columns", []) or []),
                 len(self._project.encoded_audit_rows),
+                self.readiness_label.text(),
             ),
         )
 
@@ -546,6 +701,13 @@ class SpatialDataManagerDialog(QDialog):
             return
         QMessageBox.information(self, "Project saved", "Saved spatial project to:\n%s" % path)
 
+    def _accept_import(self, candidate, path):
+        if self.prepare_import_callback is not None:
+            if not self.prepare_import_callback(candidate, path):
+                return False
+        self._project = candidate
+        return True
+
     def _load_project(self):
         path, _selected = self._open_file_name(
             "Load spatial project",
@@ -554,7 +716,9 @@ class SpatialDataManagerDialog(QDialog):
         if not path:
             return
         try:
-            self._project = self.service.load_project_json(path)
+            candidate = self.service.load_project_json(path)
+            if not self._accept_import(candidate, path):
+                return
         except Exception as exc:
             QMessageBox.critical(self, "Load failed", str(exc))
             return
@@ -674,7 +838,13 @@ class SpatialDataManagerDialog(QDialog):
             QMessageBox.warning(self, "Cannot apply", "No project matrix callback is available.")
             return
         try:
-            self.apply_matrix_callback(matrix)
+            self.apply_matrix_callback(
+                matrix,
+                self._project,
+                {
+                    "min_records_per_taxon_area": int(self.min_records_spin.value()),
+                },
+            )
         except Exception as exc:
             QMessageBox.critical(self, "Apply failed", str(exc))
             return
@@ -895,12 +1065,18 @@ class SpatialDataManagerDialog(QDialog):
             occurrence_taxa=occurrence_taxa,
         )
         status_counts = dict(match.get("status_counts") or {})
+        target_source = str(match.get("target_source", ""))
+        target_name = self.matching_source_names.get(target_source) or {
+            "active_matrix": "Loaded matrix (name unavailable)",
+            "tree": "Loaded tree (name unavailable)",
+            "active_tree": "Loaded tree (name unavailable)",
+        }.get(target_source, "Occurrence taxa" if occurrence_taxa else "None")
         mode_label = "Exact only" if match.get("mode") == "exact" else "Normalized + unique prefix"
         lines.extend([
             "",
             "Taxon-name mapping QA:",
             "  mode: %s" % mode_label,
-            "  target source: %s" % match.get("target_source", ""),
+            "  target source: %s" % target_name,
             "  tree taxa: %d" % match["tree_count"],
             "  active matrix taxa: %d" % match["matrix_count"],
             "  occurrence taxa: %d" % match["occurrence_count"],
@@ -929,6 +1105,22 @@ class SpatialDataManagerDialog(QDialog):
             audit_rows=self._project.encoded_audit_rows,
         )
         coordinate_status_counts = dict(diagnostics.get("status_counts") or {})
+        empty_taxa = list(diagnostics.get("matrix_empty_range_taxa") or [])
+        taxa_count = len(getattr(matrix, "taxa_names", []) or [])
+        outside_count = int(coordinate_status_counts.get("unmatched", 0))
+        encoding_summary = ("%d encoded taxa: %d non-empty, %d empty ranges; %d unassigned coordinate records."
+                            % (taxa_count, taxa_count - len(empty_taxa), len(empty_taxa), outside_count)
+                            if matrix is not None else "Range matrix not encoded.")
+        self.readiness_label.setText("Matching target: %s\n%s Import QA: %d issues."
+                                    % (target_name, encoding_summary, len(self._project.qa_issues or [])))
+        self.readiness_label.setStyleSheet("color: #9a481c;" if empty_taxa or outside_count else "")
+        self._qa_rows = [("Empty range", name, "", "No occupied area in the encoded matrix.") for name in empty_taxa]
+        self._qa_rows.extend(("Unassigned coordinate", row.taxon, row.row_index,
+                              "%s, %s: outside all loaded polygons" % (row.longitude, row.latitude))
+                             for row in self._project.encoded_audit_rows or [] if row.status == "unmatched")
+        self._qa_rows.extend(("Import issue", issue.taxon, issue.row if issue.row is not None else "",
+                              "[%s] %s" % (issue.code, issue.message)) for issue in self._project.qa_issues or [])
+        self._refresh_qa_rows()
         if coordinate_status_counts:
             lines.extend([
                 "",
@@ -984,6 +1176,13 @@ class SpatialDataManagerDialog(QDialog):
                 )
             )
         self.summary_text.setPlainText("\n".join(lines))
+
+    def _refresh_qa_rows(self):
+        category = self.qa_filter.currentText()
+        rows = [row for row in self._qa_rows if category == "All issues" or row[0] == category]
+        self.qa_count_label.setText("%d issues; showing %d" % (len(rows), min(1000, len(rows))))
+        self._set_table(self.qa_table, ["Issue", "Taxon", "Source row", "Detail"], rows[:1000])
+        self.qa_table.horizontalHeader().setStretchLastSection(True)
 
     def _toggle_show_all_occurrences(self):
         if not self._show_all_occurrences:

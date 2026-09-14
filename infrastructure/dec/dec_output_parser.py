@@ -58,7 +58,7 @@ class DECOutputParser:
             node_map = self._build_node_id_to_clade_key_from_text(embedded_nodes_tree)
         else:
             node_map = self._build_node_id_to_clade_key_from_file(nodes_tree_path)
-            result.parse_warnings.append("results.json 未提供 attributes.nodes-tree，已回退到 nodes.tre 文件解析。")
+            result.parse_warnings.append("results.json does not provide attributes.nodes-tree; using nodes.tre instead.")
 
         reference_node_ids = self._build_reference_node_id_map(reference_tree)
         if not reference_node_ids:
@@ -76,7 +76,7 @@ class DECOutputParser:
 
             clade_key = node_map.get(node_id)
             if not clade_key:
-                result.parse_warnings.append(f"DEC 节点结果 {node_id} 无法映射到内部节点。")
+                result.parse_warnings.append(f"DEC node result {node_id} could not be mapped to an internal node.")
                 continue
 
             display_node_id = reference_node_ids.get(clade_key)
@@ -200,7 +200,7 @@ class DECOutputParser:
             items.append((label, ratio))
 
         if not items:
-            return "当前节点无 split 摘要。", {}
+            return "No split summary is available for this node.", {}
 
         items.sort(key=lambda x: -x[1])
 

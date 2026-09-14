@@ -320,7 +320,8 @@ def check_leaf_marker_anchor(renderer):
         item = renderer.adapter._scene.n2i[leaf]
         node_ball = item.mapped_items[0]
         if node_ball is not None:
-            offsets.append(abs(float(node_ball.pos().x()) - float(item.branch_length)))
+            offsets.append(abs(float(node_ball.pos().x() + node_ball.boundingRect().center().x())
+                               - float(item.branch_length)))
     dispose_view(view)
     renderer.adapter._view = None
     renderer.adapter._scene = None

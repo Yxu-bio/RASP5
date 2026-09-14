@@ -66,17 +66,17 @@ class BioGeoBEARSRunner:
             if path.exists():
                 return path.resolve()
 
-        raise FileNotFoundError("未找到 Rscript.exe。请先安装 R，并在设置中配置 Rscript 路径。")
+        raise FileNotFoundError("Rscript.exe was not found. Install R and configure the Rscript path in Settings.")
 
     def resolve_wrapper_script_path(self) -> Path:
         if self.wrapper_script_path and self.wrapper_script_path.exists():
             return self.wrapper_script_path.resolve()
-        raise FileNotFoundError("未找到 BioGeoBEARS wrapper 脚本 bgb_runner.R。")
+        raise FileNotFoundError("BioGeoBEARS wrapper script bgb_runner.R was not found.")
 
     def resolve_site_library_path(self) -> Path:
         if self.site_library_path and self.site_library_path.exists():
             return self.site_library_path.resolve()
-        raise FileNotFoundError("未找到 BioGeoBEARS 私有 R 库目录。")
+        raise FileNotFoundError("The private BioGeoBEARS R library directory was not found.")
 
     def run(
         self,
@@ -150,12 +150,12 @@ class BioGeoBEARSRunner:
         run_files.stderr_log_path.write_text(stderr_text, encoding="utf-8")
 
         if proc.returncode != 0:
-            detail = stderr_text.strip() or stdout_text.strip() or "BioGeoBEARS 运行失败"
+            detail = stderr_text.strip() or stdout_text.strip() or "BioGeoBEARS failed"
             raise RuntimeError(detail)
 
         if not run_files.output_json_path.exists():
             raise FileNotFoundError(
-                "BioGeoBEARS 运行完成，但未找到输出 JSON：%s" % run_files.output_json_path
+                "BioGeoBEARS completed, but the output JSON was not found: %s" % run_files.output_json_path
             )
 
         return BioGeoBEARSRunOutput(
