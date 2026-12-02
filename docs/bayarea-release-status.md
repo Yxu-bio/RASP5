@@ -1,6 +1,6 @@
 # BayArea Release Status
 
-Last verified: 2026-09-14 (distance-effect postprocessing and initialization fix)
+Engine and feature audit: 2026-09-14. Additional [same-seed convergence check, 2026-12-03](empirical-reconstruction-audit-20261130.md): on Psychotria, the November four-chain run missed the minimum at five million cycles and passed it at ten million; it did not meet the stricter target. The September result below uses a different seed.
 
 ## Release classification
 
