@@ -24,9 +24,9 @@ try:
     from PyQt5 import sip
 except ImportError:
     import sip
-from PyQt5.QtCore import QCoreApplication, QEvent
-from PyQt5.QtGui import QImage
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtCore import QCoreApplication, QEvent, QPoint, Qt
+from PyQt5.QtGui import QImage, QMouseEvent
+from PyQt5.QtWidgets import QApplication, QGraphicsView, QWidget
 from ete3 import Tree
 
 from domain.models.biogeobears_result import BioGeoBEARSNodeResult, BioGeoBEARSResult
@@ -506,8 +506,59 @@ def write_latest(report):
     LATEST_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
+def check_canvas_teardown(app):
+    from gui.widgets.tree_graph_panel import TreeGraphPanel
+    panel = TreeGraphPanel()
+    fitted = []
+    panel.set_renderer(SimpleNamespace(build_view=QGraphicsView, bind_node_click_callback=lambda cb: None,
+                                       adapter=SimpleNamespace(node_at_view_position=lambda *_: None),
+                                       fit_to_view=lambda: fitted.append(True)))
+    panel.refresh_tree()
+    current = panel.tree_widget
+    viewport = QWidget()
+    current.setViewport(viewport)
+    from PyQt5.QtTest import QTest
+    current.setSceneRect(0, 0, 2000, 2000)
+    current.horizontalScrollBar().setValue(200)
+    QTest.mousePress(viewport, Qt.LeftButton, pos=QPoint(3, 3))
+    assert panel._pan_start == QPoint(3, 3)
+    move = QMouseEvent(QEvent.MouseMove, QPoint(-30, 3), Qt.NoButton, Qt.LeftButton, Qt.NoModifier)
+    QApplication.sendEvent(viewport, move)
+    assert panel._panning and current.horizontalScrollBar().value() == 233
+    QTest.mouseRelease(viewport, Qt.LeftButton, pos=QPoint(3, 3))
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    if panel.tree_widget is not current:
+        raise LargeTreeCheckFailure("Deleting a replaced canvas cleared the live canvas")
+    current.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    app.processEvents()
+    if panel.tree_widget is not None or fitted:
+        raise LargeTreeCheckFailure("Tree panel retained or fitted a destroyed canvas")
+    panel.refresh_tree()
+    app.processEvents()
+    if len(fitted) != 1:
+        raise LargeTreeCheckFailure("Replacement canvas did not fit after teardown")
+    for restore in (False, True):
+        panel.refresh_tree()
+        target = panel.tree_widget
+        target.setAttribute(Qt.WA_DeleteOnClose)
+        target.show()
+        if restore:
+            panel.restore_view_state({"transform": [3, 0, 0, 3, 0, 0], "center": [.5, .5]})
+        target.close()
+        if panel._pending_view_state is not None or panel._fit_timer.isActive() or panel._restore_timer.isActive():
+            raise LargeTreeCheckFailure("Closed canvas still has a pending fit or restore")
+        app.processEvents()
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        if len(fitted) != 1:
+            raise LargeTreeCheckFailure("Closed canvas executed a deferred fit")
+    panel.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+
+
 def main():
     app = QApplication.instance() or QApplication([])
+    check_canvas_teardown(app)
     RUN_ROOT.mkdir(parents=True, exist_ok=True)
     if LINEAGE_RANGE_DYNAMICS_ENABLED:
         raise LargeTreeCheckFailure("Lineage Range Dynamics must remain sealed during WP3")

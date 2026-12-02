@@ -1,3 +1,4 @@
+from PyQt5 import sip
 from PyQt5.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QTransform
 from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout
@@ -7,6 +8,7 @@ class TreeGraphPanel(QWidget):
     node_clicked = pyqtSignal(dict)
     view_about_to_change = pyqtSignal()
     view_changed = pyqtSignal()
+    viewport_changed = pyqtSignal(object)
     clear_selection_requested = pyqtSignal()
 
     def __init__(self, parent=None) -> None:
@@ -14,6 +16,7 @@ class TreeGraphPanel(QWidget):
 
         self.renderer = None
         self.tree_widget = None
+        self._viewport = None
         self._pan_start = None
         self._panning = False
         self._pending_view_state = None
@@ -50,13 +53,14 @@ class TreeGraphPanel(QWidget):
             ).manhattanLength(), default=None)
         had_focus = self.tree_widget is not None and self.tree_widget.hasFocus()
         self.view_about_to_change.emit()
-        self._fit_timer.stop()
-        self._restore_timer.stop()
-        self._pending_view_state = None
+        self.cancel_pending_view_updates()
 
         if self.tree_widget is not None:
             self._end_pan()
-            self.tree_widget.viewport().removeEventFilter(self)
+            if self._viewport is not None and not sip.isdeleted(self._viewport):
+                self._viewport.removeEventFilter(self)
+            self.tree_widget.removeEventFilter(self)
+            self.tree_widget.destroyed.disconnect(self._view_destroyed)
             self.main_layout.removeWidget(self.tree_widget)
             self.tree_widget.setParent(None)
             self.tree_widget.deleteLater()
@@ -64,7 +68,8 @@ class TreeGraphPanel(QWidget):
 
         self.tree_widget = self.renderer.build_view()
         self.tree_widget.installEventFilter(self)
-        self.tree_widget.viewport().installEventFilter(self)
+        self._sync_viewport()
+        self.tree_widget.destroyed.connect(self._view_destroyed)
         self.renderer.bind_node_click_callback(self.node_clicked.emit)
         self.main_layout.addWidget(self.tree_widget)
         if had_focus:
@@ -82,9 +87,43 @@ class TreeGraphPanel(QWidget):
         else:
             self._fit_timer.start(0)
 
+    def _view_destroyed(self):
+        # The viewport can still deliver teardown events after its view is gone.
+        self.tree_widget = self._viewport = None
+        self._pan_start = None
+        self._panning = False
+        self.cancel_pending_view_updates()
+
+    def cancel_pending_view_updates(self):
+        self._pending_view_state = None
+        self._fit_timer.stop()
+        self._restore_timer.stop()
+
+    def _sync_viewport(self, restore_filter_order=False):
+        viewport = self.tree_widget.viewport()
+        if self._viewport is viewport:
+            if viewport is not None and restore_filter_order:
+                # Qt installs its own input handler after parenting a replacement viewport.
+                viewport.installEventFilter(self)
+                self.viewport_changed.emit(viewport)
+            return
+        if self._viewport is not None and not sip.isdeleted(self._viewport):
+            self._viewport.removeEventFilter(self)
+        self._viewport = viewport
+        self._panning = False
+        self._pan_start = None
+        if viewport is not None:
+            viewport.installEventFilter(self)
+        self.viewport_changed.emit(viewport)
+
     def eventFilter(self, watched, event):
         view = self.tree_widget
-        if view is not None and watched is view.viewport():
+        if view is not None and watched is view and not sip.isdeleted(view):
+            if event.type() in (QEvent.ChildAdded, QEvent.ChildRemoved):
+                self._sync_viewport(restore_filter_order=event.type() == QEvent.ChildRemoved)
+            elif event.type() == QEvent.Close:
+                self.cancel_pending_view_updates()
+        if view is not None and watched is self._viewport:
             kind = event.type()
             if kind in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick) and event.button() == Qt.LeftButton and not event.modifiers():
                 self._end_pan()
@@ -172,19 +211,19 @@ class TreeGraphPanel(QWidget):
         view.viewport().update()
 
     def zoom_in(self) -> None:
-        if self.renderer is None:
+        if self.tree_widget is None:
             return
         self._apply_pending_view_state()
         self.renderer.zoom_in()
 
     def zoom_out(self) -> None:
-        if self.renderer is None:
+        if self.tree_widget is None:
             return
         self._apply_pending_view_state()
         self.renderer.zoom_out()
 
     def fit_to_view(self) -> None:
-        if self.renderer is None:
+        if self.tree_widget is None:
             return
         self._fit_timer.stop()
         self._restore_timer.stop()

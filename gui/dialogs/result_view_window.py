@@ -2360,6 +2360,7 @@ class ResultViewWindow(QMainWindow):
         if not self.confirm_figure_close():
             event.ignore()
             return
+        self.tree_panel.cancel_pending_view_updates()
         self.dtt_panel.save_view()
         if self._legend_dialog is not None:
             self._legend_dialog.close()

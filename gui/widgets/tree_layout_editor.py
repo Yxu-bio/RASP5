@@ -29,7 +29,7 @@ class TreeLayoutEditor(QScrollArea):
         self.window = window
         self.panel = window.tree_panel
         self.editing = False
-        self.view = None
+        self.view = self._viewport = None
         self.label = None
         self.label_id = None
         self.outline = None
@@ -160,6 +160,7 @@ class TreeLayoutEditor(QScrollArea):
         layout.addLayout(buttons)
         layout.addStretch(1)
         self.panel.view_about_to_change.connect(self.detach_view)
+        self.panel.viewport_changed.connect(self._viewport_changed)
         self.panel.view_changed.connect(self.attach_view)
         self.sync_selection()
 
@@ -208,12 +209,14 @@ class TreeLayoutEditor(QScrollArea):
         if self.view is not None:
             self.view.viewport().removeEventFilter(self)
             self.view.removeEventFilter(self)
-        self.view = None
+            self.view.destroyed.disconnect(self._view_destroyed)
+        self.view = self._viewport = None
 
     def attach_view(self):
         self.view = self.panel.tree_widget
-        self.view.viewport().installEventFilter(self)
+        self._viewport_changed(self.view.viewport())
         self.view.installEventFilter(self)
+        self.view.destroyed.connect(self._view_destroyed)
         root = self.adapter().layout_root()
         if root is not None and self.label_id is not None:
             for item in root._rasp_layout_labels:
@@ -221,6 +224,20 @@ class TreeLayoutEditor(QScrollArea):
                     self.select_label(item)
                     break
         self.sync_selection()
+
+    def _viewport_changed(self, viewport):
+        if self.view is None or self.view is not self.panel.tree_widget:
+            return
+        if viewport is not self._viewport and (self.drag is not None or self.legend_drag is not None):
+            self.cancel_drag()
+        self._viewport = viewport
+        if viewport is not None:
+            viewport.installEventFilter(self)
+
+    def _view_destroyed(self):
+        self.view = self._viewport = None
+        self.label = self.outline = self.drag = self.legend_drag = None
+        self._consume_release = False
 
     def select_label(self, item):
         if self.outline is not None:
@@ -476,14 +493,14 @@ class TreeLayoutEditor(QScrollArea):
             return super().eventFilter(watched, event)
         if watched is self.window and event.type() in (QEvent.Hide, QEvent.WindowDeactivate):
             self.cancel_drag()
-        if (watched is self.view.viewport() and event.type() == QEvent.MouseButtonRelease
+        if (watched is self._viewport and event.type() == QEvent.MouseButtonRelease
                 and event.button() == Qt.LeftButton and self._consume_release):
             self._consume_release = False
             return True
         if event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape and self.legend_drag is not None:
             self.cancel_drag()
             return True
-        if watched is self.view.viewport():
+        if watched is self._viewport:
             if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
                 self._consume_release = False
                 items = self.view.items(event.pos())
@@ -513,7 +530,7 @@ class TreeLayoutEditor(QScrollArea):
         if event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape and self.drag is not None:
             self.cancel_drag()
             return True
-        if watched is not self.view.viewport():
+        if watched is not self._viewport:
             return super().eventFilter(watched, event)
         if event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
             self._consume_release = False
