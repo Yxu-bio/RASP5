@@ -40,8 +40,24 @@
     {"source": "data/benchmarks/dore_ponerinae/Ponerinae_7_bioregions.geojson", "target": "data/benchmarks/dore_ponerinae/Ponerinae_7_bioregions.geojson"},
     {"source": "data/benchmarks/dore_ponerinae/ponerinae_occurrences_subset_5000.csv", "target": "data/benchmarks/dore_ponerinae/ponerinae_occurrences_subset_5000.csv"},
     {"source": "data/benchmarks/dore_ponerinae/dore_bsm_1000_benchmark_spec.json", "target": "data/benchmarks/dore_ponerinae/dore_bsm_1000_benchmark_spec.json"},
-    {"source": "docs/tutorials", "target": "docs/tutorials"},
-    {"source": "examples/tutorials/RegionalAssembly/Ding2020", "target": "examples/tutorials/RegionalAssembly/Ding2020"},
+    {"source": "docs/tutorials", "target": "docs/tutorials", "include_inventory": "release/tutorial-files.txt"},
+    {
+      "source": "examples/tutorials", "target": "examples/tutorials",
+      "include_manifests": [
+        {"path": "manifest.json", "file_key": "path"},
+        {"path": "RegionalAssembly/paper-data-manifest.json", "file_key": "file"},
+        {"path": "RegionalAssembly/Ding2020/source-manifest.json", "file_key": "path"}
+      ],
+      "include_files": [
+        "README.md", "Anolis36/README.md", "Butterflies48/README.md", "Ponerinae/README.md",
+        "corHMM_Primates/README.md", "RegionalAssembly/README.md", "RegionalAssembly/templates/README.md",
+        "RegionalAssembly/Jiang2026/README.md", "RegionalAssembly/Xing2017/README.md",
+        "RegionalAssembly/Ding2020/README.md", "RegionalAssembly/Ding2020/clades.csv", "RegionalAssembly/dated-events.csv"
+      ]
+    },
+    {"source": "docs/dtt-analysis.md", "target": "docs/dtt-analysis.md"},
+    {"source": "docs/phyloweave-state-state.md", "target": "docs/phyloweave-state-state.md"},
+    {"source": "docs/empirical-reconstruction-audit-20261130.md", "target": "docs/empirical-reconstruction-audit-20261130.md"},
     {"source": "release/windows/TESTING-20260930.md", "target": "TESTING-NOTES.md"},
     {"source": "docs/bayarea_convergence_latest.md", "target": "docs/bayarea_convergence_latest.md"},
     {"source": "docs/bayarea-release-status.md", "target": "docs/bayarea-release-status.md"},
@@ -55,7 +71,8 @@
     {"source": "release/THIRD_PARTY_PYTHON.md", "target": "release/THIRD_PARTY_PYTHON.md"},
     {"source": "release/PYTHON_RUNTIME_PACKAGES.csv", "target": "release/PYTHON_RUNTIME_PACKAGES.csv"},
     {"source": "release/engine-bundle.json", "target": "release/engine-bundle.json"},
-    {"source": "release/application-package.json", "target": "release/application-package.json"}
+    {"source": "release/application-package.json", "target": "release/application-package.json"},
+    {"source": "release/tutorial-files.txt", "target": "release/tutorial-files.txt"}
   ],
   "exclude": [
     "**/__pycache__/**",

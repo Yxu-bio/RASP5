@@ -75,7 +75,7 @@ foreach ($case in 'geography','traits','continuous','corhmm') {
 模型比较窗口的页签字体改为统一参与宽度计算，修复标签文字裁切；截图完整保留模型名称、分数和权重列。
 图文版检查包含图片加载、章节/页内跳转、图片放大、窄屏排版和表格横向滚动。不会把应用设置页截图冒充新运行的分析结果。
 
-维护者使用[阅读版构建脚本](../../../tools/build_tutorial_reader.cjs)，从Markdown和原始截图生成HTML；构建依赖及检查命令见[维护说明](../../../tools/tutorial_reader/README.md)。普通读者无需安装这些工具。
+维护者使用[阅读版构建脚本](../../../tools/build_tutorial_reader.cjs)，从Markdown和原始截图生成HTML；构建依赖及检查命令见[维护说明](../../../tools/tutorial_reader/README.md)。阅读版中的开发脚本链接指向 GitHub；离线查看教程、图表和示例输入不需要这些工具。
 
 ## 20.7 区域组装论文教程的新增检查
 

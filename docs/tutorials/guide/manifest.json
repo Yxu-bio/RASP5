@@ -123,9 +123,9 @@
     },
     {
       "source": "docs/tutorials/zh-CN/20-verification.md",
-      "source_sha256": "07073f49b69daff8591d0bb039c5b6ce8206ea03ac1e687f967e6cdf0b355905",
+      "source_sha256": "8050032b4abf10e386038aa3a17483dd80608cfa746f9b0cb309e656edd16114",
       "file": "20-verification.html",
-      "sha256": "de3f6419c49d17f687de6b1d2821fccf51aa4afac9faab71b85979cad6cc1278"
+      "sha256": "7cc676e51f2353f6ac8e1fd588e127de7c453f25e869b0c315f681ba5fa18edf"
     },
     {
       "source": "docs/tutorials/zh-CN/21-regional-assembly.md",
@@ -305,7 +305,7 @@
       "source": "docs/tutorials/results/regional-papers.md",
       "source_sha256": "9ffa4a4d3573a06155dc685f71f262cc12bd415a383d1042d03320433a019c50",
       "file": "results-regional-papers.html",
-      "sha256": "3828af68cff095a52a4a00b52212cd9ae34c7bf78954f60788a225b3e25f6229"
+      "sha256": "dcd4a798f00a18fbb41cc13c109bc7f8724012552d9e9bbe8836c391089b56ab"
     },
     {
       "source": "docs/tutorials/results/rust-bsm.md",

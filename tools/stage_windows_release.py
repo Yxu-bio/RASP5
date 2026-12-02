@@ -82,13 +82,40 @@ def matches_exclude(relative, archive_path, patterns):
     )
 
 
-def copy_mapping(root, stage, mapping, excludes, records):
+def mapping_files(root, stage, mapping, excludes):
     source = ensure_within(root / mapping["source"], root, "Application source")
     target = ensure_within(stage / mapping["target"], stage, "Application target")
     if not source.exists():
         raise StageError("Missing application payload: %s" % mapping["source"])
 
-    if source.is_file():
+    if any(key in mapping for key in ("include_manifests", "include_files", "include_inventory")):
+        def member(base, name):
+            if not isinstance(name, str) or not name or Path(name).anchor or ".." in Path(name).parts:
+                raise StageError("Invalid relative payload name: %s" % name)
+            entry = ensure_within(base / name, base, "Curated payload")
+            if not entry.is_file():
+                raise StageError("Missing curated payload: %s" % entry)
+            return entry
+
+        files = {member(source, name) for name in mapping.get("include_files", [])}
+        if "include_inventory" in mapping:
+            listing = member(root, mapping["include_inventory"])
+            entries = listing.read_text(encoding="utf-8").splitlines()
+            selected = {member(source, name) for name in entries}
+            if not selected or len(selected) != len(entries):
+                raise StageError("Empty or duplicated file inventory: %s" % listing)
+            files.update(selected)
+        for spec in mapping.get("include_manifests", []):
+            listing = member(source, spec["path"])
+            files.add(listing)
+            data = load_json(listing)
+            for row in data["files"] if isinstance(data, dict) else data:
+                entry = member(listing.parent, row[spec["file_key"]])
+                if sha256_file(entry).lower() != row["sha256"].lower():
+                    raise StageError("Curated example differs from published input: %s" % entry)
+                files.add(entry)
+        candidates = [(p, p.relative_to(source), target / p.relative_to(source)) for p in sorted(files)]
+    elif source.is_file():
         candidates = [(source, Path(source.name), target)]
     else:
         candidates = []
@@ -102,6 +129,12 @@ def copy_mapping(root, stage, mapping, excludes, records):
         archive_path = destination.relative_to(stage).as_posix()
         if matches_exclude(relative.as_posix(), archive_path, excludes):
             continue
+        ensure_within(child, root, "Application payload file")
+        yield child, destination, archive_path
+
+
+def copy_mapping(root, stage, mapping, excludes, records):
+    for child, destination, archive_path in mapping_files(root, stage, mapping, excludes):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(str(child), str(destination))
         records.append(

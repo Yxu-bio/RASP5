@@ -1,4 +1,4 @@
-/* Read-only publication checks and real local-file browser tests. Evidence stays on D:. */
+/* Read-only publication checks and real local-file browser tests. */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -6,16 +6,34 @@ const assert = require('node:assert/strict');
 const {pathToFileURL, fileURLToPath} = require('node:url');
 const {createRequire} = require('node:module');
 const args = process.argv.slice(2);
-const value = args[args.indexOf('--workdir') + 1];
-if (!args.includes('--workdir') || !value) throw Error('Specify a fresh D: --workdir');
-const work = path.resolve(value);
-if (path.parse(work).root.toLowerCase() !== 'd:\\' || fs.existsSync(work)) throw Error('Use a fresh D: directory');
+const options = {};
+for (let i = 0; i < args.length; i += 2) {
+  const [key,value] = args.slice(i,i+2);
+  if (!['--root','--workdir'].includes(key) || options[key] || !value || value.startsWith('--'))
+    throw Error('Expected --workdir <fresh directory> [--root <application directory>]');
+  options[key] = path.resolve(value);
+}
+const sourceRoot = fs.realpathSync(path.resolve(__dirname,'..'));
+const root = options['--root'] ? fs.realpathSync(options['--root']) : sourceRoot;
+const work = options['--workdir'];
+function inside(base,target) {
+  const rel = path.relative(base,target);
+  return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..'+path.sep);
+}
+if (!work || fs.existsSync(work)) throw Error('Specify a fresh external --workdir');
+let ancestor = path.dirname(work);
+while (!fs.existsSync(ancestor)) {
+  const parent = path.dirname(ancestor);
+  if (parent === ancestor) throw Error('Test output volume does not exist');
+  ancestor = parent;
+}
+const physical = path.resolve(fs.realpathSync(ancestor),path.relative(ancestor,work));
+if ([root,sourceRoot].some(base => inside(base,physical))) throw Error('Test output must be outside the application and checkout');
 fs.mkdirSync(path.join(work,'runtime'), {recursive:true});
-process.env.TEMP = process.env.TMP = path.join(work,'runtime');
+process.env.TEMP = process.env.TMP = process.env.TMPDIR = path.join(work,'runtime');
 const dependencyRequire = createRequire(process.env.RASP_DOC_NODE_MODULES ?
   path.join(process.env.RASP_DOC_NODE_MODULES,'package.json') : path.join(__dirname,'tutorial_reader/package.json'));
 const {chromium} = dependencyRequire('playwright');
-const root = path.resolve(__dirname,'..');
 const guide = path.join(root,'docs/tutorials/guide');
 const manifest = JSON.parse(fs.readFileSync(path.join(guide,'manifest.json'),'utf8'));
 const chapterCount = manifest.pages.filter(p => /^\d\d-/.test(p.file)).length;
@@ -32,8 +50,9 @@ async function main() {
   for (const asset of manifest.assets) assert.equal(hash(path.resolve(guide,asset.path)), asset.sha256, asset.path);
   for (const resource of manifest.resources) assert.equal(hash(path.join(guide,resource.file)), resource.sha256);
   pass('Markdown, generated pages, real figure assets and reader resources match the manifest');
+  const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
   browser = await chromium.launch({executablePath:process.env.RASP_DOC_BROWSER ||
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless:true});
+    (fs.existsSync(edge) ? edge : undefined), headless:true});
   const context = await browser.newContext({viewport:{width:1440,height:1000}, reducedMotion:'reduce', locale:'zh-CN'});
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));

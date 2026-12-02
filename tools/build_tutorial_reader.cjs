@@ -49,6 +49,10 @@ function hrefFor(href, source) {
   if (rewritten) return rewritten + url.hash;
   if (key(path.dirname(file)) === key(output) && [...names.values()].includes(path.basename(file))) return path.basename(file) + url.hash;
   if (!fs.existsSync(file)) throw Error(`Missing local link ${source}: ${href}`);
+  const relative = path.relative(root, file).split(path.sep);
+  if (relative[0] === 'tools') {
+    return 'https://github.com/Yxu-bio/RASP5/blob/main/' + relative.map(encodeURIComponent).join('/') + url.hash;
+  }
   return path.relative(output, file).replaceAll('\\','/').split('/').map(encodeURIComponent).join('/') + url.hash;
 }
 fs.mkdirSync(output, {recursive:true});

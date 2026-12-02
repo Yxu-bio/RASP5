@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QCheckBox,
@@ -20,6 +22,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+from infrastructure.bayestraits.bayestraits_runner import BayesTraitsRunner
 from domain.models.bayestraits_config import (
     BAYESTRAITS_ANALYSIS_METHODS,
     BAYESTRAITS_CONTINUOUS_TRANSFORMS,
@@ -39,7 +42,7 @@ from gui.window_behavior import configure_resizable_window
 class BayesTraitsConfigDialog(QDialog):
     result_goal_changed = pyqtSignal()
 
-    def __init__(self, trait_columns, node_records, config=None, tree_set_available=False, parent=None):
+    def __init__(self, trait_columns, node_records, config=None, tree_set_available=False, parent=None, runner=None):
         super().__init__(parent)
         self.setWindowTitle("S-BayesTraits" if tree_set_available else "BayesTraits")
         self.resize(900, 620)
@@ -49,6 +52,7 @@ class BayesTraitsConfigDialog(QDialog):
         self.trait_columns = [str(x).strip() for x in list(trait_columns or []) if str(x).strip()]
         self.node_records = list(node_records or [])
         self.tree_set_available = bool(tree_set_available)
+        self.runner = runner if runner is not None else BayesTraitsRunner()
         node_ids = [str(record.get("display_node_id", "")).strip() for record in self.node_records]
         node_ids = [node_id for node_id in node_ids if node_id]
         if config is not None and list(getattr(config, "trait_columns", []) or []) == self.trait_columns:
@@ -64,12 +68,19 @@ class BayesTraitsConfigDialog(QDialog):
 
     def accept(self):
         try:
-            self._config = self._collect_config()
-            self._config.validate()
+            self._config = self.validated_config()
         except Exception as exc:
             QMessageBox.warning(self, "Invalid configuration", str(exc))
             return
         super().accept()
+
+    def validated_config(self):
+        config = self._collect_config()
+        if config.rate_sampler == "mixed_binary" and not self.runner.mixed_sampler_installed():
+            raise ValueError("The selected mixed-scale sampler is not installed. Install the optional binary "
+                             "beside BayesTraits, or explicitly select BayesTraits standard.")
+        config.validate()
+        return config
 
     def _build_ui(self):
         layout = QHBoxLayout(self)
@@ -254,6 +265,9 @@ class BayesTraitsConfigDialog(QDialog):
         self.sampler_combo = QComboBox(group)
         self.sampler_combo.addItem("BayesTraits standard", "standard")
         self.sampler_combo.addItem("Mixed-scale (binary only)", "mixed_binary")
+        if not self.tree_set_available and not self.runner.mixed_sampler_installed():
+            self.sampler_combo.setItemText(1, "Mixed-scale (binary only; not installed)")
+            self.sampler_combo.model().item(1).setEnabled(False)
         self.sampler_combo.setToolTip("Mixed-scale changes how two free rates are sampled, not their prior.")
         self.threads_spin = QSpinBox(group)
         self.threads_spin.setRange(1, 64)
@@ -307,7 +321,11 @@ class BayesTraitsConfigDialog(QDialog):
         return combo
 
     def _load_config(self, config):
-        config.use_tree_collection = self.tree_set_available
+        config = replace(config, use_tree_collection=self.tree_set_available)
+        if config.rate_sampler == "mixed_binary":
+            reason = config.mixed_sampler_limitation()
+            if reason:
+                raise ValueError(reason + " Load a compatible preset instead.")
         self._set_combo_data(self.model_combo, normalize_bayestraits_model(getattr(config, "model", "MULTISTATE")))
         self._set_combo_data(self.analysis_combo, normalize_bayestraits_analysis_method(config.analysis_method))
         self._set_combo_data(self.trait_column_combo, str(config.trait_column or ""))
@@ -340,6 +358,7 @@ class BayesTraitsConfigDialog(QDialog):
         self._set_selected_node_ids(list(config.selected_node_ids or []))
         self._set_fossil_states(dict(config.fossil_states or {}))
         self._update_controls()
+        self._config = config
 
     def _collect_config(self):
         return BayesTraitsConfig(
@@ -668,7 +687,8 @@ class BayesTraitsConfigDialog(QDialog):
         if not path:
             return
         try:
-            text = open(path, "r", encoding="utf-8", errors="ignore").read()
+            with open(path, encoding="utf-8-sig") as source:
+                text = source.read()
             config = BayesTraitsConfig.from_preset_json_text(
                 text,
                 trait_columns=self.trait_columns,
@@ -678,7 +698,6 @@ class BayesTraitsConfigDialog(QDialog):
                 ],
                 base_config=self._collect_config(),
             )
-            self._config = config
             self._load_config(config)
         except Exception as exc:
             QMessageBox.warning(self, "Load failed", str(exc))
@@ -691,5 +710,4 @@ class BayesTraitsConfigDialog(QDialog):
                 for record in self.node_records
             ],
         )
-        self._config = config
         self._load_config(config)

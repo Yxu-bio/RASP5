@@ -347,6 +347,7 @@ def validate_provenance_wiring(root):
 
 
 def validate_no_workspace_paths(root):
+    from tools.stage_windows_release import mapping_files
     pattern = re.compile(
         r"(?i)(?<![A-Za-z0-9])(?:[A-Z]:[\\/]|\\\\[A-Za-z0-9_.-]+\\[A-Za-z0-9$_.-]+(?:[\\/]|$))"
     )
@@ -355,9 +356,7 @@ def validate_no_workspace_paths(root):
     )
     paths = set()
     for mapping in package.get("mappings", []):
-        source = root / str(mapping.get("source", "") or "")
-        candidates = [source] if source.is_file() else source.rglob("*")
-        for path in candidates:
+        for path, _, _ in mapping_files(root, root, mapping, package["exclude"]):
             if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
                 continue
             if "ete3_vendor" in path.parts:
@@ -402,6 +401,44 @@ def check_stage_engine_manifest_contract(root):
     except StageError:
         return len(bundle_manifest["critical_files"])
     raise AssertionError("Windows stager accepted mismatched engine fingerprints")
+
+
+def check_installed_tutorials(root):
+    from tools.build_demo_data_catalog import dataset_files
+    from tools.build_tutorial_publication import sha, verify_published_bytes
+    from tools.stage_windows_release import copy_mapping
+    from tools.verify_windows_stage import verify_tutorial_links
+
+    package = json.loads((root / "release/application-package.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp).resolve()
+        records = []
+        for mapping in package["mappings"]:
+            copy_mapping(root, stage, mapping, package["exclude"], records)
+        docs = stage / "docs/tutorials"
+        expected = set((root / "release/tutorial-files.txt").read_text(encoding="utf-8").splitlines())
+        actual = {p.relative_to(docs).as_posix() for p in docs.rglob("*") if p.is_file()}
+        if expected != actual:
+            raise AssertionError("Installed tutorial inventory differs: %s" % sorted(expected ^ actual))
+        # An unlisted result beside a published one must never enter a release.
+        tutorial_mapping = next(m for m in package["mappings"] if m["source"] == "docs/tutorials")
+        private = docs / "results/unpublished-study.csv"
+        if private.exists():
+            raise AssertionError("The unlisted-input test needs an unused filename")
+        private.write_bytes(b"private fixture")
+        from tools.stage_windows_release import mapping_files
+        if any(src == private for src, _, _ in mapping_files(stage, stage / "copy", tutorial_mapping, package["exclude"])):
+            raise AssertionError("Unlisted tutorial results would be distributed")
+        private.unlink()
+        verify_published_bytes(stage)
+        catalog = json.loads((stage / "docs/tutorials/demo-datasets.json").read_text(encoding="utf-8"))
+        for case in catalog["datasets"]:
+            for name, _ in dataset_files(case):
+                rel = Path(case["base"]) / name
+                installed = (stage / rel).resolve()
+                if stage not in installed.parents or not installed.is_file() or sha(installed) != sha(root / rel):
+                    raise AssertionError("Missing or changed installed example input: %s" % rel)
+        return verify_tutorial_links(stage)
 
 
 def check_stage_content_contract(root):
@@ -718,6 +755,7 @@ def main():
     from tools.build_tutorial_publication import verify_published_bytes
     results = {
         "published_tutorial_entries": verify_published_bytes(root),
+        "installed_tutorial_link_targets": check_installed_tutorials(root),
         "compiled_files": compile_first_party(root),
         "json_files": validate_json_files(root),
         "engine_components": validate_release_identity(root),
@@ -738,6 +776,9 @@ def main():
     if args.with_engine_audit:
         run_engine_audit(root)
         results["engine_audit"] = "passed"
+        if os.name == "nt":
+            from tools.verify_windows_stage import _verify_r_runtime
+            results["loaded_r_analysis_packages"] = _verify_r_runtime(root)
     else:
         results["engine_audit"] = "not requested"
     print(json.dumps(results, indent=2, sort_keys=True))

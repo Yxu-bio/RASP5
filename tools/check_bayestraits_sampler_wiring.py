@@ -1,4 +1,5 @@
 """Exercise the Qt settings, native runners, configuration replay and T1 result tables."""
+import argparse
 from copy import deepcopy
 from dataclasses import replace
 import json
@@ -10,7 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from check_empirical_bayestraits import (
@@ -21,7 +22,7 @@ from gui.dialogs.bayestraits_config_dialog import BayesTraitsConfigDialog
 from infrastructure.bayestraits.binary_rate_reference import rate_reference
 from infrastructure.bayestraits.bayestraits_runner import BayesTraitsRunner
 from infrastructure.run_provenance import engine_sha256
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 
 def analytic_rate_checks():
@@ -107,10 +108,51 @@ def verify_launch_pin(out, cfg):
         BayesTraitsRunner(exe).run(files, expected_engine=("standard", exe.resolve(), pinned))
 
 
+def check_sampler_availability(out):
+    from gui.dialogs.analysis_parameter_editor import collect_parameter_config
+    app = QApplication.instance() or QApplication([])
+    native = out / "standard-only" / "BayesTraitsV5.exe"
+    native.parent.mkdir()
+    native.touch()  # No engine is launched by these editor checks.
+    runner = BayesTraitsRunner(native)
+    records = [{"display_node_id": "3"}]
+    base = BayesTraitsConfig(trait_columns=["T1"], trait_column="T1", analysis_method="MCMC",
+                             selected_node_ids=["3"], stones="")
+    mixed = replace(base, rate_sampler="mixed_binary", iterations=800000)
+    unavailable = BayesTraitsConfigDialog(["T1"], records, config=mixed, runner=runner)
+    combo = unavailable.sampler_combo
+    assert combo.currentData() == "mixed_binary" and "not installed" in combo.currentText()
+    assert not combo.model().item(combo.currentIndex()).isEnabled()
+    with TestCase().assertRaisesRegex(ValueError, "not installed"):
+        collect_parameter_config(unavailable)
+    combo.setCurrentIndex(combo.findData("standard"))
+    assert collect_parameter_config(unavailable).rate_sampler == "standard"
+    trees = BayesTraitsConfigDialog(["T1"], records, config=base, runner=runner, tree_set_available=True)
+    original = collect_parameter_config(trees).to_preset_dict()
+    assert original["use_tree_collection"] and not base.use_tree_collection
+    preset = out / "single-tree.json"
+    preset.write_text(mixed.to_preset_json_text(), encoding="utf-8")
+    with patch.object(QFileDialog, "getOpenFileName", return_value=(str(preset), "")), \
+            patch.object(QMessageBox, "warning") as warning:
+        trees._load_settings()
+    assert warning.call_count == 1 and "single-tree" in warning.call_args[0][2]
+    assert collect_parameter_config(trees).to_preset_dict() == original and trees.config().rate_sampler == "standard"
+    with TestCase().assertRaisesRegex(ValueError, "single-tree"):
+        BayesTraitsConfigDialog(["T1"], records, config=mixed, runner=runner, tree_set_available=True)
+    assert not mixed.use_tree_collection
+    trees.close()
+    unavailable.close()
+    app.processEvents()
+    print("PASS: standard-only installation, explicit recovery, incompatible tree-set preset preserves settings.")
+
+
 def check(out):
     app = QApplication.instance() or QApplication([])
     service = BayesTraitsAnalysisService(work_root=out)
     native = service.runner.resolve_executable_path()
+    if not service.runner.mixed_sampler_installed():
+        raise SystemExit("Native integration requires the optional mixed-scale executable. "
+                         "Use --availability-only for the standard installation check.")
     mixed = native.with_name("BayesTraitsV5-mixed.exe")
     fixture = ROOT / "examples/tutorials/corHMM_Primates"
     tree = Tree(TreeReader().read_tree(str(fixture / "tree.nwk")), format=1)
@@ -197,6 +239,11 @@ def check(out):
 
 
 if __name__ == "__main__":
-    analytic_rate_checks()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--availability-only", action="store_true", help="Test preset handling without native sampling")
+    args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        check(Path(tmp))
+        check_sampler_availability(Path(tmp))
+        if not args.availability_only:
+            analytic_rate_checks()
+            check(Path(tmp))

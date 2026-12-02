@@ -12,6 +12,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
 
 
 STAGE_MANIFEST = "RASP5-APPLICATION-MANIFEST.json"
@@ -216,24 +218,63 @@ def _verify_live_runtime_versions(identities, numpy, matplotlib, pyqt_version):
     return actual
 
 
+def verify_tutorial_links(stage):
+    guide = stage / "docs/tutorials/guide"
+    pages = _load_json(guide / "manifest.json")["pages"]
+    targets = {}
+
+    class ReaderLinks(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            for key, href in attrs:
+                if key not in ("href", "src") or not href:
+                    continue
+                url = urlsplit(href)
+                if url.scheme in ("http", "https", "mailto") and tag == "a" and key == "href":
+                    continue
+                name = Path(unquote(url.path))
+                if url.scheme or url.netloc or name.anchor:
+                    raise AssertionError("Nonportable tutorial resource in %s: %s" % (page, href))
+                if url.path:
+                    targets.setdefault((page.parent / name).resolve(), page)
+
+    if not pages:
+        raise AssertionError("No installed tutorial pages")
+    for record in pages:
+        page = guide / record["file"]
+        _assert_within(page, guide, "Tutorial page")
+        parser = ReaderLinks()
+        parser.feed(page.read_text(encoding="utf-8"))
+        parser.close()
+    for path, page in targets.items():
+        _assert_within(path, stage, "Tutorial resource")
+        if not path.exists():
+            raise AssertionError("Broken installed tutorial link: %s -> %s" % (page.name, path))
+    return len(targets)
+
+
 def _verify_r_runtime(stage):
     from infrastructure.r_runtime_environment import build_r_subprocess_environment
 
     rscript = stage / "engines" / "R" / "bin" / "Rscript.exe"
     site_library = stage / "engines" / "R" / "site-library"
+    packages = ("BioGeoBEARS", "ape", "corHMM", "phytools", "INLA", "jsonlite")
     expression = (
-        'loadNamespace("compiler"); loadNamespace("utils"); '
-        'stopifnot(grepl("/engines/R$", normalizePath(R.home(), winslash="/", mustWork=TRUE), '
-        'ignore.case=TRUE)); '
-        'cat("R_RUNTIME_OK\\n")'
-    )
+        "norm <- function(x) normalizePath(x, winslash='/', mustWork=TRUE); "
+        "home <- norm('engines/R'); stopifnot(identical(norm(R.home()), home)); "
+        "for (p in c(%s)) { ns <- loadNamespace(p); "
+        "cat('R_PACKAGE', p, as.character(getNamespaceVersion(ns)), sep='\\t'); cat('\\n') }; "
+        "for (p in loadedNamespaces()) if (p != 'base') { "
+        "s <- norm(getNamespaceInfo(asNamespace(p), 'path')); "
+        "if (!startsWith(tolower(s), paste0(tolower(home), '/'))) stop('External R package: ', s) }; "
+        "cat('R_RUNTIME_OK\\n')"
+    ) % ",".join("'%s'" % p for p in packages)
     proc = subprocess.run(
         [str(rscript), "--vanilla", "-e", expression],
         cwd=str(stage),
         env=build_r_subprocess_environment(site_library),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        timeout=60,
+        timeout=120,
     )
     stdout = (proc.stdout or b"").decode("utf-8", errors="replace")
     stderr = (proc.stderr or b"").decode("utf-8", errors="replace")
@@ -242,7 +283,10 @@ def _verify_r_runtime(stage):
             "Bundled R runtime self-check failed: %s"
             % ((stderr.strip() or stdout.strip())[:1000])
         )
-    return "passed"
+    versions = dict(re.findall(r"^R_PACKAGE\t([^\t\r\n]+)\t([^\t\r\n]+)", stdout, re.M))
+    if set(versions) != set(packages):
+        raise AssertionError("Missing bundled R analysis package identities: %s" % sorted(set(packages) - set(versions)))
+    return versions
 
 
 def _manifest_absolute_paths(value, prefix=""):
@@ -337,7 +381,8 @@ def verify(stage_dir, with_qt=False):
     if missing_engines:
         raise AssertionError("Stage is missing engines: %s" % ", ".join(missing_engines))
 
-    r_runtime_status = _verify_r_runtime(stage)
+    r_packages = _verify_r_runtime(stage)
+    tutorial_targets = verify_tutorial_links(stage)
 
     import numpy
     import matplotlib
@@ -422,7 +467,9 @@ def verify(stage_dir, with_qt=False):
         "engine_payload_files_verified": engine_payload_count,
         "runtime_inventory_records": runtime_inventory_count,
         "runtime_archive_sha256": runtime_archive_sha256,
-        "r_runtime": r_runtime_status,
+        "r_runtime": "passed",
+        "r_analysis_packages": r_packages,
+        "tutorial_local_targets": tutorial_targets,
         "installed_data_policy": "%LOCALAPPDATA%\\RASP5",
         "isolated_data_root": isolated_data_root,
         "qt_main_window": qt_status,

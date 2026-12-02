@@ -12,6 +12,12 @@ The engine archive keeps the `engines/...` layout. Extracting it at the RASP5
 repository or application root therefore installs the runtime paths expected by
 the application.
 
+Installed tutorial pages, figures and results are explicitly listed in
+`release/tutorial-files.txt` (paths relative to `docs/tutorials`). Add a line
+only for a reviewed public file. Register new example inputs in the curated
+`examples/tutorials` mapping in `release/application-package.json`. The source
+release check tests this installed selection, not the full development checkout.
+
 ## Commands
 
 Run these commands with the RASP Python 3.6 environment:

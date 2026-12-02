@@ -387,8 +387,9 @@ point validation.
 
 ## Observation And Weight Verification (2026-10-08)
 
-All generated inputs, snapshots and screenshots are isolated under
-D:/RASP5_DTT_ObservedPoints_20261008; the original user project is untouched.
+Evidence directory names in this record refer to local verification archives,
+not installed example files. Generated inputs, snapshots and screenshots are
+under `RASP5_DTT_ObservedPoints_20261008`; the original project is untouched.
 
 - native_review_fixed/report.json: 33 native scientific checks. The independent
   dtt_proximity_check.R replays every corrected draw/frequency and checks
@@ -498,16 +499,16 @@ All generated test input/output, temporary files and screenshots are on D:.
   conservation, early-slice branch samples, serial/parallel identity, strict
   invalid-table rejection, resource guards and cancellation.
 
-Initial evidence: D:/RASP5_DTT_Implementation_Audit/VERIFICATION.md.
-Time-window fix: D:/RASP5_DTT_SmallTree_Fix_20261008/VERIFICATION.md.
-Dual-axis figures and fresh default: D:/RASP5_DTT_Fig1B_20261008/VERIFICATION.md;
+Initial evidence: `RASP5_DTT_Implementation_Audit/VERIFICATION.md`.
+Time-window fix: `RASP5_DTT_SmallTree_Fix_20261008/VERIFICATION.md`.
+Dual-axis figures and fresh default: `RASP5_DTT_Fig1B_20261008/VERIFICATION.md`;
 21 targeted checks at both 100%/150%, 29 scientific checks, full GUI task
 flows at both scales, 17 unchanged non-DTT outputs and real public-data
 integration. One fresh independent final review identified three edge cases,
 which were fixed and covered by the targeted executable regressions.
 
 Runtime confirmation and full-height axes:
-D:/RASP5_DTT_Confirmation_20261008/VERIFICATION.md.
+`RASP5_DTT_Confirmation_20261008/VERIFICATION.md`.
 The updated shown-window workflow has 12 checks at both 100% and 150%,
 including actual default-No dialogs, No/title-bar close/Yes, restored
 configurations, parameter preflight and confirmation saved in completed runs.
@@ -516,7 +517,7 @@ read-only copy of the reported user result redrawn without refitting or
 changing numerical files. Test evidence remains on D:; no package rebuilt.
 
 Historical time-slice sample-cloud verification (superseded display):
-D:/RASP5_DTT_SliceCloud_20261008/VERIFICATION.md.
+`RASP5_DTT_SliceCloud_20261008/VERIFICATION.md`.
 The scientific suite has 29 checks; the dedicated sample audit has 27,
 including an empty S-DTT tree and all-nonpositive display state. Shown GUI
 flows have 12 checks and plots/exports have 23 at each tested scale.
@@ -531,7 +532,7 @@ the million-row limit or exhaust every cancellation timing.
 
 ## Tree workspace verification (2026-10-09)
 
-Evidence is under D:/RASP5_DTT_Workspace_20261009. User source projects were
+Evidence is under `RASP5_DTT_Workspace_20261009`. User source projects were
 copied before testing; no original inputs or installers were changed.
 
 - run_dtt_workspace_checks.py: 11 real Primates workflow checks at 100% and
@@ -569,7 +570,7 @@ copied before testing; no original inputs or installers were changed.
 
 ## Progress verification (2026-10-09)
 
-Evidence is under D:/RASP5_DTT_Progress_20261009; no installer was rebuilt.
+Evidence is under `RASP5_DTT_Progress_20261009`; no installer was rebuilt.
 
 - native/report.json: four dedicated checks of complete/partial progress
   records, live single-tree updates, two-worker aggregation and a frozen

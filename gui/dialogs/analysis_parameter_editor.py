@@ -136,9 +136,9 @@ def build_parameter_editor(host, selection, tree, matrix, source_run, parent):
         config.trait_column = column
         if column not in config.selected_trait_columns:
             config.selected_trait_columns = [column]
-        config.use_tree_collection = series
         return BayesTraitsConfigDialog(trait_columns=names, node_records=nodes,
-                                       config=config, tree_set_available=series, parent=parent)
+                                       config=config, tree_set_available=series, parent=parent,
+                                       runner=host.bayestraits_service.runner)
 
     methods = (PHYTOOLS_DISCRETE_METHODS if method in ("ape", "S-ape") else
                PHYTOOLS_TREESET_CONTINUOUS_METHODS if series else PHYTOOLS_CONTINUOUS_METHODS)
@@ -152,7 +152,7 @@ def build_parameter_editor(host, selection, tree, matrix, source_run, parent):
 
 
 def collect_parameter_config(editor):
-    if isinstance(editor, DTTConfigDialog):
+    if isinstance(editor, (DTTConfigDialog, BayesTraitsConfigDialog)):
         return editor.validated_config()
     if isinstance(editor, (SDECConfigDialog, SBGBConfigDialog)):
         return editor.validated_config()

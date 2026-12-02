@@ -42,15 +42,15 @@ foreach ($case in &#39;geography&#39;,&#39;traits&#39;,&#39;continuous&#39;,&#39
 }
 </code></pre>
 <p>主线脚本的<code>--data</code>参数可指定整理后的<code>01_core</code>目录。
-<a href="../../../tools/finish_tutorial_examples.py">后续操作脚本</a>使用保存项目，执行<code>bsm</code>、<code>histories</code>、<code>dtt</code>、<code>spatial</code>与<code>render</code>阶段；脚本中这次案例目录名是明确的验证约定，不是应用用户需要遵守的项目命名规则。</p>
-<p>从任一干净检出运行 <code>python tools/run_release_source_checks.py</code>，即可核对教程输入、结果、正文、图片和离线页面是否与记录的文件逐字节一致，无需引擎。这一步不重算分析。要将发布的结果与原生运行记录逐项核对，见<a href="../../../tools/build_tutorial_publication.py">构建与复核脚本</a>的 <code>--check</code> 选项。
+<a href="https://github.com/Yxu-bio/RASP5/blob/main/tools/finish_tutorial_examples.py">后续操作脚本</a>使用保存项目，执行<code>bsm</code>、<code>histories</code>、<code>dtt</code>、<code>spatial</code>与<code>render</code>阶段；脚本中这次案例目录名是明确的验证约定，不是应用用户需要遵守的项目命名规则。</p>
+<p>从任一干净检出运行 <code>python tools/run_release_source_checks.py</code>，即可核对教程输入、结果、正文、图片和离线页面是否与记录的文件逐字节一致，无需引擎。这一步不重算分析。要将发布的结果与原生运行记录逐项核对，见<a href="https://github.com/Yxu-bio/RASP5/blob/main/tools/build_tutorial_publication.py">构建与复核脚本</a>的 <code>--check</code> 选项。
 完整开发日志保留在本地验证目录；GitHub只收录教学所需结果，不把失败尝试和运行缓存塞进示例。</p>
 <h2 id="206-图文版检查">20.6 图文版检查</h2>
 <p>各章的截图、图号和读图说明直接嵌入Markdown；<a href="index.html">离线图文版</a>由同一批正文生成，不另维护一套教程。
 截图生成器会确认当前运行身份并等待表格加载，修正此前部分工作区截图停留在上一项分析的问题；计算数据不变。
 模型比较窗口的页签字体改为统一参与宽度计算，修复标签文字裁切；截图完整保留模型名称、分数和权重列。
 图文版检查包含图片加载、章节/页内跳转、图片放大、窄屏排版和表格横向滚动。不会把应用设置页截图冒充新运行的分析结果。</p>
-<p>维护者使用<a href="../../../tools/build_tutorial_reader.cjs">阅读版构建脚本</a>，从Markdown和原始截图生成HTML；构建依赖及检查命令见<a href="../../../tools/tutorial_reader/README.md">维护说明</a>。普通读者无需安装这些工具。</p>
+<p>维护者使用<a href="https://github.com/Yxu-bio/RASP5/blob/main/tools/build_tutorial_reader.cjs">阅读版构建脚本</a>，从Markdown和原始截图生成HTML；构建依赖及检查命令见<a href="https://github.com/Yxu-bio/RASP5/blob/main/tools/tutorial_reader/README.md">维护说明</a>。阅读版中的开发脚本链接指向 GitHub；离线查看教程、图表和示例输入不需要这些工具。</p>
 <h2 id="207-区域组装论文教程的新增检查">20.7 区域组装论文教程的新增检查</h2>
 <p>2026-11-11补齐第21–25章，详细结果见<a href="results-regional-papers.html">区域论文运行记录</a>。动物论文事件表通过真实界面运行并离线重开，12条曲线的768个参考点全部保留对照。植物篇没有原始树/分布输入，不报告不存在的重跑结果。</p>
 <p>另运行17项完整区域工作流检查与19项已有汇总回归，覆盖真实多树Rust子进程、R原生历史、R-INLA、随机节点、取消、失败和持久化。新增事件预览及输入诊断有专门检查；样例文件可从原材料重复整理并校验指纹。</p>

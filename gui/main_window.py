@@ -7988,7 +7988,6 @@ class MainWindow(QMainWindow):
             if str(record.get("display_node_id", "")).strip()
         ]
         dialog_config = deepcopy(current_config) if current_config is not None else BayesTraitsConfig.default_for_columns(trait_columns, node_ids=node_ids)
-        dialog_config.use_tree_collection = tree_set
         selected_trait_column = str(getattr(self, "current_selected_trait_column", "") or "").strip()
         if selected_trait_column in trait_columns:
             dialog_config.trait_column = selected_trait_column
@@ -8003,13 +8002,14 @@ class MainWindow(QMainWindow):
             ]
             dialog_config.selected_node_ids = selected_ids or list(node_ids)
 
-        dialog = BayesTraitsConfigDialog(
-            trait_columns=trait_columns,
-            node_records=node_records,
-            config=dialog_config,
-            tree_set_available=tree_set,
-            parent=self,
-        )
+        try:
+            dialog = BayesTraitsConfigDialog(
+                trait_columns=trait_columns, node_records=node_records, config=dialog_config,
+                tree_set_available=tree_set, runner=self.bayestraits_service.runner, parent=self,
+            )
+        except ValueError as exc:
+            QMessageBox.warning(self, "Cannot configure BayesTraits", str(exc))
+            return None
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
         return dialog.config()

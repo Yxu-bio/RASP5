@@ -42,6 +42,7 @@ class BayesTraitsRunOutput:
 
 
 class BayesTraitsRunner:
+    MIXED_EXECUTABLE = "BayesTraitsV5-mixed.exe"
     MIXED_FLAG = "--rasp-binary-moves"
     MIXED_VERSION = "BayesTraits V5.0.2 (RASP binary proposals v1)"
     MIXED_MARKER = "RASP binary mixed-scale v1"
@@ -73,6 +74,12 @@ class BayesTraitsRunner:
 
         raise FileNotFoundError("BayesTraits V5 executable was not found. Expected engines/bayestraits/BayesTraitsV5.exe.")
 
+    def mixed_sampler_installed(self):
+        try:
+            return self.resolve_executable_path().with_name(self.MIXED_EXECUTABLE).is_file()
+        except FileNotFoundError:
+            return False
+
     def run(self, run_files: BayesTraitsRunFiles, progress_callback=None, expected_engine=None) -> BayesTraitsRunOutput:
         if run_files.continuous_asr and run_files.config.use_tree_collection:
             raise ValueError("Continuous tree-set reconstruction must use the per-tree analysis service.")
@@ -83,7 +90,7 @@ class BayesTraitsRunner:
             reason = run_files.config.mixed_sampler_limitation(len(run_files.state_symbols))
             if reason:
                 raise ValueError(reason)
-            exe = exe.with_name("BayesTraitsV5-mixed.exe")
+            exe = exe.with_name(self.MIXED_EXECUTABLE)
             if not exe.is_file():
                 raise FileNotFoundError("Mixed-scale BayesTraits is not installed: %s. Build it with "
                                         "tools/build_bayestraits_binary_moves.ps1 or select the standard sampler." % exe)
