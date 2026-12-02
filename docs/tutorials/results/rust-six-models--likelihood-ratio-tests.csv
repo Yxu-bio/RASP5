@@ -1,0 +1,4 @@
+﻿Alternative,Null,LR,df,P,Error
+biogeo-rs DEC+J,biogeo-rs DEC,4.508364896716557,1,0.03372946995015714,null is on a parameter-space boundary; the ordinary chi-square p-value is not the exact null law
+biogeo-rs DIVALIKE+J,biogeo-rs DIVALIKE,4.334177619792378,1,0.03735445709348757,null is on a parameter-space boundary; the ordinary chi-square p-value is not the exact null law
+biogeo-rs BAYAREALIKE+J,biogeo-rs BAYAREALIKE,4.448653368235057,1,0.03492877970428509,null is on a parameter-space boundary; the ordinary chi-square p-value is not the exact null law

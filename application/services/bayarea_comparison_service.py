@@ -56,8 +56,10 @@ class BayAreaComparisonService:
             report["warnings"].extend(report["diagnostics"]["warnings"])
             if report["status"] == "estimated" and report["warnings"]:
                 report["status"] = "provisional"
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, TypeError, OverflowError) as exc:
             report["status"] = "unavailable"
+            report["log_bf_distance_null"] = None
+            report["bf_distance_null"] = None
             report["warnings"].append(str(exc))
         return report
 

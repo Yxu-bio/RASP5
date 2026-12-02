@@ -1,5 +1,4 @@
 import json
-import math
 import random
 import shutil
 import threading
@@ -10,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+from infrastructure.mcmc_diagnostics import split_rhat
 from application.services.bayarea_dataset_builder import BayAreaDatasetBuilder, BayAreaRunFiles
 from domain.models.biogeobears_result import BioGeoBEARSNodeResult
 from domain.services.range_state_color_mapper import RangeStateColorMapper
@@ -247,29 +247,40 @@ class BayAreaAnalysisService:
         counts_by_node = {}
         bit_counts_by_node = {}
         samples_by_node = {}
-        clade_keys = []
-        for result in results:
-            for clade_key in result.node_results.keys():
-                if clade_key not in clade_keys:
-                    clade_keys.append(clade_key)
+        clade_keys = results[0].node_results.keys()
+        if not clade_keys or any(result.node_results.keys() != clade_keys for result in results):
+            raise ValueError("Cannot pool BayArea chains: different or missing reconstructed clades.")
+        if any(r.area_order != results[0].area_order for r in results):
+            raise ValueError("Cannot pool BayArea chains with different area orders.")
+        if len({Path(f.area_states_path).resolve() for f in run_files_list}) != len(results):
+            raise ValueError("A different BayArea state file is required for each independent chain.")
+        seeds = [r.model_statistics.get("seed") for r in results]
+        known_seeds = [seed for seed in seeds if seed is not None]
+        if len(set(known_seeds)) != len(known_seeds):
+            raise ValueError("Cannot compare BayArea chains as independent: repeated random seed.")
+        top_disagreements = 0
 
         for clade_key in clade_keys:
             counts = Counter()
             bit_counts = Counter()
             total = 0
-            template = None
+            by_chain = []
+            top_sets = set()
+            template = results[0].node_results[clade_key]
             for result in results:
-                node_result = result.node_results.get(clade_key)
-                if node_result is None:
-                    continue
-                if template is None:
-                    template = node_result
+                node_result = result.node_results[clade_key]
                 raw = dict(node_result.raw_method_payload or {})
-                counts.update(dict(raw.get("bayarea_counts", {}) or {}))
+                chain_counts = dict(raw["bayarea_counts"])
+                n = raw["bayarea_samples"]
+                if not chain_counts or n <= 0 or sum(chain_counts.values()) != n:
+                    raise ValueError("Invalid BayArea draw counts for node %s." % template.display_node_id)
+                by_chain.append(chain_counts)
+                top = max(chain_counts.values())
+                top_sets.add(frozenset(state for state, count in chain_counts.items() if count == top))
+                counts.update(chain_counts)
                 bit_counts.update(dict(raw.get("bayarea_bit_counts", {}) or {}))
-                total += int(raw.get("bayarea_samples", 0) or 0)
-            if template is None or total <= 0:
-                continue
+                total += n
+            top_disagreements += len(top_sets) > 1
             ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
             states = [label for label, _count in ordered]
             supports = {label: float(count) * 100.0 / float(total) for label, count in ordered}
@@ -292,6 +303,7 @@ class BayAreaAnalysisService:
                     "bayarea_bit_counts": dict(bit_counts),
                     "bayarea_samples": total,
                     "bayarea_chain_count": len(results),
+                    "bayarea_counts_by_chain": by_chain,
                 },
             )
             combined.node_results[clade_key] = node_result
@@ -322,11 +334,14 @@ class BayAreaAnalysisService:
         statistics["bayarea_chain_runs"] = chain_runs
         statistics["bayarea_chain_parameters_paths"] = [record["parameters_path"] for record in chain_runs]
         statistics["bayarea_chain_seeds"] = [record.get("seed") for record in chain_runs]
-        statistics["bayarea_split_rhat"] = self._multi_chain_rhat(chain_runs, int(getattr(config, "burnin", 0) or 0))
+        statistics["bayarea_split_rhat"] = self._multi_chain_rhat(chain_runs, run_files_list[0].burnin)
         statistics["bayarea_combined_workdir"] = str(combined_workdir)
         combined.model_statistics = statistics
 
         warnings = []
+        if top_disagreements:
+            warnings.append("The most frequent range (including ties) differs between chains at %d of %d nodes. "
+                            "See Node agreement across chains." % (top_disagreements, len(clade_keys)))
         for index, result in enumerate(results):
             for warning in list(result.parse_warnings or []):
                 warnings.append("Chain %d: %s" % (index + 1, warning))
@@ -416,30 +431,7 @@ class BayAreaAnalysisService:
                 rows.append(row)
         return rows
 
-    def _split_rhat(self, chains):
-        split_chains = []
-        for values in chains:
-            midpoint = len(values) // 2
-            if midpoint < 2:
-                return None
-            split_chains.append(list(values[:midpoint]))
-            split_chains.append(list(values[-midpoint:]))
-        sample_count = min(len(values) for values in split_chains)
-        if sample_count < 2:
-            return None
-        split_chains = [values[-sample_count:] for values in split_chains]
-        means = [sum(values) / float(sample_count) for values in split_chains]
-        variances = [
-            sum((value - mean) ** 2 for value in values) / float(sample_count - 1)
-            for values, mean in zip(split_chains, means)
-        ]
-        within = sum(variances) / float(len(variances))
-        if within <= 0.0:
-            return 1.0 if max(means) == min(means) else float("inf")
-        grand_mean = sum(means) / float(len(means))
-        between = sample_count * sum((mean - grand_mean) ** 2 for mean in means) / float(len(means) - 1)
-        variance = ((sample_count - 1.0) / sample_count) * within + between / sample_count
-        return max(1.0, math.sqrt(max(0.0, variance / within)))
+    _split_rhat = staticmethod(split_rhat)
 
     def reparse_existing_result(self, *, reference_tree, result, burnin):
         stats = dict(getattr(result, "model_statistics", {}) or {})
@@ -448,6 +440,10 @@ class BayAreaAnalysisService:
             config.burnin = int(burnin or 0)
 
         chain_records = list(stats.get("bayarea_chain_runs", []) or [])
+        declared = int(stats.get("bayarea_chain_count", len(chain_records) or 1))
+        if declared != len(chain_records) and (declared != 1 or chain_records):
+            raise ValueError("Cannot reprocess BayArea: expected %d chain records, found %d. "
+                             "The original chain files and records are needed." % (declared, len(chain_records)))
         if len(chain_records) > 1:
             chain_results = []
             run_files_list = []
@@ -457,7 +453,8 @@ class BayAreaAnalysisService:
                     record=record,
                     burnin=burnin,
                     config=config,
-                    fallback_stats=stats,
+                    fallback_stats={k: stats[k] for k in ("sample_frequency", "chain_length") if k in stats},
+                    write_chain_log=False,
                 )
                 chain_results.append(chain_result)
                 run_files_list.append(run_files)
@@ -495,7 +492,7 @@ class BayAreaAnalysisService:
         BayAreaComparisonService().attach(reparsed)
         return reparsed
 
-    def _parse_existing_chain(self, *, reference_tree, record, burnin, config, fallback_stats):
+    def _parse_existing_chain(self, *, reference_tree, record, burnin, config, fallback_stats, write_chain_log=True):
         parameters_text = str(dict(record or {}).get("parameters_path", "") or "").strip()
         if not parameters_text:
             raise FileNotFoundError("BayArea parameters file was not found for one chain.")
@@ -556,6 +553,7 @@ class BayAreaAnalysisService:
             reference_tree=reference_tree,
             run_files=run_files,
             run_output=SimpleNamespace(stdout=stdout),
+            write_chain_log=write_chain_log,
         )
         reparsed.config = config
         return reparsed, run_files

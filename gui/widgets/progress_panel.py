@@ -1,4 +1,4 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QPalette
 from PyQt5.QtWidgets import QWidget, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QStylePainter
 from gui.icons import icon, status_icon
@@ -28,8 +28,12 @@ class _TaskMessageLabel(QLabel):
 
 
 class ProgressPanel(QWidget):
+    activity_changed = pyqtSignal(str, str)
+
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.activity = "idle"
         self._task_context = ""
         self._message = "Idle"
 
@@ -43,8 +47,8 @@ class ProgressPanel(QWidget):
         self.progress_bar.setValue(0)
         self.progress_bar.hide()
         self.progress_bar.setMaximumWidth(420)
-        self.cancel_button = QPushButton("Cancel")
-        button_style(self.cancel_button, "X")
+        self.cancel_button = QPushButton("Cancel Task")
+        button_style(self.cancel_button, "Square")
         self.cancel_button.setVisible(False)
         self.cancel_button.clicked.connect(self._request_cancel)
         self._cancel_handler = None
@@ -66,11 +70,37 @@ class ProgressPanel(QWidget):
         self.label.setText("%s | %s" % (self._task_context, message)
                            if self._task_context else message)
 
-    def set_cancel_handler(self, handler, text: str = "Cancel") -> None:
+    @property
+    def message(self):
+        return self._message
+
+    def _set_activity(self, activity):
+        if activity == "running" and self.activity == activity:
+            return
+        self.activity = activity
+        self.activity_changed.emit(activity, self.message)
+
+    def set_cancel_handler(self, handler, text: str = "Cancel Task") -> None:
         self._cancel_handler = handler
         self.cancel_button.setText(text)
+        self.cancel_button.setMinimumWidth(max(
+            self.cancel_button.fontMetrics().horizontalAdvance(label)
+            for label in (text, "Cancelling...")) + 44)
         self.cancel_button.setEnabled(handler is not None)
         self.cancel_button.setVisible(handler is not None)
+        self.cancel_button.setToolTip("Stop the running task and keep its inputs and logs.")
+
+    def set_cancelling(self) -> None:
+        self.cancel_button.setText("Cancelling...")
+        self.cancel_button.setEnabled(False)
+        self._set_message("Cancelling task; waiting for computation to stop")
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.show()
+        self._set_activity("running")
+
+    def set_cancelled(self, message="Cancelled") -> None:
+        self.set_idle(message)
+        self.label.set_status_icon(status_icon("cancelled"))
 
     def clear_cancel_handler(self) -> None:
         self._cancel_handler = None
@@ -91,13 +121,16 @@ class ProgressPanel(QWidget):
         self.progress_bar.setRange(0, 100)
         self.progress_bar.setValue(0)
         self.progress_bar.hide()
+        self._set_activity("idle")
 
-    def set_busy_indeterminate(self, message: str) -> None:
+    def set_busy_indeterminate(self, message: str, keep_cancel=False) -> None:
         self.label.set_status_icon(status_icon("running"))
-        self.clear_cancel_handler()
+        if not keep_cancel:
+            self.clear_cancel_handler()
         self._set_message(message)
         self.progress_bar.setRange(0, 0)
         self.progress_bar.show()
+        self._set_activity("running")
 
     def set_progress(self, value: int, message: str = "") -> None:
         self.label.set_status_icon(status_icon("running"))
@@ -106,6 +139,7 @@ class ProgressPanel(QWidget):
         self.progress_bar.setValue(max(0, min(100, int(value))))
         if message:
             self._set_message(message)
+        self._set_activity("running")
 
     def set_done(self, message: str = 'Completed') -> None:
         self.label.set_status_icon(status_icon("completed"))
@@ -114,6 +148,7 @@ class ProgressPanel(QWidget):
         self.progress_bar.setValue(100)
         self._set_message(message)
         self.progress_bar.hide()
+        self._set_activity("completed")
 
     def set_error(self, message: str = 'Failed') -> None:
         self.label.set_status_icon(status_icon("failed"))
@@ -122,3 +157,4 @@ class ProgressPanel(QWidget):
         self.progress_bar.setValue(0)
         self._set_message(message)
         self.progress_bar.hide()
+        self._set_activity("failed")

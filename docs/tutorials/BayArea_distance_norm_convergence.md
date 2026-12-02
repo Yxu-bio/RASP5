@@ -6,9 +6,31 @@ bundled Psychotria case to show the complete RASP5 workflow: meaningful
 coordinates, independent chains, burn-in, trace inspection, diagnostics, and
 retained native outputs.
 
+After checking convergence, the optional [distance-effect comparison](BayArea_distance_effect_comparison.md)
+estimates a Savage-Dickey Bayes factor from the same saved samples. It does
+not require another INDEPENDENCE run or an R installation.
+
 `DISTANCE NORM` is the supported BayArea model in RASP5. `INDEPENDENCE` remains
 available for compatibility but is not recommended for new analyses because
 its stochastic-history sampler can mix very slowly even in long runs.
+
+## Compare ancestral ranges across chains
+
+After a multi-chain run, open **Results > Node agreement across chains**.
+The first row is the node with the largest difference between any two chains.
+The percentage measures how much probability would have to move between ranges
+to make those two distributions identical (0%: identical; 100%: no overlap).
+It is not a cutoff for convergence. The result tree still uses all retained
+samples pooled across chains.
+
+Choose **Range probabilities by chain** to inspect the individual ranges. In
+an independent four-chain Psychotria distance-model check (base seed `261130`,
+not the fixed tutorial seed `20260829` below), all four chains ranked C first
+at node 25, but the probability of B ranged from 16.82% to 27.90%. The largest
+difference for the *whole distribution* was 14.37%, between chains 2 and 4.
+Read this alongside the parameter traces, not in their place. Older saved
+results without per-chain counts cannot show these tables until the original
+chain files are reprocessed.
 
 ## Fixed tutorial inputs
 

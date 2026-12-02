@@ -1,9 +1,8 @@
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtCore import pyqtSignal
+from gui.workers.cancellable_analysis_worker import CancellableAnalysisWorker
 
 
-class BioGeoBEARSBSMEventWorker(QThread):
-    succeeded = pyqtSignal(object)
-    failed = pyqtSignal(str)
+class BioGeoBEARSBSMEventWorker(CancellableAnalysisWorker):
     progress = pyqtSignal(int, int, str)
 
     def __init__(
@@ -28,20 +27,15 @@ class BioGeoBEARSBSMEventWorker(QThread):
         self.seed = seed
         self.maxtries_per_branch = maxtries_per_branch
 
-    def run(self):
-        try:
-            result = self.service.generate_bsm_events(
-                tree=self.tree,
-                matrix=self.matrix,
-                config=self.config,
-                run_name=self.run_name,
-                nummaps=self.nummaps,
-                seed=self.seed,
-                maxtries_per_branch=self.maxtries_per_branch,
-                progress_callback=self.progress.emit,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc))
-            return
-
-        self.succeeded.emit(result)
+    def _analyze(self):
+        result = self.service.generate_bsm_events(
+            tree=self.tree,
+            matrix=self.matrix,
+            config=self.config,
+            run_name=self.run_name,
+            nummaps=self.nummaps,
+            seed=self.seed,
+            maxtries_per_branch=self.maxtries_per_branch,
+            progress_callback=self.report_progress,
+        )
+        return result

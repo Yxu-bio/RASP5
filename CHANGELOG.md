@@ -6,6 +6,15 @@ versions and patches are tracked separately in `release/engine-bundle.json` and
 
 ## [Unreleased]
 
+## [5.0.0-dev.20260930] - 2026-09-30
+
+- Windows test installer now includes the pinned biogeo-rs 0.1.3 development
+  backend alongside the existing R backend, with no external runtime installation.
+- Includes Rust root-age scaling, explicit range constraints, saved result-tree
+  scales, optimization diagnostics and the current BSM workflows.
+- Ships compact tutorial inputs only; personal projects and audit outputs are excluded.
+- Known limitation: a four-tip Rust six-model comparison can fail during summary generation.
+
 ### Added
 
 - Optional tree PNG export with the global state legend alongside the tree.

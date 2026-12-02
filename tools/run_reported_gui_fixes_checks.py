@@ -30,9 +30,9 @@ def main():
     boot = ApplicationBootstrap()
     boot.inject_conda_dll_paths()
     boot.inject_vendor_packages()
-    from PyQt5.QtCore import QEvent, QObject, QSettings, Qt, QTimer
+    from PyQt5.QtCore import QEvent, QObject, QPoint, QSettings, Qt, QTimer
     from PyQt5.QtTest import QTest
-    from PyQt5.QtWidgets import QApplication, QMessageBox, QTabWidget, QToolBar, QWidget
+    from PyQt5.QtWidgets import QApplication, QCheckBox, QMessageBox, QTabWidget, QWidget
     app = boot.build_qt_application()
     app.setQuitOnLastWindowClosed(False)
 
@@ -61,7 +61,8 @@ def main():
         assert widget.isVisible() and widget.isEnabled(), widget
         start = time.monotonic()
         faulthandler.dump_traceback_later(10, repeat=True)
-        QTest.mouseClick(widget, Qt.LeftButton)
+        pos = QPoint(8, widget.height() // 2) if isinstance(widget, QCheckBox) else widget.rect().center()
+        QTest.mouseClick(widget, Qt.LeftButton, pos=pos)
         QTest.qWait(30)
         faulthandler.cancel_dump_traceback_later()
         elapsed = time.monotonic() - start
@@ -232,22 +233,23 @@ def main():
             dialog.show()
             tabs = dialog.findChild(QTabWidget)
             tabs.setCurrentIndex(tabs.count() - 1)
-            assert not dialog.remove_mrca_button.isEnabled()
+            editor = dialog.node_editor
+            assert not editor.remove_button.isEnabled()
             for left, right in ((0, 1), (0, 2), (1, 3)):
-                dialog.taxon1_list.setCurrentRow(left)
-                dialog.taxon2_list.setCurrentRow(right)
-                dialog.mrca_range_table.item(0, 0).setCheckState(Qt.Checked)
-                click(dialog.add_mrca_button)
-            table = dialog.mrca_table
+                editor.taxon1.setCurrentIndex(left + 1)
+                editor.taxon2.setCurrentIndex(right + 1)
+                editor.area_checks["A"].setChecked(True)
+                click(editor.add_button)
+            table = editor.table
             assert table.columnCount() == 3 and table.rowCount() == 3
             QTest.mouseClick(table.viewport(), Qt.LeftButton, pos=table.visualItemRect(table.item(0, 0)).center())
             grab(dialog, cls.__name__ + "_selected")
-            click(dialog.remove_mrca_button)
-            assert table.rowCount() == 2 and table.item(0, 1).text() == "C"
+            click(editor.remove_button)
+            assert table.rowCount() == 2 and editor.constraints()[0].taxon2 == "C"
             table.selectAll()
-            click(dialog.remove_mrca_button)
-            assert table.rowCount() == 0 and not dialog.remove_mrca_button.isEnabled()
-            assert dialog._collect_mrca_constraints() == []
+            click(editor.remove_button)
+            assert table.rowCount() == 0 and not editor.remove_button.isEnabled()
+            assert editor.constraints() == []
             dialog.close()
             dialog.deleteLater()
         passed("DEC and S-DEC: Add, click row, Remove, multiselect Remove and empty state")
@@ -285,23 +287,23 @@ def main():
         points = {node: item.content.mapToScene(item.branch_length, item.center)
                   for node, item in renderer.adapter._scene.n2i.items()}
         transform = view.transform()
-        toolbar = window.findChildren(QToolBar)[0]
+        window.show_tree_settings(window.appearance_labels_page)
         for action, kind in ((window.show_leaf_name_action, "names"),
                              (window.show_branch_length_action, "lengths"),
                              (window.show_branch_support_action, "support")):
             if not action.isEnabled():
                 continue
             before_image = view.viewport().grab().toImage()
-            click(toolbar.widgetForAction(action))
+            click(window.annotation_checks[action])
             assert view.viewport().grab().toImage() != before_image, "The canvas did not change for " + kind
             group = [label for label in labels if label.kind == kind]
             assert group and all(label.isVisible() for label in group)
             sizes = {round(math.hypot(label.transform().m11(), label.transform().m12()), 8) for label in group}
             assert len(sizes) == 1, sizes
             assert all(label.readable_at(0.01) for label in group)
-            click(toolbar.widgetForAction(action))
+            click(window.annotation_checks[action])
             assert all(not label.isVisible() for label in group)
-            click(toolbar.widgetForAction(action))
+            click(window.annotation_checks[action])
             assert view is window.tree_panel.tree_widget and view.transform() == transform
         assert original == [(n.name, n.dist, n.support) for n in tree.traverse()]
         assert points == {node: item.content.mapToScene(item.branch_length, item.center)

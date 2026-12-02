@@ -66,7 +66,8 @@ def main():
         assert dialog.create_button.isEnabled(), dialog.error_label.text()
         QTest.mouseClick(dialog.create_button, Qt.LeftButton)
 
-    with patch.object(file_dialog_paths, "_settings", return_value=settings):
+    with patch.object(file_dialog_paths, "_settings", return_value=settings), \
+         patch.object(file_dialog_paths, "default_project_location", return_value=parent):
         host = MainWindow()
         host.resize(1100, 740)
         host.show()
@@ -120,7 +121,7 @@ def main():
         settings.remove("global/project_create")
         assert Path(file_dialog_paths.initial_path(host, "project_create")) == parent
         settings.setValue("global/project_create", str(parent))
-        report["checks"].append("File menu creation suggests a unique name and a sibling, not nested, location")
+        report["checks"].append("File menu creation suggests a unique name in the default Projects location")
 
         custom_name = "Study " + "\u731b\u8681"
 
@@ -143,7 +144,13 @@ def main():
         assert custom.name == custom_name
         assert host.project_service.open(custom.root_path).name == custom_name
         assert Path(settings.value("global/project_create")) == work / "other location"
-        report["checks"].append("Actual folder browser, custom Unicode name, spaces and remembered parent")
+        assert Path(file_dialog_paths.initial_path(host, "project_create")) == parent
+        def default_again(dialog):
+            assert Path(dialog.location_edit.text()) == parent
+            dialog.reject()
+
+        modal(host.new_rasp_project_action.trigger, default_again)
+        report["checks"].append("Actual folder browser, Unicode name and spaces; next creation resets to Projects")
 
         existing = parent / "Existing"
         existing.mkdir()

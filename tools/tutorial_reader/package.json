@@ -1,0 +1,7 @@
+{
+  "name": "rasp-tutorial-reader-build",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "dependencies": { "marked": "17.0.5", "lucide": "1.8.0" },
+  "devDependencies": { "playwright": "1.62.1" }
+}

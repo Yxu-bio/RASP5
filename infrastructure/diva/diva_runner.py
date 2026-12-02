@@ -1,6 +1,8 @@
 from pathlib import Path
 import subprocess
+from infrastructure.task_cancellation import cancellable_run
 
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -43,7 +45,7 @@ class DivaRunner:
 
         try:
             with wrapper_file.open("rb") as fin, log_file.open("wb") as fout:
-                completed = subprocess.run(
+                completed = cancellable_run(
                     [str(self.diva_exe)],
                     stdin=fin,
                     stdout=fout,
@@ -51,6 +53,7 @@ class DivaRunner:
                     cwd=str(run_dir),
                     check=False,
                     timeout=timeout_seconds,
+                    creationflags=no_console_creationflags(),
                 )
         except subprocess.TimeoutExpired as exc:
             log_tail = self._read_log_tail(log_file)

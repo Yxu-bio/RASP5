@@ -2,14 +2,16 @@ import json
 import math
 from pathlib import Path
 
-from PyQt5.QtCore import QPointF, Qt, QTimer, pyqtSignal
-from PyQt5.QtGui import QColor, QBrush, QFont, QImage, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt5.QtCore import QMarginsF, QPointF, QRect, QRectF, QSize, QSizeF, Qt, QTimer, pyqtSignal
+from PyQt5.QtGui import QColor, QBrush, QFont, QImage, QPainter, QPainterPath, QPdfWriter, QPen, QPolygonF
+from PyQt5.QtSvg import QSvgGenerator
 from PyQt5.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
     QDoubleSpinBox,
     QFileDialog,
+    QFormLayout,
     QGraphicsEllipseItem,
     QGraphicsItem,
     QGraphicsPathItem,
@@ -20,20 +22,24 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QMessageBox,
     QPushButton,
     QSlider,
+    QSpinBox,
     QSplitter,
     QTextEdit,
     QToolButton,
     QVBoxLayout,
     QWidget,
+    QWidgetAction,
 )
 
 from application.services.bsm_dispersal_network_service import BSMDispersalNetworkService
 from gui.window_behavior import configure_resizable_window
 from gui.file_dialog_paths import get_save_file_name, get_open_file_name
 from gui.icons import icon
+from gui.network_width_legend import NetworkWidthLegend
 from gui.presentation import button_style
 from gui.network_edge_layout import route_edge_offsets
 
@@ -107,12 +113,12 @@ class _ControlHandle(QGraphicsEllipseItem):
 
 
 class _EdgeLabelItem(QGraphicsSimpleTextItem):
-    def __init__(self, editor, edge_key, text, x, y):
+    def __init__(self, editor, edge_key, text, x, y, pixel_size):
         super().__init__(text)
         self.editor = editor
         self.edge_key = edge_key
         font = QFont("Arial")
-        font.setPixelSize(10)
+        font.setPixelSize(pixel_size)
         font.setBold(True)
         self.setFont(font)
         self.setBrush(QBrush(QColor(18, 24, 32)))
@@ -129,10 +135,51 @@ class _EdgeLabelItem(QGraphicsSimpleTextItem):
         return super().itemChange(change, value)
 
 
+class _AreaLabelItem(QGraphicsSimpleTextItem):
+    def __init__(self, editor, area_key, text, geom):
+        super().__init__(text)
+        self.editor = editor
+        self.area_key = area_key
+        font = QFont("Segoe UI")
+        font.setPixelSize(editor.area_label_size_spin.value())
+        self.setFont(font)
+        self.setBrush(QBrush(QColor("#283840")))
+        rect = self.boundingRect()
+        x, y, radius = geom["x"], geom["y"], geom["radius"]
+        w, h = rect.width(), rect.height()
+        if geom.get("layout") == "circle":
+            dx, dy = math.cos(geom["angle"]), math.sin(geom["angle"])
+            # Layout files record manual moves from the old radial text center.
+            self.offset_origin = QPointF(x + dx * (radius + 18) - w / 2,
+                                         y + dy * (radius + 18) - h / 2)
+            gap = radius + 9
+            if abs(dx) < 1e-6:
+                self.auto_position = QPointF(x - w / 2, y + dy * gap - (h if dy < 0 else 0))
+            else:
+                self.auto_position = QPointF(x + (gap if dx > 0 else -gap - w),
+                                             y + dy * gap - h / 2)
+        else:
+            self.auto_position = QPointF(x - w / 2, y - radius - h - 5)
+            self.offset_origin = self.auto_position
+        offset = editor.area_label_offsets.get(area_key)
+        self.setPos(self.offset_origin + QPointF(*offset) if offset else self.auto_position)
+        self.setZValue(53)
+        self.setFlag(QGraphicsItem.ItemIsMovable, True)
+        self.setFlag(QGraphicsItem.ItemIsSelectable, True)
+        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, True)
+        self.setToolTip("Drag to reposition %s" % text)
+
+    def itemChange(self, change, value):
+        if change == QGraphicsItem.ItemPositionHasChanged and not self.editor.is_redrawing:
+            self.editor.remember_area_label(self, value)
+        return super().itemChange(change, value)
+
+
 class BSMNetworkMapEditorDialog(QDialog):
     LAYOUT_FORMAT = "rasp5_bsm_network_layout"
-    LAYOUT_VERSION = 2
+    LAYOUT_VERSION = 5
     save_to_project_requested = pyqtSignal(object)
+    source_reason_requested = pyqtSignal(str)
     """Map-based editor for BSM dispersal network figure layouts.
 
     This dialog consumes existing data from upstream modules. It can draw on
@@ -178,6 +225,8 @@ class BSMNetworkMapEditorDialog(QDialog):
         self.current_network = None
         self.edge_layout = {}
         self.manual_edge_layout = {}
+        self.area_label_offsets = {}
+        self.area_label_items = {}
         self.edge_items = {}
         self.node_geometry = {}
         self.is_redrawing = False
@@ -186,7 +235,8 @@ class BSMNetworkMapEditorDialog(QDialog):
         self._active_layout_mode = "auto"
         self._edge_width_divisor = 1.0
         self._visible_edge_rows = []
-        self._circle_legend_items = []
+        self._legend_item = None
+        self.legend_positions = {}
         self._threshold_slider_limit = 1.0
         self._threshold_timer = QTimer(self)
         self._threshold_timer.setSingleShot(True)
@@ -225,14 +275,14 @@ class BSMNetworkMapEditorDialog(QDialog):
         self.projection_combo.addItem("Mollweide", "mollweide")
         self.projection_combo.addItem("Winkel Tripel", "winkel_tripel")
         self.projection_combo.addItem("Mercator", "mercator")
-        self.projection_combo.setToolTip("Map projection used for spatial BSM network display and PNG export.")
+        self.projection_combo.setToolTip("Map projection used for spatial BSM network display and figure export.")
         self.projection_combo.currentIndexChanged.connect(self._on_projection_changed)
         controls.addWidget(self.projection_combo)
         controls.addStretch(1)
-        root.addLayout(controls)
 
         filter_controls = QHBoxLayout()
-        filter_controls.addWidget(QLabel("Min mean events/map:", self))
+        self.threshold_label = QLabel("Min mean events/map:", self)
+        filter_controls.addWidget(self.threshold_label)
         self.threshold_edit = QLineEdit(self)
         self.threshold_edit.setText("0")
         self.threshold_edit.setFixedWidth(70)
@@ -252,9 +302,7 @@ class BSMNetworkMapEditorDialog(QDialog):
         filter_controls.addWidget(self.threshold_slider, 1)
         self.edge_count_label = QLabel(self)
         filter_controls.addWidget(self.edge_count_label)
-        root.addLayout(filter_controls)
 
-        event_controls = QHBoxLayout()
         self.edge_percentile_label = QLabel("Circle edge percentile:", self)
         self.edge_percentile_edit = QLineEdit(self)
         self.edge_percentile_edit.setText("0")
@@ -273,46 +321,82 @@ class BSMNetworkMapEditorDialog(QDialog):
         self.include_anagenetic_check = QCheckBox("Anagenetic d/a", self)
         self.include_anagenetic_check.setChecked(True)
         self.include_anagenetic_check.toggled.connect(lambda: self.refresh_network(reset_layout=False))
-        event_controls.addWidget(self.include_anagenetic_check)
         self.include_founder_check = QCheckBox("Founder j", self)
         self.include_founder_check.setChecked(True)
         self.include_founder_check.toggled.connect(lambda: self.refresh_network(reset_layout=False))
-        event_controls.addWidget(self.include_founder_check)
-        event_controls.addSpacing(16)
-        event_controls.addWidget(self.edge_percentile_label)
-        event_controls.addWidget(self.edge_percentile_edit)
-        event_controls.addStretch(1)
-        root.addLayout(event_controls)
+        filter_options = QFormLayout()
+        filter_options.addRow(self.include_anagenetic_check)
+        filter_options.addRow(self.include_founder_check)
+        filter_options.addRow(self.edge_percentile_label, self.edge_percentile_edit)
+        self.filter_button = self._options_button("Filters", "SlidersHorizontal", filter_options)
+        filter_controls.insertWidget(0, self.filter_button)
 
-        display_controls = QHBoxLayout()
-        display_controls.addWidget(self.width_scale_label)
-        display_controls.addWidget(self.width_scale_spin)
-        display_controls.addSpacing(12)
-        self.show_handles_check = QCheckBox("Edit handles", self)
+        self.show_handles_check = QCheckBox("Edit curves", self)
         self.show_handles_check.setChecked(False)
         self.show_handles_check.setToolTip("Show draggable curve handles for adjusting map and circle-network edge curves.")
         self.show_handles_check.toggled.connect(self.redraw)
-        display_controls.addWidget(self.show_handles_check)
+        controls.addWidget(self.show_handles_check)
         self.show_values_check = QCheckBox("Edge values", self)
         self.show_values_check.setChecked(False)
+        self.show_values_check.setToolTip("Show mean events per map. Drag a value on the figure to reposition it.")
         self.show_values_check.toggled.connect(self.redraw)
-        display_controls.addWidget(self.show_values_check)
+        self.edge_value_size_spin = QSpinBox(self)
+        self.edge_value_size_spin.setRange(6, 48)
+        self.edge_value_size_spin.setValue(10)
+        self.edge_value_size_spin.setSuffix(" px")
+        self.edge_value_size_spin.setToolTip("Font size for all edge values.")
+        self.edge_value_size_spin.valueChanged.connect(self.redraw)
         self.show_area_labels_check = QCheckBox("Area labels", self)
         self.show_area_labels_check.setChecked(False)
+        self.show_area_labels_check.setToolTip("Show area names. Drag a label on the figure to reposition it.")
         self.show_area_labels_check.toggled.connect(self.redraw)
-        display_controls.addWidget(self.show_area_labels_check)
-        self.reset_layout_button = QPushButton("Reset Auto Layout", self)
-        button_style(self.reset_layout_button, "RotateCcw")
+        self.area_label_size_spin = QSpinBox(self)
+        self.area_label_size_spin.setRange(6, 48)
+        self.area_label_size_spin.setValue(17)
+        self.area_label_size_spin.setSuffix(" px")
+        self.area_label_size_spin.setToolTip("Font size for all area labels.")
+        self.area_label_size_spin.valueChanged.connect(self.redraw)
+        self.show_legend_check = QCheckBox("Legend", self)
+        self.show_legend_check.setChecked(True)
+        self.show_legend_check.toggled.connect(self.redraw)
+        self.legend_size_spin = QSpinBox(self)
+        self.legend_size_spin.setRange(75, 175)
+        self.legend_size_spin.setValue(100)
+        self.legend_size_spin.setSuffix(" %")
+        self.legend_size_spin.setKeyboardTracking(False)
+        self.legend_size_spin.valueChanged.connect(self.redraw)
+        self.reset_legend_button = QPushButton("Reset Legend Position", self)
+        button_style(self.reset_legend_button, "RotateCcw")
+        self.reset_legend_button.setAutoDefault(False)
+        self.reset_legend_button.clicked.connect(self._reset_legend_position)
+        display_options = QFormLayout()
+        display_options.addRow(self.width_scale_label, self.width_scale_spin)
+        display_options.addRow(self.show_values_check, self.edge_value_size_spin)
+        name_controls = QHBoxLayout()
+        name_controls.addWidget(self.area_label_size_spin)
+        self.reset_names_button = QToolButton(self)
+        self.reset_names_button.setIcon(icon("RotateCcw"))
+        self.reset_names_button.setAccessibleName("Reset area label positions")
+        self.reset_names_button.setToolTip("Reset area label positions in this layout")
+        self.reset_names_button.clicked.connect(self._reset_area_labels)
+        name_controls.addWidget(self.reset_names_button)
+        display_options.addRow(self.show_area_labels_check, name_controls)
+        display_options.addRow(self.show_legend_check, self.legend_size_spin)
+        display_options.addRow(self.reset_legend_button)
+        self.display_button = self._options_button("Display", "Settings2", display_options)
+        controls.addWidget(self.display_button)
+        self.reset_layout_button = QToolButton(self)
+        self.reset_layout_button.setIcon(icon("RotateCcw"))
+        self.reset_layout_button.setAccessibleName("Reset Auto Layout")
+        self.reset_layout_button.setToolTip("Reset automatic curve layout")
         self.reset_layout_button.clicked.connect(lambda: self.refresh_network(reset_layout=True))
-        display_controls.addStretch(1)
-        display_controls.addWidget(self.reset_layout_button)
         self.fit_button = QToolButton(self)
         self.fit_button.setIcon(icon("Scan"))
         self.fit_button.setToolTip("Fit view without resetting curve layout")
         self.fit_button.setAccessibleName("Fit view")
         self.fit_button.clicked.connect(self.view_fit)
-        display_controls.addWidget(self.fit_button)
-        root.addLayout(display_controls)
+        controls.addWidget(self.fit_button)
+        controls.addWidget(self.reset_layout_button)
 
         file_controls = QHBoxLayout()
         self.save_layout_button = QPushButton("Save Layout", self)
@@ -329,22 +413,32 @@ class BSMNetworkMapEditorDialog(QDialog):
         self.load_layout_button.clicked.connect(self.load_layout)
         file_controls.insertWidget(0, self.load_layout_button)
         file_controls.addStretch(1)
-        self.export_png_button = QPushButton("Export PNG", self)
-        button_style(self.export_png_button, "Download", "accent")
-        self.export_png_button.clicked.connect(self.export_png)
-        file_controls.addWidget(self.export_png_button)
+        self.export_button = self._menu_button("Export Figure", "Download")
+        export_menu = QMenu(self.export_button)
+        for label, callback in (("PNG...", self.export_png), ("SVG...", self.export_svg), ("PDF...", self.export_pdf)):
+            export_menu.addAction(label, callback)
+        self.export_button.setMenu(export_menu)
+        file_controls.addWidget(self.export_button)
 
         self.source_label = QLabel("", self)
         self.source_label.setWordWrap(True)
-        source_row = QHBoxLayout()
-        source_row.addWidget(self.source_label, 1)
+        self.source_reason_button = QToolButton(self)
+        self.source_reason_button.setText("Review reasons...")
+        self.source_reason_button.setPopupMode(QToolButton.InstantPopup)
+        self.source_reason_menu = QMenu(self.source_reason_button)
+        self.source_reason_menu.setToolTipsVisible(True)
+        self.source_reason_button.setMenu(self.source_reason_menu)
+        self.source_reason_button.setToolTip("Open source-allocation events filtered by why the source is undetermined.")
+        self.source_reason_button.hide()
         self.details_button = QToolButton(self)
         self.details_button.setText("Details")
+        self.details_button.setToolTip("Source data, filters, and warnings")
         self.details_button.setCheckable(True)
         self.details_button.setArrowType(Qt.RightArrow)
         self.details_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        source_row.addWidget(self.details_button)
-        root.addLayout(source_row)
+        controls.addWidget(self.details_button)
+        root.addLayout(controls)
+        root.addLayout(filter_controls)
 
         splitter = QSplitter(Qt.Horizontal, self)
         self.canvas_splitter = splitter
@@ -356,6 +450,8 @@ class BSMNetworkMapEditorDialog(QDialog):
         side_panel = QWidget(splitter)
         self.details_panel = side_panel
         side_layout = QVBoxLayout(side_panel)
+        side_layout.addWidget(self.source_label)
+        side_layout.addWidget(self.source_reason_button, 0, Qt.AlignLeft)
         self.info_text = QTextEdit(side_panel)
         self.info_text.setReadOnly(True)
         self.info_text.setLineWrapMode(QTextEdit.WidgetWidth)
@@ -374,10 +470,30 @@ class BSMNetworkMapEditorDialog(QDialog):
         file_controls.addWidget(close_button)
         root.addLayout(file_controls)
         # Enter in a numeric field must not activate Reset, Save or Close.
-        for button in (self.reset_layout_button, self.save_layout_button, self.save_to_project_button,
-                       self.load_layout_button, self.export_png_button, close_button):
+        for button in (self.save_layout_button, self.save_to_project_button,
+                       self.load_layout_button, close_button):
             button.setAutoDefault(False)
             button.setDefault(False)
+
+    def _menu_button(self, text, symbol):
+        button = QToolButton(self)
+        button.setText(text)
+        button.setIcon(icon(symbol))
+        button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        button.setPopupMode(QToolButton.InstantPopup)
+        return button
+
+    def _options_button(self, text, symbol, layout):
+        button = self._menu_button(text, symbol)
+        menu = QMenu(button)
+        widget = QWidget(menu)
+        layout.setContentsMargins(10, 8, 10, 8)
+        widget.setLayout(layout)
+        action = QWidgetAction(menu)
+        action.setDefaultWidget(widget)
+        menu.addAction(action)
+        button.setMenu(menu)
+        return button
 
     def _toggle_details(self, visible):
         self.details_panel.setVisible(visible)
@@ -400,6 +516,7 @@ class BSMNetworkMapEditorDialog(QDialog):
         if reset_layout:
             self.edge_layout = {}
             self.manual_edge_layout = {}
+            self.area_label_offsets = {}
         self._sync_threshold_slider()
         self.redraw(fit_view=reset_layout or not self._view_initialized, sync_layout=not reset_layout)
 
@@ -463,6 +580,8 @@ class BSMNetworkMapEditorDialog(QDialog):
             self._visible_edge_rows = self._filtered_edge_rows(network["display_edge_rows"])
             self._ensure_edge_layout(self._visible_edge_rows)
             self._draw_edges(self._visible_edge_rows)
+            self._draw_width_legend(self._visible_edge_rows)
+            self._expand_scene_bounds()
             self._update_info(network, self._visible_edge_rows, self._active_layout_mode)
         finally:
             self.is_redrawing = False
@@ -475,8 +594,9 @@ class BSMNetworkMapEditorDialog(QDialog):
         self.is_redrawing = True
         try:
             self.scene.clear()
-            self._circle_legend_items = []
+            self._legend_item = None
             self.edge_items = {}
+            self.area_label_items = {}
             self.node_geometry = {}
             network = self.current_network or {}
             areas = list(self.area_records or [])
@@ -506,6 +626,7 @@ class BSMNetworkMapEditorDialog(QDialog):
             self._ensure_edge_layout(edge_rows)
             self._draw_edges(edge_rows)
             self._draw_nodes(node_rows, layout_mode=layout_mode)
+            self._draw_width_legend(edge_rows)
             rect = self.scene.itemsBoundingRect().adjusted(-30, -30, 30, 30)
             self.scene.setSceneRect(rect)
             if fit_view or not self._view_initialized:
@@ -516,6 +637,9 @@ class BSMNetworkMapEditorDialog(QDialog):
             self.is_redrawing = False
 
     def redraw_edges_only(self, *_args):
+        if self._threshold_timer.isActive():
+            self._apply_threshold()
+            return
         if not self._visible_edge_rows or not self.node_geometry:
             self.redraw(fit_view=False)
             return
@@ -544,6 +668,8 @@ class BSMNetworkMapEditorDialog(QDialog):
                     preserve_handles=True,
                     existing_handles=old_items_by_key.get(self._edge_key(row), {}).get("handles", []) or [],
                 )
+            self._draw_width_legend(edge_rows)
+            self._expand_scene_bounds()
         finally:
             self.is_redrawing = False
         self._update_info(self.current_network or {}, self._visible_edge_rows, self._active_layout_mode)
@@ -639,9 +765,24 @@ class BSMNetworkMapEditorDialog(QDialog):
         layout["label_manual"] = True
         self._remember_manual_edge_layout(edge_key)
 
+    def remember_area_label(self, item, position):
+        if position == item.auto_position:
+            self.area_label_offsets.pop(item.area_key, None)
+        else:
+            offset = position - item.offset_origin
+            self.area_label_offsets[item.area_key] = [offset.x(), offset.y()]
+
+    def _reset_area_labels(self):
+        prefix = self._active_layout_mode + ":"
+        self.area_label_offsets = {k: v for k, v in self.area_label_offsets.items() if not k.startswith(prefix)}
+        self.redraw(fit_view=True, sync_layout=False)
+
     def _sync_interactive_items_to_layout(self):
         if self.is_redrawing:
             return
+        for item in self.area_label_items.values():
+            if item.scene() is self.scene:
+                self.remember_area_label(item, item.scenePos())
         if not self.edge_items:
             return
         row_by_key = {
@@ -671,9 +812,13 @@ class BSMNetworkMapEditorDialog(QDialog):
                 if layout is None:
                     layout = self.edge_layout.setdefault(str(key), {})
                 position = label.scenePos()
-                layout["label"] = [float(position.x()), float(position.y())]
-                layout["label_manual"] = True
-                changed = True
+                saved_position = layout.get("label", [])
+                if (len(saved_position) != 2 or
+                        abs(float(saved_position[0]) - position.x()) > 1e-6 or
+                        abs(float(saved_position[1]) - position.y()) > 1e-6):
+                    layout["label"] = [float(position.x()), float(position.y())]
+                    layout["label_manual"] = True
+                    changed = True
             if changed:
                 self._remember_manual_edge_layout(key)
 
@@ -886,17 +1031,13 @@ class BSMNetworkMapEditorDialog(QDialog):
                 label.setZValue(52)
                 self.scene.addItem(label)
 
-            if layout_mode == "network" and self.show_area_labels_check.isChecked():
+            if self.show_area_labels_check.isChecked():
                 name = str(row.get("display_name", "") or code)
-                if name != code:
-                    angle = float(geom.get("angle", 0.0))
-                    lx = x + math.cos(angle) * (radius + 18.0)
-                    ly = y + math.sin(angle) * (radius + 18.0)
-                    self._add_text_path(name, lx, ly, 9, QColor(36, 42, 52), 52, center=True, bold=False)
-            elif layout_mode == "map" and self.show_area_labels_check.isChecked():
-                name = str(row.get("display_name", "") or code)
-                if name:
-                    self._add_map_area_label(name, x, y, radius)
+                if name and (layout_mode != "network" or name != node_text):
+                    key = "%s:%s" % (layout_mode, code)
+                    label = _AreaLabelItem(self, key, name, geom)
+                    self.scene.addItem(label)
+                    self.area_label_items[key] = label
 
         # Draw geometry entries that only came from visible edges and not from
         # node_rows. This keeps network-only mode useful even without a matrix.
@@ -980,20 +1121,6 @@ class BSMNetworkMapEditorDialog(QDialog):
                 drawn_codes.add(str(code))
         return rows, drawn_codes
 
-    def _add_map_area_label(self, text, x, y, radius):
-        label = QGraphicsSimpleTextItem(str(text))
-        font = QFont("Segoe UI")
-        font.setPixelSize(11)
-        font.setBold(False)
-        label.setFont(font)
-        label.setBrush(QBrush(QColor(34, 39, 44)))
-        rect = label.boundingRect()
-        lx = float(x) - rect.width() * 0.5
-        ly = float(y) - float(radius) - rect.height() - 5.0
-        label.setPos(lx, ly)
-        label.setZValue(53)
-        self.scene.addItem(label)
-
     def _ensure_edge_layout(self, edge_rows):
         # Plan unfiltered edges once, so lowering a filter reveals stable routes.
         all_rows = (self.current_network or {}).get("edge_rows", edge_rows)
@@ -1066,8 +1193,6 @@ class BSMNetworkMapEditorDialog(QDialog):
         self._edge_width_divisor = self._circle_width_divisor(edge_rows) if self._active_layout_mode == "network" else 1.0
         for row in sorted(edge_rows, key=lambda item: float(item.get("mean_per_map", 0.0) or 0.0)):
             self._draw_single_edge(row, max_mean)
-        if self._active_layout_mode == "network":
-            self._draw_circle_width_legend(edge_rows)
 
     def _filtered_edge_rows(self, edge_rows):
         rows = list(edge_rows or [])
@@ -1131,59 +1256,71 @@ class BSMNetworkMapEditorDialog(QDialog):
                 q95 = values[lower] * (1.0 - fraction) + values[upper] * fraction
         return max(q95 / 6.0, 1e-9)
 
-    def _draw_circle_width_legend(self, edge_rows):
-        for item in self._circle_legend_items:
-            self.scene.removeItem(item)
-        self._circle_legend_items = []
-        values = [
+    def _legend_key(self):
+        return ("map:" + self._projection_key()) if self._active_layout_mode == "map" else "network"
+
+    def _reset_legend_position(self):
+        self.legend_positions.pop(self._legend_key(), None)
+        self.redraw(fit_view=True)
+
+    def _legend_moved(self, key, position):
+        self.legend_positions[key] = [position.x(), position.y()]
+
+    def _legend_released(self, rect):
+        self.scene.setSceneRect(self.scene.sceneRect().united(rect.adjusted(-30, -30, 30, 30)))
+
+    def _expand_scene_bounds(self):
+        self._legend_released(self.scene.itemsBoundingRect())
+
+    def _edge_stroke_width(self, mean, max_mean):
+        if self._active_layout_mode == "network":
+            divisor = self._edge_width_divisor or 1.0
+            width = min(10.0, max(2.0, mean / divisor))
+        else:
+            width = 0.8 + 7.0 * math.sqrt(mean / (max_mean or 1.0))
+        return width * self._edge_width_scale()
+
+    def _draw_width_legend(self, edge_rows):
+        if self._legend_item is not None:
+            self.scene.removeItem(self._legend_item)
+            self._legend_item = None
+        if not self.show_legend_check.isChecked():
+            return
+        values = sorted(
             float(row.get("mean_per_map", 0.0) or 0.0)
-            for row in list(edge_rows or [])
-            if float(row.get("mean_per_map", 0.0) or 0.0) > 0
-        ]
+            for row in edge_rows if self._edge_key(row) in self.edge_items
+            and float(row.get("mean_per_map", 0.0) or 0.0) > 0
+        )
         if not values:
             return
-        divisor = self._edge_width_divisor or 1.0
-        max_value = max(values)
-        legend_values = [2.0 * divisor, 5.0 * divisor, min(10.0 * divisor, max_value)]
-        deduped = []
-        for value in legend_values:
-            if value <= 0:
-                continue
-            if any(abs(value - old) / max(old, 1e-9) < 0.08 for old in deduped):
-                continue
-            deduped.append(value)
-        if not deduped:
-            return
-        x = 34.0
-        y = 668.0
-        self._circle_legend_items.append(self._add_text_path(
-            "Dispersal events/map",
-            x,
-            y - 20.0,
-            16,
-            QColor(44, 48, 54),
-            90,
-            center=False,
-            bold=True,
-        ))
-        for index, value in enumerate(deduped):
-            yy = y + float(index) * 25.0
-            width = min(10.0, max(2.0, value / divisor)) * self._edge_width_scale()
-            pen = QPen(QColor(78, 82, 88), width)
-            pen.setCapStyle(Qt.RoundCap)
-            line = self.scene.addLine(x, yy, x + 76.0, yy, pen)
-            line.setZValue(90)
-            self._circle_legend_items.append(line)
-            self._circle_legend_items.append(self._add_text_path(
-                self._format_number(value),
-                x + 88.0,
-                yy + 4.0,
-                15,
-                QColor(44, 48, 54),
-                90,
-                center=False,
-                bold=False,
-            ))
+        max_mean = max(float(row.get("mean_per_map", 0.0) or 0.0) for row in edge_rows)
+        levels = [(value, self._edge_stroke_width(value, max_mean)) for value in values]
+        lo, hi = levels[0], levels[-1]
+        low_label, high_label = "%.3g" % lo[0], "%.3g" % hi[0]
+        span = hi[1] - lo[1]
+        if span <= 1e-9:
+            label = low_label if low_label == high_label else "%s to %s" % (low_label, high_label)
+            samples = [(label, lo[1])]
+        else:
+            middle = min(levels, key=lambda level: abs(level[1] - (lo[1] + span / 2)))
+            samples = [(low_label, lo[1])]
+            middle_label = "%.3g" % middle[0]
+            if lo[1] + span * 0.15 < middle[1] < hi[1] - span * 0.15 and middle_label not in (low_label, high_label):
+                samples.append((middle_label, middle[1]))
+            samples.append((high_label, hi[1]))
+        title = {"rust_candidate_equal_allocation_not_sampled": "Equal-share contributions / history",
+                 "rust_effective_dmat_joint_conditional_probabilities": "Probability-weighted contributions / history",
+                 "rust_effective_dmat_conditional_sampled": "Assigned events / history (sampled sources)"}.get(
+                     (self.current_network or {}).get("source_assignment_method"), "Mean dispersal events / map")
+        key = self._legend_key()
+        point = self.legend_positions.get(key)
+        if point is None:
+            bounds = self._content_bounds()
+            point = [bounds.left(), bounds.bottom() + 14] if bounds else [0, 0]
+        self._legend_item = NetworkWidthLegend(
+            title, samples, QPointF(*point), self.legend_size_spin.value() / 100.0,
+            lambda position: self._legend_moved(key, position), self._legend_released)
+        self.scene.addItem(self._legend_item)
 
     def _add_text_path(self, text, x, y, pixel_size, color, z_value, center=False, bold=False):
         item = QGraphicsSimpleTextItem(str(text))
@@ -1217,11 +1354,7 @@ class BSMNetworkMapEditorDialog(QDialog):
         if self._active_layout_mode == "map" and "curve" not in layout:
             layout["curve"] = self._curve_handle_from_controls(start, target_center, c1, c2)
         mean = float(row.get("mean_per_map", 0.0) or 0.0)
-        if self._active_layout_mode == "network":
-            divisor = self._edge_width_divisor or 1.0
-            width = min(10.0, max(2.0, mean / divisor)) * self._edge_width_scale()
-        else:
-            width = (0.8 + 7.0 * math.sqrt(mean / (max_mean or 1.0))) * self._edge_width_scale()
+        width = self._edge_stroke_width(mean, max_mean)
         color = QColor(str(source_geom.get("color", "") or ""))
         if not color.isValid():
             color = QColor(43, 91, 155)
@@ -1237,7 +1370,10 @@ class BSMNetworkMapEditorDialog(QDialog):
         pen.setCapStyle(Qt.FlatCap)
         item.setPen(pen)
         item.setZValue(30)
-        item.setToolTip("%s -> %s\n%s mean events/map" % (source, target, self._format_number(mean)))
+        unit = ("expected event contribution/history" if
+                (self.current_network or {}).get("source_allocation_mode") == "probabilities"
+                else "equal-share contribution/history" if (self.current_network or {}).get("source_assignment_method") == "rust_candidate_equal_allocation_not_sampled" else "mean events/map")
+        item.setToolTip("%s -> %s\n%s %s" % (source, target, self._format_number(mean), unit))
         self.scene.addItem(item)
 
         arrow_item = None
@@ -1249,7 +1385,10 @@ class BSMNetworkMapEditorDialog(QDialog):
         label_item = None
         if self.show_values_check.isChecked():
             label_pos = QPointF(float(layout["label"][0]), float(layout["label"][1]))
-            label_item = _EdgeLabelItem(self, key, self._format_number(mean), label_pos.x(), label_pos.y())
+            label_item = _EdgeLabelItem(
+                self, key, self._format_number(mean), label_pos.x(), label_pos.y(),
+                self.edge_value_size_spin.value(),
+            )
             self.scene.addItem(label_item)
 
         handles = list(existing_handles or []) if preserve_handles else []
@@ -1388,17 +1527,28 @@ class BSMNetworkMapEditorDialog(QDialog):
                 "include_founder": bool(self.include_founder_check.isChecked()),
                 "show_edge_values": bool(self.show_values_check.isChecked()),
                 "show_area_labels": bool(self.show_area_labels_check.isChecked()),
+                "edge_value_size": self.edge_value_size_spin.value(),
+                "area_label_size": self.area_label_size_spin.value(),
+                "show_legend": self.show_legend_check.isChecked(),
+                "legend_size": self.legend_size_spin.value(),
             },
             "network_ref": {
                 "format": str((self.current_network or {}).get("format", "") or ""),
                 "version": (self.current_network or {}).get("version", ""),
                 "nummaps": (self.current_network or {}).get("nummaps", ""),
+                "source_assignment_method": (self.current_network or {}).get("source_assignment_method", ""),
+                "source_seed": (self.current_network or {}).get("source_seed"),
+                "source_allocation_mode": (self.current_network or {}).get("source_allocation_mode", ""),
+                "source_route_rows": (self.current_network or {}).get("source_route_rows", 0),
+                "source_assignment_counts": (self.current_network or {}).get("source_assignment_counts", {}),
                 "edge_keys": sorted(
                     "%s->%s" % (row.get("source_area", ""), row.get("target_area", ""))
                     for row in list((self.current_network or {}).get("edge_rows", []) or [])
                 ),
             },
             "edges": edges,
+            "area_label_offsets": dict(self.area_label_offsets),
+            "legend_positions": dict(self.legend_positions),
         }
 
     @classmethod
@@ -1409,11 +1559,26 @@ class BSMNetworkMapEditorDialog(QDialog):
         if fmt and fmt != cls.LAYOUT_FORMAT:
             raise ValueError("Unsupported BSM network layout format: %s" % fmt)
         version = int(payload.get("version", 1) or 1)
-        if version not in (1, cls.LAYOUT_VERSION):
+        if version not in (1, 2, 3, 4, cls.LAYOUT_VERSION):
             raise ValueError("Unsupported BSM network layout version: %s" % version)
         edges = payload.get("edges", {}) or {}
         if not isinstance(edges, dict):
             raise ValueError("BSM network layout edges must be a JSON object.")
+        offsets = payload.get("area_label_offsets", {}) or {}
+        if not isinstance(offsets, dict) or any(
+            not isinstance(value, (list, tuple)) or len(value) != 2
+            or not all(isinstance(number, (int, float)) and math.isfinite(number) for number in value)
+            for value in offsets.values()
+        ):
+            raise ValueError("BSM network area label offsets must contain finite X/Y pairs.")
+        legend_positions = payload.get("legend_positions", {})
+        if not isinstance(legend_positions, dict) or any(
+            not isinstance(value, (list, tuple)) or len(value) != 2
+            or not all(isinstance(number, (int, float)) and abs(number) <= NetworkWidthLegend.POSITION_LIMIT
+                       for number in value)
+            for value in legend_positions.values()
+        ):
+            raise ValueError("BSM network legend positions must contain valid X/Y pairs.")
         return version, edges
 
     def save_layout_to_path(self, path):
@@ -1469,10 +1634,18 @@ class BSMNetworkMapEditorDialog(QDialog):
         if version >= 2:
             self._restore_layout_controls(payload)
             self.refresh_network(reset_layout=False)
+        self.area_label_offsets = {
+            str(key): [float(value[0]), float(value[1])]
+            for key, value in dict(payload.get("area_label_offsets", {}) or {}).items()
+            if version >= 5 or any(value)
+        }
+        self.legend_positions = {
+            key: [float(point[0]), float(point[1])] for key, point in payload.get("legend_positions", {}).items()
+        }
         copied_edges = {str(key): self._copy_edge_layout(value) for key, value in edges.items()}
         self.edge_layout.update({key: self._copy_edge_layout(value) for key, value in copied_edges.items()})
         self.manual_edge_layout.update({key: self._copy_edge_layout(value) for key, value in copied_edges.items()})
-        self.redraw(fit_view=False)
+        self.redraw(fit_view=True, sync_layout=False)
         return payload
 
     def _restore_layout_controls(self, payload):
@@ -1496,6 +1669,8 @@ class BSMNetworkMapEditorDialog(QDialog):
             self.edge_percentile_edit, self.width_scale_spin,
             self.include_anagenetic_check, self.include_founder_check,
             self.show_values_check, self.show_area_labels_check,
+            self.edge_value_size_spin, self.area_label_size_spin,
+            self.show_legend_check, self.legend_size_spin,
         ]
         old_states = [widget.blockSignals(True) for widget in widgets]
         try:
@@ -1508,6 +1683,10 @@ class BSMNetworkMapEditorDialog(QDialog):
             self.include_founder_check.setChecked(bool(controls.get("include_founder", True)))
             self.show_values_check.setChecked(bool(controls.get("show_edge_values", False)))
             self.show_area_labels_check.setChecked(bool(controls.get("show_area_labels", False)))
+            self.edge_value_size_spin.setValue(int(controls.get("edge_value_size", 10)))
+            self.area_label_size_spin.setValue(int(controls.get("area_label_size", 11)))
+            self.show_legend_check.setChecked(bool(controls.get("show_legend", True)))
+            self.legend_size_spin.setValue(int(controls.get("legend_size", 100)))
         finally:
             for widget, state in zip(widgets, old_states):
                 widget.blockSignals(state)
@@ -1535,33 +1714,108 @@ class BSMNetworkMapEditorDialog(QDialog):
         if not image.save(path):
             QMessageBox.critical(self, "Export PNG failed", "Could not write PNG file:\n%s" % path)
 
-    def preview_image(self):
+    def export_svg(self):
+        path, _selected = get_save_file_name(
+            self, "Export BSM network SVG", "", "SVG files (*.svg);;All files (*)",
+        )
+        if not path:
+            return
+        if not path.lower().endswith(".svg"):
+            path += ".svg"
+        try:
+            self.export_svg_to_path(path)
+        except Exception as exc:
+            QMessageBox.critical(self, "Export SVG failed", str(exc))
+
+    def export_pdf(self):
+        path, _selected = get_save_file_name(
+            self, "Export BSM network PDF", "", "PDF files (*.pdf);;All files (*)",
+        )
+        if not path:
+            return
+        if not path.lower().endswith(".pdf"):
+            path += ".pdf"
+        try:
+            self.export_pdf_to_path(path)
+        except Exception as exc:
+            QMessageBox.critical(self, "Export PDF failed", str(exc))
+
+    def export_svg_to_path(self, path):
+        rect = self._figure_bounds()
+        if rect is None:
+            raise ValueError("The network figure is empty.")
+        size = QSize(max(1, math.ceil(rect.width())), max(1, math.ceil(rect.height())))
+        generator = QSvgGenerator()
+        generator.setFileName(str(path))
+        generator.setSize(size)
+        generator.setViewBox(QRect(0, 0, size.width(), size.height()))
+        generator.setTitle("BSM dispersal network")
+        self._render_figure(generator, rect)
+        self._check_export_file(path)
+
+    def export_pdf_to_path(self, path):
+        rect = self._figure_bounds()
+        if rect is None:
+            raise ValueError("The network figure is empty.")
+        millimeters_per_unit = 25.4 / 96.0
+        scale = min(1.0, 420.0 / (max(rect.width(), rect.height()) * millimeters_per_unit))
+        writer = QPdfWriter(str(path))
+        writer.setResolution(300)
+        writer.setPageSizeMM(QSizeF(rect.width() * millimeters_per_unit * scale,
+                                     rect.height() * millimeters_per_unit * scale))
+        writer.setPageMargins(QMarginsF(0, 0, 0, 0))
+        self._render_figure(writer, rect)
+        self._check_export_file(path)
+
+    @staticmethod
+    def _check_export_file(path):
+        if not Path(path).is_file() or Path(path).stat().st_size == 0:
+            raise OSError("Could not write figure file:\n%s" % path)
+
+    def _figure_bounds(self):
         if self._threshold_timer.isActive():
             self._apply_threshold()
-        # Render the figure, independent of the current viewport zoom and editor handles.
+        rect = self._content_bounds()
+        return rect.adjusted(-20, -20, 20, 20) if rect is not None else None
+
+    def _content_bounds(self):
         items = [item for item in self.scene.items() if item.isVisible() and not isinstance(item, _ControlHandle)]
         if not items:
-            return QImage()
+            return None
         rect = items[0].sceneBoundingRect()
         for item in items[1:]:
             rect = rect.united(item.sceneBoundingRect())
-        rect = rect.adjusted(-20, -20, 20, 20)
-        if rect.isNull():
+        return rect if not rect.isNull() else None
+
+    def _render_figure(self, device, rect):
+        handles = [item for item in self.scene.items() if isinstance(item, _ControlHandle) and item.isVisible()]
+        selected = self.scene.selectedItems()
+        painter = QPainter()
+        try:
+            self.scene.clearSelection()
+            for handle in handles:
+                handle.hide()
+            if not painter.begin(device):
+                raise OSError("Could not start figure export.")
+            painter.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
+            painter.fillRect(QRectF(0, 0, device.width(), device.height()), Qt.white)
+            self.scene.render(painter, source=rect)
+        finally:
+            if painter.isActive():
+                painter.end()
+            for handle in handles:
+                handle.show()
+            for item in selected:
+                item.setSelected(True)
+
+    def preview_image(self):
+        # Render the figure, independent of the current viewport zoom and editor handles.
+        rect = self._figure_bounds()
+        if rect is None:
             return QImage()
         scale = min(2.0, 4096.0 / max(rect.width(), rect.height()))
         image = QImage(max(1, int(rect.width() * scale)), max(1, int(rect.height() * scale)), QImage.Format_ARGB32)
-        image.fill(Qt.white)
-        handles = [item for item in self.scene.items() if isinstance(item, _ControlHandle) and item.isVisible()]
-        for handle in handles:
-            handle.hide()
-        painter = QPainter(image)
-        try:
-            painter.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
-            self.scene.render(painter, source=rect)
-        finally:
-            painter.end()
-            for handle in handles:
-                handle.show()
+        self._render_figure(image, rect)
         return image
 
     def _update_edge_count(self, network, edge_rows):
@@ -1583,6 +1837,22 @@ class BSMNetworkMapEditorDialog(QDialog):
 
     def _update_info(self, network, edge_rows, layout_mode):
         self._update_edge_count(network, edge_rows)
+        probability = network.get("source_allocation_mode") == "probabilities"
+        equal = network.get("source_assignment_method") == "rust_candidate_equal_allocation_not_sampled"
+        self.threshold_label.setText("Min expected/history:" if probability else
+                                     "Min equal share/history:" if equal else "Min mean events/map:")
+        threshold_help = ("Display threshold: expected event contribution on one directed edge "
+                          "divided by stochastic histories. Candidate routes share one original event; "
+                          "this is not an event or route probability. 0 keeps all positive edges." if probability else
+                          "Display threshold: event count in one direction divided by the number "
+                          "of BSM histories. This is not a probability. 0 keeps all positive edges.")
+        self.threshold_edit.setToolTip(threshold_help)
+        if equal:
+            threshold_help = "Minimum equal-share contribution per history. An ambiguous event is split equally across candidate routes, not assigned to an observed source."
+            self.threshold_edit.setToolTip(threshold_help)
+        self.threshold_edit.setAccessibleName(self.threshold_label.text().rstrip(":"))
+        self.show_values_check.setToolTip(threshold_help)
+        self.threshold_slider.setToolTip(threshold_help)
         area_count = len(self.area_records)
         matrix_text = "yes" if self.range_matrix is not None else "no"
         summary = dict(getattr(self.result, "summary", {}) or {})
@@ -1591,6 +1861,38 @@ class BSMNetworkMapEditorDialog(QDialog):
             "Inputs: BSM events=%s stochastic map(s); spatial areas=%d; range matrix=%s; layout=%s; projection=%s."
             % (maps or "unknown", area_count, matrix_text, layout_mode, self._projection_name() if layout_mode == "map" else "n/a")
         )
+        self.source_reason_menu.clear()
+        self.source_reason_button.setVisible(False)
+        if probability:
+            counts = dict(network.get("source_assignment_counts", {}) or {})
+            self.source_label.setText(
+                "Conditional route probabilities | %s original events | %s route candidates | "
+                "%s undetermined | %s histories" % (
+                    sum(counts.values()), network.get("source_route_rows", 0),
+                    counts.get("undetermined", 0), maps))
+        elif network.get("source_seed") is not None:
+            counts = dict(network.get("source_assignment_counts", {}) or {})
+            self.source_label.setText(
+                "Conditional source allocation | Seed %s | Undetermined events: %s | %s histories"
+                % (network["source_seed"], counts.get("undetermined", 0), maps))
+        if probability or network.get("source_seed") is not None:
+            reasons = dict(network.get("source_reason_counts", {}) or {})
+            labels = {
+                "zero_total_weight": "Zero total source weight",
+                "unsupported_multi_area_founder_target": "Multi-area founder target",
+            }
+            explanations = {
+                "zero_total_weight": "No candidate source has positive effective weight in the event's period.",
+                "unsupported_multi_area_founder_target": "The founder target spans multiple areas; no single target area is assigned.",
+            }
+            for reason, count in sorted(reasons.items(), key=lambda entry: (-entry[1], entry[0])):
+                if not count:
+                    continue
+                label = labels.get(reason, reason.replace("_", " ").capitalize())
+                action = self.source_reason_menu.addAction("%s (%d)" % (label, count))
+                action.setToolTip(explanations.get(reason, "Show events with this source-allocation reason."))
+                action.triggered.connect(lambda _checked=False, value=reason: self.source_reason_requested.emit(value))
+            self.source_reason_button.setVisible(not self.source_reason_menu.isEmpty())
         lines = [
             "BSM Network Map Editor",
             "",
@@ -1601,7 +1903,9 @@ class BSMNetworkMapEditorDialog(QDialog):
             "  Active layout: %s" % layout_mode,
             "",
             "Visible edges: %d / %d" % (len(edge_rows), len(network.get("edge_rows", []) or [])),
-            "Threshold mean events/map: %s" % self._format_number(network.get("min_mean_per_map", "")),
+            "%s: %s" % (("Threshold expected contribution/history" if probability else "Threshold equal-share contribution/history" if equal else
+                           "Threshold mean events/map"),
+                          self._format_number(network.get("min_mean_per_map", ""))),
             "Edge percentile filter: %s" % self._format_number(self._edge_filter_percentile()),
             "Edge width scale: %s" % self._format_number(self._edge_width_scale()),
             "Projection: %s" % (self._projection_name() if layout_mode == "map" else "n/a"),

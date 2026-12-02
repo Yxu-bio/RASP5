@@ -154,7 +154,8 @@ def main():
 
         window.project_explorer.select_run(run_id)
         settle(app)
-        assert [window.workspace.run_tabs.tabText(i) for i in range(3)] == ["Results", "Inputs and Parameters", "Log"]
+        tabs = window.workspace.run_tabs
+        assert [tabs.tabText(i) for i in range(tabs.count())] == ["Results", "Inputs and Parameters", "Run Record"]
         assert window.workspace.result_combo.count() >= 1
         assert window.project_explorer.open_button.text() == "View Tree"
         roots = [window.project_explorer.tree.topLevelItem(i).text(0) for i in range(window.project_explorer.tree.topLevelItemCount())]

@@ -128,7 +128,7 @@ def _assert_non_range_colors_unchanged():
 
     window = ResultViewWindow()
     window.set_result(result)
-    assert not window.range_color_combo_action.isVisible()
+    assert window.range_color_combo.isHidden()
     window.close()
 
 
@@ -218,8 +218,11 @@ def _assert_dec_integration():
     assert extra_leaf_state not in result.state_order
     window.set_leaf_state_context({leaf_name: extra_leaf_state})
     window.set_result(result)
+    window.resize(1200, 800)
+    window.show()
+    QApplication.instance().processEvents()
     assert window.range_color_combo.currentData() == "independent"
-    assert window.range_color_combo_action.isVisible()
+    assert not window.range_color_combo.isHidden()
     assert window_renderer.adapter._range_color_mode == "independent"
     assert window_renderer.adapter._leaf_state_colors[extra_leaf_state] != "#808080"
 
@@ -255,6 +258,7 @@ def _assert_dec_integration():
 
     mixed_index = window.range_color_combo.findData("biogeobears")
     window.range_color_combo.setCurrentIndex(mixed_index)
+    app.processEvents()
     assert window_renderer.adapter._range_color_mode == "biogeobears"
     assert window.node_info_panel.range_color_mode == "biogeobears"
     assert window.current_selected_clade_key == selected_key
@@ -263,6 +267,7 @@ def _assert_dec_integration():
 
     composition_index = window.range_color_combo.findData("composition")
     window.range_color_combo.setCurrentIndex(composition_index)
+    app.processEvents()
     assert window_renderer.adapter._range_color_mode == "composition"
     assert window.node_info_panel.range_color_mode == "composition"
     assert window.current_selected_clade_key == selected_key

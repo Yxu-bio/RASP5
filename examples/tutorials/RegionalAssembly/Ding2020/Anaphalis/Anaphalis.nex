@@ -1,0 +1,97 @@
+#NEXUS
+[R-package APE, Thu Mar 21 10:28:40 2019]
+
+BEGIN TAXA;
+	DIMENSIONS NTAX = 42;
+	TAXLABELS
+		Anaphalis_aureopunctata
+		Anaphalis_bicolor
+		Anaphalis_bulleyana
+		Anaphalis_busua
+		Anaphalis_contorta
+		Anaphalis_contortiformis
+		Anaphalis_delavayi
+		Anaphalis_elegans
+		Anaphalis_flaccida
+		Anaphalis_flavescens
+		Anaphalis_gracilis
+		Anaphalis_hancockii
+		Anaphalis_hellwigii
+		Anaphalis_hondae
+		Anaphalis_javanica
+		Anaphalis_latialata
+		Anaphalis_leptophylla
+		Anaphalis_likiangensis
+		Anaphalis_longifolia
+		Anaphalis_margaritacea
+		Anaphalis_morrisonicola
+		Anaphalis_muliensis
+		Anaphalis_nagasawai
+		Anaphalis_nepalensis
+		Anaphalis_nubigena
+		Anaphalis_oxyphylla
+		Anaphalis_pachylaena
+		Anaphalis_pannosa
+		Anaphalis_plicata
+		Anaphalis_porphyrolepis
+		Anaphalis_sinica
+		Anaphalis_souliei
+		Anaphalis_stenocephala
+		Anaphalis_surculosa
+		Anaphalis_szechuanensis
+		Anaphalis_tibetica
+		Anaphalis_triplinervis
+		Anaphalis_virens
+		Anaphalis_virgata
+		Anaphalis_viridis
+		Anaphalis_xylorhiza
+		Anaphalis_yunnanensis
+	;
+END;
+BEGIN TREES;
+	TRANSLATE
+		1	Anaphalis_aureopunctata,
+		2	Anaphalis_bicolor,
+		3	Anaphalis_bulleyana,
+		4	Anaphalis_busua,
+		5	Anaphalis_contorta,
+		6	Anaphalis_contortiformis,
+		7	Anaphalis_delavayi,
+		8	Anaphalis_elegans,
+		9	Anaphalis_flaccida,
+		10	Anaphalis_flavescens,
+		11	Anaphalis_gracilis,
+		12	Anaphalis_hancockii,
+		13	Anaphalis_hellwigii,
+		14	Anaphalis_hondae,
+		15	Anaphalis_javanica,
+		16	Anaphalis_latialata,
+		17	Anaphalis_leptophylla,
+		18	Anaphalis_likiangensis,
+		19	Anaphalis_longifolia,
+		20	Anaphalis_margaritacea,
+		21	Anaphalis_morrisonicola,
+		22	Anaphalis_muliensis,
+		23	Anaphalis_nagasawai,
+		24	Anaphalis_nepalensis,
+		25	Anaphalis_nubigena,
+		26	Anaphalis_oxyphylla,
+		27	Anaphalis_pachylaena,
+		28	Anaphalis_pannosa,
+		29	Anaphalis_plicata,
+		30	Anaphalis_porphyrolepis,
+		31	Anaphalis_sinica,
+		32	Anaphalis_souliei,
+		33	Anaphalis_stenocephala,
+		34	Anaphalis_surculosa,
+		35	Anaphalis_szechuanensis,
+		36	Anaphalis_tibetica,
+		37	Anaphalis_triplinervis,
+		38	Anaphalis_virens,
+		39	Anaphalis_virgata,
+		40	Anaphalis_viridis,
+		41	Anaphalis_xylorhiza,
+		42	Anaphalis_yunnanensis
+	;
+	TREE * UNTITLED = [&R] (((((((((1:1.322422822,9:1.322422822):0.6631613451,((6:0.8319597131,27:0.8319597131):0.6517037671,34:1.48366348):0.5019206869):0.5255696649,3:2.511153832):0.746177335,(7:2.36372097,31:2.36372097):0.8936101974):0.492686961,(((10:1.706530686,(12:1.020148651,40:1.020148651):0.6863820343):0.556836126,(32:1.641900844,41:1.641900844):0.6214659677):0.5653492231,28:2.828716035):0.9213020931):0.5580750885,((((2:1.312092704,(11:0.6125343875,(16:0.329427455,36:0.329427455):0.2831069324):0.6995583169):0.08687895755,18:1.398971662):0.8734583062,(8:1.82910209,(22:1.63685081,35:1.63685081):0.1922512794):0.4433278785):0.6419011229,(33:1.871846692,(38:0.7932464931,42:0.7932464931):1.078600198):1.0424844):1.393762125):2.486711713,(((4:0.5494662712,(14:0.3295653561,29:0.3295653561):0.2199009151):0.3031848851,5:0.8526511563):4.051443927,(15:1.957455311,19:1.957455311):2.946639772):1.890709846):0.7154709155,(23:4.043608966,24:4.043608966):3.466666879):1.2006661,(((13:2.945455336,21:2.945455336):1.028941957,((20:1.224715406,30:1.224715406):1.320454332,37:2.545169738):1.429227556):1.306640183,((17:2.772070963,(25:1.769656721,39:1.769656721):1.002414242):1.185971459,26:3.958042422):1.322995054):3.429904467);
+END;

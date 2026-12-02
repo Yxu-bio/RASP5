@@ -33,6 +33,19 @@ class ProjectService:
         "trait_dataset": "data/traits",
     }
 
+    def rename_analysis(self, project, run_id, name):
+        run = project.run_by_id(run_id)
+        name = str(name).strip()
+        if run is None or not name or len(name) > 160 or any(ord(c) < 32 for c in name):
+            raise ValueError('Use an analysis name of 1-160 characters without control characters.')
+        previous = run.display_name
+        run.display_name = name
+        try:
+            self.save(project)
+        except Exception:
+            run.display_name = previous
+            raise
+
     def create(self, root_path, name=None, require_new_directory=False):
         root = Path(root_path).resolve()
         root.mkdir(parents=not require_new_directory, exist_ok=not require_new_directory)
@@ -140,6 +153,10 @@ class ProjectService:
         digest = self.sha256(source)
         for item in project.objects:
             if item.object_type == object_type and item.sha256 == digest:
+                if metadata and metadata.get("source_file_sha256") and metadata.get("source_tree_index") is not None:
+                    # Two posterior draws may have identical Newick but different positions in the sample.
+                    if any(item.metadata.get(key) != metadata[key] for key in ("source_file_sha256", "source_tree_index")):
+                        continue
                 destination = self.resolve_object_path(project, item)
                 if destination.is_file() and self.sha256(destination) == digest:
                     return item
@@ -171,7 +188,13 @@ class ProjectService:
         )
         item.metadata.setdefault("imported_from", str(source))
         project.objects.append(item)
-        self.save(project)
+        try:
+            self.save(project)
+        except Exception:
+            project.objects.remove(item)
+            if source != destination and destination.is_file():
+                destination.unlink()
+            raise
         return item
 
     def begin_analysis_run(self, project, method, input_object_ids, requested_config=None):
@@ -229,11 +252,18 @@ class ProjectService:
         return run
 
     def fail_analysis_run(
+        self, project, run_id, error_message, **kwargs,
+    ):
+        return self._end_unsuccessful_analysis_run(
+            project, run_id, error_message, status="failed", **kwargs)
+
+    def _end_unsuccessful_analysis_run(
         self,
         project,
         run_id,
         error_message,
         *,
+        status,
         effective_parameters=None,
         generated_config_path="",
         log_paths=None,
@@ -254,7 +284,7 @@ class ProjectService:
             if log_paths is not None
             else None
         )
-        run.status = "failed"
+        run.status = status
         if effective_parameters is not None:
             run.effective_parameters = self._json_value(dict(effective_parameters or {}))
         if relative_config is not None:
@@ -269,6 +299,10 @@ class ProjectService:
         self._write_run_summary(project, run)
         self.save(project)
         return run
+
+    def cancel_analysis_run(self, project, run_id, message, **kwargs):
+        return self._end_unsuccessful_analysis_run(
+            project, run_id, message, status="cancelled", **kwargs)
 
     def register_result_object(
         self,

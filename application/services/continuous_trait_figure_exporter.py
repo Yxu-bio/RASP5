@@ -6,6 +6,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from infrastructure.process_launch import no_console_creationflags
+
 
 class ContinuousTraitPublicationFigureExporter:
     """Export a paper-style multi-panel summary for continuous-trait ASR."""
@@ -120,6 +122,7 @@ class ContinuousTraitPublicationFigureExporter:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 universal_newlines=True,
+                creationflags=no_console_creationflags(),
             )
             if completed.returncode != 0:
                 detail_parts = []

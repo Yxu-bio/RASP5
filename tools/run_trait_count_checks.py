@@ -56,7 +56,10 @@ def main():
     assert result.input_tree_count == result.effective_tree_count == 1
     assert result.effective_parameters['effective_tree_count'] == 1
     assert {k: asdict(v) for k, v in result.node_results.items()} == original['node_results']
-    assert asdict(result.config) == original['config']['values']
+    expected_config = dict(original['config']['values'])
+    expected_config.setdefault('use_tree_collection', False)
+    expected_config.setdefault('threads', 4)
+    assert asdict(result.config) == expected_config
     assert result.model_statistics['sample_count'] == 4001
     assert path.read_bytes() == original_bytes
     passed('Existing 12-tip GUI project: 4001 rows corrected to one tree without rewriting its file, settings or any node samples')
@@ -180,7 +183,7 @@ def main():
     window.show()
     window.splitter.setSizes([760,460])
     panel = window.node_info_panel
-    panel.top_tabs.setCurrentIndex(1)
+    panel.top_tabs.setCurrentWidget(panel.info_tab)
     QTest.qWait(200)
     text = panel.info_placeholder.toPlainText()
     assert 'Effective trees\n1' in text and 'Input trees\n1' in text

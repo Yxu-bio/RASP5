@@ -1,0 +1,107 @@
+#NEXUS
+[R-package APE, Mon Mar 25 16:27:25 2019]
+
+BEGIN TAXA;
+	DIMENSIONS NTAX = 47;
+	TAXLABELS
+		Meconopsis_aculeata
+		Meconopsis_argemonantha
+		Meconopsis_autumnalis
+		Meconopsis_barbiseta
+		Meconopsis_bella
+		Meconopsis_betonicifolia
+		Meconopsis_chankheliensis
+		Meconopsis_concinna
+		Meconopsis_delavayi
+		Meconopsis_dhwojii
+		Meconopsis_discigera
+		Meconopsis_florindae
+		Meconopsis_forrestii
+		Meconopsis_ganeshensis
+		Meconopsis_georgei
+		Meconopsis_gracilipes
+		Meconopsis_grandis
+		Meconopsis_henrici
+		Meconopsis_horridula
+		Meconopsis_impedita
+		Meconopsis_integrifolia
+		Meconopsis_lancifolia
+		Meconopsis_latifolia
+		Meconopsis_lyrata
+		Meconopsis_napaulensis
+		Meconopsis_paniculata
+		Meconopsis_pinnatifolia
+		Meconopsis_primulina
+		Meconopsis_pseudohorridula
+		Meconopsis_pseudovenusta
+		Meconopsis_punicea
+		Meconopsis_quintuplinervia
+		Meconopsis_racemosa
+		Meconopsis_regia
+		Meconopsis_robusta
+		Meconopsis_rudis
+		Meconopsis_simplicifolia
+		Meconopsis_sinomaculata
+		Meconopsis_sinuata
+		Meconopsis_speciosa
+		Meconopsis_staintonii
+		Meconopsis_superba
+		Meconopsis_torquata
+		Meconopsis_wallichii
+		Meconopsis_wilsonii
+		Meconopsis_wumungensis
+		Meconopsis_zangnanensis
+	;
+END;
+BEGIN TREES;
+	TRANSLATE
+		1	Meconopsis_aculeata,
+		2	Meconopsis_argemonantha,
+		3	Meconopsis_autumnalis,
+		4	Meconopsis_barbiseta,
+		5	Meconopsis_bella,
+		6	Meconopsis_betonicifolia,
+		7	Meconopsis_chankheliensis,
+		8	Meconopsis_concinna,
+		9	Meconopsis_delavayi,
+		10	Meconopsis_dhwojii,
+		11	Meconopsis_discigera,
+		12	Meconopsis_florindae,
+		13	Meconopsis_forrestii,
+		14	Meconopsis_ganeshensis,
+		15	Meconopsis_georgei,
+		16	Meconopsis_gracilipes,
+		17	Meconopsis_grandis,
+		18	Meconopsis_henrici,
+		19	Meconopsis_horridula,
+		20	Meconopsis_impedita,
+		21	Meconopsis_integrifolia,
+		22	Meconopsis_lancifolia,
+		23	Meconopsis_latifolia,
+		24	Meconopsis_lyrata,
+		25	Meconopsis_napaulensis,
+		26	Meconopsis_paniculata,
+		27	Meconopsis_pinnatifolia,
+		28	Meconopsis_primulina,
+		29	Meconopsis_pseudohorridula,
+		30	Meconopsis_pseudovenusta,
+		31	Meconopsis_punicea,
+		32	Meconopsis_quintuplinervia,
+		33	Meconopsis_racemosa,
+		34	Meconopsis_regia,
+		35	Meconopsis_robusta,
+		36	Meconopsis_rudis,
+		37	Meconopsis_simplicifolia,
+		38	Meconopsis_sinomaculata,
+		39	Meconopsis_sinuata,
+		40	Meconopsis_speciosa,
+		41	Meconopsis_staintonii,
+		42	Meconopsis_superba,
+		43	Meconopsis_torquata,
+		44	Meconopsis_wallichii,
+		45	Meconopsis_wilsonii,
+		46	Meconopsis_wumungensis,
+		47	Meconopsis_zangnanensis
+	;
+	TREE * UNTITLED = [&R] (((((((((26:0.9834556039,34:0.9834556039):1.160725255,41:2.144180859):0.8079659644,42:2.952146823):1.750009777,((3:0.1218932238,25:0.1218932238):1.966463136,14:2.08835636):2.61380024):1.674999192,10:6.377155793):6.831331862,(45:2.691511197,44:2.691511197):10.51697646):1.031212037,(((27:5.9465622,11:5.9465622):4.009372684,43:9.955934884):2.428829303,((16:0.6166432903,35:0.6166432903):1.869053025,7:2.485696316):9.899067872):1.854935504):3.417830525,(((((((46:4.558731311,28:4.558731311):1.392128103,2:5.950859414):3.15441714,(24:6.091362551,39:6.091362551):3.013914003):1.141317304,12:10.24659386):2.994501501,5:13.24109536):1.799998188,47:15.04109355):1.921310936,((((17:3.260397259,6:3.260397259):1.540438765,37:4.800836024):4.24130943,21:9.042145454):6.463502719,(32:2.748318859,31:2.748318859):12.75732931):1.45675631):0.6951257339):1.772987469,(((((((((38:0.4980883813,18:0.4980883813):3.19908039,20:3.697168772):3.110060059,(4:4.401319452,22:4.401319452):2.405909379):1.449812461,8:8.257041292):0.6884789356,((9:6.63302251,15:6.63302251):0.9527286743,30:7.585751184):1.359769043):2.219979344,(13:8.501637999,29:8.501637999):2.663861573):2.900010559,40:14.06551013):2.692985465,((33:0.896775347,36:0.896775347):1.303774714,19:2.200550061):14.55794554):1.654096662,(23:11.84062437,1:11.84062437):6.571967885):1.017925428);
+END;

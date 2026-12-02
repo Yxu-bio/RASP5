@@ -16,6 +16,7 @@ from pathlib import Path, PurePosixPath
 
 STAGE_MANIFEST = "RASP5-APPLICATION-MANIFEST.json"
 REQUIRED_ENGINES = (
+    "engines/biogeo-rs/dev-joint-routes-20260930/biogeo-cli.exe",
     "engines/diva/DIVA.exe",
     "engines/lagrange-ng/lagrange-ng.exe",
     "engines/bayarea/bin/bayarea.exe",
@@ -259,11 +260,47 @@ def _manifest_absolute_paths(value, prefix=""):
     return hits
 
 
+def _verify_clean_path_startup(stage):
+    runtime = stage / "runtime" / "python"
+    windows_root = Path(os.environ.get("SystemRoot") or os.environ["WINDIR"])
+    env = os.environ.copy()
+    env["PATH"] = os.pathsep.join(
+        [str(runtime), str(windows_root / "System32"), str(windows_root)]
+    )
+    for key in ("PYTHONPATH", "PYTHONHOME", "CONDA_PREFIX", "CONDA_DEFAULT_ENV"):
+        env.pop(key, None)
+    env["QT_QPA_PLATFORM"] = "offscreen"
+    script = (
+        "from app.bootstrap import ApplicationBootstrap; "
+        "b = ApplicationBootstrap(); b.inject_conda_dll_paths(); "
+        "b.inject_vendor_packages(); import sqlite3, numpy, ete3; "
+        "b.configure_qt_paths(); from PyQt5.QtWidgets import QApplication; "
+        "app = QApplication([]); print('CLEAN_PATH_STARTUP_OK')"
+    )
+    proc = subprocess.run(
+        [str(runtime / "python.exe"), "-B", "-c", script],
+        cwd=str(stage),
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=45,
+    )
+    stdout = (proc.stdout or b"").decode("utf-8", errors="replace")
+    stderr = (proc.stderr or b"").decode("utf-8", errors="replace")
+    if proc.returncode != 0 or "CLEAN_PATH_STARTUP_OK" not in stdout:
+        raise AssertionError(
+            "Bundled Python failed without developer PATH entries: %s"
+            % ((stderr.strip() or stdout.strip())[:1500])
+        )
+    return "passed"
+
+
 def verify(stage_dir, with_qt=False):
     stage = Path(stage_dir).resolve()
     if not stage.is_dir():
         raise AssertionError("Stage directory does not exist: %s" % stage)
     _assert_within(Path(sys.executable), stage, "Python executable")
+    clean_path_status = _verify_clean_path_startup(stage)
 
     sys.path.insert(0, str(stage))
     from app.bootstrap import ApplicationBootstrap
@@ -389,6 +426,7 @@ def verify(stage_dir, with_qt=False):
         "installed_data_policy": "%LOCALAPPDATA%\\RASP5",
         "isolated_data_root": isolated_data_root,
         "qt_main_window": qt_status,
+        "clean_path_startup": clean_path_status,
         "manifest_absolute_paths": 0,
     }
 

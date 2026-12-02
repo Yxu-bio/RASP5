@@ -207,9 +207,9 @@ class PhytoolsDatasetBuilder:
 
     def _tree_to_newick(self, tree) -> str:
         try:
-            text = tree.write(format=1)
+            text = tree.write(format=1, dist_formatter="%.17g")
         except TypeError:
-            text = tree.write()
+            text = tree.write(dist_formatter="%.17g")
         text = str(text or "").strip()
         if not text.endswith(";"):
             text += ";"

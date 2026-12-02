@@ -1,5 +1,12 @@
 # Dore Ponerinae spatial and BSM workflow
 
+**Historical benchmark record.** For current hands-on input use the
+[matched short-name tree and explicitly recoded regions](../../examples/tutorials/Ponerinae/README.md).
+The long-name tree listed below does not match the short-name range matrix
+(788 names differ); the raw matrix also has area names with spaces.
+Do not run that raw pair unchanged. Historical benchmark settings/results below
+are retained as evidence, not represented as a fresh tutorial run.
+
 This case checks a 1534-tip tree, seven biogeographic regions, spatial data, a
 BioGeoBEARS reconstruction, stochastic maps, event tables, and a directed
 dispersal network. It is intentionally much larger than the Psychotria case.
@@ -76,6 +83,34 @@ python tools/run_dore_bsm_benchmark.py --validate-only
 Running the complete 1000-map benchmark is a long production computation and is
 not required for every installation smoke test. Its fixed evidence and caveats
 are documented in `docs/WP5_spatial_bsm_closure_20260828.md`.
+
+## Branches and selected node pies
+
+Open the fitted reconstruction's **View Tree**, then choose **Tree view**.
+**Auto** starts in Detailed below 150 tips and Overview at 150 tips or more.
+Either view can be selected for any tree size. Circular layout is independent.
+
+Use **Selected node pies** to start with no pies. Click an internal node (or
+select it in the node list) to inspect it. **Pin node pie** adds its pie to
+the figure; click again to remove it. Selecting another node does not change
+the pins. Save the figure to the project to retain these choices.
+
+With complete BSM histories linked to this fit, **BSM branch occupancy** adds
+branch colors to the same selected-pie view. A branch occupied by A for half
+its duration has 50% A occupancy in that map. The display averages across maps;
+time in range AB counts toward both A and B. RASP mixes the area colors in
+proportion to these fractions, then tints the mix against white using the
+largest fraction. No area's color takes precedence over another. A composite hue is
+not a discrete ancestral range; inspect a branch endpoint for the percentages.
+At a split, the connector takes the color of the child it leads to (a straight
+segment on a rectangular tree or an arc on a circular tree). Connectors are
+layout guides, not extra time on the branches. Node pies have one diameter
+scale in all views: 110% means 26.4 drawing units at the same zoom. The
+overview starts at 25% to keep large trees readable.
+Gray branches have zero duration or no occupied area. Node pies still show the
+fit's node reconstruction, not the branch averages. Use **Show Legend** before
+exporting when the figure needs the key. A network or an event count table
+alone cannot supply these residence times.
 
 ## Artifacts to retain
 

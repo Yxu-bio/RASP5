@@ -1,0 +1,4666 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "label": "diva",
+      "method": "DIVA",
+      "run_id": "run_20261110_000443_0e773ac5",
+      "seconds": 0.83,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "fossil_values": [],
+        "fossil_node_signature": [],
+        "use_final_tree": false,
+        "max_areas_enabled": true,
+        "max_areas": 4,
+        "allow_extinction": false,
+        "allow_reconstruction": false,
+        "max_reconstructions": 100,
+        "random_step_enabled": false,
+        "random_step": 2,
+        "final_tree_max_enabled": false,
+        "max_reconstructions_for_final_tree": 1000,
+        "keep_enabled": true,
+        "keep_value": 65536,
+        "threads": 4,
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "exclude_command": "",
+        "fossil_command": "",
+        "optimize_command": "optimize Maxareas=4 min_t=65536 rand=2 keep=65536;",
+        "return_code": 0
+      },
+      "engine": {
+        "path": "<local>/DIVA.exe",
+        "sha256": "945620c1a56e3d386beb3d3126a331628953b4e704b0254de05c5e9818ff8858"
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_8744853b7fe7",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000443_0e773ac5/t1_d1.diva.console.log"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "diva.json"
+    },
+    {
+      "label": "dec",
+      "method": "DEC",
+      "run_id": "run_20261110_000445_de9ed910",
+      "seconds": 1.22,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD"
+        ],
+        "exclude_ranges": [],
+        "use_include_list": false,
+        "max_areas": 4,
+        "threads": 4,
+        "root_age": "",
+        "period_times": [
+          0.0
+        ],
+        "dispersal_matrices": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        ],
+        "period_include_area_bits": [],
+        "period_exclude_area_bits": [],
+        "mrca_constraints": [],
+        "include_splits": false,
+        "allow_ambiguous": true,
+        "opt_method": "bobyqa",
+        "mode": "optimize",
+        "use_fixed_rates": false,
+        "dispersion": 0.1,
+        "extinction": 0.1,
+        "expm_mode": "",
+        "lwr_threshold_enabled": false,
+        "lwr_threshold": 0.0,
+        "extra_control_lines": [],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "generated": {
+          "max_areas": 4,
+          "workers": 4,
+          "threads_per_worker": 1,
+          "include_splits": false,
+          "opt_method": "bobyqa",
+          "mode": "optimize",
+          "dispersion": null,
+          "extinction": null,
+          "expm_mode": null,
+          "allow_ambiguous": true,
+          "lwr_threshold": null,
+          "extra_control_lines": [],
+          "period_times": [
+            0.0
+          ],
+          "dispersal_matrices": [
+            [
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            ]
+          ],
+          "period_include_area_bits": [
+            ""
+          ],
+          "period_exclude_area_bits": [
+            ""
+          ],
+          "mrca_constraints": [],
+          "root_age": ""
+        },
+        "engine_reported": [
+          {
+            "dispersion": 0.0340993066464957,
+            "distance-penalty": null,
+            "extinction": 0.008558568508498256
+          }
+        ]
+      },
+      "engine": {
+        "path": "<local>/lagrange-ng.exe",
+        "sha256": "dd13911eed072c09d24e07fa9b8fa737b98a50c013e0eb8f1169005665bff048"
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_c95b673c9a7a",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000445_de9ed910/input_tree.nwk.results.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "dec.json"
+    },
+    {
+      "label": "rust-dec",
+      "method": "biogeo-rs",
+      "run_id": "run_20261110_000448_1ddff240",
+      "seconds": 1.25,
+      "requested": {
+        "backend": "biogeo-rs",
+        "selected_model": "DEC",
+        "parallel_trees": 4,
+        "max_range_size": 4,
+        "include_null_range": false,
+        "root_prior": "flat",
+        "root_age": "",
+        "range_constraints": {},
+        "min_branch_length": 0.0,
+        "missing_branch_length_fill": "",
+        "comparison_criterion": "aic",
+        "optimization_initial_step": 0.2,
+        "optimization_tolerance": 1e-08,
+        "optimization_max_iterations": 200,
+        "parameter_tables": {
+          "DEC": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DEC+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t1.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t0.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n"
+        },
+        "modifier_paths": {},
+        "visual_strata": {},
+        "visual_modifiers": {},
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "backend": "biogeo-rs",
+        "model": "DEC",
+        "engine_version": "0.1.7-dev.20260930",
+        "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+        "lnL": -22.75342802303468,
+        "optimization_converged": true,
+        "posterior_location": "branch_top_at_node",
+        "root_age": "",
+        "range_constraints": {}
+      },
+      "engine": {
+        "biogeo_cli": {
+          "path": "<local>/biogeo-cli.exe",
+          "version": "0.1.7-dev.20260930",
+          "sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_0cab251ffa4c",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000448_1ddff240/result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "rust-dec.json"
+    },
+    {
+      "label": "r-bgb-dec",
+      "method": "BioGeoBEARS-DEC",
+      "run_id": "run_20261110_000450_6afd69fe",
+      "seconds": 13.19,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "taxon_ranges": [],
+        "max_areas": 4,
+        "min_max_areas": 1,
+        "cores": 4,
+        "model_name": "DEC",
+        "test_j_models": true,
+        "include_null_range": false,
+        "null_range_mode": "",
+        "root_age": "",
+        "period_times": [
+          0.0
+        ],
+        "time_matrix_kind": "dispersal_multipliers",
+        "period_matrices": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        ],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "generated": {
+          "model_name": "DEC",
+          "max_range_size": 4,
+          "include_null_range": false,
+          "null_range_mode": "exclude",
+          "cores": 4,
+          "period_times": [
+            0.0
+          ],
+          "time_matrix_kind": "dispersal_multipliers",
+          "root_age": null,
+          "scale_tree_to_root_age": false
+        },
+        "engine_reported": {
+          "model_name": "DEC",
+          "treefile": "input_tree.nwk",
+          "geogfile": "geog.data",
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "max_range_size": 4,
+          "include_null_range": false,
+          "requested_include_null_range": false,
+          "null_range_mode": "exclude",
+          "include_ranges": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "AB",
+            "AC",
+            "AD",
+            "BC",
+            "BD",
+            "CD",
+            "ABC",
+            "ABD",
+            "ACD",
+            "BCD",
+            "ABCD"
+          ],
+          "exclude_ranges": [],
+          "requested_cores": 4,
+          "cores_fallback_to_one": false,
+          "cores": 4,
+          "time_matrix_kind": "dispersal_multipliers",
+          "timeperiods_filename": {},
+          "dispersal_multipliers_filename": {},
+          "areas_allowed_filename": {},
+          "areas_adjacency_filename": {},
+          "distances_filename": {},
+          "tip_count": 19,
+          "internal_node_count": 18,
+          "j_parameter_mode": "fixed",
+          "j_parameter_init": 0,
+          "j_parameter_est": 0,
+          "nested_start_used": false,
+          "nested_base_model": "",
+          "nested_dstart": "NA",
+          "nested_estart": "NA",
+          "nested_jstart": "NA",
+          "nested_base_loglik": "NA",
+          "nested_base_reused": false
+        }
+      },
+      "engine": {
+        "rscript": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "wrapper": {
+          "path": "<local>/bgb_runner.R",
+          "sha256": "b0382c108b791d737055ef9d315dcdbf3002f63a293cace5330defbcf2aecbe0"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_e7eeb010a494",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000450_6afd69fe/bgb_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "r-bgb-dec.json"
+    },
+    {
+      "label": "rust-six-models",
+      "method": "biogeo-rs Model Test",
+      "run_id": "run_20261110_000504_c73676f4",
+      "seconds": 2.09,
+      "requested": {
+        "backend": "biogeo-rs",
+        "selected_model": "DEC",
+        "parallel_trees": 4,
+        "max_range_size": 4,
+        "include_null_range": false,
+        "root_prior": "flat",
+        "root_age": "",
+        "range_constraints": {},
+        "min_branch_length": 0.0,
+        "missing_branch_length_fill": "",
+        "comparison_criterion": "aic",
+        "optimization_initial_step": 0.2,
+        "optimization_tolerance": 1e-08,
+        "optimization_max_iterations": 200,
+        "parameter_tables": {
+          "DEC": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DEC+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t1.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t0.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n"
+        },
+        "modifier_paths": {},
+        "visual_strata": {},
+        "visual_modifiers": {},
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "backend": "biogeo-rs",
+        "engine_version": "0.1.7-dev.20260930",
+        "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+        "best_model": "BAYAREALIKE+J",
+        "criterion": "AIC",
+        "effective_model_count": 6,
+        "failed_model_count": 0
+      },
+      "engine": {
+        "biogeo_cli": {
+          "path": "<local>/biogeo-cli.exe",
+          "sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+          "version": "0.1.7-dev.20260930"
+        }
+      },
+      "outputs": [
+        {
+          "id": "model_comparison_d2c119fe418e",
+          "type": "model_comparison",
+          "path": "runs/run_20261110_000504_c73676f4/model_comparison.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "rust-six-models.json"
+    },
+    {
+      "label": "r-six-models",
+      "method": "BioGeoBEARS Model Test",
+      "run_id": "run_20261110_000507_252bccd1",
+      "seconds": 52.66,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "taxon_ranges": [],
+        "max_areas": 4,
+        "min_max_areas": 1,
+        "cores": 4,
+        "model_name": "DEC",
+        "test_j_models": true,
+        "include_null_range": false,
+        "null_range_mode": "exclude",
+        "root_age": "",
+        "period_times": [
+          0.0
+        ],
+        "time_matrix_kind": "dispersal_multipliers",
+        "period_matrices": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        ],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "best_model": "DECJ",
+        "criterion": "AICc",
+        "effective_model_count": 6,
+        "failed_model_count": 0
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "biogeobears_wrapper": {
+          "path": "<local>/bgb_runner.R",
+          "sha256": "b0382c108b791d737055ef9d315dcdbf3002f63a293cace5330defbcf2aecbe0"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_f9a29ac3845e",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_dec/bgb_result.json"
+        },
+        {
+          "id": "reconstruction_result_c14c7a0ece94",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_decj/bgb_result.json"
+        },
+        {
+          "id": "reconstruction_result_6ae2ec47ea8b",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_divalike/bgb_result.json"
+        },
+        {
+          "id": "reconstruction_result_5f6636fe6622",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_divalikej/bgb_result.json"
+        },
+        {
+          "id": "reconstruction_result_d7846afcab5b",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_bayarealike/bgb_result.json"
+        },
+        {
+          "id": "reconstruction_result_6716accd9cc4",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000507_252bccd1/models/model_comparison_bayarealikej/bgb_result.json"
+        },
+        {
+          "id": "model_comparison_9d310aef9fd7",
+          "type": "model_comparison",
+          "path": "runs/run_20261110_000507_252bccd1/model_comparison.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "r-six-models.json"
+    },
+    {
+      "label": "s-diva",
+      "method": "S-DIVA",
+      "run_id": "run_20261110_000606_d34f0171",
+      "seconds": 1.36,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "fossil_values": [],
+        "fossil_node_signature": [],
+        "use_final_tree": false,
+        "max_areas_enabled": true,
+        "max_areas": 4,
+        "allow_extinction": false,
+        "allow_reconstruction": false,
+        "max_reconstructions": 100,
+        "random_step_enabled": false,
+        "random_step": 2,
+        "final_tree_max_enabled": false,
+        "max_reconstructions_for_final_tree": 1000,
+        "keep_enabled": true,
+        "keep_value": 65536,
+        "threads": 4,
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            685,
+            390,
+            449,
+            761,
+            920
+          ]
+        }
+      },
+      "effective": {
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "failed_tree_count": 0,
+        "unmatched_tree_count": 0,
+        "unmatched_clade_count": 12,
+        "result_node_count": 18
+      },
+      "engine": {
+        "diva_executable": {
+          "path": "<local>/DIVA.exe",
+          "sha256": "945620c1a56e3d386beb3d3126a331628953b4e704b0254de05c5e9818ff8858"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_bd1bea2b998d",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000606_d34f0171/sdiva_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "s-diva.json"
+    },
+    {
+      "label": "s-dec",
+      "method": "S-DEC",
+      "run_id": "run_20261110_000609_4795e625",
+      "seconds": 1.7,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD"
+        ],
+        "exclude_ranges": [],
+        "use_include_list": false,
+        "max_areas": 4,
+        "threads": 4,
+        "root_age": "",
+        "period_times": [
+          0.0
+        ],
+        "dispersal_matrices": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        ],
+        "period_include_area_bits": [
+          ""
+        ],
+        "period_exclude_area_bits": [
+          ""
+        ],
+        "mrca_constraints": [],
+        "include_splits": false,
+        "allow_ambiguous": true,
+        "opt_method": "bobyqa",
+        "mode": "optimize",
+        "use_fixed_rates": false,
+        "dispersion": 0.1,
+        "extinction": 0.1,
+        "expm_mode": "",
+        "lwr_threshold_enabled": false,
+        "lwr_threshold": 0.0,
+        "extra_control_lines": [],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            131,
+            816,
+            109,
+            354,
+            464
+          ]
+        }
+      },
+      "effective": {
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "failed_tree_count": 0,
+        "unmatched_tree_count": 0,
+        "unmatched_clade_count": 6,
+        "result_node_count": 18
+      },
+      "engine": {
+        "lagrange_ng_executable": {
+          "path": "<local>/lagrange-ng.exe",
+          "sha256": "dd13911eed072c09d24e07fa9b8fa737b98a50c013e0eb8f1169005665bff048"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_fea4a4cc9fe5",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000609_4795e625/sdec_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "s-dec.json"
+    },
+    {
+      "label": "s-rust",
+      "method": "S-biogeo-rs",
+      "run_id": "run_20261110_000613_de8ab94b",
+      "seconds": 2.75,
+      "requested": {
+        "backend": "biogeo-rs",
+        "selected_model": "DEC",
+        "parallel_trees": 4,
+        "max_range_size": 4,
+        "include_null_range": false,
+        "root_prior": "flat",
+        "root_age": "",
+        "range_constraints": {},
+        "min_branch_length": 0.0,
+        "missing_branch_length_fill": "",
+        "comparison_criterion": "aic",
+        "optimization_initial_step": 0.2,
+        "optimization_tolerance": 1e-08,
+        "optimization_max_iterations": 200,
+        "parameter_tables": {
+          "DEC": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DEC+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "DIVALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t1.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+          "BAYAREALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t0.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n"
+        },
+        "modifier_paths": {},
+        "visual_strata": {},
+        "visual_modifiers": {},
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            376,
+            58,
+            742,
+            555,
+            930
+          ]
+        }
+      },
+      "effective": {
+        "backend": "biogeo-rs",
+        "engine_version": "0.1.7-dev.20260930",
+        "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+        "model_name": "DEC",
+        "max_range_size": 4,
+        "include_null_range": false,
+        "root_prior": "flat",
+        "root_age": "",
+        "range_constraints": {},
+        "aggregation_mode": "exact_clade_conditional_mean",
+        "posterior_location": "branch_top_at_node",
+        "requested_threads": 4,
+        "threads": 4,
+        "per_tree_cores": 1,
+        "per_tree_fits": [
+          {
+            "tree_index": 1,
+            "tree_name": "STATE_375000",
+            "status": "complete",
+            "directory": "trees/tree_000001",
+            "optimization_converged": true,
+            "lnL": -35.022008692440956,
+            "optimization_starts": [
+              {
+                "stage": "target",
+                "start": 1,
+                "selected": true,
+                "stop_reason": "converged",
+                "lnL": -35.022008692440956,
+                "iterations": 13,
+                "evaluations": 27,
+                "failed_evaluations": 0,
+                "parameters": [
+                  {
+                    "name": "d",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  },
+                  {
+                    "name": "e",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  }
+                ]
+              }
+            ],
+            "artifact": "trees/tree_000001/biogeo-rs-single/result"
+          },
+          {
+            "tree_index": 2,
+            "tree_name": "STATE_57000",
+            "status": "complete",
+            "directory": "trees/tree_000002",
+            "optimization_converged": true,
+            "lnL": -31.09286296185059,
+            "optimization_starts": [
+              {
+                "stage": "target",
+                "start": 1,
+                "selected": true,
+                "stop_reason": "converged",
+                "lnL": -31.09286296185059,
+                "iterations": 13,
+                "evaluations": 27,
+                "failed_evaluations": 0,
+                "parameters": [
+                  {
+                    "name": "d",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  },
+                  {
+                    "name": "e",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  }
+                ]
+              }
+            ],
+            "artifact": "trees/tree_000002/biogeo-rs-single/result"
+          },
+          {
+            "tree_index": 3,
+            "tree_name": "STATE_741000",
+            "status": "complete",
+            "directory": "trees/tree_000003",
+            "optimization_converged": true,
+            "lnL": -33.751214968644945,
+            "optimization_starts": [
+              {
+                "stage": "target",
+                "start": 1,
+                "selected": true,
+                "stop_reason": "converged",
+                "lnL": -33.751214968644945,
+                "iterations": 12,
+                "evaluations": 25,
+                "failed_evaluations": 0,
+                "parameters": [
+                  {
+                    "name": "d",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  },
+                  {
+                    "name": "e",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  }
+                ]
+              }
+            ],
+            "artifact": "trees/tree_000003/biogeo-rs-single/result"
+          },
+          {
+            "tree_index": 4,
+            "tree_name": "STATE_554000",
+            "status": "complete",
+            "directory": "trees/tree_000004",
+            "optimization_converged": true,
+            "lnL": -33.07372639094292,
+            "optimization_starts": [
+              {
+                "stage": "target",
+                "start": 1,
+                "selected": true,
+                "stop_reason": "converged",
+                "lnL": -33.07372639094292,
+                "iterations": 13,
+                "evaluations": 27,
+                "failed_evaluations": 0,
+                "parameters": [
+                  {
+                    "name": "d",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  },
+                  {
+                    "name": "e",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  }
+                ]
+              }
+            ],
+            "artifact": "trees/tree_000004/biogeo-rs-single/result"
+          },
+          {
+            "tree_index": 5,
+            "tree_name": "STATE_929000",
+            "status": "complete",
+            "directory": "trees/tree_000005",
+            "optimization_converged": true,
+            "lnL": -36.90694339173328,
+            "optimization_starts": [
+              {
+                "stage": "target",
+                "start": 1,
+                "selected": true,
+                "stop_reason": "converged",
+                "lnL": -36.90694339173328,
+                "iterations": 12,
+                "evaluations": 25,
+                "failed_evaluations": 0,
+                "parameters": [
+                  {
+                    "name": "d",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  },
+                  {
+                    "name": "e",
+                    "initial": 0.010000000000000004,
+                    "final": 4.999999999999,
+                    "at_boundary": true
+                  }
+                ]
+              }
+            ],
+            "artifact": "trees/tree_000005/biogeo-rs-single/result"
+          }
+        ],
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "failed_tree_count": 0,
+        "zero_contribution_tree_count": 0,
+        "unmatched_clade_observation_count": 5,
+        "unmatched_tree_count": 0,
+        "unmatched_clade_count": 5,
+        "result_node_count": 18
+      },
+      "engine": {
+        "biogeo_cli": {
+          "path": "<local>/biogeo-cli.exe",
+          "sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+          "version": "0.1.7-dev.20260930"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_cd59efc795d6",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000613_de8ab94b/sbiogeo_rs_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "s-rust.json"
+    },
+    {
+      "label": "s-r-bgb",
+      "method": "S-BioGeoBEARS-DEC",
+      "run_id": "run_20261110_000617_940c2a78",
+      "seconds": 11.55,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "range_matrix": [
+          [
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "include_ranges": [
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "taxon_ranges": [],
+        "max_areas": 4,
+        "min_max_areas": 1,
+        "cores": 4,
+        "model_name": "DEC",
+        "test_j_models": true,
+        "include_null_range": false,
+        "null_range_mode": "exclude",
+        "root_age": "",
+        "period_times": [
+          0.0
+        ],
+        "time_matrix_kind": "dispersal_multipliers",
+        "period_matrices": [
+          [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        ],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            344,
+            149,
+            26,
+            168,
+            440
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "DEC",
+        "display_model_name": "DEC (no null range)",
+        "max_range_size": 4,
+        "include_null_range": false,
+        "null_range_mode": "exclude",
+        "requested_threads": 4,
+        "threads": 4,
+        "per_tree_cores": 1,
+        "include_ranges": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "AB",
+          "AC",
+          "AD",
+          "BC",
+          "BD",
+          "CD",
+          "ABC",
+          "ABD",
+          "ACD",
+          "BCD",
+          "ABCD"
+        ],
+        "exclude_ranges": [],
+        "time_matrix_kind": "dispersal_multipliers",
+        "period_times": [
+          0.0
+        ],
+        "root_age": "",
+        "scale_tree_to_root_age": false,
+        "aggregation_mode": "legacy_exact_clade",
+        "batch_runner": true,
+        "batch_count": 4,
+        "effective_tree_count": 5,
+        "input_tree_count": 5,
+        "failed_tree_count": 0,
+        "zero_contribution_tree_count": 0,
+        "unmatched_clade_observation_count": 4,
+        "unmatched_tree_count": 0,
+        "unmatched_clade_count": 4,
+        "result_node_count": 18
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "biogeobears_wrapper": {
+          "path": "<local>/bgb_runner.R",
+          "sha256": "b0382c108b791d737055ef9d315dcdbf3002f63a293cace5330defbcf2aecbe0"
+        }
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_79c570e10259",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000617_940c2a78/sbgb_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "s-r-bgb.json"
+    },
+    {
+      "label": "bbm",
+      "method": "BBM",
+      "run_id": "run_20261110_000631_9af6367b",
+      "seconds": 4.72,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "max_areas": 4,
+        "include_null_range": false,
+        "chain_length": 50000,
+        "sample_frequency": 100,
+        "discard_samples": 100,
+        "chains": 4,
+        "temperature": 0.1,
+        "state_frequency_model": "JC",
+        "dirichlet_alpha": 0.5,
+        "dirichlet_beta": 0.5,
+        "rate_variation_model": "EQUAL",
+        "gamma_min": 0.001,
+        "gamma_max": 100.0,
+        "root_distribution": "NULL",
+        "custom_root_distribution": "",
+        "large_dataset_mode": false,
+        "selected_node_ids": [
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37"
+        ],
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "BBM",
+        "chain_length": 50000,
+        "sample_frequency": 100,
+        "discard_samples": 100,
+        "chains": 4,
+        "temperature": 0.1,
+        "selected_node_count": 18,
+        "output_node_count": 18,
+        "node_count": 18,
+        "sample_accounting": [
+          {
+            "raw_sample_rows": 501,
+            "expected_sample_rows": 501,
+            "discarded_sample_rows": 101,
+            "retained_sample_rows": 400,
+            "first_generation": 0,
+            "last_generation": 50000
+          },
+          {
+            "raw_sample_rows": 501,
+            "expected_sample_rows": 501,
+            "discarded_sample_rows": 101,
+            "retained_sample_rows": 400,
+            "first_generation": 0,
+            "last_generation": 50000
+          }
+        ],
+        "result_node_count": 18
+      },
+      "engine": {
+        "path": "<local>/mb.3.2.7-win32.exe",
+        "sha256": "a7358c7e5b906c1872c8948a89bacf5e3a1966f69adff57f3c5d8f6346d19e62"
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_5ebaa32ce947",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_000631_9af6367b/bbm_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e253d8026c9458d0ba4957f091d57befd3656e83261408ac5e3c66304cbeb8b",
+      "input_case": "geography03",
+      "diagnostic_warnings": [],
+      "tables": "bbm.json"
+    },
+    {
+      "label": "phytools-discrete",
+      "method": "phytools",
+      "run_id": "run_20261109_235740_4fea5893",
+      "seconds": 2.53,
+      "requested": {
+        "trait_columns": [
+          "Ecomorph"
+        ],
+        "trait_column": "Ecomorph",
+        "method": "ACE_ER",
+        "continuous_transform": "none",
+        "threads": 4,
+        "anc_ml_maxit": 2000,
+        "bayes_iterations": 10000,
+        "bayes_sample_frequency": 1000,
+        "bayes_burnin": 0,
+        "seed": 1,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Ecomorph",
+          "source_columns": [
+            "Ecomorph"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "ape ace",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "Ecomorph"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 35,
+        "phytools_method": "ACE_ER",
+        "node_estimates": true,
+        "uncertainty_kind": "likelihood_probability",
+        "experimental": false,
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_dd1ccad39ed1",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235740_4fea5893/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e4c854b864f573c6540d9accdd08604326ae76c4c013e3f0081554dc69afae0",
+      "input_case": "traits03",
+      "diagnostic_warnings": [],
+      "tables": "phytools-discrete.json"
+    },
+    {
+      "label": "s-phytools-discrete",
+      "method": "S-phytools",
+      "run_id": "run_20261109_235744_59009880",
+      "seconds": 4.72,
+      "requested": {
+        "trait_columns": [
+          "Ecomorph"
+        ],
+        "trait_column": "Ecomorph",
+        "method": "ACE_ER",
+        "continuous_transform": "none",
+        "threads": 4,
+        "anc_ml_maxit": 2000,
+        "bayes_iterations": 10000,
+        "bayes_sample_frequency": 1000,
+        "bayes_burnin": 0,
+        "seed": 1,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Ecomorph",
+          "source_columns": [
+            "Ecomorph"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            26,
+            62,
+            19,
+            1,
+            29
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "S-ape ace",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "Ecomorph"
+        ],
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "result_node_count": 35,
+        "phytools_method": "ACE_ER",
+        "threads": 4,
+        "node_estimates": true,
+        "uncertainty_kind": "across_tree_mean_probability",
+        "experimental": false,
+        "tree_set": true
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_7cc735b4cadd",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235744_59009880/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e4c854b864f573c6540d9accdd08604326ae76c4c013e3f0081554dc69afae0",
+      "input_case": "traits03",
+      "diagnostic_warnings": [],
+      "tables": "s-phytools-discrete.json"
+    },
+    {
+      "label": "phytools-histories",
+      "method": "Discrete Trait Histories",
+      "run_id": "run_20261109_235750_42e871e0",
+      "seconds": 13.44,
+      "requested": {
+        "trait_columns": [
+          "Ecomorph"
+        ],
+        "trait_column": "Ecomorph",
+        "model": "ER",
+        "root_prior": "equal",
+        "histories": 100,
+        "seed": 29,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Ecomorph",
+          "source_columns": [
+            "Ecomorph"
+          ]
+        }
+      },
+      "effective": {
+        "format": "rasp5-discrete-trait-histories",
+        "version": 1,
+        "status": "complete",
+        "config": {
+          "trait_columns": [
+            "Ecomorph"
+          ],
+          "trait_column": "Ecomorph",
+          "model": "ER",
+          "root_prior": "equal",
+          "histories": 100,
+          "seed": 29,
+          "threads": 4
+        },
+        "time_basis": "tree_units_before_most_distant_tip",
+        "height": 50.000000008,
+        "root_node": 37,
+        "backend": "phytools::make.simmap",
+        "phytools_version": "2.5.2",
+        "r_version": "4.5.3",
+        "uncertainty": "histories_conditional_on_fitted_Q",
+        "rate_matrix_mode": "empirical",
+        "optimizer_converged": null,
+        "actual_threads": 4,
+        "interval_count": 10014,
+        "event_count": 3014,
+        "mean_state_durations": {
+          "1": 121.58651882136921,
+          "2": 191.98976862605807,
+          "3": 82.53524164581279,
+          "4": 225.1683212703648,
+          "5": 213.2743750243937,
+          "6": 189.57079203820157
+        },
+        "Q": [
+          [
+            -0.0296634248535653,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306
+          ],
+          [
+            0.00593268497071306,
+            -0.0296634248535653,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306
+          ],
+          [
+            0.00593268497071306,
+            0.00593268497071306,
+            -0.0296634248535653,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306
+          ],
+          [
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            -0.0296634248535653,
+            0.00593268497071306,
+            0.00593268497071306
+          ],
+          [
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            -0.0296634248535653,
+            0.00593268497071306
+          ],
+          [
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            0.00593268497071306,
+            -0.0296634248535653
+          ]
+        ]
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "backend": "phytools::make.simmap",
+        "phytools_version": "2.5.2"
+      },
+      "outputs": [
+        {
+          "id": "trait_history_set_f9d8a0900882",
+          "type": "trait_history_set",
+          "path": "runs/run_20261109_235750_42e871e0/trait-histories.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e4c854b864f573c6540d9accdd08604326ae76c4c013e3f0081554dc69afae0",
+      "input_case": "traits03",
+      "diagnostic_warnings": [],
+      "tables": "phytools-histories.json"
+    },
+    {
+      "label": "bayestraits-discrete",
+      "method": "BayesTraits",
+      "run_id": "run_20261109_235805_e3c294ea",
+      "seconds": 1.38,
+      "requested": {
+        "trait_columns": [
+          "Overwintering_stage"
+        ],
+        "trait_column": "Overwintering_stage",
+        "model": "MULTISTATE",
+        "selected_trait_columns": [
+          "Overwintering_stage"
+        ],
+        "analysis_method": "ML",
+        "ml_tries": 20,
+        "iterations": 5050000,
+        "sample_frequency": 10000,
+        "burnin": 50000,
+        "hyper_prior_all": "",
+        "revjump_hp": "",
+        "restrict_all": "",
+        "stones": "",
+        "extra_commands": "",
+        "random_seed": 29,
+        "auto_map_categorical": true,
+        "continuous_asr": false,
+        "continuous_transform": "none",
+        "continuous_display_scale": "analysis",
+        "continuous_plot_scale": "analysis",
+        "selected_node_ids": [
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69",
+          "70",
+          "71",
+          "72",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "83",
+          "84",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95"
+        ],
+        "fossil_states": {},
+        "use_tree_collection": false,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Overwintering_stage",
+          "source_columns": [
+            "Overwintering_stage"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "BayesTraits MultiState",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "Overwintering_stage"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 47,
+        "analysis_method": "ML",
+        "tree_count": 1,
+        "sample_count": 1,
+        "node_estimates": true,
+        "uncertainty_kind": "ancestral_state_probability",
+        "experimental": false,
+        "tree_set": false
+      },
+      "engine": {
+        "bayestraits_executable": {
+          "path": "<local>/BayesTraitsV5.exe",
+          "sha256": "caf64a7979e20b81db3dbfb603ce3333c0cf8b5620a518eb7629d59350a4f997"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_b171f65d63fa",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235805_e3c294ea/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e4c854b864f573c6540d9accdd08604326ae76c4c013e3f0081554dc69afae0",
+      "input_case": "traits03",
+      "diagnostic_warnings": [],
+      "tables": "bayestraits-discrete.json"
+    },
+    {
+      "label": "s-bayestraits-discrete",
+      "method": "S-BayesTraits",
+      "run_id": "run_20261109_235807_2aaf7ec7",
+      "seconds": 4.47,
+      "requested": {
+        "trait_columns": [
+          "Overwintering_stage"
+        ],
+        "trait_column": "Overwintering_stage",
+        "model": "MULTISTATE",
+        "selected_trait_columns": [
+          "Overwintering_stage"
+        ],
+        "analysis_method": "ML",
+        "ml_tries": 20,
+        "iterations": 5050000,
+        "sample_frequency": 10000,
+        "burnin": 50000,
+        "hyper_prior_all": "",
+        "revjump_hp": "",
+        "restrict_all": "",
+        "stones": "",
+        "extra_commands": "",
+        "random_seed": 29,
+        "auto_map_categorical": true,
+        "continuous_asr": false,
+        "continuous_transform": "none",
+        "continuous_display_scale": "analysis",
+        "continuous_plot_scale": "analysis",
+        "selected_node_ids": [
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69",
+          "70",
+          "71",
+          "72",
+          "73",
+          "74",
+          "75",
+          "76",
+          "77",
+          "78",
+          "79",
+          "80",
+          "81",
+          "82",
+          "83",
+          "84",
+          "85",
+          "86",
+          "87",
+          "88",
+          "89",
+          "90",
+          "91",
+          "92",
+          "93",
+          "94",
+          "95"
+        ],
+        "fossil_states": {},
+        "use_tree_collection": true,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Overwintering_stage",
+          "source_columns": [
+            "Overwintering_stage"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            80,
+            91,
+            65,
+            49,
+            35
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "S-BayesTraits MultiState",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "Overwintering_stage"
+        ],
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "result_node_count": 47,
+        "analysis_method": "ML",
+        "tree_count": 5,
+        "sample_count": 5,
+        "node_estimates": true,
+        "uncertainty_kind": "ancestral_state_probability",
+        "experimental": false,
+        "tree_set": true
+      },
+      "engine": {
+        "bayestraits_executable": {
+          "path": "<local>/BayesTraitsV5.exe",
+          "sha256": "caf64a7979e20b81db3dbfb603ce3333c0cf8b5620a518eb7629d59350a4f997"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_afb9bd7ea2b9",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235807_2aaf7ec7/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9e4c854b864f573c6540d9accdd08604326ae76c4c013e3f0081554dc69afae0",
+      "input_case": "traits03",
+      "diagnostic_warnings": [],
+      "tables": "s-bayestraits-discrete.json"
+    },
+    {
+      "label": "fastanc",
+      "method": "phytools",
+      "run_id": "run_20261109_235751_91dcc53d",
+      "seconds": 2.62,
+      "requested": {
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "trait_column": "Brain size species mean",
+        "method": "FASTANC_CI",
+        "continuous_transform": "log10",
+        "threads": 4,
+        "anc_ml_maxit": 2000,
+        "bayes_iterations": 10000,
+        "bayes_sample_frequency": 1000,
+        "bayes_burnin": 0,
+        "seed": 1,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Brain size species mean",
+          "source_columns": [
+            "Brain size species mean"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "phytools fastAnc + 95% CI",
+        "result_kind": "continuous_trait",
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 41,
+        "phytools_method": "FASTANC_CI",
+        "r_method": "phytools.fastAnc.CI95",
+        "experimental": false,
+        "trait_transform": "log10",
+        "anc_ml_maxit": 2000,
+        "bayes_iterations": 10000,
+        "bayes_sample_frequency": 1000,
+        "bayes_burnin": 0,
+        "seed": 1,
+        "node_estimates": true,
+        "uncertainty_kind": "confidence_interval",
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_fe6255be8a1c",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235751_91dcc53d/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "fastanc.json"
+    },
+    {
+      "label": "dtt",
+      "method": "DTT",
+      "run_id": "run_20261109_235755_6635d579",
+      "seconds": 19.42,
+      "requested": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 73.00302,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": false,
+        "groups": [],
+        "source_result_object_id": "trait_result_fe6255be8a1c",
+        "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521",
+        "estimator": "phytools fastAnc + 95% CI",
+        "input_profile": {
+          "mode": "saved_reconstruction",
+          "preferred_column": "Brain size species mean"
+        }
+      },
+      "effective": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 73.00302,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": false,
+        "groups": [],
+        "result_kind": "dtt",
+        "method": "DTT",
+        "input_tree_count": 1,
+        "scientific_method": {
+          "estimator": "phytools fastAnc + 95% CI (mean; saved reference-tree estimates)",
+          "bootstrap": "branches with replacement; rarefaction n down to 5, or n when n < 5",
+          "split_weights": "endpoint_proximity",
+          "node_boundary": "inclusive; 8-epsilon scaled roundoff tolerance",
+          "summary": "pooled replicate mean; percentile interval",
+          "note": "Time-slicing with replacement bootstrap; saved phytools fastAnc + 95% CI point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.",
+          "paper_doi": "10.1126/sciadv.aeb0801",
+          "groups": [
+            {
+              "name": "Remaining lineages",
+              "taxa": []
+            }
+          ],
+          "threads": 1,
+          "versions": [
+            [
+              "R version 4.5.3 (2026-03-11 ucrt)",
+              "2.5.2"
+            ]
+          ],
+          "observed_points": {
+            "format": "rasp5_dtt_observed_points_v1",
+            "path": "observed_points.tsv",
+            "sha256": "b7a461c8bb5f9ccfc73bf159b7d62ecd4727fae34da3ad415473cb45c192397e",
+            "rows": 42,
+            "age_basis": "reference_tree_tip_age",
+            "reference_tree": "observation_reference.nwk",
+            "reference_tree_sha256": "97a50238080a6e7e25318f72dfef921ffefb067f577f9ee24b998fbc54897487"
+          },
+          "reconstruction": {
+            "format": "rasp5_dtt_reconstruction_v1",
+            "path": "reconstruction.json",
+            "sha256": "8f2cab99a064c4f3b6429c521ece78299df4dec189f0dd61eff13029f53002a3",
+            "source_result_object_id": "trait_result_fe6255be8a1c",
+            "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521"
+          },
+          "interactive_plot": {
+            "format": "rasp5_dtt_interactive_plot_v1",
+            "basis": "saved_reference_endpoints",
+            "default_slices": 10,
+            "interpolation": "linear on the saved analysis scale; display only",
+            "log10_range": [
+              0.2477380116753946,
+              2.6657322327167203
+            ],
+            "manifest": "figures/plot_manifest.json",
+            "manifest_sha256": "a9ec696ad50449f93aecb8b044ceb4a85ece25a245b319c48b557e7c6ed32bed"
+          },
+          "figure_format": "rasp5_dtt_figures_v4",
+          "point_plot": {
+            "observed_tip": 42,
+            "fastAnc_node": 0,
+            "reconstruction_node": 41,
+            "nonpositive": 0,
+            "in_window": 83,
+            "sample_rows": 1262,
+            "sample_occurrences": 746600,
+            "sampled_nonpositive": 0,
+            "left_axis": "log10 of original trait",
+            "right_axis": "variance of log10 trait",
+            "note": "Left axis: one observed trait per taxon at its reference time-tree tip age. No ancestral node or bootstrap sample points, interpolation or jitter. S-DTT uses the same reference observations once; all selected trees still contribute to variance. Right axis: variance of log10 trait. Scatter follows the paper's observation layer, not its unavailable final plotting code.",
+            "observations": 42,
+            "observations_in_window": 42,
+            "omitted_observations": 0,
+            "plotted_observations": 42,
+            "kind": "observed_taxa",
+            "age_basis": "reference_tree_tip_age"
+          },
+          "figures": {
+            "total": {
+              "png": {
+                "path": "figures/total.png",
+                "sha256": "88ae56554f54078ef6f5045790bfd8499b35b43e20bd05e40f4ee13ef30fe441"
+              },
+              "svg": {
+                "path": "figures/total.svg",
+                "sha256": "edd80cc0f5fab252b1c465ed6ea7114b2fdac9c22df0e1f4287cfce1ddfe996a"
+              },
+              "pdf": {
+                "path": "figures/total.pdf",
+                "sha256": "ef4e89ada6360c87e5fc6825bfec601193c61059994ab50f15d5bd81f945067b"
+              }
+            }
+          }
+        },
+        "source_result_object_id": "trait_result_fe6255be8a1c"
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "dtt_runner_script": {
+          "path": "<local>/dtt_runner.R",
+          "sha256": "45bd9ceb366d00ba3018e546e03f11efcd1af9e35d19af483ff0d8d6a6b495ab"
+        },
+        "dtt_plot_script": {
+          "path": "<local>/dtt_plot.R",
+          "sha256": "4c0216dc7273ccb3520d408c66a9cac7079789715d556f51b6beccd539034c16"
+        }
+      },
+      "outputs": [
+        {
+          "id": "dtt_result_767787c40c55",
+          "type": "dtt_result",
+          "path": "runs/run_20261109_235755_6635d579/dtt_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "dtt.json"
+    },
+    {
+      "label": "s-fastanc",
+      "method": "S-phytools",
+      "run_id": "run_20261109_235818_72a83841",
+      "seconds": 4.81,
+      "requested": {
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "trait_column": "Brain size species mean",
+        "method": "FASTANC_CI",
+        "continuous_transform": "log10",
+        "threads": 4,
+        "anc_ml_maxit": 2000,
+        "bayes_iterations": 10000,
+        "bayes_sample_frequency": 1000,
+        "bayes_burnin": 0,
+        "seed": 1,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Brain size species mean",
+          "source_columns": [
+            "Brain size species mean"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            35,
+            39,
+            55,
+            83,
+            37
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "S-phytools fastAnc + 95% CI",
+        "result_kind": "continuous_trait",
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "result_node_count": 41,
+        "phytools_method": "FASTANC_CI",
+        "trait_transform": "log10",
+        "threads": 4,
+        "node_estimates": true,
+        "uncertainty_kind": "across_tree_percentile_interval",
+        "experimental": false,
+        "tree_set": true
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_5a3c70c32381",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235818_72a83841/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "s-fastanc.json"
+    },
+    {
+      "label": "bayestraits-model-a-ml",
+      "method": "BayesTraits",
+      "run_id": "run_20261109_235824_1a8c45ab",
+      "seconds": 1.0,
+      "requested": {
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "trait_column": "Brain size species mean",
+        "model": "CONTINUOUS_RANDOM_WALK",
+        "selected_trait_columns": [
+          "Brain size species mean"
+        ],
+        "analysis_method": "ML",
+        "ml_tries": 20,
+        "iterations": 5050000,
+        "sample_frequency": 10000,
+        "burnin": 50000,
+        "hyper_prior_all": "",
+        "revjump_hp": "",
+        "restrict_all": "",
+        "stones": "",
+        "extra_commands": "",
+        "random_seed": 29,
+        "auto_map_categorical": false,
+        "continuous_asr": false,
+        "continuous_transform": "log10",
+        "continuous_display_scale": "analysis",
+        "continuous_plot_scale": "analysis",
+        "selected_node_ids": [],
+        "fossil_states": {},
+        "use_tree_collection": false,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Brain size species mean",
+          "source_columns": [
+            "Brain size species mean"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "BayesTraits Continuous: Random Walk (Model A)",
+        "result_kind": "trait_model_statistics",
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 0,
+        "analysis_method": "ML",
+        "tree_count": 1,
+        "sample_count": 1,
+        "node_estimates": false,
+        "tree_set": false
+      },
+      "engine": {
+        "bayestraits_executable": {
+          "path": "<local>/BayesTraitsV5.exe",
+          "sha256": "caf64a7979e20b81db3dbfb603ce3333c0cf8b5620a518eb7629d59350a4f997"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_8788db74c2c3",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235824_1a8c45ab/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "bayestraits-model-a-ml.json"
+    },
+    {
+      "label": "bayestraits-model-a-mcmc",
+      "method": "BayesTraits",
+      "run_id": "run_20261109_235826_fdb71162",
+      "seconds": 5.86,
+      "requested": {
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "trait_column": "Brain size species mean",
+        "model": "CONTINUOUS_RANDOM_WALK",
+        "selected_trait_columns": [
+          "Brain size species mean"
+        ],
+        "analysis_method": "MCMC",
+        "ml_tries": 20,
+        "iterations": 200000,
+        "sample_frequency": 1000,
+        "burnin": 50000,
+        "hyper_prior_all": "",
+        "revjump_hp": "",
+        "restrict_all": "",
+        "stones": "",
+        "extra_commands": "",
+        "random_seed": 29,
+        "auto_map_categorical": false,
+        "continuous_asr": true,
+        "continuous_transform": "log10",
+        "continuous_display_scale": "analysis",
+        "continuous_plot_scale": "analysis",
+        "selected_node_ids": [],
+        "fossil_states": {},
+        "use_tree_collection": false,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Brain size species mean",
+          "source_columns": [
+            "Brain size species mean"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "BayesTraits Continuous ASR",
+        "result_kind": "continuous_trait",
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 41,
+        "analysis_method": "MCMC",
+        "trait_transform": "log10",
+        "trait_display_scale": "original",
+        "trait_plot_scale": "analysis",
+        "tree_count": 1,
+        "sample_count": 151,
+        "node_count": 41,
+        "color_scale_min": 0.212380838972,
+        "color_scale_max": 2.6905565082,
+        "node_estimates": true,
+        "uncertainty_kind": "posterior_interval",
+        "experimental": false
+      },
+      "engine": {
+        "bayestraits_executable": {
+          "path": "<local>/BayesTraitsV5.exe",
+          "sha256": "caf64a7979e20b81db3dbfb603ce3333c0cf8b5620a518eb7629d59350a4f997"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_f5f8169a5395",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235826_fdb71162/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "bayestraits-model-a-mcmc.json"
+    },
+    {
+      "label": "s-bayestraits-continuous",
+      "method": "S-BayesTraits",
+      "run_id": "run_20261109_235833_52a819d9",
+      "seconds": 12.88,
+      "requested": {
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "trait_column": "Brain size species mean",
+        "model": "CONTINUOUS_RANDOM_WALK",
+        "selected_trait_columns": [
+          "Brain size species mean"
+        ],
+        "analysis_method": "MCMC",
+        "ml_tries": 20,
+        "iterations": 200000,
+        "sample_frequency": 1000,
+        "burnin": 50000,
+        "hyper_prior_all": "",
+        "revjump_hp": "",
+        "restrict_all": "",
+        "stones": "",
+        "extra_commands": "",
+        "random_seed": 29,
+        "auto_map_categorical": false,
+        "continuous_asr": true,
+        "continuous_transform": "log10",
+        "continuous_display_scale": "analysis",
+        "continuous_plot_scale": "analysis",
+        "selected_node_ids": [],
+        "fossil_states": {},
+        "use_tree_collection": true,
+        "threads": 4,
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Brain size species mean",
+          "source_columns": [
+            "Brain size species mean"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            72,
+            31,
+            86,
+            23,
+            31
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "S-BayesTraits Continuous ASR",
+        "result_kind": "continuous_trait",
+        "trait_columns": [
+          "Brain size species mean"
+        ],
+        "input_tree_count": 5,
+        "effective_tree_count": 5,
+        "result_node_count": 41,
+        "analysis_method": "MCMC",
+        "trait_transform": "log10",
+        "trait_display_scale": "original",
+        "trait_plot_scale": "analysis",
+        "tree_count": 5,
+        "sample_count": 755,
+        "node_count": 41,
+        "color_scale_min": 0.212380838972,
+        "color_scale_max": 2.6905565082,
+        "node_estimates": true,
+        "uncertainty_kind": "posterior_interval",
+        "experimental": false,
+        "failed_tree_count": 0,
+        "threads": 4,
+        "tree_set": true
+      },
+      "engine": {
+        "bayestraits_executable": {
+          "path": "<local>/BayesTraitsV5.exe",
+          "sha256": "caf64a7979e20b81db3dbfb603ce3333c0cf8b5620a518eb7629d59350a4f997"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_0b39573bf4d7",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235833_52a819d9/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "s-bayestraits-continuous.json"
+    },
+    {
+      "label": "s-dtt",
+      "method": "S-DTT",
+      "run_id": "run_20261109_235848_9fa0a353",
+      "seconds": 58.55,
+      "requested": {
+        "trait_column": "Log_SVL",
+        "transform": "none",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1,
+        "oldest_slice": 49,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 29,
+        "threads": 4,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": true,
+        "groups": [],
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "Log_SVL",
+          "source_columns": [
+            "Log_SVL"
+          ]
+        },
+        "tree_set_profile": {
+          "pre_burnin": 0,
+          "post_burnin": 0,
+          "random_sampling": true,
+          "requested_sample_size": 5,
+          "selected_tree_count": 5,
+          "selected_source_indices": [
+            99,
+            30,
+            15,
+            18,
+            24
+          ]
+        }
+      },
+      "effective": {
+        "trait_column": "Log_SVL",
+        "transform": "none",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1,
+        "oldest_slice": 49,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 29,
+        "threads": 4,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": true,
+        "groups": [],
+        "result_kind": "dtt",
+        "method": "S-DTT",
+        "input_tree_count": 5,
+        "scientific_method": {
+          "estimator": "phytools::fastAnc (Brownian ML point estimates)",
+          "bootstrap": "branches with replacement; rarefaction n down to 5, or n when n < 5",
+          "split_weights": "endpoint_proximity",
+          "node_boundary": "inclusive; 8-epsilon scaled roundoff tolerance",
+          "summary": "pooled replicate mean; percentile interval",
+          "note": "Time-slicing with replacement bootstrap; fastAnc point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.",
+          "paper_doi": "10.1126/sciadv.aeb0801",
+          "groups": [
+            {
+              "name": "Remaining lineages",
+              "taxa": []
+            }
+          ],
+          "threads": 4,
+          "versions": [
+            [
+              "R version 4.5.3 (2026-03-11 ucrt)",
+              "2.5.2"
+            ]
+          ],
+          "observed_points": {
+            "format": "rasp5_dtt_observed_points_v1",
+            "path": "observed_points.tsv",
+            "sha256": "504bc33b3ae61c15cd42653be578a97533b4b8b0a417eee09a574a3312b4e93a",
+            "rows": 36,
+            "age_basis": "reference_tree_tip_age",
+            "reference_tree": "observation_reference.nwk",
+            "reference_tree_sha256": "aa72aac1cec63a8f3b3fb97714e1e283ff4aa15edfa856e4e61ba55618f5969f"
+          },
+          "figure_format": "rasp5_dtt_figures_v4",
+          "point_plot": {
+            "observed_tip": 180,
+            "fastAnc_node": 175,
+            "reconstruction_node": 0,
+            "nonpositive": 0,
+            "in_window": 350,
+            "sample_rows": 9984,
+            "sample_occurrences": 6631100,
+            "sampled_nonpositive": 0,
+            "left_axis": "log10 of original trait",
+            "right_axis": "variance of original trait",
+            "note": "Left axis: one observed trait per taxon at its reference time-tree tip age. No ancestral node or bootstrap sample points, interpolation or jitter. S-DTT uses the same reference observations once; all selected trees still contribute to variance. Right axis: variance of original trait. Scatter follows the paper's observation layer, not its unavailable final plotting code.",
+            "observations": 36,
+            "observations_in_window": 36,
+            "omitted_observations": 0,
+            "plotted_observations": 36,
+            "kind": "observed_taxa",
+            "age_basis": "reference_tree_tip_age"
+          },
+          "figures": {
+            "total": {
+              "png": {
+                "path": "figures/total.png",
+                "sha256": "d8902a38af7fa74a440c16e9b1596d42b80cb496ddcbfcb6ec07b05216b794af"
+              },
+              "svg": {
+                "path": "figures/total.svg",
+                "sha256": "ab5547444e03cff112cd561247b937bedc1ce58c87db3a2ea3ea32353601c9b1"
+              },
+              "pdf": {
+                "path": "figures/total.pdf",
+                "sha256": "6fd1e795eb278ed72b58460a4a979bc8a33ab319feb9945818e12095c55cdaff"
+              }
+            }
+          }
+        }
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "dtt_runner_script": {
+          "path": "<local>/dtt_runner.R",
+          "sha256": "45bd9ceb366d00ba3018e546e03f11efcd1af9e35d19af483ff0d8d6a6b495ab"
+        },
+        "dtt_plot_script": {
+          "path": "<local>/dtt_plot.R",
+          "sha256": "4c0216dc7273ccb3520d408c66a9cac7079789715d556f51b6beccd539034c16"
+        }
+      },
+      "outputs": [
+        {
+          "id": "dtt_result_6aeddc734124",
+          "type": "dtt_result",
+          "path": "runs/run_20261109_235848_9fa0a353/dtt_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be",
+      "input_case": "continuous03",
+      "diagnostic_warnings": [],
+      "tables": "s-dtt.json"
+    },
+    {
+      "label": "corhmm-single",
+      "method": "corHMM",
+      "run_id": "run_20261109_235333_8c8364cd",
+      "seconds": 5.52,
+      "requested": {
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "trait_column": "T1",
+        "model": "ER",
+        "rate_categories": 1,
+        "root_prior": "yang",
+        "starts": 4,
+        "threads": 4,
+        "seed": 29,
+        "lower_bound": 1e-09,
+        "upper_bound": 100.0,
+        "max_evaluations": 1000000,
+        "relative_tolerance": 1.4901161193847656e-08,
+        "lewis_ascertainment": false,
+        "selected_traits": [],
+        "collapse": true,
+        "dependence": "dependent",
+        "rate_matrix": [],
+        "fixed_rates": [],
+        "initial_rates": [],
+        "root_weights": [],
+        "node_method": "marginal",
+        "fixed_nodes": [],
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "T1",
+          "source_columns": [
+            "T1"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "corHMM dependent ER (1 rate categories)",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "T1"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 58,
+        "version": 2,
+        "backend": "corHMM",
+        "backend_version": "2.10.5",
+        "R_version": "R version 4.5.3 (2026-03-11 ucrt)",
+        "seed": 314216,
+        "log_likelihood": -22.1434967539024,
+        "parameters": 1,
+        "AIC": 46.2869935078049,
+        "AICc": 46.3559590250463,
+        "native_AIC": 46.2869935078049,
+        "native_AICc": 46.3559590250463,
+        "optimization_status": "not_reported_by_engine",
+        "root_prior_weights": null,
+        "branch_length_offset": 0,
+        "adjusted_branch_count": 0,
+        "reconstruction_branch_floor": 1e-05,
+        "selected_start": 4,
+        "node_estimates": true,
+        "uncertainty_kind": "likelihood_probability",
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_57037c04bc6a",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235333_8c8364cd/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9a8a9274db34262eb5624cac7267dc63af556ee3668ca4973d71711a2e658eef",
+      "input_case": "corhmm01",
+      "diagnostic_warnings": [],
+      "tables": "corhmm-single.json"
+    },
+    {
+      "label": "corhmm-hidden",
+      "method": "corHMM",
+      "run_id": "run_20261109_235339_8dfd2fe6",
+      "seconds": 5.86,
+      "requested": {
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "trait_column": "T1",
+        "model": "ER",
+        "rate_categories": 2,
+        "root_prior": "yang",
+        "starts": 4,
+        "threads": 4,
+        "seed": 29,
+        "lower_bound": 1e-09,
+        "upper_bound": 100.0,
+        "max_evaluations": 1000000,
+        "relative_tolerance": 1.4901161193847656e-08,
+        "lewis_ascertainment": false,
+        "selected_traits": [],
+        "collapse": true,
+        "dependence": "dependent",
+        "rate_matrix": [],
+        "fixed_rates": [],
+        "initial_rates": [],
+        "root_weights": [],
+        "node_method": "marginal",
+        "fixed_nodes": [],
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "T1",
+          "source_columns": [
+            "T1"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "corHMM dependent ER (2 rate categories)",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "T1"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 58,
+        "version": 2,
+        "backend": "corHMM",
+        "backend_version": "2.10.5",
+        "R_version": "R version 4.5.3 (2026-03-11 ucrt)",
+        "seed": 29,
+        "log_likelihood": -21.1919344521391,
+        "parameters": 4,
+        "AIC": 50.3838689042782,
+        "AICc": 51.111141631551,
+        "native_AIC": 50.3838689042782,
+        "native_AICc": 51.111141631551,
+        "optimization_status": "not_reported_by_engine",
+        "root_prior_weights": null,
+        "branch_length_offset": 0,
+        "adjusted_branch_count": 0,
+        "reconstruction_branch_floor": 1e-05,
+        "selected_start": 1,
+        "node_estimates": true,
+        "uncertainty_kind": "likelihood_probability",
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_6a38d77313d0",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235339_8dfd2fe6/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9a8a9274db34262eb5624cac7267dc63af556ee3668ca4973d71711a2e658eef",
+      "input_case": "corhmm01",
+      "diagnostic_warnings": [],
+      "tables": "corhmm-hidden.json"
+    },
+    {
+      "label": "corhmm-dependent",
+      "method": "corHMM",
+      "run_id": "run_20261109_235346_3172d22f",
+      "seconds": 5.55,
+      "requested": {
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "trait_column": "T1",
+        "model": "ARD",
+        "rate_categories": 1,
+        "root_prior": "yang",
+        "starts": 4,
+        "threads": 4,
+        "seed": 29,
+        "lower_bound": 1e-09,
+        "upper_bound": 100.0,
+        "max_evaluations": 1000000,
+        "relative_tolerance": 1.4901161193847656e-08,
+        "lewis_ascertainment": false,
+        "selected_traits": [
+          "T1",
+          "T2"
+        ],
+        "collapse": true,
+        "dependence": "dependent",
+        "rate_matrix": [],
+        "fixed_rates": [],
+        "initial_rates": [],
+        "root_weights": [],
+        "node_method": "marginal",
+        "fixed_nodes": [],
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "T1",
+          "source_columns": [
+            "T1",
+            "T2"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "corHMM dependent ARD (1 rate categories)",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 58,
+        "version": 2,
+        "backend": "corHMM",
+        "backend_version": "2.10.5",
+        "R_version": "R version 4.5.3 (2026-03-11 ucrt)",
+        "seed": 314216,
+        "log_likelihood": -41.9086738532201,
+        "parameters": 4,
+        "AIC": 91.8173477064403,
+        "AICc": 92.544620433713,
+        "native_AIC": 91.8173477064403,
+        "native_AICc": 92.544620433713,
+        "optimization_status": "not_reported_by_engine",
+        "root_prior_weights": null,
+        "branch_length_offset": 0,
+        "adjusted_branch_count": 0,
+        "reconstruction_branch_floor": 1e-05,
+        "selected_start": 4,
+        "node_estimates": true,
+        "uncertainty_kind": "likelihood_probability",
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_814f052276a5",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235346_3172d22f/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9a8a9274db34262eb5624cac7267dc63af556ee3668ca4973d71711a2e658eef",
+      "input_case": "corhmm01",
+      "diagnostic_warnings": [],
+      "tables": "corhmm-dependent.json"
+    },
+    {
+      "label": "corhmm-independent",
+      "method": "corHMM",
+      "run_id": "run_20261109_235353_dd9b24e8",
+      "seconds": 5.44,
+      "requested": {
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "trait_column": "T1",
+        "model": "ARD",
+        "rate_categories": 1,
+        "root_prior": "yang",
+        "starts": 4,
+        "threads": 4,
+        "seed": 29,
+        "lower_bound": 1e-09,
+        "upper_bound": 100.0,
+        "max_evaluations": 1000000,
+        "relative_tolerance": 1.4901161193847656e-08,
+        "lewis_ascertainment": false,
+        "selected_traits": [
+          "T1",
+          "T2"
+        ],
+        "collapse": true,
+        "dependence": "independent",
+        "rate_matrix": [],
+        "fixed_rates": [],
+        "initial_rates": [],
+        "root_weights": [],
+        "node_method": "marginal",
+        "fixed_nodes": [],
+        "input_profile": {
+          "mode": "trait",
+          "preferred_column": "T1",
+          "source_columns": [
+            "T1",
+            "T2"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "corHMM independent ARD (1 rate categories)",
+        "result_kind": "discrete_trait",
+        "trait_columns": [
+          "T1",
+          "T2"
+        ],
+        "input_tree_count": 1,
+        "effective_tree_count": 1,
+        "result_node_count": 58,
+        "version": 2,
+        "backend": "corHMM",
+        "backend_version": "2.10.5",
+        "R_version": "R version 4.5.3 (2026-03-11 ucrt)",
+        "seed": 29,
+        "log_likelihood": -41.9086736968438,
+        "parameters": 4,
+        "AIC": 91.8173473936876,
+        "AICc": 92.5446201209604,
+        "native_AIC": 91.8173473936876,
+        "native_AICc": 92.5446201209604,
+        "optimization_status": "not_reported_by_engine",
+        "root_prior_weights": null,
+        "branch_length_offset": 0,
+        "adjusted_branch_count": 0,
+        "reconstruction_branch_floor": 1e-05,
+        "selected_start": 1,
+        "node_estimates": true,
+        "uncertainty_kind": "likelihood_probability",
+        "tree_set": false
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "outputs": [
+        {
+          "id": "trait_result_f60c15f0362a",
+          "type": "trait_result",
+          "path": "runs/run_20261109_235353_dd9b24e8/trait_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "9a8a9274db34262eb5624cac7267dc63af556ee3668ca4973d71711a2e658eef",
+      "input_case": "corhmm01",
+      "diagnostic_warnings": [],
+      "tables": "corhmm-independent.json"
+    },
+    {
+      "label": "bayarea",
+      "method": "BayArea-DISTANCE_NORM",
+      "run_id": "run_20261110_005410_1032f0c8",
+      "seconds": 5.56,
+      "requested": {
+        "area_names": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "coordinates": {
+          "A": [
+            22.0,
+            159.5
+          ],
+          "B": [
+            21.5,
+            158.0
+          ],
+          "C": [
+            20.8,
+            156.5
+          ],
+          "D": [
+            19.5,
+            155.5
+          ]
+        },
+        "chain_length": 100000,
+        "sample_frequency": 100,
+        "burnin": 20000,
+        "model_type": "DISTANCE_NORM",
+        "guess_initial_rates": true,
+        "use_auxiliary_sampling": false,
+        "geo_distance_power_positive": true,
+        "geo_distance_truncate": false,
+        "seed": 29,
+        "independent_chains": 4,
+        "parallel_chains": 4,
+        "gain_prior": 0.1,
+        "loss_prior": 0.1,
+        "distance_power_prior": 0.1,
+        "area_proposal_tuner": 0.1,
+        "rate_proposal_tuner": 0.5,
+        "distance_proposal_tuner": 0.5,
+        "other_options": "",
+        "save_original_results": false,
+        "save_original_results_path": "",
+        "input_profile": {
+          "mode": "encoded",
+          "preferred_column": "State",
+          "source_columns": [
+            "State"
+          ],
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "effective": {
+        "model_name": "BayArea",
+        "bayarea_model_type": "DISTANCE_NORM",
+        "chain_length": 100000,
+        "sample_frequency": 100,
+        "burnin": 20000,
+        "sampled_lnL_count": 3204,
+        "last_lnL": -90.6763,
+        "seed": 29,
+        "bayarea_chain_count": 4,
+        "bayarea_chain_seeds": [
+          29,
+          1000032,
+          2000035,
+          3000038
+        ],
+        "bayarea_split_rhat": {
+          "lnL": 1.0641425321329367,
+          "gain": 1.1371871154881459,
+          "loss": 1.1644191406651239,
+          "distP": 1.077616173996929
+        },
+        "bayarea_trace_diagnostics_by_chain": [
+          {
+            "lnL": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": -128.786,
+              "maximum": -35.8006,
+              "mean": -72.92562746566794,
+              "standard_deviation": 15.927997174926597,
+              "first_half_mean": -72.97833025000001,
+              "second_half_mean": -72.87305610972564,
+              "relative_half_shift": 0.0014446236495950248,
+              "standardized_half_shift": 0.006609377131237469,
+              "ess_approx": 56.362367390894725
+            },
+            "gain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0376199,
+              "maximum": 0.32256,
+              "mean": 0.12504801598002505,
+              "standard_deviation": 0.04547354084823661,
+              "first_half_mean": 0.13010197900000017,
+              "second_half_mean": 0.12000665635910228,
+              "relative_half_shift": 0.084123022398767,
+              "standardized_half_shift": 0.2220043227904777,
+              "ess_approx": 52.74256146416653
+            },
+            "loss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.294566,
+              "maximum": 2.6142,
+              "mean": 1.0566580511860177,
+              "standard_deviation": 0.41789685005554184,
+              "first_half_mean": 1.0019971875,
+              "second_half_mean": 1.1111826034912724,
+              "relative_half_shift": 0.0982605519994806,
+              "standardized_half_shift": 0.261273603705701,
+              "ess_approx": 45.659476514454376
+            },
+            "gain-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0376199,
+              "maximum": 0.32256,
+              "mean": 0.12504801598002505,
+              "standard_deviation": 0.04547354084823661,
+              "first_half_mean": 0.13010197900000017,
+              "second_half_mean": 0.12000665635910228,
+              "relative_half_shift": 0.084123022398767,
+              "standardized_half_shift": 0.2220043227904777,
+              "ess_approx": 52.74256146416653
+            },
+            "loss-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.294566,
+              "maximum": 2.6142,
+              "mean": 1.0566580511860177,
+              "standard_deviation": 0.41789685005554184,
+              "first_half_mean": 1.0019971875,
+              "second_half_mean": 1.1111826034912724,
+              "relative_half_shift": 0.0982605519994806,
+              "standardized_half_shift": 0.261273603705701,
+              "ess_approx": 45.659476514454376
+            },
+            "distP": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.00118647,
+              "maximum": 2.13087,
+              "mean": 0.1897012592634205,
+              "standard_deviation": 0.29963201976563625,
+              "first_half_mean": 0.26740474727500013,
+              "second_half_mean": 0.11219154553615977,
+              "relative_half_shift": 1.3834661158920796,
+              "standardized_half_shift": 0.5180127339536134,
+              "ess_approx": 13.698455637365928
+            },
+            "numGain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 7.0,
+              "maximum": 45.0,
+              "mean": 17.96629213483146,
+              "standard_deviation": 5.956518476387909,
+              "first_half_mean": 17.985,
+              "second_half_mean": 17.947630922693268,
+              "relative_half_shift": 0.0020821175489786573,
+              "standardized_half_shift": 0.006273644152178077,
+              "ess_approx": 45.11308029541133
+            },
+            "numLoss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 7.0,
+              "maximum": 47.0,
+              "mean": 19.37952559300874,
+              "standard_deviation": 6.250462404867074,
+              "first_half_mean": 19.2375,
+              "second_half_mean": 19.521197007481298,
+              "relative_half_shift": 0.014532766990291296,
+              "standardized_half_shift": 0.04538816316379887,
+              "ess_approx": 44.80587939629154
+            }
+          },
+          {
+            "lnL": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": -135.135,
+              "maximum": -35.8679,
+              "mean": -70.94098039950067,
+              "standard_deviation": 17.313728763376712,
+              "first_half_mean": -74.08587025000001,
+              "second_half_mean": -67.80393316708229,
+              "relative_half_shift": 0.09264856461110872,
+              "standardized_half_shift": 0.36282981954792676,
+              "ess_approx": 39.733987796322346
+            },
+            "gain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0337999,
+              "maximum": 0.324468,
+              "mean": 0.1194254599250938,
+              "standard_deviation": 0.05051407454145457,
+              "first_half_mean": 0.1268230195,
+              "second_half_mean": 0.11204634812967579,
+              "relative_half_shift": 0.13187999088754385,
+              "standardized_half_shift": 0.29252582581113457,
+              "ess_approx": 37.204401370894864
+            },
+            "loss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.320704,
+              "maximum": 2.7602,
+              "mean": 1.0758481136079896,
+              "standard_deviation": 0.40751990401564553,
+              "first_half_mean": 1.091925975,
+              "second_half_mean": 1.0598103466334172,
+              "relative_half_shift": 0.03030318440332373,
+              "standardized_half_shift": 0.0788075086642882,
+              "ess_approx": 44.851916965872675
+            },
+            "gain-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0337999,
+              "maximum": 0.324468,
+              "mean": 0.1194254599250938,
+              "standard_deviation": 0.05051407454145457,
+              "first_half_mean": 0.1268230195,
+              "second_half_mean": 0.11204634812967579,
+              "relative_half_shift": 0.13187999088754385,
+              "standardized_half_shift": 0.29252582581113457,
+              "ess_approx": 37.204401370894864
+            },
+            "loss-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.320704,
+              "maximum": 2.7602,
+              "mean": 1.0758481136079896,
+              "standard_deviation": 0.40751990401564553,
+              "first_half_mean": 1.091925975,
+              "second_half_mean": 1.0598103466334172,
+              "relative_half_shift": 0.03030318440332373,
+              "standardized_half_shift": 0.0788075086642882,
+              "ess_approx": 44.851916965872675
+            },
+            "distP": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.00639946,
+              "maximum": 1.96596,
+              "mean": 0.27358378936329586,
+              "standard_deviation": 0.30930721657566856,
+              "first_half_mean": 0.20607502394999996,
+              "second_half_mean": 0.34092420374064836,
+              "relative_half_shift": 0.3955400593770466,
+              "standardized_half_shift": 0.4359716571878272,
+              "ess_approx": 11.83927712680004
+            },
+            "numGain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 7.0,
+              "maximum": 44.0,
+              "mean": 17.249687890137327,
+              "standard_deviation": 6.132705604173879,
+              "first_half_mean": 18.2825,
+              "second_half_mean": 16.219451371571072,
+              "relative_half_shift": 0.1271959563345633,
+              "standardized_half_shift": 0.3364010538879984,
+              "ess_approx": 45.47136779056297
+            },
+            "numLoss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 8.0,
+              "maximum": 47.0,
+              "mean": 18.715355805243444,
+              "standard_deviation": 6.324071189075463,
+              "first_half_mean": 19.7625,
+              "second_half_mean": 17.67082294264339,
+              "relative_half_shift": 0.11836896697713806,
+              "standardized_half_shift": 0.33074849963262326,
+              "ess_approx": 50.85234294622015
+            }
+          },
+          {
+            "lnL": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": -132.292,
+              "maximum": -37.014,
+              "mean": -66.7520997503122,
+              "standard_deviation": 15.89269182579134,
+              "first_half_mean": -75.20315100000005,
+              "second_half_mean": -58.3221234413965,
+              "relative_half_shift": 0.2894446663205948,
+              "standardized_half_shift": 1.0621880637745895,
+              "ess_approx": 7.415477633945065
+            },
+            "gain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0147906,
+              "maximum": 0.373036,
+              "mean": 0.0915099982521848,
+              "standard_deviation": 0.05642079875255352,
+              "first_half_mean": 0.12859820575000003,
+              "second_half_mean": 0.05451428004987521,
+              "relative_half_shift": 1.3589820067759364,
+              "standardized_half_shift": 1.3130605616740207,
+              "ess_approx": 4.9682857096129975
+            },
+            "loss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.222008,
+              "maximum": 2.37799,
+              "mean": 0.7274499550561809,
+              "standard_deviation": 0.3644302246618794,
+              "first_half_mean": 0.9926035199999999,
+              "second_half_mean": 0.46295762094763054,
+              "relative_half_shift": 1.144048342844501,
+              "standardized_half_shift": 1.4533533807295431,
+              "ess_approx": 4.7717532441076855
+            },
+            "gain-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0147906,
+              "maximum": 0.373036,
+              "mean": 0.0915099982521848,
+              "standard_deviation": 0.05642079875255352,
+              "first_half_mean": 0.12859820575000003,
+              "second_half_mean": 0.05451428004987521,
+              "relative_half_shift": 1.3589820067759364,
+              "standardized_half_shift": 1.3130605616740207,
+              "ess_approx": 4.9682857096129975
+            },
+            "loss-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.222008,
+              "maximum": 2.37799,
+              "mean": 0.7274499550561809,
+              "standard_deviation": 0.3644302246618794,
+              "first_half_mean": 0.9926035199999999,
+              "second_half_mean": 0.46295762094763054,
+              "relative_half_shift": 1.144048342844501,
+              "standardized_half_shift": 1.4533533807295431,
+              "ess_approx": 4.7717532441076855
+            },
+            "distP": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0186064,
+              "maximum": 2.67849,
+              "mean": 0.25827173445692886,
+              "standard_deviation": 0.34550893067035104,
+              "first_half_mean": 0.23685831625000017,
+              "second_half_mean": 0.27963175261845374,
+              "relative_half_shift": 0.15296344555983313,
+              "standardized_half_shift": 0.12379835243466852,
+              "ess_approx": 39.91022362436829
+            },
+            "numGain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 3.0,
+              "maximum": 41.0,
+              "mean": 12.534332084893883,
+              "standard_deviation": 7.665776694802821,
+              "first_half_mean": 18.3475,
+              "second_half_mean": 6.7356608478802995,
+              "relative_half_shift": 1.7239346538319138,
+              "standardized_half_shift": 1.514763554225653,
+              "ess_approx": 3.992474232762428
+            },
+            "numLoss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 9.0,
+              "maximum": 46.0,
+              "mean": 19.611735330836453,
+              "standard_deviation": 5.133011991985117,
+              "first_half_mean": 20.805,
+              "second_half_mean": 18.4214463840399,
+              "relative_half_shift": 0.12939014484905917,
+              "standardized_half_shift": 0.46435769479632477,
+              "ess_approx": 45.32509120727622
+            }
+          },
+          {
+            "lnL": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": -128.647,
+              "maximum": -35.7984,
+              "mean": -74.4037243445693,
+              "standard_deviation": 18.48962681659622,
+              "first_half_mean": -71.34012650000007,
+              "second_half_mean": -77.45968229426434,
+              "relative_half_shift": 0.0790031099148648,
+              "standardized_half_shift": 0.33097238007915775,
+              "ess_approx": 20.28964793279009
+            },
+            "gain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0289573,
+              "maximum": 0.348987,
+              "mean": 0.13159962409488155,
+              "standard_deviation": 0.05932767454866117,
+              "first_half_mean": 0.12069777475000011,
+              "second_half_mean": 0.1424742867830425,
+              "relative_half_shift": 0.15284520824591527,
+              "standardized_half_shift": 0.3670548727673637,
+              "ess_approx": 16.464633629917202
+            },
+            "loss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.307116,
+              "maximum": 2.17179,
+              "mean": 1.0597190162297132,
+              "standard_deviation": 0.331939117440188,
+              "first_half_mean": 1.0467723825,
+              "second_half_mean": 1.0726333640897752,
+              "relative_half_shift": 0.024109805321709882,
+              "standardized_half_shift": 0.07790880987214505,
+              "ess_approx": 44.381920566760655
+            },
+            "gain-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.0289573,
+              "maximum": 0.348987,
+              "mean": 0.13159962409488155,
+              "standard_deviation": 0.05932767454866117,
+              "first_half_mean": 0.12069777475000011,
+              "second_half_mean": 0.1424742867830425,
+              "relative_half_shift": 0.15284520824591527,
+              "standardized_half_shift": 0.3670548727673637,
+              "ess_approx": 16.464633629917202
+            },
+            "loss-p": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.307116,
+              "maximum": 2.17179,
+              "mean": 1.0597190162297132,
+              "standard_deviation": 0.331939117440188,
+              "first_half_mean": 1.0467723825,
+              "second_half_mean": 1.0726333640897752,
+              "relative_half_shift": 0.024109805321709882,
+              "standardized_half_shift": 0.07790880987214505,
+              "ess_approx": 44.381920566760655
+            },
+            "distP": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 0.000926803,
+              "maximum": 2.81504,
+              "mean": 0.3586491615842693,
+              "standard_deviation": 0.5579946314606038,
+              "first_half_mean": 0.1269725150725,
+              "second_half_mean": 0.5897480608478798,
+              "relative_half_shift": 0.784700411070531,
+              "standardized_half_shift": 0.8293548354829526,
+              "ess_approx": 7.032449801284284
+            },
+            "numGain": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 7.0,
+              "maximum": 42.0,
+              "mean": 18.81398252184769,
+              "standard_deviation": 6.952093515243754,
+              "first_half_mean": 17.405,
+              "second_half_mean": 20.219451371571072,
+              "relative_half_shift": 0.13919523926985686,
+              "standardized_half_shift": 0.4048350853451359,
+              "ess_approx": 17.929333135965212
+            },
+            "numLoss": {
+              "sample_count": 801,
+              "ess_diagnostic_sample_count": 801,
+              "minimum": 8.0,
+              "maximum": 42.0,
+              "mean": 20.284644194756556,
+              "standard_deviation": 7.2468183642543655,
+              "first_half_mean": 18.9775,
+              "second_half_mean": 21.58852867830424,
+              "relative_half_shift": 0.12094518886450276,
+              "standardized_half_shift": 0.36030000298936604,
+              "ess_approx": 18.2993192844337
+            }
+          }
+        ],
+        "bayarea_last_gain": 0.17983,
+        "bayarea_last_loss": 1.06161,
+        "bayarea_last_num_gain": 23.0,
+        "bayarea_last_num_loss": 25.0,
+        "bayarea_max_num_gain": 45.0,
+        "bayarea_max_num_loss": 47.0,
+        "result_node_count": 18
+      },
+      "engine": {
+        "path": "<local>/bayarea.exe",
+        "sha256": "4d786a145bbea1473258dae40f719cdc530e73511fc383e658a900cc8c784b32"
+      },
+      "outputs": [
+        {
+          "id": "reconstruction_result_828222ff26e2",
+          "type": "reconstruction_result",
+          "path": "runs/run_20261110_005410_1032f0c8/bayarea_result.json"
+        }
+      ],
+      "reopen_verified": true,
+      "evidence_report_sha256": "4908fc8e325ffd2fcb958c7d28b8875106104b2358e836235d7370b40cde4e57",
+      "input_case": "bayarea04",
+      "diagnostic_warnings": [
+        "The BayArea run completed, but the independent chains did not converge (split-Rhat above 1.05: lnL=1.064, gain=1.137, loss=1.164, distP=1.078).\n\nThe reconstruction will remain available for diagnosis, but it should not be used as a final inference. Increase chain length and inspect every parameter trace."
+      ],
+      "tables": "bayarea.json"
+    },
+    {
+      "label": "rust-bsm",
+      "method": "biogeo-rs Stochastic Histories",
+      "requested": {
+        "backend": "biogeo-rs",
+        "source_model": "DEC",
+        "source_object_id": "reconstruction_result_0cab251ffa4c",
+        "samples": 100,
+        "seed": 1,
+        "threads": "auto",
+        "output_level": "compact"
+      },
+      "effective": {
+        "backend": "biogeo-rs",
+        "source_model": "DEC",
+        "samples": 100,
+        "seed": 1,
+        "threads": "auto",
+        "output_level": "compact",
+        "engine_version": "0.1.7-dev.20260930",
+        "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9"
+      },
+      "engine": {
+        "biogeo_cli": {
+          "path": "<local>/biogeo-cli.exe",
+          "version": "0.1.7-dev.20260930",
+          "sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9"
+        }
+      },
+      "evidence_report_sha256": "166ed0f909a00d31a656f56ee165677e4bb4f850f07d992423a28c6cde17dc3b",
+      "input_case": "bsm01",
+      "diagnostic_warnings": [],
+      "tables": "rust-bsm.json"
+    },
+    {
+      "label": "rust-sources",
+      "method": "biogeo-rs Source Attribution",
+      "requested": {
+        "source_bsm_object_id": "biogeo_rs_bsm_7da24669cecb",
+        "source_seed": null,
+        "allocation_mode": "probabilities",
+        "threads": "auto",
+        "backend": "biogeo-rs"
+      },
+      "effective": {
+        "format": "biogeo-bsm-source-attribution-v2",
+        "algorithm": "effective-dmat-joint-conditional-v1",
+        "rng_protocol": "none",
+        "source_seed": "NA",
+        "fingerprint_algorithm": "fnv1a64",
+        "analysis_result_fingerprint": "4161d4926bd3e6c4",
+        "bsm_content_fingerprint": "a6ac73d6bf87ead6",
+        "dictionary_fingerprint": "8379a972f59a17de",
+        "model_fingerprint": "352108f6c28ae339",
+        "event_id_protocol": "sample-scope-location-ordinal-v1",
+        "row_order": "anagenetic_then_cladogenetic_preserving_input_table_order",
+        "chunk_rows": "256",
+        "source_semantics": "conditional_auxiliary_allocation_not_new_history",
+        "weight_semantics": "effective_fitted_dmat_source_row_target_column",
+        "anagenetic_period_rule": "stored_segment_q_index",
+        "cladogenetic_period_rule": "engine_stratum_index_at_node_age_younger_at_boundary_tolerance_1e-12",
+        "multi_area_founder_rule": "joint_source_target_conditional_probability",
+        "zero_weight_rule": "undetermined_no_uniform_fallback",
+        "node_edge_area_state_mapping": "identity_to_bound_bsm_and_fit",
+        "time_units": "input_tree_branch_length_units",
+        "threads": "auto",
+        "actual_workers": "16",
+        "engine_version": "0.1.7-dev.20260930",
+        "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9"
+      },
+      "engine": {
+        "biogeo_cli": {
+          "path": "<local>/biogeo-cli.exe",
+          "version": "0.1.7-dev.20260930",
+          "sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9"
+        }
+      },
+      "evidence_report_sha256": "166ed0f909a00d31a656f56ee165677e4bb4f850f07d992423a28c6cde17dc3b",
+      "input_case": "bsm01",
+      "diagnostic_warnings": [],
+      "tables": "rust-sources.json"
+    },
+    {
+      "label": "r-bsm",
+      "method": "BioGeoBEARS-DEC-BSM",
+      "requested": {
+        "model_config": {
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "range_matrix": [
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "include_ranges": [
+            "AB",
+            "AC",
+            "AD",
+            "BC",
+            "BD",
+            "CD",
+            "ABC",
+            "ABD",
+            "ACD",
+            "BCD",
+            "ABCD"
+          ],
+          "exclude_ranges": [],
+          "taxon_ranges": [
+            "C",
+            "C",
+            "B",
+            "B",
+            "C",
+            "C",
+            "B",
+            "A",
+            "A",
+            "C",
+            "D",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "max_areas": 4,
+          "min_max_areas": 1,
+          "cores": 4,
+          "model_name": "DEC",
+          "test_j_models": true,
+          "include_null_range": false,
+          "null_range_mode": "exclude",
+          "root_age": "",
+          "period_times": [
+            0.0
+          ],
+          "time_matrix_kind": "dispersal_multipliers",
+          "period_matrices": [
+            [
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            ]
+          ]
+        },
+        "bsm_nummaps": 20,
+        "bsm_seed": 12345,
+        "bsm_maxtries_per_branch": 40000
+      },
+      "effective": {
+        "generated": {
+          "model_name": "DEC",
+          "max_range_size": 4,
+          "include_null_range": false,
+          "null_range_mode": "exclude",
+          "cores": 4,
+          "period_times": [
+            0.0
+          ],
+          "time_matrix_kind": "dispersal_multipliers",
+          "root_age": null,
+          "scale_tree_to_root_age": false,
+          "bsm_nummaps": 20,
+          "bsm_seed": 12345,
+          "bsm_maxnum_maps_to_try": null,
+          "bsm_maxtries_per_branch": 40000
+        },
+        "engine_reported": {
+          "model_name": "DEC",
+          "treefile": "input_tree.nwk",
+          "geogfile": "geog.data",
+          "area_names": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "max_range_size": 4,
+          "include_null_range": false,
+          "requested_include_null_range": false,
+          "null_range_mode": "exclude",
+          "include_ranges": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "AB",
+            "AC",
+            "AD",
+            "BC",
+            "BD",
+            "CD",
+            "ABC",
+            "ABD",
+            "ACD",
+            "BCD",
+            "ABCD"
+          ],
+          "exclude_ranges": [],
+          "requested_cores": 4,
+          "cores_fallback_to_one": false,
+          "cores": 4,
+          "time_matrix_kind": "dispersal_multipliers",
+          "timeperiods_filename": {},
+          "dispersal_multipliers_filename": {},
+          "areas_allowed_filename": {},
+          "areas_adjacency_filename": {},
+          "distances_filename": {},
+          "tip_count": 19,
+          "internal_node_count": 18,
+          "j_parameter_mode": "fixed",
+          "j_parameter_init": 0,
+          "j_parameter_est": 0,
+          "nested_start_used": false,
+          "nested_base_model": "",
+          "nested_dstart": "NA",
+          "nested_estart": "NA",
+          "nested_jstart": "NA",
+          "nested_base_loglik": "NA",
+          "nested_base_reused": false
+        },
+        "event_summary": {
+          "nummaps": 20,
+          "ana_rows": 771,
+          "clado_rows": 740,
+          "normalized_event_count": 1131
+        }
+      },
+      "engine": {
+        "rscript": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "wrapper": {
+          "path": "<local>/bgb_runner.R",
+          "sha256": "b0382c108b791d737055ef9d315dcdbf3002f63a293cace5330defbcf2aecbe0"
+        }
+      },
+      "evidence_report_sha256": "166ed0f909a00d31a656f56ee165677e4bb4f850f07d992423a28c6cde17dc3b",
+      "input_case": "bsm01",
+      "diagnostic_warnings": [],
+      "tables": "r-bsm.json"
+    },
+    {
+      "label": "corhmm-histories",
+      "method": "corHMM Histories",
+      "requested": {
+        "histories": 100,
+        "seed": 29,
+        "threads": 4,
+        "max_attempt": 100000,
+        "source_result_object_id": "trait_result_6a38d77313d0"
+      },
+      "effective": {
+        "format": "rasp5-corhmm-histories",
+        "version": 1,
+        "status": "complete",
+        "config": {
+          "histories": 100,
+          "seed": 29,
+          "threads": 4,
+          "max_attempt": 100000
+        },
+        "fit_config": {
+          "trait_columns": [
+            "T1",
+            "T2"
+          ],
+          "trait_column": "T1",
+          "model": "ER",
+          "rate_categories": 2,
+          "root_prior": "yang",
+          "starts": 4,
+          "threads": 4,
+          "seed": 29,
+          "lower_bound": 1e-09,
+          "upper_bound": 100,
+          "max_evaluations": 1000000,
+          "relative_tolerance": 1.49011611938477e-08,
+          "lewis_ascertainment": false,
+          "selected_traits": [],
+          "collapse": true,
+          "dependence": "dependent",
+          "rate_matrix": [],
+          "fixed_rates": [],
+          "initial_rates": [],
+          "root_weights": [],
+          "node_method": "marginal",
+          "fixed_nodes": []
+        },
+        "time_basis": "tree_units_before_most_distant_tip",
+        "height": 50.00000001,
+        "root_node": 61,
+        "backend": "corHMM::makeSimmap",
+        "backend_version": "2.10.5",
+        "r_version": "R version 4.5.3 (2026-03-11 ucrt)",
+        "uncertainty": "histories_conditional_on_fitted_Q",
+        "fallback_policy": "fail_without_substitution",
+        "actual_threads": 4,
+        "interval_count": 16332,
+        "event_count": 4632,
+        "observed_event_count": 2375,
+        "mean_state_durations": {
+          "1": 55.08282061841743,
+          "2": 51.08104546076956,
+          "3": 551.338015195422,
+          "4": 185.23559317538596
+        },
+        "Q": [
+          [
+            -0.338490943807645,
+            0.224629313808975,
+            0.11386162999867,
+            0
+          ],
+          [
+            0.224629313808975,
+            -0.338490943807645,
+            0,
+            0.11386162999867
+          ],
+          [
+            0.014690919206248,
+            0,
+            -0.014690920206248,
+            1e-09
+          ],
+          [
+            0,
+            0.014690919206248,
+            1e-09,
+            -0.014690920206248
+          ]
+        ]
+      },
+      "engine": {
+        "backend": "corHMM::makeSimmap",
+        "backend_version": "2.10.5",
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        }
+      },
+      "evidence_report_sha256": "dbdff367d02a81611bcc5a26adfe6e1531221e4b662c7eddb77ca8658380937b",
+      "input_case": "histories01",
+      "diagnostic_warnings": [],
+      "tables": "corhmm-histories.json"
+    },
+    {
+      "label": "dtt-lineage",
+      "method": "DTT",
+      "requested": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 21.410376,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [
+          "Theropithecus_gelada",
+          "Papio_hamadryas",
+          "Macaca_fascicularis",
+          "Macaca_mulatta",
+          "Macaca_thibetana",
+          "Macaca_sylvanus",
+          "Colobus_guereza",
+          "Piliocolobus_badius",
+          "Nasalis_larvatus",
+          "Pygathrix_nemaeus",
+          "Rhinopithecus_roxellana",
+          "Semnopithecus_entellus",
+          "Trachypithecus_obscurus",
+          "Presbytis_melalophos"
+        ],
+        "scope_name": "Node 55 | 14 taxa | Theropithecus_gelada, Papio_hamadryas, Macaca_fascicularis",
+        "partition": false,
+        "groups": [],
+        "source_result_object_id": "trait_result_fe6255be8a1c",
+        "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521",
+        "estimator": "phytools fastAnc + 95% CI",
+        "input_profile": {
+          "mode": "saved_reconstruction",
+          "preferred_column": "Brain size species mean"
+        }
+      },
+      "effective": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 21.410376,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [
+          "Theropithecus_gelada",
+          "Papio_hamadryas",
+          "Macaca_fascicularis",
+          "Macaca_mulatta",
+          "Macaca_thibetana",
+          "Macaca_sylvanus",
+          "Colobus_guereza",
+          "Piliocolobus_badius",
+          "Nasalis_larvatus",
+          "Pygathrix_nemaeus",
+          "Rhinopithecus_roxellana",
+          "Semnopithecus_entellus",
+          "Trachypithecus_obscurus",
+          "Presbytis_melalophos"
+        ],
+        "scope_name": "Node 55 | 14 taxa | Theropithecus_gelada, Papio_hamadryas, Macaca_fascicularis",
+        "partition": false,
+        "groups": [],
+        "result_kind": "dtt",
+        "method": "DTT",
+        "input_tree_count": 1,
+        "scientific_method": {
+          "estimator": "phytools fastAnc + 95% CI (mean; saved reference-tree estimates)",
+          "bootstrap": "branches with replacement; rarefaction n down to 5, or n when n < 5",
+          "split_weights": "endpoint_proximity",
+          "node_boundary": "inclusive; 8-epsilon scaled roundoff tolerance",
+          "summary": "pooled replicate mean; percentile interval",
+          "note": "Time-slicing with replacement bootstrap; saved phytools fastAnc + 95% CI point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.",
+          "paper_doi": "10.1126/sciadv.aeb0801",
+          "groups": [
+            {
+              "name": "Remaining lineages",
+              "taxa": []
+            }
+          ],
+          "threads": 1,
+          "versions": [
+            [
+              "R version 4.5.3 (2026-03-11 ucrt)",
+              "2.5.2"
+            ]
+          ],
+          "observed_points": {
+            "format": "rasp5_dtt_observed_points_v1",
+            "path": "observed_points.tsv",
+            "sha256": "4b67d0af1b6b008fd327f50301ed6b43fc5560ba01f428b5b126f99f97d6ad1f",
+            "rows": 14,
+            "age_basis": "reference_tree_tip_age",
+            "reference_tree": "observation_reference.nwk",
+            "reference_tree_sha256": "97a50238080a6e7e25318f72dfef921ffefb067f577f9ee24b998fbc54897487"
+          },
+          "reconstruction": {
+            "format": "rasp5_dtt_reconstruction_v1",
+            "path": "reconstruction.json",
+            "sha256": "8f2cab99a064c4f3b6429c521ece78299df4dec189f0dd61eff13029f53002a3",
+            "source_result_object_id": "trait_result_fe6255be8a1c",
+            "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521"
+          },
+          "interactive_plot": {
+            "format": "rasp5_dtt_interactive_plot_v1",
+            "basis": "saved_reference_endpoints",
+            "default_slices": 10,
+            "interpolation": "linear on the saved analysis scale; display only",
+            "log10_range": [
+              1.797341751909514,
+              2.160863302178667
+            ],
+            "manifest": "figures/plot_manifest.json",
+            "manifest_sha256": "0e26c76ad356385a1b42b82d354127176d32f14b3025014951e1e95166cb56c1"
+          },
+          "figure_format": "rasp5_dtt_figures_v4",
+          "point_plot": {
+            "observed_tip": 14,
+            "fastAnc_node": 0,
+            "reconstruction_node": 13,
+            "nonpositive": 0,
+            "in_window": 27,
+            "sample_rows": 224,
+            "sample_occurrences": 56300,
+            "sampled_nonpositive": 0,
+            "left_axis": "log10 of original trait",
+            "right_axis": "variance of log10 trait",
+            "note": "Left axis: one observed trait per taxon at its reference time-tree tip age. No ancestral node or bootstrap sample points, interpolation or jitter. S-DTT uses the same reference observations once; all selected trees still contribute to variance. Right axis: variance of log10 trait. Scatter follows the paper's observation layer, not its unavailable final plotting code.",
+            "observations": 14,
+            "observations_in_window": 14,
+            "omitted_observations": 0,
+            "plotted_observations": 14,
+            "kind": "observed_taxa",
+            "age_basis": "reference_tree_tip_age"
+          },
+          "figures": {
+            "total": {
+              "png": {
+                "path": "figures/total.png",
+                "sha256": "9fc45a95e058722f8a90ce6a4e5bc370f0788e1be088bbffbff2998b82eea470"
+              },
+              "svg": {
+                "path": "figures/total.svg",
+                "sha256": "dbea7e5d61be70f552635eb6c8e3a021ad385106b830d5f44db71edfd8bd9c3c"
+              },
+              "pdf": {
+                "path": "figures/total.pdf",
+                "sha256": "48eef7a126d70665e9d9c5a6cd383e3cf697d8deba10433ef2254a3a99ebb033"
+              }
+            }
+          }
+        },
+        "source_result_object_id": "trait_result_fe6255be8a1c"
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "dtt_runner_script": {
+          "path": "<local>/dtt_runner.R",
+          "sha256": "45bd9ceb366d00ba3018e546e03f11efcd1af9e35d19af483ff0d8d6a6b495ab"
+        },
+        "dtt_plot_script": {
+          "path": "<local>/dtt_plot.R",
+          "sha256": "4c0216dc7273ccb3520d408c66a9cac7079789715d556f51b6beccd539034c16"
+        }
+      },
+      "evidence_report_sha256": "953ab499278027f2cdd1e8c999c6253d1e911ef0130d0aac630765f3d59637a2",
+      "input_case": "dtt01",
+      "diagnostic_warnings": [],
+      "tables": "dtt-lineage.json"
+    },
+    {
+      "label": "dtt-groups",
+      "method": "DTT",
+      "requested": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 73.00302,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": true,
+        "groups": [
+          {
+            "name": "Node 55",
+            "taxa": [
+              "Colobus_guereza",
+              "Macaca_fascicularis",
+              "Macaca_mulatta",
+              "Macaca_sylvanus",
+              "Macaca_thibetana",
+              "Nasalis_larvatus",
+              "Papio_hamadryas",
+              "Piliocolobus_badius",
+              "Presbytis_melalophos",
+              "Pygathrix_nemaeus",
+              "Rhinopithecus_roxellana",
+              "Semnopithecus_entellus",
+              "Theropithecus_gelada",
+              "Trachypithecus_obscurus"
+            ]
+          }
+        ],
+        "source_result_object_id": "trait_result_fe6255be8a1c",
+        "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521",
+        "estimator": "phytools fastAnc + 95% CI",
+        "input_profile": {
+          "mode": "saved_reconstruction",
+          "preferred_column": "Brain size species mean"
+        }
+      },
+      "effective": {
+        "trait_column": "Brain size species mean",
+        "transform": "log10",
+        "split_method": "gradual_corrected",
+        "time_unit": "tree units",
+        "youngest_tip_age": 0.0,
+        "time_step": 1.4600604,
+        "oldest_slice": 73.00302,
+        "youngest_slice": 0.0,
+        "bootstrap_count": 100,
+        "seed": 1,
+        "threads": 2,
+        "dated_tree_confirmed": true,
+        "scope_taxa": [],
+        "scope_name": "Whole tree",
+        "partition": true,
+        "groups": [
+          {
+            "name": "Node 55",
+            "taxa": [
+              "Colobus_guereza",
+              "Macaca_fascicularis",
+              "Macaca_mulatta",
+              "Macaca_sylvanus",
+              "Macaca_thibetana",
+              "Nasalis_larvatus",
+              "Papio_hamadryas",
+              "Piliocolobus_badius",
+              "Presbytis_melalophos",
+              "Pygathrix_nemaeus",
+              "Rhinopithecus_roxellana",
+              "Semnopithecus_entellus",
+              "Theropithecus_gelada",
+              "Trachypithecus_obscurus"
+            ]
+          }
+        ],
+        "result_kind": "dtt",
+        "method": "DTT",
+        "input_tree_count": 1,
+        "scientific_method": {
+          "estimator": "phytools fastAnc + 95% CI (mean; saved reference-tree estimates)",
+          "bootstrap": "branches with replacement; rarefaction n down to 5, or n when n < 5",
+          "split_weights": "endpoint_proximity",
+          "node_boundary": "inclusive; 8-epsilon scaled roundoff tolerance",
+          "summary": "pooled replicate mean; percentile interval",
+          "note": "Time-slicing with replacement bootstrap; saved phytools fastAnc + 95% CI point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.",
+          "paper_doi": "10.1126/sciadv.aeb0801",
+          "groups": [
+            {
+              "name": "Remaining lineages",
+              "taxa": []
+            },
+            {
+              "name": "Node 55",
+              "taxa": [
+                "Colobus_guereza",
+                "Macaca_fascicularis",
+                "Macaca_mulatta",
+                "Macaca_sylvanus",
+                "Macaca_thibetana",
+                "Nasalis_larvatus",
+                "Papio_hamadryas",
+                "Piliocolobus_badius",
+                "Presbytis_melalophos",
+                "Pygathrix_nemaeus",
+                "Rhinopithecus_roxellana",
+                "Semnopithecus_entellus",
+                "Theropithecus_gelada",
+                "Trachypithecus_obscurus"
+              ]
+            }
+          ],
+          "threads": 1,
+          "versions": [
+            [
+              "R version 4.5.3 (2026-03-11 ucrt)",
+              "2.5.2"
+            ]
+          ],
+          "observed_points": {
+            "format": "rasp5_dtt_observed_points_v1",
+            "path": "observed_points.tsv",
+            "sha256": "fb6737ad697e017a117da080c7137d24f38c498f126414d0287c2fb9bcfaa04b",
+            "rows": 42,
+            "age_basis": "reference_tree_tip_age",
+            "reference_tree": "observation_reference.nwk",
+            "reference_tree_sha256": "97a50238080a6e7e25318f72dfef921ffefb067f577f9ee24b998fbc54897487"
+          },
+          "reconstruction": {
+            "format": "rasp5_dtt_reconstruction_v1",
+            "path": "reconstruction.json",
+            "sha256": "8f2cab99a064c4f3b6429c521ece78299df4dec189f0dd61eff13029f53002a3",
+            "source_result_object_id": "trait_result_fe6255be8a1c",
+            "source_result_sha256": "eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521"
+          },
+          "interactive_plot": {
+            "format": "rasp5_dtt_interactive_plot_v1",
+            "basis": "saved_reference_endpoints",
+            "default_slices": 10,
+            "interpolation": "linear on the saved analysis scale; display only",
+            "log10_range": [
+              0.2477380116753946,
+              2.6657322327167203
+            ],
+            "manifest": "figures/plot_manifest.json",
+            "manifest_sha256": "757bf4a8ff267a40873dcaadc562eb0537c2cccb1c66c7a51939a7467f4bc889"
+          },
+          "figure_format": "rasp5_dtt_figures_v4",
+          "point_plot": {
+            "observed_tip": 42,
+            "fastAnc_node": 0,
+            "reconstruction_node": 41,
+            "nonpositive": 0,
+            "in_window": 83,
+            "sample_rows": 1262,
+            "sample_occurrences": 746600,
+            "sampled_nonpositive": 0,
+            "left_axis": "log10 of original trait",
+            "right_axis": "variance of log10 trait",
+            "note": "Left axis: one observed trait per taxon at its reference time-tree tip age. No ancestral node or bootstrap sample points, interpolation or jitter. S-DTT uses the same reference observations once; all selected trees still contribute to variance. Right axis: variance of log10 trait. Scatter follows the paper's observation layer, not its unavailable final plotting code.",
+            "observations": 42,
+            "observations_in_window": 42,
+            "omitted_observations": 0,
+            "plotted_observations": 42,
+            "kind": "observed_taxa",
+            "age_basis": "reference_tree_tip_age"
+          },
+          "figures": {
+            "total": {
+              "png": {
+                "path": "figures/total.png",
+                "sha256": "dea96ec6c9ba9b0017586234c45ba200476c560b3fb5f1e74933711ad9b21afb"
+              },
+              "svg": {
+                "path": "figures/total.svg",
+                "sha256": "b69a7919a47b533c0c9401c5e233b8ccd296bc2830d416c8b106dcd82f52cca8"
+              },
+              "pdf": {
+                "path": "figures/total.pdf",
+                "sha256": "b75e446dbd91d1ad4b095bc6a8409a33866597f4ae3a99134d0cef2d04a7b320"
+              }
+            },
+            "partition": {
+              "png": {
+                "path": "figures/partition.png",
+                "sha256": "1b94f6a55ffa323c305c1f4cdf447e393c058f9272ab8c98b2eb26509d607edf"
+              },
+              "svg": {
+                "path": "figures/partition.svg",
+                "sha256": "ca83feef17834e9be09d70e15c1463f997581d365e59dad2088e9a53cf0a0b94"
+              },
+              "pdf": {
+                "path": "figures/partition.pdf",
+                "sha256": "8fb19b9ec7c9301309fd8f73192768b17bf785c4df007785984fbd4f5262999b"
+              }
+            },
+            "fractions": {
+              "png": {
+                "path": "figures/fractions.png",
+                "sha256": "4d91c7a2fbe1dab998fa97eb88e47fe447f3d7d478c6184acce67ee62ad42ac5"
+              },
+              "svg": {
+                "path": "figures/fractions.svg",
+                "sha256": "f112677f9c7fe3e31ea33f8a4b48ea6e9e3722d78c648b38146c7191958a2af9"
+              },
+              "pdf": {
+                "path": "figures/fractions.pdf",
+                "sha256": "81051412cfb1d6d7fe86ae7c4d044446729a36280028ad0323651b7f5b127b4e"
+              }
+            },
+            "groups": {
+              "png": {
+                "path": "figures/groups.png",
+                "sha256": "009ea26cc34aaf25f6435ffb3d8c4219216080950fe7203d78c26228e88d7685"
+              },
+              "svg": {
+                "path": "figures/groups.svg",
+                "sha256": "31be18a198cf72a1563b7b28fa3896fda45db486855762924983571f28314b7e"
+              },
+              "pdf": {
+                "path": "figures/groups.pdf",
+                "sha256": "ecc823aac7d24a04192cd70698cdae96c2ff157848c8c10c18cbb700001f2e7a"
+              }
+            }
+          }
+        },
+        "source_result_object_id": "trait_result_fe6255be8a1c"
+      },
+      "engine": {
+        "rscript_executable": {
+          "path": "<local>/Rscript.exe",
+          "sha256": "d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759"
+        },
+        "dtt_runner_script": {
+          "path": "<local>/dtt_runner.R",
+          "sha256": "45bd9ceb366d00ba3018e546e03f11efcd1af9e35d19af483ff0d8d6a6b495ab"
+        },
+        "dtt_plot_script": {
+          "path": "<local>/dtt_plot.R",
+          "sha256": "4c0216dc7273ccb3520d408c66a9cac7079789715d556f51b6beccd539034c16"
+        }
+      },
+      "evidence_report_sha256": "953ab499278027f2cdd1e8c999c6253d1e911ef0130d0aac630765f3d59637a2",
+      "input_case": "dtt01",
+      "diagnostic_warnings": [],
+      "tables": "dtt-groups.json"
+    }
+  ],
+  "evidence_note": "Actual native runs, 2026-11-09/10. Public host paths redacted. Not a convergence certificate."
+}

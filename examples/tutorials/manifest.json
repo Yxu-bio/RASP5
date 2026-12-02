@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "Anolis36/reference_MCC.tree",
+      "sha256": "d8c0e2c87fbbca88f4ca8c5af9aa4f3dbb95db2d11732844684468ace281669d",
+      "bytes": 1558,
+      "source": "reference_MCC.tree",
+      "source_sha256": "d8c0e2c87fbbca88f4ca8c5af9aa4f3dbb95db2d11732844684468ace281669d",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/posterior_100.trees",
+      "sha256": "16a110f6ff0ac2a49167d4d81d976c01c440a8bd3cdcc997ca59317bfe84591b",
+      "bytes": 160043,
+      "source": "posterior_100.trees",
+      "source_sha256": "16a110f6ff0ac2a49167d4d81d976c01c440a8bd3cdcc997ca59317bfe84591b",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/ranges_4_regions.csv",
+      "sha256": "e1221df1f5c1426e18cdf3587d6777b43f350ea1a02af5f02a6219eff662c52e",
+      "bytes": 947,
+      "source": "ranges_4_regions.csv",
+      "source_sha256": "e1221df1f5c1426e18cdf3587d6777b43f350ea1a02af5f02a6219eff662c52e",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/traits_discrete.csv",
+      "sha256": "2af029b5fb7793fa069c6c582046bb81e91cce01b061b956b1625b1597a67843",
+      "bytes": 765,
+      "source": "traits_discrete.csv",
+      "source_sha256": "2af029b5fb7793fa069c6c582046bb81e91cce01b061b956b1625b1597a67843",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/traits_continuous.csv",
+      "sha256": "3870d956d90b3ceadfcae637d57482c7146db400a3188b5bedfb8b0a8144c91c",
+      "bytes": 1963,
+      "source": "traits_continuous.csv",
+      "source_sha256": "3870d956d90b3ceadfcae637d57482c7146db400a3188b5bedfb8b0a8144c91c",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/areas_4_regions.geojson",
+      "sha256": "3eee94cc3cd1543e31f0e495e404eaad72bf2be6efa0a95166f47c282dfb2342",
+      "bytes": 246927,
+      "source": "areas_4_regions.geojson",
+      "source_sha256": "3eee94cc3cd1543e31f0e495e404eaad72bf2be6efa0a95166f47c282dfb2342",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/occurrences_gbif.csv",
+      "sha256": "8e24a08fa2f0ce9aa7091a6ebf2e6b117cd337daaf2776a17aa288b3b1558211",
+      "bytes": 95221,
+      "source": "occurrences_gbif.csv",
+      "source_sha256": "8e24a08fa2f0ce9aa7091a6ebf2e6b117cd337daaf2776a17aa288b3b1558211",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/area_codebook.csv",
+      "sha256": "a988c3b41211b179723f3c3ed361d8acb0241f0bf0385a6078d15cafe5b51a62",
+      "bytes": 182,
+      "source": "area_codebook.csv",
+      "source_sha256": "a988c3b41211b179723f3c3ed361d8acb0241f0bf0385a6078d15cafe5b51a62",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/ecomorph_codebook.csv",
+      "sha256": "284c30017664bf3560e849cb2ea304a84a20d437b697b11f8aa8290a80c700af",
+      "bytes": 99,
+      "source": "ecomorph_codebook.csv",
+      "source_sha256": "284c30017664bf3560e849cb2ea304a84a20d437b697b11f8aa8290a80c700af",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/taxon_provenance.csv",
+      "sha256": "7c39cd27e05c61e6aa51c8ffece371a21270bc16be69557c43e29e821766e496",
+      "bytes": 2674,
+      "source": "taxon_provenance.csv",
+      "source_sha256": "7c39cd27e05c61e6aa51c8ffece371a21270bc16be69557c43e29e821766e496",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/screening.csv",
+      "sha256": "d859e0a496fe9276dd1f13af714c991c74876225c31631add83a7634dfac7055",
+      "bytes": 4926,
+      "source": "screening.csv",
+      "source_sha256": "d859e0a496fe9276dd1f13af714c991c74876225c31631add83a7634dfac7055",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Anolis36/posterior_source_indices.csv",
+      "sha256": "9a9c7e8dd729faab5fe3336400408a0123d9e4400c9cd09b70e154663e2c1937",
+      "bytes": 3496,
+      "source": "posterior_source_indices.csv",
+      "source_sha256": "9a9c7e8dd729faab5fe3336400408a0123d9e4400c9cd09b70e154663e2c1937",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/reference_MCC_48.tree",
+      "sha256": "003ed441e5317da12b058a7ba9fd4822dd6d3210cb3a2d756c2c89ea4007470b",
+      "bytes": 1985,
+      "source": "reference_MCC_48.tree",
+      "source_sha256": "003ed441e5317da12b058a7ba9fd4822dd6d3210cb3a2d756c2c89ea4007470b",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/posterior_100_48.trees",
+      "sha256": "0940bd213e2db1aeb0a93551517952789dd513dc5be2b550166287ce45742be0",
+      "bytes": 227006,
+      "source": "posterior_100_48.trees",
+      "source_sha256": "0940bd213e2db1aeb0a93551517952789dd513dc5be2b550166287ce45742be0",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/ranges_5_countries.csv",
+      "sha256": "6de1e42429c68b63a242d87cf5a9b8515d9a81b84f2e07c2fe950439267c0694",
+      "bytes": 1419,
+      "source": "ranges_5_countries.csv",
+      "source_sha256": "6de1e42429c68b63a242d87cf5a9b8515d9a81b84f2e07c2fe950439267c0694",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/traits_discrete.csv",
+      "sha256": "0ffdf1595f3238adfaab9b8a7bf7570866999c681d1078856b610ec102a658e4",
+      "bytes": 1161,
+      "source": "traits_discrete.csv",
+      "source_sha256": "0ffdf1595f3238adfaab9b8a7bf7570866999c681d1078856b610ec102a658e4",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/traits_continuous.csv",
+      "sha256": "29bcb70c2d146f8007758ca355cfd4bde0b2a2b7fa48a05e54caccfcb798bb9c",
+      "bytes": 1416,
+      "source": "traits_continuous.csv",
+      "source_sha256": "29bcb70c2d146f8007758ca355cfd4bde0b2a2b7fa48a05e54caccfcb798bb9c",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/area_codebook.csv",
+      "sha256": "8036c20630f37cfda8b7830a5f5bc14e809dbc573600e023389c5c8003ead373",
+      "bytes": 167,
+      "source": "area_codebook.csv",
+      "source_sha256": "8036c20630f37cfda8b7830a5f5bc14e809dbc573600e023389c5c8003ead373",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/taxon_provenance.csv",
+      "sha256": "d577c70ec8545ed1137a1d2d03dcfef1dee71ef7cc7efaaf78865e32a686c483",
+      "bytes": 2409,
+      "source": "taxon_provenance.csv",
+      "source_sha256": "d577c70ec8545ed1137a1d2d03dcfef1dee71ef7cc7efaaf78865e32a686c483",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/screening.csv",
+      "sha256": "10e2cc97469ed4cea0c2feb2748be57a203dfd36c593116ac1b8688bf3c52621",
+      "bytes": 35198,
+      "source": "screening.csv",
+      "source_sha256": "10e2cc97469ed4cea0c2feb2748be57a203dfd36c593116ac1b8688bf3c52621",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Butterflies48/posterior_source_indices.csv",
+      "sha256": "d1a4da7db2a1ee1c2a8d190854f4cfac9d9c9301858e9c7aa83f309348d6a217",
+      "bytes": 4165,
+      "source": "posterior_source_indices.csv",
+      "source_sha256": "d1a4da7db2a1ee1c2a8d190854f4cfac9d9c9301858e9c7aa83f309348d6a217",
+      "transform": "byte copy"
+    },
+    {
+      "path": "corHMM_Primates/tree.nwk",
+      "sha256": "5dd4c5564a048d722c6927c9b2ec1b0c0c7d6afe075ad3dcd543102759e132d8",
+      "bytes": 2539,
+      "source": "tree.nwk",
+      "source_sha256": "5dd4c5564a048d722c6927c9b2ec1b0c0c7d6afe075ad3dcd543102759e132d8",
+      "transform": "byte copy"
+    },
+    {
+      "path": "corHMM_Primates/traits.csv",
+      "sha256": "932113287c445dc98a587998ee7bc2f7f11046c716823e79580b213267d635c3",
+      "bytes": 1548,
+      "source": "traits.csv",
+      "source_sha256": "932113287c445dc98a587998ee7bc2f7f11046c716823e79580b213267d635c3",
+      "transform": "byte copy"
+    },
+    {
+      "path": "corHMM_Primates/COPYING",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "bytes": 18092,
+      "source": "GPL-2",
+      "source_sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Ponerinae/tree.nwk",
+      "sha256": "749cae969d3161aefaabc9b915cf523787e8df3d1f6a1257185c2f3210418dd6",
+      "bytes": 70672,
+      "source": "Ponerinae_MCC_phylogeny_1534t_short_names.tree",
+      "source_sha256": "749cae969d3161aefaabc9b915cf523787e8df3d1f6a1257185c2f3210418dd6",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Ponerinae/LICENSE-source.txt",
+      "sha256": "cef6f54d2a473c99069cf1bfe87be9c155bc5d45044c7b3079d7219b42baa562",
+      "bytes": 1072,
+      "source": "Ponerinae-MIT.txt",
+      "source_sha256": "cef6f54d2a473c99069cf1bfe87be9c155bc5d45044c7b3079d7219b42baa562",
+      "transform": "byte copy"
+    },
+    {
+      "path": "Ponerinae/taxon_name_map.csv",
+      "sha256": "f5d0d7f257cd0240c44ad8b1ac9e36d90edf04e08da71fa8796e9212ec3ed20b",
+      "bytes": 207,
+      "source": "Ponerinae_phylogeny_MCC_1534t.tree",
+      "source_sha256": "528c7edb676754f90c19d1bc2ea0dd89c5f10cf1e46bbdb27db3297ccb44f607",
+      "transform": "one explicit label alias verified against the author short-name tree; not fuzzy matching"
+    },
+    {
+      "path": "Ponerinae/ranges.csv",
+      "sha256": "97c0182dde3459b2961c5b8f97591d91847ef3b07ce8b9e192bf523cc9cc6f7a",
+      "bytes": 60122,
+      "source": "taxa_bioregions_7areas_matrix.csv",
+      "source_sha256": "91deae278e0614b17b193de6f1ef6aab42055ea819c3d156b81f282876793246",
+      "transform": "rename area columns using area_codebook.csv and one taxon using taxon_name_map.csv; presence/absence unchanged"
+    },
+    {
+      "path": "Ponerinae/area_codebook.csv",
+      "sha256": "d4416fe189cf23ed2a6fd16e967ebce4c2fe1dd18736cda03dc0fb6299573721",
+      "bytes": 147,
+      "source": "taxa_bioregions_7areas_matrix.csv",
+      "source_sha256": "91deae278e0614b17b193de6f1ef6aab42055ea819c3d156b81f282876793246",
+      "transform": "explicit column-name dictionary"
+    },
+    {
+      "path": "Ponerinae/areas.geojson",
+      "sha256": "161ffd0d4d7aeae711819205ee7a3ce830a592dd495ec41067e041f95d27684a",
+      "bytes": 5764952,
+      "source": "Ponerinae_7_bioregions.geojson",
+      "source_sha256": "3cadfdc8ea8c456d3e04b2940341699e99ec8e2d9ee4f6e47edbf18154ba9293",
+      "transform": "area_code/geometry_id recoding only; geometry and other metadata unchanged"
+    }
+  ]
+}

@@ -282,20 +282,8 @@ def _assert_fixed_main_panels(app, evidence_dir=None):
 
 
 def _assert_main_file_dialog_policy():
-    created = []
-    original_configure = main_window_module.configure_resizable_window
     parent = QWidget()
-
-    def capture_dialog(dialog):
-        original_configure(dialog)
-        created.append(dialog)
-        return dialog
-
-    with patch.object(main_window_module, "configure_resizable_window", side_effect=capture_dialog), patch.object(
-        QFileDialog,
-        "exec_",
-        return_value=QDialog.Rejected,
-    ):
+    with patch.object(QFileDialog, "getOpenFileName", return_value=("", "")) as picker:
         selected = MainWindow._choose_file(
             parent,
             "Select Tree File",
@@ -303,17 +291,9 @@ def _assert_main_file_dialog_policy():
         )
 
     assert selected == ""
-    assert len(created) == 1
-    dialog = created[0]
-    assert dialog.testOption(QFileDialog.DontUseNativeDialog)
-    assert dialog.acceptMode() == QFileDialog.AcceptOpen
-    assert dialog.fileMode() == QFileDialog.ExistingFile
-    assert dialog.minimumWidth() == 640
-    assert dialog.minimumHeight() == 420
-    assert dialog.width() == 860
-    assert dialog.height() == 560
-    _assert_resizable(dialog)
-    dialog.close()
+    assert picker.call_count == 1
+    assert picker.call_args[0][1] == "Select Tree File"
+    assert picker.call_args[0][3] == "Tree Files (*.tree)"
     parent.close()
 
 
@@ -448,7 +428,7 @@ def main():
             (BSMRunConfigDialog(), "Generate BioGeoBEARS BSM Events"),
             (DECConfigDialog(["A", "B"]), "DEC"),
             (PhytoolsConfigDialog(["Trait"]), "phytools"),
-            (ProjectImportDialog(plan), "Quick Import Data Folder"),
+            (ProjectImportDialog(plan), "Import Data Folder"),
             (NewProjectDialog(ProjectService(), tmp), "New RASP5 Project"),
             (ContinuousFigureGroupDialog(), "Continuous Trait Figure Group"),
             (RegionGeoJsonBuilderDialog(spatial_service=SpatialDataService()), "Region GeoJSON Builder"),

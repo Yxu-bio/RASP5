@@ -1,6 +1,6 @@
 # BayesTraits 功能说明与新旧差异说明
 
-更新：2026-09-14。本文替代早期“仅移植 MultiState”的说明，描述当前 RASP5 界面与封装，不代表 BayesTraits 软件的全部能力。
+更新：2026-10-07。本文描述当前 RASP5 界面与封装，不代表 BayesTraits 软件的全部能力。
 
 ## 当前范围
 
@@ -26,7 +26,11 @@
 5. 运行完成后，从 Analyses 中打开结果，查看该次运行的 Inputs and Parameters、Log 和原始配置。改变当前浏览的另一列不会改变旧结果。
 6. 节点结果可显示树图、图例和表格；统计结果进入独立统计窗口，不应强行生成树图。
 
-当前项目流程把 BayesTraits 作为单参考树入口；不会因为项目中有树集合就静默改用它。树集合性状分析使用 S-phytools / S-ape。底层存在的旧树集合参数不等于当前 GUI 已交付 S-BayesTraits；后者仍不在本版范围。
+BayesTraits 仍是单参考树入口，不会因为项目中有树集合就静默改用它。现在可在 Trait Reconstruction - Tree Set 下选择 S-BayesTraits，使用同一套 Inputs / Parameters、后台任务、取消和结果保存流程。
+
+S-BayesTraits 支持原生 MultiState 所选节点重建、连续模型统计，以及 Model A/B 的连续全内部节点重建。连续全节点使用每棵抽样树的原生两阶段 MCMC，可设置 Parallel trees；每个参考类群只汇总具有完全相同类群的成功树，以等树权重混合完整后验样本，不平均节点均值，也不替换成更大的 MRCA。根节点仍来自各树建模阶段的 Alpha。该流程不同于原生多树链，详见[连续树集合的计算与统计含义](docs/sbayestraits-continuous-tree-set.md)。树集合的 discard/sampling 设置决定写入引擎的树；它们不同于 MCMC 迭代的 BurnIn/Sample。
+
+MultiState 和仅输出模型统计的原生 MCMC 在选定树集合上运行一条链，ML 为各树计算拟合；它们不采用连续全节点的逐树两阶段流程。离散节点用 AddNode 精确类群标签，只平均该节点完整、有限的原始概率行。Supporting trees 是这些行中不同树编号的数量，Logged rows 是有效行数；不能把重复抽样行数当成树数，也不能给所有节点统一填入树集合总数。未覆盖节点不表示其状态概率为零。MCMC 节点均值是有该节点输出的日志行的条件均值，不是对全部输入拓扑的等权平均。
 
 ## 离散状态与地理范围不同
 

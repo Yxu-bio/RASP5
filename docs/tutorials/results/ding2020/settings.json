@@ -1,0 +1,73 @@
+{
+  "regions": {
+    "THH": [
+      "H",
+      "Y",
+      "T"
+    ],
+    "Hengduan": [
+      "H"
+    ],
+    "Himalaya": [
+      "Y"
+    ],
+    "Tibetan Plateau": [
+      "T"
+    ]
+  },
+  "bin_width": 1.0,
+  "max_age": 0.0,
+  "replicates": 100,
+  "seed": 20261114,
+  "histories_per_tree": 100,
+  "workers": 4,
+  "cores": 12,
+  "model": {
+    "parallel_trees": 2,
+    "selected_model": "DEC",
+    "max_range_size": 4,
+    "include_null_range": false,
+    "root_prior": "equal",
+    "root_age": "",
+    "range_constraints": {},
+    "min_branch_length": 0.0,
+    "missing_branch_length_fill": "",
+    "comparison_criterion": "aic",
+    "optimization_initial_step": 0.2,
+    "optimization_tolerance": 1e-08,
+    "optimization_max_iterations": 1000,
+    "parameter_tables": {
+      "DEC": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+      "DEC+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t3\tlogit\t(3)-(j)\nys\tderived\t\t0.00001\t2\tlogit\t((ysv)*(2))/(3)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\ns\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(3)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+      "DIVALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+      "DIVALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t1.99999\tlogit\t\nysv\tderived\t\t0.00001\t2\tlogit\t(2)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ny\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(2)\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+      "BAYAREALIKE": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfixed\t0\t0.00001\t2.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n",
+      "BAYAREALIKE+J": "biogeo-parameter-table-v1\nname\tmode\tvalue\tmin\tmax\ttransform\texpression\nd\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\ne\tfree\t0.01\t0.000000000001\t4.999999999999\tlog\t\na\tfixed\t0\t0.000000000001\t4.999999999999\tlog\t\nb\tfixed\t1\t0.000000000001\t0.999999999999\tlinear\t\nx\tfixed\t0\t-2.5\t2.5\tlinear\t\nn\tfixed\t0\t-10\t10\tlinear\t\nw\tfixed\t1\t-10\t10\tlinear\t\nu\tfixed\t0\t-10\t10\tlinear\t\nj\tfree\t0.0001\t0.00001\t0.99999\tlogit\t\nysv\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\nys\tderived\t\t0.00001\t1\tlogit\t((ysv)*(1))/(1)\ny\tderived\t\t0.00001\t1\tlogit\t(1)-(j)\ns\tfixed\t0\t0.00001\t1\tlogit\t\nv\tfixed\t0\t0.00001\t1\tlogit\t\nmx01\tfixed\t0.0001\t0.0001\t0.9999\tlogit\t\nmx01j\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01y\tfixed\t0.9999\t0.0001\t0.9999\tlogit\t\nmx01s\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01v\tderived\t\t0.0001\t0.9999\tlogit\tmx01\nmx01r\tfixed\t0.5\t0.0001\t0.9999\tlogit\t\nmf\tfixed\t0.1\t0.005\t0.995\tlogit\t\ndp\tfixed\t1\t0.005\t0.995\tlogit\t\nfdp\tfixed\t0\t0.005\t0.995\tlogit\t\n"
+    },
+    "modifier_paths": {},
+    "visual_strata": {},
+    "visual_modifiers": {}
+  },
+  "included_clades": [
+    "Allium",
+    "Anaphalis",
+    "Caryophyllaceae",
+    "Chesneya",
+    "Delphineae",
+    "Draba",
+    "Gentiana",
+    "Leontopodium",
+    "Meconopsis",
+    "Pedicularis",
+    "Pleurospermum",
+    "Rheum",
+    "Rhodiola",
+    "Rhododendron",
+    "Salix",
+    "Saussurea",
+    "Saxifragaceae"
+  ],
+  "engine_version": "0.1.7-dev.20260930",
+  "exe_sha256": "8f58ac28a8e611efb5e94734e921ffc2fdd92cc3661806d40615fd96229019b9",
+  "interpretation": "Independent geography-only DEC case, not the published joint biome model"
+}

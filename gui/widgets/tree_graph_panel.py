@@ -1,18 +1,21 @@
-from PyQt5.QtCore import QTimer, pyqtSignal
+from PyQt5.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QTransform
-from PyQt5.QtWidgets import QWidget, QVBoxLayout
+from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout
 
 
 class TreeGraphPanel(QWidget):
     node_clicked = pyqtSignal(dict)
     view_about_to_change = pyqtSignal()
     view_changed = pyqtSignal()
+    clear_selection_requested = pyqtSignal()
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
 
         self.renderer = None
         self.tree_widget = None
+        self._pan_start = None
+        self._panning = False
         self._pending_view_state = None
         self._fit_timer = QTimer(self)
         self._fit_timer.setSingleShot(True)
@@ -30,31 +33,102 @@ class TreeGraphPanel(QWidget):
         self.renderer = renderer
         self.refresh_tree()
 
-    def refresh_tree(self, preserve_view: bool = False) -> None:
+    def refresh_tree(self, preserve_view: bool = False, anchor_branch=False) -> None:
         if self.renderer is None:
             return
 
+        if anchor_branch:
+            self._apply_pending_view_state()
         old_state = self.capture_view_state() if preserve_view else None
+        anchor = None
+        adapter = getattr(self.renderer, "adapter", None)
+        if old_state is not None and anchor_branch and getattr(adapter, "_scene", None):
+            center = self.tree_widget.mapToScene(self.tree_widget.viewport().rect().center())
+            nodes = adapter._scene.n2i
+            anchor = min(nodes, key=lambda n: (
+                nodes[n].content.mapToScene(nodes[n].branch_length, nodes[n].center) - center
+            ).manhattanLength(), default=None)
+        had_focus = self.tree_widget is not None and self.tree_widget.hasFocus()
         self.view_about_to_change.emit()
         self._fit_timer.stop()
         self._restore_timer.stop()
         self._pending_view_state = None
 
         if self.tree_widget is not None:
+            self._end_pan()
+            self.tree_widget.viewport().removeEventFilter(self)
             self.main_layout.removeWidget(self.tree_widget)
             self.tree_widget.setParent(None)
             self.tree_widget.deleteLater()
             self.tree_widget = None
 
         self.tree_widget = self.renderer.build_view()
+        self.tree_widget.installEventFilter(self)
+        self.tree_widget.viewport().installEventFilter(self)
         self.renderer.bind_node_click_callback(self.node_clicked.emit)
         self.main_layout.addWidget(self.tree_widget)
+        if had_focus:
+            self.tree_widget.setFocus(Qt.OtherFocusReason)
         self.view_changed.emit()
 
         if old_state is not None:
+            if anchor is not None and anchor in adapter._scene.n2i:
+                branch = adapter._scene.n2i[anchor]
+                point = branch.content.mapToScene(branch.branch_length, branch.center)
+                rect = self.tree_widget.sceneRect()
+                old_state["center"] = [(point.x()-rect.left()) / max(1., rect.width()),
+                                       (point.y()-rect.top()) / max(1., rect.height())]
             self.restore_view_state(old_state)
         else:
             self._fit_timer.start(0)
+
+    def eventFilter(self, watched, event):
+        view = self.tree_widget
+        if view is not None and watched is view.viewport():
+            kind = event.type()
+            if kind in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick) and event.button() == Qt.LeftButton and not event.modifiers():
+                self._end_pan()
+                adapter = getattr(self.renderer, "adapter", None)
+                pick = getattr(adapter, "node_at_view_position", None)
+                if pick and pick(view, event.pos()) is None and not any(
+                        getattr(i, "_rasp_canvas_legend", False) or hasattr(i, "_rasp_label_kind")
+                        for i in view.items(event.pos())):
+                    self._pan_start = event.pos()
+                    self._pan_origin = (view.horizontalScrollBar().value(), view.verticalScrollBar().value())
+                    return True
+            if self._pan_start is not None:
+                if kind == QEvent.MouseMove:
+                    if not (event.buttons() & Qt.LeftButton):
+                        self._end_pan()
+                        return False
+                    delta = event.pos() - self._pan_start
+                    if not self._panning and delta.manhattanLength() >= QApplication.startDragDistance():
+                        self._panning = True
+                        self._previous_cursor = watched.cursor() if watched.testAttribute(Qt.WA_SetCursor) else None
+                        watched.setCursor(Qt.ClosedHandCursor)
+                    if self._panning:
+                        view.horizontalScrollBar().setValue(self._pan_origin[0] - delta.x())
+                        view.verticalScrollBar().setValue(self._pan_origin[1] - delta.y())
+                    return True
+                if kind == QEvent.MouseButtonRelease and event.button() == Qt.LeftButton:
+                    self._end_pan()
+                    return True
+                if kind in (QEvent.Hide, QEvent.UngrabMouse, QEvent.WindowDeactivate):
+                    self._end_pan()
+        if watched is self.tree_widget and event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape:
+            self.clear_selection_requested.emit()
+            return True
+        return super().eventFilter(watched, event)
+
+    def _end_pan(self):
+        if self._panning:
+            viewport = self.tree_widget.viewport()
+            if self._previous_cursor is None:
+                viewport.unsetCursor()
+            else:
+                viewport.setCursor(self._previous_cursor)
+        self._panning = False
+        self._pan_start = None
 
     def capture_view_state(self):
         if self._pending_view_state is not None:

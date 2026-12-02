@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>15. DTT、支系比较与方差分解 · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html" aria-current="page"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>性状与历史</span><a class="source-link" href="../zh-CN/15-dtt.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="15-dtt支系比较与方差分解">15. DTT、支系比较与方差分解</h1>
+<p class="chapter-links"><a href="index.html">总目录</a> · 上一章：<a href="14-trait-histories.html">随机历史</a> · 下一章：<a href="16-figures.html">绘图导出</a></p>
+<h2 id="151-这个-dtt-算什么">15.1 这个 DTT 算什么</h2>
+<p>DTT 是随时间观察性状差异大小。本功能按时间切片对连续性状计算<strong>绝对方差</strong>，不是 geiger 的相对DTT、Brownian零包络或MDI。
+本实现参考 Yu、Xu、Benson 的论文方法，默认修正了端点距离权重方向：<a href="../../dtt-analysis.md">方法及来源</a>。</p>
+<p>曲线高表示同一时间切片上性状更分散，不直接表示演化速率更快，也不直接检验显著性。</p>
+<h2 id="152-从已有树图开始">15.2 从已有树图开始</h2>
+<ol>
+<li>完成 Primates 的 phytools fastAnc + CI，<code>Brain size species mean</code>，Log10。</li>
+<li>打开该连续结果树，在工具栏点 <strong>DTT</strong>；也可选 <strong>Traits &gt; Disparity Through Time (DTT) &gt; From Continuous Reconstruction...</strong>。</li>
+<li>侧面出现DTT面板，输入绑定该结果的树、观察值、完整祖先估计及变换。</li>
+<li>全树范围保留 Whole tree；时间单位按数据来源设置。</li>
+<li>确认时间窗在树的实际范围内，间隔不至于跳过所有分叉；本次使用面板产生的有效窗口和间隔。</li>
+<li>Bootstrap replicates=100、固定种子，点 Run DTT。</li>
+<li>在弹窗明确确认枝长表示时间。选No不运行，也不会丢草稿。</li>
+</ol>
+<p>DTT不会为了当前切片重新拟合已保存节点。改变显示尺度也不改变输入的Log10分析值。
+只有连续模型拟合统计、没有完整节点的结果不能当DTT来源。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：DTT 在结果树旁运行" title="放大图片"><img src="../assets/dtt-linked.png" alt="DTT 在结果树旁运行" width="1600" height="1000" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图15-1｜在已有结果树旁打开DTT。树上的支系选择与右侧曲线设置联动，原祖先重建结果仍保留。</em></p>
+<h2 id="153-两条纵轴与点">15.3 两条纵轴与点</h2>
+<ul>
+<li>左轴：性状值，教程为Log10脑大小。</li>
+<li>右轴：该分析尺度上的方差。</li>
+<li>实心圆：实际末端观察，化石若有年代会出现在过去；现生数据通常集中在0附近。</li>
+<li>Historical estimates 的实心菱形：枝内显示插值，不是新增化石数据或原始模拟样本。</li>
+</ul>
+<p>没有历史末端数据时，过去不会凭空出现“观察点”。勾选 Historical estimates 后用2–30切片滑条改变估计点密度。
+滑动即时重画，不重新运行R、不改变方差线或抽样带。</p>
+<h2 id="154-点击树选择支系">15.4 点击树选择支系</h2>
+<p>点击内部节点选支系；再点同一节点或按Esc取消。
+选中本身不运行、不改变总体结果。</p>
+<p><strong>Add lineage analysis</strong>：为该支系增加独立DTT，完成后保留Whole tree和旧分析。
+在Saved analysis选择不同结果；用 <strong>Compare with whole tree</strong> 将支系方差与灰色总体曲线比较。
+比较要求来源、变换、单位、切片和抽样设置相容；不能把不同尺度强行叠图。</p>
+<h2 id="155-add-clade-as-group-是另一件事">15.5 Add clade as group 是另一件事</h2>
+<p>它不把分析范围缩成一个支系，而是在当前范围里给谱系分组，用来拆分总体方差。</p>
+<ol>
+<li>回到 Whole tree。</li>
+<li>点一个支系，选择 <strong>Add clade as group</strong>，给组命名。</li>
+<li>可再加其他支系，在Groups核对成员；没划入的部分保留 Remaining lineages。</li>
+<li>开启 Decompose variance，再Run DTT，生成一项新结果。</li>
+<li>切换 Variance decomposition、Contribution fractions、Within-group contributions。</li>
+</ol>
+<p><code>Total = Within + Between</code>：总体差异一部分来自各组内部的离散，一部分来自组均值之间的差异。
+不是把每个组的方差简单相加；各组的样本权重也参与计算。
+没有启用分组时只显示Total，不画假想的Within groups。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：实际DTT方差分解导出图" title="放大图片"><img src="../assets/dtt-groups.png" alt="实际DTT方差分解导出图" width="1400" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图15-2｜已划分组别后的DTT。左轴读性状值，右轴读方差；Total、Within groups和Between groups是方差分解，不是三套不同时间树。</em></p>
+<h2 id="156-抽样带与历史估计点不同">15.6 抽样带与历史估计点不同</h2>
+<p>数值计算按切片交到的枝进行有放回抽样。默认 proximity weights 保证越接近哪个端点，越倾向取哪个端点的性状值。
+这修正了论文存档代码中反向权重的问题；旧兼容模式只用于明确复现，不作新分析默认。
+重采样带反映此流程中的抽样变化，不等于把所有树、参数和祖先误差都完整积分后的95%可信区间。</p>
+<p>左侧图上的平滑/插值菱形用于可读显示，不与实际抽样端点一一对应。
+需要核对数值时导出 <strong>Slice Samples CSV</strong>，不是只看Historical Estimates CSV。</p>
+<h2 id="157-s-dtt">15.7 S-DTT</h2>
+<p>入口 <strong>Traits &gt; Disparity Through Time (DTT) &gt; Across a Tree Set (S-DTT)...</strong>，逐棵树用fastAnc重建后计算切片；New Analysis中也可从树集合动态类别进入。
+本教程用Anolis36的配套100棵时间树抽5棵、Log_SVL、Transform=None、0–49窗口、间隔1、100次重采样、4工作进程。
+Log_SVL已有自然对数，不再Log10。</p>
+<p>Primates100树集合枝长约0.5，不与参考树约73的尺度一致，不用于这个时间窗。
+从S-phytools聚合结果树点DTT，是参考树摘要上的分析；与逐树S-DTT不同。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：S-DTT实际结果表" title="放大图片"><img src="../assets/s-dtt.png" alt="S-DTT实际结果表" width="1280" height="850" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图15-3｜Anolis同尺度树集合的S-DTT结果。按时间切片读取汇总值，并保留参与树数；不是把多棵树叠成一条参考树后再计算。</em></p>
+<h2 id="158-进度保存与导出">15.8 进度、保存与导出</h2>
+<p>进度显示切片与重采样工作；准备、汇总和保存时显示阶段，不把它当剩余时间预测。
+可用 Cancel DTT 或 Cancel Task 停止。旧已完成图不会因新任务失败而消失。
+每次新设置保留为新的Saved analysis，可重开。</p>
+<p>导出PNG/SVG/PDF与当前显示层一致；Summary CSV、Slice Samples CSV、Historical Estimates CSV和Comparison CSV分别保存不同内容。
+<a href="results-README.html#continuous">本次DTT/S-DTT结果</a>提供真实表格和矢量图。</p>
+</article><nav class="page-nav" aria-label="章节翻页"><a href="14-trait-histories.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><small>上一章</small>14. 离散性状随机历史</span></a><a href="16-figures.html"><span><small>下一章</small>16. 编辑图形、查看动态与导出</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#151-这个-dtt-算什么">15.1 这个 DTT 算什么</a><a href="#152-从已有树图开始">15.2 从已有树图开始</a><a href="#153-两条纵轴与点">15.3 两条纵轴与点</a><a href="#154-点击树选择支系">15.4 点击树选择支系</a><a href="#155-add-clade-as-group-是另一件事">15.5 Add clade as group 是另一件事</a><a href="#156-抽样带与历史估计点不同">15.6 抽样带与历史估计点不同</a><a href="#157-s-dtt">15.7 S-DTT</a><a href="#158-进度保存与导出">15.8 进度、保存与导出</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

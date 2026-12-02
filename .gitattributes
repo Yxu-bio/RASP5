@@ -1,0 +1,12 @@
+# Published tutorial inputs and benchmark checksums describe the original bytes.
+examples/tutorials/** -text
+docs/tutorials/** -text
+data/fixtures/range_input/psychotria_f_and_multiarea.csv -text
+data/benchmarks/psychotria/Psychotria.tree -text
+data/benchmarks/psychotria/distribution.csv -text
+data/benchmarks/psychotria/coordinates.csv -text
+data/benchmarks/psychotria/dataset.trees -text
+data/benchmarks/psychotria/timeperiods.txt -text
+data/benchmarks/primate/Trees_States/Primates.tree -text
+data/benchmarks/primate/Trees_States/100Trees.trees -text
+data/benchmarks/primate/Trees_States/characters.csv -text

@@ -1,0 +1,35 @@
+﻿label,method,seconds,primary_table,rows,reopened,page
+diva,DIVA,0.83,Optimal ranges,18,True,diva.md
+dec,DEC,1.22,Node ranges,18,True,dec.md
+rust-dec,biogeo-rs,1.25,Node ranges,18,True,rust-dec.md
+r-bgb-dec,BioGeoBEARS-DEC,13.19,Node ranges,18,True,r-bgb-dec.md
+rust-six-models,biogeo-rs Model Test,2.09,Model comparison,6,True,rust-six-models.md
+r-six-models,BioGeoBEARS Model Test,52.66,Model comparison,6,True,r-six-models.md
+s-diva,S-DIVA,1.36,Node ranges,18,True,s-diva.md
+s-dec,S-DEC,1.7,Node ranges,18,True,s-dec.md
+s-rust,S-biogeo-rs,2.75,Node ranges,18,True,s-rust.md
+s-r-bgb,S-BioGeoBEARS-DEC,11.55,Node ranges,18,True,s-r-bgb.md
+bbm,BBM,4.72,Node ranges,18,True,bbm.md
+phytools-discrete,phytools,2.53,Node states,35,True,phytools-discrete.md
+s-phytools-discrete,S-phytools,4.72,Node states,35,True,s-phytools-discrete.md
+phytools-histories,Discrete Trait Histories,13.44,History summary,15,True,phytools-histories.md
+bayestraits-discrete,BayesTraits,1.38,Node states,47,True,bayestraits-discrete.md
+s-bayestraits-discrete,S-BayesTraits,4.47,Node states,47,True,s-bayestraits-discrete.md
+fastanc,phytools,2.62,Node estimates,41,True,fastanc.md
+dtt,DTT,19.42,DTT time slices,51,True,dtt.md
+s-fastanc,S-phytools,4.81,Node estimates,41,True,s-fastanc.md
+bayestraits-model-a-ml,BayesTraits,1.0,Model estimates,3,True,bayestraits-model-a-ml.md
+bayestraits-model-a-mcmc,BayesTraits,5.86,Node estimates,41,True,bayestraits-model-a-mcmc.md
+s-bayestraits-continuous,S-BayesTraits,12.88,Node estimates,41,True,s-bayestraits-continuous.md
+s-dtt,S-DTT,58.55,DTT time slices,50,True,s-dtt.md
+corhmm-single,corHMM,5.52,Node states,58,True,corhmm-single.md
+corhmm-hidden,corHMM,5.86,Node states,58,True,corhmm-hidden.md
+corhmm-dependent,corHMM,5.55,Node states,58,True,corhmm-dependent.md
+corhmm-independent,corHMM,5.44,Node states,58,True,corhmm-independent.md
+bayarea,BayArea-DISTANCE_NORM,5.56,Node ranges,18,True,bayarea.md
+rust-bsm,biogeo-rs Stochastic Histories,,Events per stochastic history,100,downstream workflow,rust-bsm.md
+rust-sources,biogeo-rs Source Attribution,,Source assignment counts,4,downstream workflow,rust-sources.md
+r-bsm,BioGeoBEARS-DEC-BSM,,Event counts,5,downstream workflow,r-bsm.md
+corhmm-histories,corHMM Histories,,corHMM history summary,19,downstream workflow,corhmm-histories.md
+dtt-lineage,DTT,,DTT time slices,15,downstream workflow,dtt-lineage.md
+dtt-groups,DTT,,DTT time slices,51,downstream workflow,dtt-groups.md

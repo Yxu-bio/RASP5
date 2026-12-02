@@ -28,7 +28,7 @@ class TraitModelStatisticsDialog(QDialog):
     def __init__(self, result, parent=None):
         super().__init__(parent)
         self.result = result
-        self.setWindowTitle("Trait Model Statistics - %s" % str(getattr(result, "model_name", "") or "Result"))
+        self.setWindowTitle("Trait Model Fit - %s" % str(getattr(result, "model_name", "") or "Result"))
         self.resize(880, 620)
         self.setMinimumSize(680, 460)
         configure_resizable_window(self)
@@ -37,10 +37,15 @@ class TraitModelStatisticsDialog(QDialog):
     def _build_ui(self):
         layout = QVBoxLayout(self)
 
-        summary = QLabel(self._summary_text(), self)
-        summary.setWordWrap(True)
-        summary.setTextFormat(Qt.PlainText)
-        layout.addWidget(summary)
+        self.result_heading = QLabel("Model Fit", self)
+        heading_font = self.result_heading.font()
+        heading_font.setBold(True)
+        self.result_heading.setFont(heading_font)
+        layout.addWidget(self.result_heading)
+        self.summary = QLabel(self._summary_text(), self)
+        self.summary.setWordWrap(True)
+        self.summary.setTextFormat(Qt.PlainText)
+        layout.addWidget(self.summary)
 
         tabs = QTabWidget(self)
         tabs.addTab(self._build_statistics_tab(), "Statistics")
@@ -95,10 +100,14 @@ class TraitModelStatisticsDialog(QDialog):
         stats = dict(getattr(self.result, "model_statistics", {}) or {})
         lines = [
             "Model: %s" % str(getattr(self.result, "model_name", "") or "Trait model"),
-            "Analysis: %s" % str(stats.get("analysis_method", "") or "not reported"),
+            "Estimation: %s" % str(stats.get("analysis_method", "") or "not reported"),
+            "Output: model parameter table; no full ancestral-node reconstruction.",
             "Traits: %s" % ", ".join(str(x) for x in list(stats.get("trait_columns", []) or []) if str(x)),
             "Logged rows: %s" % str(stats.get("sample_count", "Not reported")),
         ]
+        if bool(getattr(self.result.config, "use_tree_collection", False)):
+            lines.append("Selected trees: %s | Trees represented in log: %s" % (
+                self.result.input_tree_count, self.result.effective_tree_count))
         note = str(getattr(self.result, "result_note", "") or "").strip()
         if note:
             lines.extend(["", note])

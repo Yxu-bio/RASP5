@@ -18,13 +18,13 @@ for every trait.
 
 ## Discrete workflow
 
-1. Create a project under D:/RASP5_Trait_Tutorial using New Project, or open an
+1. Use New Project to create a project in a writable folder, or open an
    existing tutorial project.
 2. Choose New Analysis, then ape.
 3. Select/import the reference tree and import characters.csv as Trait dataset
    using the Import buttons in the input page.
-4. Select Sociality as Trait column. Check Matching, then Configure Analysis.
-5. Select Discrete: ace (ER). Confirm the configuration to start.
+4. Select Sociality as Trait column. Check Matching, then Parameters.
+5. Select Discrete: ace (ER). Use Inputs to review your selection, then Run ape.
 6. Select the completed analysis and use Open Result. Check the node table,
    state legend and selected-node values. The reference has 41 internal nodes.
 7. Inspect the run's inputs, parameters and log. Save an edited tree layout
@@ -57,7 +57,8 @@ dataset's unit definitions when reporting values.
 
 ## Tree-set workflow
 
-1. Choose S-phytools for continuous data or S-ape for categorical data.
+1. Choose S-phytools for continuous node estimates, S-ape for categorical data,
+   or S-BayesTraits for native MultiState reconstruction / model statistics.
 2. Select the reference tree, trait dataset, trait column and imported tree set.
 3. Set tree discard/sampling explicitly. Tree burn-in counts trees; it is not
    the same field as an MCMC iteration burn-in.
@@ -71,8 +72,19 @@ dataset's unit definitions when reporting values.
 7. Retain source-tree indices and per-tree outputs. Inspect low-coverage clades
    before interpreting an aggregate.
 
-S-BayesTraits is not part of the current GUI workflow. Importing a tree set
-does not silently switch a single-tree BayesTraits analysis to that set.
+S-BayesTraits is available under Trait Reconstruction - Tree Set. MultiState
+uses native AddNode tags for exact reference clades. MCMC runs one chain across
+the selected set; ML fits each selected tree. Node means use complete, finite
+logged probability rows for that node. Supporting trees counts distinct tree
+IDs in those rows, not the number of MCMC draws or all imported trees.
+Nodes without valid rows have no estimate; they are not assigned zero probability.
+Continuous Model A/B in S-BayesTraits offer model statistics or all internal-node
+reconstruction (MCMC). All-node output runs both native stages per selected tree,
+then combines full posterior samples for exact matching reference clades with
+equal tree weights. Set Parallel trees to control concurrent jobs; the total work
+still scales with the number and size of trees. See the
+[continuous tree-set scope and interpretation](../sbayestraits-continuous-tree-set.md).
+Importing a tree set does not silently change a single-tree analysis.
 
 ## BayesTraits outputs
 
@@ -98,12 +110,13 @@ analyses must be rerun in full; reopening a saved result does not correct it.
 See [the fix and regression evidence](../BayesTraits_Root_Sampling_Fix_20260914.md).
 Passing this case does not certify convergence on a user's different data.
 
-## Reproduce the recorded case
+## Reproduce the recorded case (source checkout only)
 
-The developer environment command is:
+This optional developer regression script is not included in the Windows
+installer. In a source checkout with the RASP Python environment, run:
 
 ~~~powershell
-& E:/Anaconda3/envs/RASP/python.exe -B tools/run_trait_tutorial_case.py --workdir D:/RASP5_Trait_Case
+python -B tools/run_trait_tutorial_case.py --workdir .\trait_tutorial_output
 ~~~
 
 Use a new empty directory. The script uses the existing bundled engines.

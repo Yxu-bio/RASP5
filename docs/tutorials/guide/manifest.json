@@ -1,0 +1,725 @@
+{
+  "format": "rasp-illustrated-guide-v1",
+  "pages": [
+    {
+      "source": "docs/tutorials/zh-CN/README.md",
+      "source_sha256": "fdb816d358e7b45fc304c9dfa674c4da51daab37c97cb4d2cac0c4db1c25e0c4",
+      "file": "index.html",
+      "sha256": "b69ada2eef134f167e5008c18184381098869020278729cc34d5d4f4c5a334a9"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/01-data.md",
+      "source_sha256": "3c7b80c3cd593fbc409f48fa1702a59816728cab0a1bb418404bef387d769328",
+      "file": "01-data.html",
+      "sha256": "697e4676dc638b8b25175ad312d621f3c0439eb4649057aafc19fac65b81dab0"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/02-projects.md",
+      "source_sha256": "8e983bb7f0378fd52c32d59e37b4bb95b3149b066849e461fc8b5502a686f17f",
+      "file": "02-projects.html",
+      "sha256": "1748161e3cda44e2b19692fd67e17d4b40a05e4f54a4c8ba43783d5df4d7229d"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/03-geography.md",
+      "source_sha256": "684ea7a482738573b42a719edccef4c044e0cfe7bb62706544e22a6d602b9475",
+      "file": "03-geography.html",
+      "sha256": "e8a0f53ad93ec88bea8626612f365a514f5c9a9c78afd21459583b977198fd82"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/04-model-comparison.md",
+      "source_sha256": "94cd8feedadbfeacd0002ce02dbb29b4551796eb57eba8427bcce817aae8c36c",
+      "file": "04-model-comparison.html",
+      "sha256": "3ae461fc9caff146b872a848edc532f9070764d0ad81eb3375792c670a5b3e34"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/05-geographic-tree-sets.md",
+      "source_sha256": "4e596c01295569026e21c4e4195c871c4f142e560d509466e4b1fe97d20a4f4c",
+      "file": "05-geographic-tree-sets.html",
+      "sha256": "7eb2a4882537c4b50487c64bfb55e88dc65c6add610d24e306ea58261612b895"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/06-geographic-settings.md",
+      "source_sha256": "38d14b6819c2be6bd9527d8f2ec786037fce24a0931bd56e833119237f5cd0f8",
+      "file": "06-geographic-settings.html",
+      "sha256": "1baa9419f86eda01165f4e69810b8d85942cd2fb5aab192258e4e91b18b91fad"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/07-bayesian-geography.md",
+      "source_sha256": "6c7e8c5843fbc5fa33c5dec1ef19648ac05dba54d401d2f1cb0267ac11cddddb",
+      "file": "07-bayesian-geography.html",
+      "sha256": "c9a213f5a57b7acc64b9c8453d239d910e019dc0e5ffaa40ed93d29be869cc6e"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/08-bsm.md",
+      "source_sha256": "3cca384eae084536bca524998988f66fa8504268bc286193be3c882b0bfd1109",
+      "file": "08-bsm.html",
+      "sha256": "fe35e09d6a8d0b16e254f0000dfec8b592adb305e7f55595950f82ba0383f91e"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/09-spatial.md",
+      "source_sha256": "3f1f7e28c22b9eb28fb7bb451005c805cc414df21f3c08ca934730697222d080",
+      "file": "09-spatial.html",
+      "sha256": "2cace74aaa8c8d905a9ee1edfa6655109c4bfe2b6a895977aff44ed1c03c3b46"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/10-discrete-traits.md",
+      "source_sha256": "eea9cee7d9754e30d430ecc077fc79ea520f42a07674b4a3c7c379d9969139a4",
+      "file": "10-discrete-traits.html",
+      "sha256": "05203dbbe136ae98ee61b31287692d0363ff0b958afe649ae59aa8227cc55540"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/11-corhmm.md",
+      "source_sha256": "514c4cb44f47240edcaad9b875ee96c1e2e19fb6c7704dae0664d56a44aea0ba",
+      "file": "11-corhmm.html",
+      "sha256": "ea30e9774932f3a10b03005d22e61a165ebcb10f54e6ffdcd1e4be8659c4520d"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/12-continuous-traits.md",
+      "source_sha256": "7b99cc8ff4ec3ea9e72ad799aff6fb440c5d6db4ad0dd46e70a715429b89b832",
+      "file": "12-continuous-traits.html",
+      "sha256": "2135b3f84c51758aa078e1f984117b9b012f33e108521d49d1c3f09a73f91fcc"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/13-trait-tree-sets.md",
+      "source_sha256": "8ab2654670ad6ebd5516a05160bc1690f21afbdc62972cf83c4e1f5c3685369d",
+      "file": "13-trait-tree-sets.html",
+      "sha256": "2c1719605728359bfd5701209d25a552143ad0a6b25bb9258145975e5a99c897"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/14-trait-histories.md",
+      "source_sha256": "0698115ab04a26a77a7926f7c358e41f259dc6dbd8749c5a1c48bc7528c1ef6f",
+      "file": "14-trait-histories.html",
+      "sha256": "5fa82e456c9fcd76e4c77d4e7be4e60305b51cdec616483ead1cab071b43790e"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/15-dtt.md",
+      "source_sha256": "e825d280cf8b5753dca88e4affb62e823bfd55d41e918261363d4c0b39943567",
+      "file": "15-dtt.html",
+      "sha256": "c1504dae83b99d46f8e7bb2fa259494e366b09b82a2941a00334d172bc810b11"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/16-figures.md",
+      "source_sha256": "dd5f944261b634e0c86244cff375db3709f99875a96c52ecb133bbc7f1bcdcc5",
+      "file": "16-figures.html",
+      "sha256": "a2883db59fe8ca3bae3a7b4f9abb00b38a7cebfcf6a37730a49c971cd5928059"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/17-reproducibility.md",
+      "source_sha256": "f56f18f1354fd9a9cf817d76d2ea32a7698278b07b769372e891a27315ae34b0",
+      "file": "17-reproducibility.html",
+      "sha256": "65566cdd626837261dc3796e8ddcc38ffc91d355312a63caeca6ca71454d1b86"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/18-coexistence.md",
+      "source_sha256": "9436af280a3cbcd2188ba217cd7881590711e6f565c9c920383cc7387a057103",
+      "file": "18-coexistence.html",
+      "sha256": "501c39d4f44210ed8edb491c6a15f667418ca1178daecda31faebdf515b047f5"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/19-troubleshooting.md",
+      "source_sha256": "fef1e299a0b1f874cf8302bfb4aad479254a0ca621b15ccec28ed9bb95545e65",
+      "file": "19-troubleshooting.html",
+      "sha256": "e533760fae0766eb710eaf705d313fa41c1cda9df26ba4e352d30649a7dfffc9"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/20-verification.md",
+      "source_sha256": "07073f49b69daff8591d0bb039c5b6ce8206ea03ac1e687f967e6cdf0b355905",
+      "file": "20-verification.html",
+      "sha256": "de3f6419c49d17f687de6b1d2821fccf51aa4afac9faab71b85979cad6cc1278"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/21-regional-assembly.md",
+      "source_sha256": "d6a1469b3d7be1c0d2309920bd73f684e6534d8413cddec9c5e6281d55bc2aa8",
+      "file": "21-regional-assembly.html",
+      "sha256": "d08d254140e3ba0906cf7505f367dbe4df64f6f1975a833adccfa12629ebd30f"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/22-regional-animals.md",
+      "source_sha256": "2bb246ebcc835bd3acce6b0334361804ec81b5a50b9a1d19e3b8e55cb7597d24",
+      "file": "22-regional-animals.html",
+      "sha256": "68b13478abb536a3be810176d491f02c9c87b08fbae408ba8a3c3c20220fe0a0"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/23-regional-plants.md",
+      "source_sha256": "8b9c1ceee3e7cd0284001ca2bac82f8c86e20475b7892f6d8883dd52d1eb6d77",
+      "file": "23-regional-plants.html",
+      "sha256": "fe2b851823b6774e001ea3729c408d219479cde5b36570514139adcaf435f9ec"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/24-regional-node-control.md",
+      "source_sha256": "2b3fc33b60ac152512a52cf686ee40795e72aca5b9eef9bc0b7aeee7e064a58d",
+      "file": "24-regional-node-control.html",
+      "sha256": "b81353485778744f7f284c203bce0772dfcd90a369a80584a9eb1db9d31c942e"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/25-regional-predictors.md",
+      "source_sha256": "dcbc6b0df53cc3fc1fce93b8460ea595e8ca7d76dc35e84ae86a55540e50a763",
+      "file": "25-regional-predictors.html",
+      "sha256": "41c3eced54d0d55c08fcd643513ee550e00b3631496d91ec33b60ff6c8f7fe00"
+    },
+    {
+      "source": "docs/tutorials/zh-CN/26-regional-ding2020.md",
+      "source_sha256": "e794ab3bf8bf3f6b838bc20a69a8a73f581d4aeb47d5e257c50cb2a7ebfe1048",
+      "file": "26-regional-ding2020.html",
+      "sha256": "2e9bb23fdc9834ee379df196ff91b5616dbd4d68d392e97c9cf9ac9155a929d6"
+    },
+    {
+      "source": "docs/tutorials/results/README.md",
+      "source_sha256": "a9b67581c7c353aff177c22f5f6bb955cc2e45eefb5dd366ce2a3c638841ff1e",
+      "file": "results-README.html",
+      "sha256": "ddbb93a1f9d783fcec2f36bfecb29c51d026f11d65a5e45863182be11057b548"
+    },
+    {
+      "source": "docs/tutorials/results/bayarea.md",
+      "source_sha256": "2f33c161f9ec4f03599760a197c07823aeadfba287a7172d40961077e7b73c5d",
+      "file": "results-bayarea.html",
+      "sha256": "0fb69a95952f68b461038f856ad1bd55566c94ca7b1d57520a9d62785c396e23"
+    },
+    {
+      "source": "docs/tutorials/results/bayestraits-discrete.md",
+      "source_sha256": "fecfa30e4491e39576b0fb464798c3d3c26879130226ca20b10f1a62a575107d",
+      "file": "results-bayestraits-discrete.html",
+      "sha256": "5089ed9910d078f2e6f9f283d762423eb76fe5be88f8cda49ef0b34b540e6941"
+    },
+    {
+      "source": "docs/tutorials/results/bayestraits-model-a-mcmc.md",
+      "source_sha256": "4e8e5f5fc49a03879a6b9171f52da0f6e2e32f341f8038c24086dcf28da347af",
+      "file": "results-bayestraits-model-a-mcmc.html",
+      "sha256": "371fdc8ac078040ce161387d75ef87294852a25e9a9d412ace1d752f81183b72"
+    },
+    {
+      "source": "docs/tutorials/results/bayestraits-model-a-ml.md",
+      "source_sha256": "db0c265a961ebd218bddb7555fa11dba7c0631101f96ee4c44287ae268a35d24",
+      "file": "results-bayestraits-model-a-ml.html",
+      "sha256": "3f3d1ef8b708a910e9f199880997d830e7ca9203abc47045a11862821b0a8cd3"
+    },
+    {
+      "source": "docs/tutorials/results/bbm.md",
+      "source_sha256": "e243966a5b0849d4aa6d80858e245310d30de65684954ff7dc5bd1b0d8867549",
+      "file": "results-bbm.html",
+      "sha256": "4e9e55beb61618b50438188956eea28da857791d4aa807273051987e0cb492a3"
+    },
+    {
+      "source": "docs/tutorials/results/corhmm-dependent.md",
+      "source_sha256": "6709d6780defe7e5b033cd61d72eaea801665b54553d1c420af3816f4d6b4c28",
+      "file": "results-corhmm-dependent.html",
+      "sha256": "3cd0c4be6c0067565ad54d0f87637b1e5f29610df001592398092a5d8822bdc8"
+    },
+    {
+      "source": "docs/tutorials/results/corhmm-hidden.md",
+      "source_sha256": "26a6149d315f460cd9d3880997a5021ee27925d12633422d6d985a0fc0f708c3",
+      "file": "results-corhmm-hidden.html",
+      "sha256": "2864d4a1a5abe4787e819137042ae47539cf66fe7904cf18cdbb1b8ba36f4a5c"
+    },
+    {
+      "source": "docs/tutorials/results/corhmm-histories.md",
+      "source_sha256": "7fc0b8708b4a77eb9ba5185a4a03bdb1146bc8e6489e0c6022b7d5bfa594eb6e",
+      "file": "results-corhmm-histories.html",
+      "sha256": "9a6545f7e5ff7741d4eb91ba3d3293070eda4441bf80fd4dc081f4e41dc01a67"
+    },
+    {
+      "source": "docs/tutorials/results/corhmm-independent.md",
+      "source_sha256": "7516d328188dc3ac60e5e8a7a90282a828a6db62650f45411f6ac7a512c52c7b",
+      "file": "results-corhmm-independent.html",
+      "sha256": "17eb231fda505a16fcb10aef17b740587f55261c2a5494dc4095826e1cac28c5"
+    },
+    {
+      "source": "docs/tutorials/results/corhmm-single.md",
+      "source_sha256": "4b71c8ede092065735dc2a7d33aca79b192f364e720f4904469e360738cb48c7",
+      "file": "results-corhmm-single.html",
+      "sha256": "889248418c2972c4ceb243cba7523e96454fbfbd6edc2f648af26c6f5379f015"
+    },
+    {
+      "source": "docs/tutorials/results/dec.md",
+      "source_sha256": "e8797ecf243992689d76a94888273f301aedb2e3ff180ee6f0e36c4fc13ba856",
+      "file": "results-dec.html",
+      "sha256": "c9ef4bcdb53a9b18dfdc28160b52f2185ed424ec7a2a9dea147a75a599205135"
+    },
+    {
+      "source": "docs/tutorials/results/diva.md",
+      "source_sha256": "ca60ac5020555ac3e1b27e283877afb5a5d8ae5b1f6fa852a8be1b30fb3fc1fb",
+      "file": "results-diva.html",
+      "sha256": "abed162995547bcf949d270ed6595ec5e7b214214c8356c889249e15781f9dc7"
+    },
+    {
+      "source": "docs/tutorials/results/dtt-groups.md",
+      "source_sha256": "d65bdba51fe22817608d998bab1e52129d761a4610b1b8594d4e1ab56d397b74",
+      "file": "results-dtt-groups.html",
+      "sha256": "f934ceae125eb5794d1e5cf54ce8d5aaef0a26d448a0647b2833572d97ec2c5e"
+    },
+    {
+      "source": "docs/tutorials/results/dtt-lineage.md",
+      "source_sha256": "624eeb5cdbfafb13a52716c282a2c18c3488908c9bb1eb05259083ba0bcaa7e0",
+      "file": "results-dtt-lineage.html",
+      "sha256": "f515e3e797463929b810477d1b1bbc4fc5cc566ccffb571ccfa9dae7bfa2be1c"
+    },
+    {
+      "source": "docs/tutorials/results/dtt.md",
+      "source_sha256": "a9e7ad0ef21af905244ba85fd154627230bf1771428d11d54bc4bf0e8a81d867",
+      "file": "results-dtt.html",
+      "sha256": "7489ce7edbc1188b70a5fd235e98deed51223702c0223cdd4aa994623100149b"
+    },
+    {
+      "source": "docs/tutorials/results/fastanc.md",
+      "source_sha256": "0147f25adcf12568c7e9ab7e36f3d5863dd2d4851d30d699c5fbe0a75fc33e8b",
+      "file": "results-fastanc.html",
+      "sha256": "f7e6fedb591ce4179acbed022bd54f8eda9551c95a0d439d6823a9ada1bdab9a"
+    },
+    {
+      "source": "docs/tutorials/results/phytools-discrete.md",
+      "source_sha256": "ba57e80ee28ee116e8d28b5723a46810e4729d439541fb239a463042fcda37d7",
+      "file": "results-phytools-discrete.html",
+      "sha256": "033759230f98726db317ac67bae6c4d05bf6fe173c0778eec8c7fb0f8b99bb40"
+    },
+    {
+      "source": "docs/tutorials/results/phytools-histories.md",
+      "source_sha256": "6362b4900cfa5dd79f7217fe30554620ae3411af0bb732f81454bd821405743e",
+      "file": "results-phytools-histories.html",
+      "sha256": "ccc7a80071ccdcdcd0ea987a04fb2385b5b98ff4c1f2e943f90e3de2f012ba1f"
+    },
+    {
+      "source": "docs/tutorials/results/r-bgb-dec.md",
+      "source_sha256": "15666c5932cb9df6dae5ff85eb20feac7f4bc1363e03858cefb28bdc3deb99ae",
+      "file": "results-r-bgb-dec.html",
+      "sha256": "fabf11466af56d9489f0685e4b222e77ff690db87451e46f3ea77940fe2d7231"
+    },
+    {
+      "source": "docs/tutorials/results/r-bsm.md",
+      "source_sha256": "95ae98e39026cb91eaa4630d499633400777a25cae0efcc25a0c74b764b5cf97",
+      "file": "results-r-bsm.html",
+      "sha256": "23eb54fb99813e2010ccec875b72cd16e53634aae72f46651867e28964d9ac20"
+    },
+    {
+      "source": "docs/tutorials/results/r-six-models.md",
+      "source_sha256": "072173e69bf82074daa3b01acdb0ef812903fb08ebb0fa2c0a5540f04ee985c5",
+      "file": "results-r-six-models.html",
+      "sha256": "33ad0e6476e8db8c9b728ecf04cef135067371579c2d5a539344b14a473bc7e4"
+    },
+    {
+      "source": "docs/tutorials/results/regional-ding2020.md",
+      "source_sha256": "2ede0e312f3c5105bf366b29299678e9727323be302ca46ae1976a332ca64d40",
+      "file": "results-regional-ding2020.html",
+      "sha256": "543a0c1696be4a76c211df3a76cc4a40451aebb45f19a6a199931c0a2f765026"
+    },
+    {
+      "source": "docs/tutorials/results/regional-papers.md",
+      "source_sha256": "9ffa4a4d3573a06155dc685f71f262cc12bd415a383d1042d03320433a019c50",
+      "file": "results-regional-papers.html",
+      "sha256": "3828af68cff095a52a4a00b52212cd9ae34c7bf78954f60788a225b3e25f6229"
+    },
+    {
+      "source": "docs/tutorials/results/rust-bsm.md",
+      "source_sha256": "607ad4705c81fac936f61a0af6e99282c78875d73ee8f927438b93cc218cb4c6",
+      "file": "results-rust-bsm.html",
+      "sha256": "9e90053dd3e74ea48ad88c50baea8ad785629ed4866f19aa71de67b56e7d4c3a"
+    },
+    {
+      "source": "docs/tutorials/results/rust-dec.md",
+      "source_sha256": "15f1ae647a34aa7363ddce525c030244c5ecb69c3a3e552e13fe789d7f3a0ec9",
+      "file": "results-rust-dec.html",
+      "sha256": "35e4e95bfe95ba1827e933764c943658fcc410d188cbdb4b766c4cd4e685359e"
+    },
+    {
+      "source": "docs/tutorials/results/rust-six-models.md",
+      "source_sha256": "0d1028004d3e8c171d33eff786a9b07351c2871e3412af71ef2d9933c41c371a",
+      "file": "results-rust-six-models.html",
+      "sha256": "064d181b3385086dd7117e3bb11b6ba55eeaa6976778dbb53300d5d48ea27236"
+    },
+    {
+      "source": "docs/tutorials/results/rust-sources.md",
+      "source_sha256": "4e72fc9bbb296498a4e234a8643c0a50848e17a166fc2ed65132db22847e009f",
+      "file": "results-rust-sources.html",
+      "sha256": "d85f57697e7679d0f396af6a53ec621d400376ebb95a05b9a7c78801eab77e41"
+    },
+    {
+      "source": "docs/tutorials/results/s-bayestraits-continuous.md",
+      "source_sha256": "df9773a02889532a3f420b6328bc4ea83fd9e1c35bdc56f8b7b1a434439be5c0",
+      "file": "results-s-bayestraits-continuous.html",
+      "sha256": "6e054f808dc4737ddde418baf746909cdaa548400d3d732071f7a28ed28a73a3"
+    },
+    {
+      "source": "docs/tutorials/results/s-bayestraits-discrete.md",
+      "source_sha256": "df62cb7fcdb7068fd7765dffaa9306a984bf6d8143f1272f5d28d243d98c35f3",
+      "file": "results-s-bayestraits-discrete.html",
+      "sha256": "e55dbbbfc3a1ef2ec45a7ea8e7daa7fdf75837de1253c62803d43648be261fdc"
+    },
+    {
+      "source": "docs/tutorials/results/s-dec.md",
+      "source_sha256": "7b9c8b39d6490169e597191de9d89536b55b0d83895788783da35183561aa5eb",
+      "file": "results-s-dec.html",
+      "sha256": "ca592edf35666b5339508695aaed66e03a555872ed57d9e7bf1735fbcc40215b"
+    },
+    {
+      "source": "docs/tutorials/results/s-diva.md",
+      "source_sha256": "33fd2f2201606de97239de9032fe31f4e4f5fd7115442f87faadfbd361990ff9",
+      "file": "results-s-diva.html",
+      "sha256": "0eaacfecc6c420d03d372adb0fbb5fc840fbb9d0621dfaed039af6f301f52bf1"
+    },
+    {
+      "source": "docs/tutorials/results/s-dtt.md",
+      "source_sha256": "405a9eec4e4fa89cecc14cf013e0205e0900b3dc486d4b9e62f95c4435cacd05",
+      "file": "results-s-dtt.html",
+      "sha256": "98af7ddf26d202a3f11ef1140dfdcc5e9b0b79c16634870ff185dcb8b8860f1b"
+    },
+    {
+      "source": "docs/tutorials/results/s-fastanc.md",
+      "source_sha256": "dce9b2d4d990167f4fe9db231fae22e017e5198be8c9cdd59b71d34347c4bfac",
+      "file": "results-s-fastanc.html",
+      "sha256": "4ea98cc2e125727b3b203ca3d88ce6df86f9207f208d4433be56c370ee1ea6b2"
+    },
+    {
+      "source": "docs/tutorials/results/s-phytools-discrete.md",
+      "source_sha256": "b426cfb8a54e2388840c6e1933a1a5a9d6c9888ec3b5fb3f6135be883703ebc3",
+      "file": "results-s-phytools-discrete.html",
+      "sha256": "6db95db27b0b7f15600a50eca1352b59f13fefa7004b50cffb59ccbf8765a544"
+    },
+    {
+      "source": "docs/tutorials/results/s-r-bgb.md",
+      "source_sha256": "f7d51a8af07eef217202bb8a52573b2d64db7816ddf25fd6b64998b1aab69c39",
+      "file": "results-s-r-bgb.html",
+      "sha256": "4385a3ddcd09e06796b3607421ef500ce5517d74417a202a056d421ccfdecf7f"
+    },
+    {
+      "source": "docs/tutorials/results/s-rust.md",
+      "source_sha256": "fa513b0316707ade8c6684ad95300791fc447b468d09ef430484e9ebd15219f0",
+      "file": "results-s-rust.html",
+      "sha256": "0e12cf132e2ca7bd85274addf7a9d8c8aa528922f75a15d1added66fef9cfd06"
+    },
+    {
+      "source": "examples/tutorials/README.md",
+      "source_sha256": "c4434b2ac435ac455f830a795130a752d4832eaa9993c41488fdd4b51b6efcfa",
+      "file": "data-index.html",
+      "sha256": "69d1faddb688202e3ae9e759c322631f0d293feee7486e4c96e987309c4fb2bf"
+    },
+    {
+      "source": "examples/tutorials/Anolis36/README.md",
+      "source_sha256": "6015d9570cde5474212d427a93b5548db5b168861fae421705870c7bd5d03f04",
+      "file": "data-Anolis36.html",
+      "sha256": "a0f6b472bfd429f05a5ce2a7e8e2692092e3840aea50d34ba0f3d7e70fb208a3"
+    },
+    {
+      "source": "examples/tutorials/Butterflies48/README.md",
+      "source_sha256": "31a7c3444086cb3810ac9b9e74ae409e4a3f3d6e59d4d62d911c6f8c37b810cf",
+      "file": "data-Butterflies48.html",
+      "sha256": "385a164b74a8f4341092762a8b0a651dbfe014f96d36e88ae36ea38b780bf417"
+    },
+    {
+      "source": "examples/tutorials/corHMM_Primates/README.md",
+      "source_sha256": "b3d5de338c93bb1846dfe39241a3a4eaaab1561731a1da838ab1cd635c952555",
+      "file": "data-corHMM_Primates.html",
+      "sha256": "87634acb9cadabfcb5514abb4bfbba9c8c0b4b264ea7082c9372b837ae578590"
+    },
+    {
+      "source": "examples/tutorials/Ponerinae/README.md",
+      "source_sha256": "35900b066831ca523a59ace7f3c439f9d629343598af285ea9a2f334d0f12d61",
+      "file": "data-Ponerinae.html",
+      "sha256": "f4ced35bc33876ab3f52ee5354b93a343aca3cdb1cfd26c3e54c220b10e739ce"
+    },
+    {
+      "source": "examples/tutorials/RegionalAssembly/README.md",
+      "source_sha256": "c3adc1256c41f1829b65e6a5aeaf438667d5f5dc0cebcbc8b41cfe5a38ac322f",
+      "file": "data-RegionalAssembly.html",
+      "sha256": "be1412149ce25dcbfe01c921da630a9953bcf3f462f40c573e932916a04da70c"
+    },
+    {
+      "source": "examples/tutorials/RegionalAssembly/Jiang2026/README.md",
+      "source_sha256": "84c58f0f4147be80d6f7d3945bb55c8497298bd940db29b800a6579ea1b36cc5",
+      "file": "data-Jiang2026.html",
+      "sha256": "3e7b21d4d79c7de9d58747a6e517a394aef1dd761f6a3bb05e33f541e9efaee5"
+    },
+    {
+      "source": "examples/tutorials/RegionalAssembly/Xing2017/README.md",
+      "source_sha256": "63682477495ed20ac1669bdff5edb686a0428b6af1a7b2653151bf1672c1a740",
+      "file": "data-Xing2017.html",
+      "sha256": "2c15e9320ca2dbd97b2023d25c69e21cb0921f2ee91ec76bc3996c032a944d8a"
+    },
+    {
+      "source": "examples/tutorials/RegionalAssembly/Ding2020/README.md",
+      "source_sha256": "1da524489c0f81a6d76f3a43c08952dbe9b0c4e41a5a8094cf4171f4b4998f56",
+      "file": "data-Ding2020.html",
+      "sha256": "9f24d41cfd099b9b554a533aeff2fb2729105cb40007c7f63a09a72e6739c85a"
+    },
+    {
+      "source": "examples/tutorials/RegionalAssembly/templates/README.md",
+      "source_sha256": "2ddc53682a8da97f19f867ed0eb8a75b41964c570ac1fdeff7aec8fd3505e5a4",
+      "file": "data-templates.html",
+      "sha256": "1b5460a48f3b55f1bd9c0d6db875d2d3b0509a3ed048c67204e901ec475be706"
+    }
+  ],
+  "assets": [
+    {
+      "path": "../assets/analysis-inputs.png",
+      "sha256": "ec23353c65cb3f04d5b1ca2ac4364260871f95d667d013c5290dfbf5e23a65ee"
+    },
+    {
+      "path": "../assets/analysis-parameters.png",
+      "sha256": "5604a70f5c3bd921a572d03b6ae13af88557996e4a61f9ac6412fa16729a693c"
+    },
+    {
+      "path": "../assets/bayarea.png",
+      "sha256": "903d37ff71c7259eef4f61956b2ababe6bf33ee929a1bb32dd1400c8355afe7f"
+    },
+    {
+      "path": "../assets/bayestraits-discrete.png",
+      "sha256": "721aa069c2476f4678e2f478fec01abbe78a7389fc7e8cdccf5d7984d38ce32d"
+    },
+    {
+      "path": "../assets/bayestraits-model-a-mcmc.png",
+      "sha256": "436e4f2276d96672e97feb84815aa269ab1c799b8e156c8ab8d88d708e9c0fe2"
+    },
+    {
+      "path": "../assets/bayestraits-model-a-ml.png",
+      "sha256": "ce563a097f9959eac1d5476cf06c65fa1da6eccc55badf38f665153f50baa17b"
+    },
+    {
+      "path": "../assets/bbm.png",
+      "sha256": "151d3187673b40a7a40ef6bd5dc7d6d2bf8f8955f95aecfbea8f2dc020521855"
+    },
+    {
+      "path": "../assets/bsm-network.png",
+      "sha256": "fedcf9ee7b385d91cb04afe0432aa997d92e1914abf77955c3502aa6ee7c9ef6"
+    },
+    {
+      "path": "../assets/corhmm-dependent.png",
+      "sha256": "65acc70a537ddff00a323a4d19ffe5814816cd4050f754266b2cf64c4bf659e0"
+    },
+    {
+      "path": "../assets/corhmm-hidden.png",
+      "sha256": "2f13545b14be6d09f8b3f84476acdead71bea345af76b7be7e092821cef3f72e"
+    },
+    {
+      "path": "../assets/corhmm-histories.png",
+      "sha256": "3d3f896d2bdd5ce5a0f5aee67147d1fc6bef6bfef409f2ce5faa808d02901c73"
+    },
+    {
+      "path": "../assets/corhmm-independent.png",
+      "sha256": "6ef34a07d4f5f6e127ffaf865d4d7305c185bb970b71e0e84c4038fa3543e35c"
+    },
+    {
+      "path": "../assets/corhmm-single.png",
+      "sha256": "8299e0fa9b5fdff5d84e9338e74fa19f6f90eaf0268cb8ae88ae8fac9ca239e4"
+    },
+    {
+      "path": "../assets/dec.png",
+      "sha256": "c261a253b8361d230546837c5edb65a27e2d0728307ba67d378f3fe122d4a639"
+    },
+    {
+      "path": "../assets/ding2020-batch.png",
+      "sha256": "ff934eed0d445fa7bed477988ee6f23c052ef02432978dacd589e0f398313822"
+    },
+    {
+      "path": "../assets/ding2020-cumulative_immigration.png",
+      "sha256": "9405ed0b9b4a87fecd8a19eb3035f5094e0f796417368a27a9a008e31c5f69dd"
+    },
+    {
+      "path": "../assets/ding2020-cumulative_in_situ.png",
+      "sha256": "5b0886252704efb90f329d3ef7392e7113d2f0a96bbb0a17ff4845cef2d91442"
+    },
+    {
+      "path": "../assets/ding2020-in_situ_fraction.png",
+      "sha256": "f9a423afd1ddfa1d72b51d05f3de6b06afc3731ff728df02c9c58d3c56b5eb9f"
+    },
+    {
+      "path": "../assets/ding2020-process-panels.png",
+      "sha256": "e4f24556d73984787d10c6197a003a6eb3b9739b3454a0a940be346d96fbfcbc"
+    },
+    {
+      "path": "../assets/diva.png",
+      "sha256": "03ecef0b93f8e4a485a2475a9767e298d7b81e528d15041350ba1c42a4df2303"
+    },
+    {
+      "path": "../assets/dtt-groups.png",
+      "sha256": "ff118a5fb3c3a92b0c7bf628ddfd624fcee2eed6cd631074c57f2b6945015202"
+    },
+    {
+      "path": "../assets/dtt-linked.png",
+      "sha256": "67f7cf1767666d8061bee6af60d3954c8afd5a1080f24763c1c1c74269917260"
+    },
+    {
+      "path": "../assets/dtt.png",
+      "sha256": "545d368ca7e8967520f03ea8607fd0a154bcee09902c6c8964048642d87a4536"
+    },
+    {
+      "path": "../assets/fastanc.png",
+      "sha256": "e02b7cd946da2e58ab4d0034ba39646166c5cc014a510709e498ee5566e4a9c0"
+    },
+    {
+      "path": "../assets/guide-bayarea-trace.png",
+      "sha256": "c8bb1e4af5708f4402039c31df8e90c55f20269c42b51b30cda17d0eaa645976"
+    },
+    {
+      "path": "../assets/guide-coexistence.png",
+      "sha256": "b89929438694dee5d42bcf7db1207da23d870e748e57fe5bcec99dbeea2837d4"
+    },
+    {
+      "path": "../assets/guide-geography.png",
+      "sha256": "15935e8cc19cf2c9bd048c220b69d7daa051bb4e55121cf543134bcdfaffe40c"
+    },
+    {
+      "path": "../assets/guide-parameter-table.png",
+      "sha256": "839b1d286658349e87ab0d28b8fe5f4110e97dc52d3b38f1f012815c292baf99"
+    },
+    {
+      "path": "../assets/guide-project-results.png",
+      "sha256": "6609049a705add8ae9153a32b4b2568f95b23b23c8b95d2ef2f1de787a7b5da3"
+    },
+    {
+      "path": "../assets/guide-r-comparison.png",
+      "sha256": "92c6299dbafc31b1a75972a16e94f8e61fdd02b77255f05085eb1bd9dcc05dd7"
+    },
+    {
+      "path": "../assets/guide-range-matrix.png",
+      "sha256": "5a8baee20a2ec85a41a3bb22952f011d7a0a077100e78ca206862e0dfe9e0c4e"
+    },
+    {
+      "path": "../assets/guide-run-settings.png",
+      "sha256": "81e9dac44eb830f0c7a911f5d52472094f4c464a5bd695d21e80bc6285bd8649"
+    },
+    {
+      "path": "../assets/guide-rust-comparison.png",
+      "sha256": "f40b3f809921ae5e9038d7f0e8256ed1a96b8dbe5ed142b98bd36ec2e6ad278a"
+    },
+    {
+      "path": "../assets/guide-spatial-map.png",
+      "sha256": "14d8fe0cf2d2e8047cbf73e9c50d36fda46cc7e5f893ad2c6b75277b948f2a00"
+    },
+    {
+      "path": "../assets/guide-tree-appearance.png",
+      "sha256": "65de4405964ab8634f7db00eb7ca3199d729c70ca600eff024ee72aff41c26bb"
+    },
+    {
+      "path": "../assets/phytools-discrete.png",
+      "sha256": "08141f6ae027811bb0db1ce254433d90d8920c61e5ecac6162cc22993ed07f6a"
+    },
+    {
+      "path": "../assets/phytools-histories.png",
+      "sha256": "99f735d86daf01af0b21db5286e9e317782ba5d0a77d5f969b07eac52c9daba2"
+    },
+    {
+      "path": "../assets/process-focus.png",
+      "sha256": "bced03ba80995217ee990148412d0ff8ee7baba996d56d7b3d31dbe71be90fe7"
+    },
+    {
+      "path": "../assets/r-bgb-dec.png",
+      "sha256": "a1d0fed3cd92c710b607c632401642251ee2e4abc8106a2bbe5fbc78ea0cc0f9"
+    },
+    {
+      "path": "../assets/r-six-models.png",
+      "sha256": "763d9243c8c03eaa0b315436376d595e14f069080ec1fa991c1c48c2a6f05717"
+    },
+    {
+      "path": "../assets/region-builder.png",
+      "sha256": "0f2dabe72bc01c49d716357d28520fe624d9b088f226a742473ce185c38713e6"
+    },
+    {
+      "path": "../assets/regional-batch-config.png",
+      "sha256": "5d7d719b2b3dd1cc771ae5d069ac0acf44c4192c41157996c5f968a5dc63d558"
+    },
+    {
+      "path": "../assets/regional-jiang-cumulative.png",
+      "sha256": "d6f3a5dcfdc1ecd6500b1583fc971b55c3c13e0810ae4fd946fffc97cd44da8a"
+    },
+    {
+      "path": "../assets/regional-jiang-emigration.png",
+      "sha256": "9cc1d61067147af9528c76aae1bc0125d3db2f71270da1c259a187d09611e772"
+    },
+    {
+      "path": "../assets/regional-jiang-immigration.png",
+      "sha256": "0822e65728aa9fadcef081c0a0a23bcf52b850fe1cb27c7994e22a4d792c1603"
+    },
+    {
+      "path": "../assets/regional-jiang-insitu.png",
+      "sha256": "e0ae0c582ec799c133c3b97ab4e742af34ca81a9d8fce39a55c0aeb53bf8066a"
+    },
+    {
+      "path": "../assets/regional-jiang-regions.png",
+      "sha256": "63b3c208a47f614a3c7b504b5d79448443d9fd0356eab85eabd1cadb9f8b872a"
+    },
+    {
+      "path": "../assets/regional-jiang-values.png",
+      "sha256": "34cb09ead9aa0267db69bb49defa5928c1a7f6aa86f09215d076cd564c9d5189"
+    },
+    {
+      "path": "../assets/regional-node-config.png",
+      "sha256": "7d57d936f378f2ff6da2313011d43b27e3cea68270e1f9ab43d1405580280d5f"
+    },
+    {
+      "path": "../assets/regional-paper-input.png",
+      "sha256": "d8ed96d6d64730f8e70d55a0f01a5e441d1a5f843d9e743c87d8072d2661d92a"
+    },
+    {
+      "path": "../assets/regional-predictor-config.png",
+      "sha256": "5dd7583f1f7edcfefbde668749dc72027ccba2c028dd5d1c57252e4e9a6efaeb"
+    },
+    {
+      "path": "../assets/regional-xing-benchmarks.png",
+      "sha256": "f6e2a809129a77f5fa4957e2f0b5e43ff4adeb9db91b2c6384315ee9dc7f07a7"
+    },
+    {
+      "path": "../assets/resident-entry.png",
+      "sha256": "8c283b03804fb17f3db7f3071808345259ec0947b23edef93eaed9a754380a8a"
+    },
+    {
+      "path": "../assets/rust-dec.png",
+      "sha256": "8ddf7ad6ea1dd0bc8fe2a9198ed3718b7691b570622053b5fd8b4c87016ebe74"
+    },
+    {
+      "path": "../assets/rust-six-models.png",
+      "sha256": "56798fe38eecb2d404b3dcd43f444037b9d6053672b06f3e0c65156aacee4b4d"
+    },
+    {
+      "path": "../assets/s-bayestraits-continuous.png",
+      "sha256": "fc8281542f938c35f62fe867b1ebd8ff62534161b4dcbffdb87abaacc6c708f5"
+    },
+    {
+      "path": "../assets/s-bayestraits-discrete.png",
+      "sha256": "6d7983d4dc27765242ee18978c271396277bbd9999620bea3c96714b7ce8e9c7"
+    },
+    {
+      "path": "../assets/s-dec.png",
+      "sha256": "bd6a72d287c6b25e7b651cea5d06b1626f372fe67555b3a3c7588bc9b8f176fa"
+    },
+    {
+      "path": "../assets/s-diva-tree.png",
+      "sha256": "2c774592fb47406c3d676ea0a29f9cfb6a3f4c28a0e514c9a8a71fafd7e0f8b9"
+    },
+    {
+      "path": "../assets/s-diva.png",
+      "sha256": "9d8e10468a3eea15c9eee805b68e9f92ffb3c0a165d0e671d7794a9d170bd7f7"
+    },
+    {
+      "path": "../assets/s-dtt.png",
+      "sha256": "bed74813ee3383f3c11160862741d85ff715fe105330c99191a5bc63a5d68c64"
+    },
+    {
+      "path": "../assets/s-fastanc.png",
+      "sha256": "83dccae7f87c549c1bc191e400db761486dc64884173af3057008752c53f59dc"
+    },
+    {
+      "path": "../assets/s-phytools-discrete.png",
+      "sha256": "2d4b79a73a736ccc6856c5869f01f91e8a9514c45254de9d7256c0e25c5d8147"
+    },
+    {
+      "path": "../assets/s-r-bgb.png",
+      "sha256": "71cc1187b08253a4779984dac065fd60fde1dbbe04acbfd7ae165a1310b9dfe2"
+    },
+    {
+      "path": "../assets/s-rust.png",
+      "sha256": "292c43b8bd0b6f2ceaecbd7744ef76ff1e4d880b1e22b78864f1d63279b6e40c"
+    }
+  ],
+  "resources": [
+    {
+      "file": "reader.css",
+      "sha256": "6f7ba311556f804779fec92bc2f1ea2a7e5c8e0af9e69d2c7c7b7864fd8690d4"
+    },
+    {
+      "file": "reader.js",
+      "sha256": "022da56fca3fb3752d170215f3a0732969ed89fab401a61be536dbd9922aa99e"
+    },
+    {
+      "file": "LICENSE-lucide.txt",
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    }
+  ]
+}

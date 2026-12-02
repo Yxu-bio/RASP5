@@ -19,6 +19,8 @@ from PyQt5.QtWidgets import (
     QComboBox,
     QCheckBox,
     QPushButton,
+    QDialog,
+    QDialogButtonBox,
     QDoubleSpinBox,
     QProgressBar,
     QSplitter,
@@ -28,7 +30,8 @@ from PyQt5.QtWidgets import (
 )
 
 from domain.services.range_state_color_mapper import RangeStateColorMapper
-from gui.presentation import code_font
+from gui.presentation import button_style, code_font, heading_font
+from gui.window_behavior import configure_resizable_window
 
 
 TOTAL_EVENTS_LABEL = "Total events"
@@ -397,6 +400,8 @@ class LegacyTimePanel(QWidget):
         self.selected_clade_key = ""
         self.current_rows = []
         self.current_points = []
+        self.display_root_age = None
+        self.tree_span = 0.0
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -419,17 +424,13 @@ class LegacyTimePanel(QWidget):
         self.series_combo.setMinimumWidth(72)
         self.series_combo.setToolTip("Choose all series, isolate one series, or hide one series.")
 
-        self.root_time_spin = QDoubleSpinBox(self)
-        self.root_time_spin.setRange(0.000001, 10 ** 9)
-        self.root_time_spin.setDecimals(6)
-        self.root_time_spin.setValue(1.0)
-        self.root_time_spin.setMaximumWidth(110)
-
         self.unit_time_spin = QDoubleSpinBox(self)
         self.unit_time_spin.setRange(0.000001, 10 ** 6)
         self.unit_time_spin.setDecimals(4)
         self.unit_time_spin.setValue(1.0)
         self.unit_time_spin.setMaximumWidth(110)
+        self.unit_time_spin.setKeyboardTracking(False)
+        self.unit_time_spin.valueChanged.connect(self._redraw)
 
         self.x_spacing_spin = QDoubleSpinBox(self)
         self.x_spacing_spin.setRange(0.000001, 10 ** 9)
@@ -468,8 +469,6 @@ class LegacyTimePanel(QWidget):
             combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             combo.setMinimumWidth(72)
 
-        self.calculate_button = QPushButton("Calculate", self)
-        self.calculate_button.clicked.connect(self._redraw)
         self.save_diagram_button = QPushButton("Save Diagram", self)
         self.save_diagram_button.clicked.connect(self._save_diagram)
         self.progress = QProgressBar(self)
@@ -483,8 +482,7 @@ class LegacyTimePanel(QWidget):
         controls.addWidget(QLabel("Node:"), 2, 0)
         controls.addWidget(self.node_combo, 2, 1)
         numeric_controls = QGridLayout()
-        for index, (text, spin) in enumerate((("Root time", self.root_time_spin),
-                ("Unit time", self.unit_time_spin), ("X spacing", self.x_spacing_spin),
+        for index, (text, spin) in enumerate((("Unit time", self.unit_time_spin), ("X spacing", self.x_spacing_spin),
                 ("Y spacing", self.y_spacing_spin))):
             row, column = divmod(index, 2)
             numeric_controls.addWidget(QLabel(text), row * 2, column)
@@ -492,7 +490,6 @@ class LegacyTimePanel(QWidget):
             spin.setMaximumWidth(16777215)
             spin.setMinimumWidth(72)
             spin.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        self.root_time_spin.setToolTip("Scale the tree's node ages to this root time. Units are supplied by the tree or user, not assumed to be Ma.")
         self.unit_time_spin.setToolTip("Controls the existing Gaussian smoothing bandwidth: unit time x root time / number of included events.")
 
         checks = QGridLayout()
@@ -508,7 +505,6 @@ class LegacyTimePanel(QWidget):
 
         bottom_controls = QHBoxLayout()
         bottom_controls.setContentsMargins(0, 0, 0, 0)
-        bottom_controls.addWidget(self.calculate_button)
         bottom_controls.addWidget(self.save_diagram_button)
         self.progress.hide()
         bottom_controls.addStretch()
@@ -536,23 +532,36 @@ class LegacyTimePanel(QWidget):
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
 
-        commands = QWidget(self)
-        commands_layout = QVBoxLayout(commands)
+        self.controls_panel = QWidget(self)
+        commands_layout = QHBoxLayout(self.controls_panel)
         commands_layout.setContentsMargins(0, 0, 4, 0)
-        commands_layout.addLayout(controls)
-        commands_layout.addLayout(numeric_controls)
+        commands_layout.setSpacing(18)
+        commands_layout.addLayout(controls, 1)
+        commands_layout.addLayout(numeric_controls, 1)
         commands_layout.addLayout(checks)
-        commands_layout.addLayout(bottom_controls)
-        self.controls_scroll = QScrollArea(self)
-        self.controls_scroll.setFrameShape(QScrollArea.NoFrame)
-        self.controls_scroll.setWidgetResizable(True)
-        self.controls_scroll.setWidget(commands)
-        self.controls_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.controls_scroll.setMinimumHeight(100)
-        self.controls_scroll.setMaximumHeight(240)
-        layout.addWidget(self.controls_scroll)
+        self.controls_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        layout.addWidget(self.controls_panel)
+        layout.addLayout(bottom_controls)
+        self.no_events_note = QLabel("No event or area time series for this tree.", self)
+        self.no_events_note.setWordWrap(True)
+        layout.addWidget(self.no_events_note)
         layout.addWidget(splitter, 1)
         self.setMinimumWidth(260)
+        self._show_event_controls(False)
+
+    def _show_event_controls(self, available):
+        self.controls_panel.setVisible(available)
+        self.save_diagram_button.setVisible(available)
+        self.diagram.setVisible(available)
+        summary = str(getattr(self.current_result, "time_summary_text", "") or "").strip()
+        self.no_events_note.setVisible(not available and not summary)
+        self.output_tabs.setVisible(available or bool(summary))
+        was_available = self.output_tabs.isTabEnabled(0)
+        self.output_tabs.setTabEnabled(0, available)
+        if not available:
+            self.output_tabs.setCurrentWidget(self.output_text)
+        elif not was_available:
+            self.output_tabs.setCurrentWidget(self.values_table)
 
     def minimumSizeHint(self):
         return QSize(260, 320)
@@ -563,26 +572,44 @@ class LegacyTimePanel(QWidget):
     def set_result(self, result, node_payloads) -> None:
         self.current_result = result
         self.current_node_payloads = list(node_payloads or [])
-        data = self._time_data()
-        root_age = float(data.get("root_age", 0.0) or 0.0)
+        self._show_event_controls(bool(self._events()))
+        root_age = self.display_root_age or self._original_root_age(self._events())
         if root_age > 0:
-            self.root_time_spin.blockSignals(True)
             self.x_spacing_spin.blockSignals(True)
             self.y_spacing_spin.blockSignals(True)
-            self.root_time_spin.setValue(root_age)
             self.x_spacing_spin.setValue(max(root_age / 5.0, 1.0))
             self.y_spacing_spin.setValue(1.0)
-            self.root_time_spin.blockSignals(False)
             self.x_spacing_spin.blockSignals(False)
             self.y_spacing_spin.blockSignals(False)
         self._refresh_node_combo()
         self._refresh_series_combo()
         self._redraw()
 
+    def set_display_root_age(self, value):
+        if value == self.display_root_age:
+            return
+        self.display_root_age = value
+        age = value or self._original_root_age(self._events()) or 1.0
+        self.x_spacing_spin.blockSignals(True)
+        self.x_spacing_spin.setValue(max(age / 5.0, 1.0))
+        self.x_spacing_spin.blockSignals(False)
+        if self.current_rows:
+            # Gaussian widths scale with age too, so only the coordinates change.
+            old_age = self.current_rows[-1]["time"]
+            def scaled(time):
+                return (time / old_age) * age
+            rows = [dict(row, time=scaled(row["time"]), label_time=scaled(row["label_time"]))
+                    for row in self.current_rows]
+            points = [dict(point, time=scaled(point["time"])) for point in self.current_points]
+            self._render_rows(rows, points, self._mode())
+
     def clear(self) -> None:
         self.current_result = None
         self.current_node_payloads = []
         self.selected_clade_key = ""
+        self.current_rows = []
+        self.current_points = []
+        self._show_event_controls(False)
         self.output_text.setText("No time/event data is available.")
         self.values_table.setRowCount(0)
         self.diagram.set_plot_data(
@@ -660,6 +687,8 @@ class LegacyTimePanel(QWidget):
         data = self._time_data()
         events = self._filtered_events()
         if not data or not events:
+            self.current_rows = []
+            self.current_points = []
             fallback = str(getattr(self.current_result, "time_summary_text", "") or "No time/event data is available.")
             self.output_text.setText(fallback)
             self.values_table.setRowCount(0)
@@ -679,6 +708,10 @@ class LegacyTimePanel(QWidget):
 
         mode = self._mode()
         rows, points = self._calculate_rows(events, mode)
+        self._render_rows(rows, points, mode)
+
+    def _render_rows(self, rows, points, mode):
+        self.current_rows, self.current_points = rows, points
         text = self._format_rows(rows, mode)
         self.output_text.setText(text)
         names = self._series_names(mode)
@@ -727,13 +760,15 @@ class LegacyTimePanel(QWidget):
                 filtered.append(event)
         return filtered or events
 
+    def _original_root_age(self, events):
+        # Saved heuristic summaries may record only the age of their oldest
+        # event, not the actual root. The source tree is the shared reference.
+        age = self.tree_span or float(self._time_data().get("root_age", 0.0) or 0.0)
+        return age if age > 0 else max([0.0] + [float(e.get("node_age", 0.0) or 0.0) for e in events])
+
     def _calculate_rows(self, events, mode):
-        raw_root_age = float(self._time_data().get("root_age", 0.0) or 0.0)
-        display_root_age = float(self.root_time_spin.value())
-        if raw_root_age <= 0:
-            raw_root_age = max([0.0] + [float(e.get("node_age", 0.0) or 0.0) for e in events])
-        if display_root_age <= 0:
-            display_root_age = raw_root_age or 1.0
+        raw_root_age = self._original_root_age(events)
+        display_root_age = self.display_root_age or raw_root_age or 1.0
         scale = display_root_age / raw_root_age if raw_root_age > 0 else 1.0
         unit_time = float(self.unit_time_spin.value()) * display_root_age / max(1.0, float(len(events)))
         if unit_time <= 0:
@@ -949,7 +984,7 @@ class NodeInfoPanel(QWidget):
         self.list_table.setAlternatingRowColors(True)
         self.list_table.verticalHeader().setVisible(False)
         self.list_table.horizontalHeader().setStretchLastSection(True)
-        self.list_table.currentCellChanged.connect(self._on_list_table_current_changed)
+        self.list_table.itemSelectionChanged.connect(self._on_list_selection_changed)
         self.list_table.setStyleSheet(
             """
             QTableWidget::item:selected {
@@ -963,8 +998,6 @@ class NodeInfoPanel(QWidget):
             """
         )
         self.list_table.setMinimumHeight(self._table_height(self.list_table, 3))
-
-        self.inner_tabs = QTabWidget()
 
         self.legend_tab = QWidget()
         self.legend_layout = QVBoxLayout(self.legend_tab)
@@ -1001,13 +1034,12 @@ class NodeInfoPanel(QWidget):
         self.legend_table.setMinimumHeight(self._table_height(self.legend_table, 3))
         self.legend_layout.addWidget(self.legend_table, 1)
 
-        self.color_tab = QWidget()
-        self.color_layout = QVBoxLayout(self.color_tab)
+        self.appearance_tab = QWidget()
+        self.color_layout = QVBoxLayout(self.appearance_tab)
         self.color_layout.setContentsMargins(4, 4, 4, 4)
         self.color_layout.setSpacing(6)
 
-        self.color_tip = QLabel("Double-click a color cell to change the state color and update the tree.")
-        self.color_tip.setWordWrap(True)
+        self.color_tip = QLabel("State colors")
         self.color_layout.addWidget(self.color_tip)
 
         self.color_table = QTableWidget()
@@ -1017,14 +1049,20 @@ class NodeInfoPanel(QWidget):
         self.color_table.verticalHeader().setVisible(False)
         self.color_table.horizontalHeader().setStretchLastSection(True)
         self.color_table.cellDoubleClicked.connect(self._on_color_table_double_clicked)
+        self.color_table.itemSelectionChanged.connect(self._sync_edit_color_button)
         self.color_layout.addWidget(self.color_table, 1)
+        self.edit_color_button = QPushButton("Edit Color", self.appearance_tab)
+        self.edit_color_button.setEnabled(False)
+        self.edit_color_button.clicked.connect(self._edit_selected_color)
+        color_actions = QHBoxLayout()
+        color_actions.addStretch(1)
+        color_actions.addWidget(self.edit_color_button)
+        self.color_layout.addLayout(color_actions)
 
-        self.inner_tabs.addTab(self.legend_tab, "Legend")
-        self.inner_tabs.addTab(self.color_tab, "Color")
         self.list_splitter = QSplitter(Qt.Vertical)
         self.list_splitter.setChildrenCollapsible(False)
         self.list_splitter.addWidget(self.list_table)
-        self.list_splitter.addWidget(self.inner_tabs)
+        self.list_splitter.addWidget(self.legend_tab)
         self.list_splitter.setStretchFactor(0, 3)
         self.list_splitter.setStretchFactor(1, 2)
         self.list_splitter.setSizes([300, 240])
@@ -1046,20 +1084,51 @@ class NodeInfoPanel(QWidget):
         self.info_raw_text.setAcceptRichText(False)
         self.info_raw_text.setLineWrapMode(QTextEdit.NoWrap)
         self.info_raw_text.setFont(code_font())
-        self.info_tabs.addTab(self.info_placeholder, "Overview")
+        self.info_overview_page = QWidget()
+        overview_layout = QVBoxLayout(self.info_overview_page)
+        overview_layout.setContentsMargins(0, 0, 0, 0)
+        overview_layout.addWidget(self.info_placeholder, 1)
+        self.legacy_event_summary = QWidget()
+        summary_layout = QVBoxLayout(self.legacy_event_summary)
+        summary_layout.setContentsMargins(8, 4, 8, 8)
+        summary_layout.setSpacing(4)
+        legacy_heading = QLabel("Legacy Event Summary")
+        legacy_heading.setFont(heading_font())
+        summary_layout.addWidget(legacy_heading)
+        interpretation = QLabel(
+            "Counts compare top parent and child ranges across summarized nodes. "
+            "They are not branch histories or event probabilities.")
+        interpretation.setWordWrap(True)
+        summary_layout.addWidget(interpretation)
+        self.legacy_event_counts = QLabel()
+        self.legacy_event_counts.setWordWrap(True)
+        self.legacy_event_counts.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        summary_layout.addWidget(self.legacy_event_counts)
+        self.legacy_time_button = QPushButton("View Time Curves...")
+        button_style(self.legacy_time_button, "ChartNetwork")
+        self.legacy_time_button.clicked.connect(self._open_time_curves)
+        summary_layout.addWidget(self.legacy_time_button, 0, Qt.AlignLeft)
+        overview_layout.addWidget(self.legacy_event_summary)
+        self.info_tabs.addTab(self.info_overview_page, "Overview")
         self.info_tabs.addTab(self.info_raw_text, "Raw details")
         self.info_layout.addWidget(self.info_tabs)
 
-        self.time_tab = QWidget()
-        self.time_layout = QVBoxLayout(self.time_tab)
-        self.time_layout.setContentsMargins(8, 8, 8, 8)
-        self.time_panel = LegacyTimePanel(self.time_tab)
-        self.time_placeholder = self.time_panel.output_text
-        self.time_layout.addWidget(self.time_panel)
+        self.time_dialog = QDialog(self)
+        self.time_dialog.setWindowTitle("Legacy Event Time Curves")
+        self.time_dialog.resize(940, 660)
+        self.time_dialog.setMinimumWidth(600)
+        configure_resizable_window(self.time_dialog)
+        time_layout = QVBoxLayout(self.time_dialog)
+        self.time_panel = LegacyTimePanel(self.time_dialog)
+        time_layout.addWidget(self.time_panel, 1)
+        close_buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        close_buttons.rejected.connect(self.time_dialog.close)
+        time_layout.addWidget(close_buttons)
 
-        self.top_tabs.addTab(self.list_tab, "List")
-        self.top_tabs.addTab(self.info_tab, "Information")
-        self.top_tabs.addTab(self.time_tab, "Time")
+        self.top_tabs.addTab(self.appearance_tab, "Tree")
+        self.top_tabs.addTab(self.list_tab, "Nodes")
+        self.top_tabs.addTab(self.info_tab, "Info")
+        self.top_tabs.setTabToolTip(self.top_tabs.indexOf(self.info_tab), "Information")
 
         self.main_layout.addWidget(self.top_tabs)
         self.setLayout(self.main_layout)
@@ -1099,10 +1168,11 @@ class NodeInfoPanel(QWidget):
         self.color_table.clear()
         self.color_table.setRowCount(0)
         self.color_table.setColumnCount(0)
+        self.edit_color_button.setEnabled(False)
 
         self.info_placeholder.setHtml(self._empty_information_html("No result loaded."))
         self.info_raw_text.clear()
-        self.time_placeholder.setText("No time data loaded.")
+        self._clear_legacy_events()
 
     def set_standard_result(self, method_name: str, result, node_payloads: list) -> None:
         self.current_method_name = method_name or ""
@@ -1120,16 +1190,16 @@ class NodeInfoPanel(QWidget):
             normalized = "independent"
         self.range_color_mode = normalized
         if normalized == "composition":
-            self.color_tip.setText(
-                "Double-click a base area color; composite ranges update from their member areas."
+            self.color_table.setToolTip(
+                "Edit base area colors; composite ranges update from their member areas."
             )
         elif normalized == "biogeobears":
-            self.color_tip.setText(
-                "Double-click a base area color; solid range mixes update using the BioGeoBEARS rule."
+            self.color_table.setToolTip(
+                "Edit base area colors; solid range mixes update using the BioGeoBEARS rule."
             )
         else:
-            self.color_tip.setText(
-                "Double-click a color to edit that complete range independently."
+            self.color_table.setToolTip(
+                "Edit each complete range color independently."
             )
         self._refresh_color_tab()
         if self.current_standard_payload is not None:
@@ -1189,7 +1259,7 @@ class NodeInfoPanel(QWidget):
         if result is None:
             self.info_placeholder.setHtml(self._empty_information_html("No result information is available."))
             self.info_raw_text.clear()
-            self.time_placeholder.setText("No time/event data is available.")
+            self._clear_legacy_events()
             return
 
         info_text = str(getattr(result, "information_text", "") or "").strip()
@@ -1214,17 +1284,37 @@ class NodeInfoPanel(QWidget):
             failure_lines.extend("  " + str(reason) for reason in failure_reasons)
             info_text += "\n".join(failure_lines)
 
-        if not time_text:
-            time_text = (
-                "No structured time/event data is attached to this result."
-            )
-
+        self.time_panel.set_result(result, self.current_node_payloads)
+        curve_events = self.time_panel._events()
+        events = list(getattr(result, "heuristic_events", []) or curve_events)
+        totals = dict(getattr(result, "heuristic_event_totals", {}) or {})
+        labels = (("dispersal", "Dispersal"), ("vicariance", "Vicariance"), ("extinction", "Local extinction"))
+        if not totals and events:
+            totals = {key: sum(int(event.get(key, 0) or 0) for event in events) for key, _ in labels}
+        self.legacy_event_counts.setText("  |  ".join("%s: %d" % (label, int(totals.get(key, 0) or 0))
+                                                      for key, label in labels) if totals else "")
+        self.legacy_event_summary.setVisible(bool(totals))
+        self.legacy_time_button.setVisible(bool(curve_events))
+        if not curve_events:
+            self.time_dialog.close()
+            if time_text:
+                info_text += "\n\nTime/event details:\n" + time_text
         self.info_raw_text.setPlainText(info_text)
         self._refresh_information_overview()
-        self.time_placeholder.setText(time_text)
-        self.time_panel.set_result(result, self.current_node_payloads)
-        if not getattr(result, "heuristic_time_data", None) and time_text:
-            self.time_panel.output_text.setText(time_text)
+
+    def _clear_legacy_events(self):
+        self.legacy_event_summary.hide()
+        self.legacy_event_counts.clear()
+        self.legacy_time_button.hide()
+        self.time_dialog.close()
+        self.time_panel.clear()
+
+    def _open_time_curves(self):
+        if not self.legacy_time_button.isEnabled() or not self.time_panel._events():
+            return
+        self.time_dialog.show()
+        self.time_dialog.raise_()
+        self.time_dialog.activateWindow()
 
     def _refresh_information_overview(self) -> None:
         if self.current_result is None:
@@ -1262,30 +1352,6 @@ class NodeInfoPanel(QWidget):
             label = "Logged samples" if stats.get("analysis_method") == "MCMC" else "Logged rows"
             summary_rows.append([label, str(stats["sample_count"])])
         parts.append(self._information_table(summary_rows))
-
-        if events:
-            parts.append("<h3>Interpretation</h3>")
-            parts.append(
-                "<div class='note'><b>Legacy heuristic summary.</b> Counts are derived from the "
-                "highest-supported parent and child ranges. They are not branch histories, "
-                "BioGeoBEARS BSM events, or stochastic-map probabilities.</div>"
-            )
-            totals = dict(getattr(result, "heuristic_event_totals", {}) or {})
-            if not totals:
-                totals = {
-                    name: sum(int(event.get(name, 0) or 0) for event in events)
-                    for name in ("dispersal", "vicariance", "extinction")
-                }
-            parts.append("<h3>Counts across summarized nodes</h3>")
-            parts.append(
-                self._information_table(
-                    [
-                        ["Dispersal", str(int(totals.get("dispersal", 0) or 0))],
-                        ["Vicariance", str(int(totals.get("vicariance", 0) or 0))],
-                        ["Extinction", str(int(totals.get("extinction", 0) or 0))],
-                    ]
-                )
-            )
 
         parts.append(self._selected_node_information_html(events))
 
@@ -1462,10 +1528,9 @@ class NodeInfoPanel(QWidget):
         self.list_table.setCurrentItem(None)
         self.list_table.blockSignals(False)
 
-    def _on_list_table_current_changed(self, row: int, column: int, previous_row: int, previous_column: int) -> None:
-        if row == previous_row:
-            return
-        item = self.list_table.item(row, 0)
+    def _on_list_selection_changed(self) -> None:
+        rows = self.list_table.selectionModel().selectedRows()
+        item = self.list_table.item(rows[0].row(), 0) if rows else None
         if item is None:
             return
 
@@ -1503,13 +1568,16 @@ class NodeInfoPanel(QWidget):
 
         self.list_table.setRowCount(len(rows))
         self.list_table.setColumnCount(2)
-        summary_header = "Continuous value" if self._is_continuous_result() else "Optimal reconstruction"
+        summary_header = ('Continuous value' if self._is_continuous_result() else
+                          'Equally optimal ranges' if self.current_method_name == 'DIVA' else 'Top state / support (%)')
         self.list_table.setHorizontalHeaderLabels(["Node", summary_header])
 
         for row_idx, (display_id, summary, clade_key) in enumerate(rows):
             id_item = QTableWidgetItem(display_id)
             id_item.setData(Qt.UserRole, clade_key)
             summary_item = QTableWidgetItem(summary)
+            payload = payloads[row_idx]
+            summary_item.setToolTip(str(getattr(payload, 'support_summary', '') or getattr(payload, 'state_summary', '')))
             self.list_table.setItem(row_idx, 0, id_item)
             self.list_table.setItem(row_idx, 1, summary_item)
 
@@ -1521,7 +1589,7 @@ class NodeInfoPanel(QWidget):
 
     def _list_state_summary(self, payload, compact=False) -> str:
         summary = str(getattr(payload, "state_summary", "") or 'None')
-        if not compact or self._is_continuous_result():
+        if self._is_continuous_result() or self.current_method_name == 'DIVA':
             return summary
 
         labels = [
@@ -1537,8 +1605,14 @@ class NodeInfoPanel(QWidget):
                 if str(state).strip()
             ]
             items.sort(key=lambda item: (-item[1], item[0]))
-            shown = items[:4]
-            text = ", ".join("%s %.2f%%" % (state, probability) for state, probability in shown)
+            shown = items[:1]
+            def support_text(value):
+                if 99.9999 < value < 100:
+                    return '>99.9999'
+                if 0 < value < .0001:
+                    return '<0.0001'
+                return ('%.4f' % value).rstrip('0').rstrip('.')
+            text = ", ".join("%s %s%%" % (state, support_text(probability)) for state, probability in shown)
             remaining = max(0, len(items) - len(shown))
         else:
             shown_labels = labels[:4]
@@ -1564,8 +1638,19 @@ class NodeInfoPanel(QWidget):
             headers,
             rows,
             color_column=1,
-            color_text_mode="double_click",
+            color_text_mode="blank",
         )
+        self._sync_edit_color_button()
+
+    def _sync_edit_color_button(self) -> None:
+        self.edit_color_button.setEnabled(
+            self.current_result is not None and self.color_table.currentRow() >= 0
+        )
+
+    def _edit_selected_color(self) -> None:
+        row = self.color_table.currentRow()
+        if row >= 0:
+            self._on_color_table_double_clicked(row, 1)
 
     def _refresh_selected_legend(self, tree_payload: dict, standard_payload) -> None:
         name = ""
@@ -1633,6 +1718,12 @@ class NodeInfoPanel(QWidget):
                 ["Upper 95%", "%.6g" % float(raw.get("display_upper95", raw.get("upper95", 0.0)) or 0.0)],
                 ["Samples", str(raw.get("sample_count", ""))],
             ]
+            if raw.get("aggregation") == "equal_tree_posterior_mixture":
+                rows.extend([
+                    ["Trees with clade", "%s / %s selected" % (raw.get("supporting_tree_count", ""), raw.get("total_tree_count", ""))],
+                    ["Successful trees", str(raw.get("effective_tree_count", ""))],
+                    ["Aggregation", "Equal-tree posterior mixture"],
+                ])
             if str(raw.get("trait_display_scale", "analysis")) == "original":
                 rows.extend([
                     ["Analysis scale", str(raw.get("trait_scale", raw.get("trait_transform", "none")))],
@@ -1717,7 +1808,7 @@ class NodeInfoPanel(QWidget):
         new_color = qcolor.name()
         color_item.setData(Qt.UserRole, new_color)
         color_item.setBackground(QBrush(QColor(new_color)))
-        color_item.setText("Double Click")
+        color_item.setText("")
 
         self.state_color_changed.emit(state, new_color)
 

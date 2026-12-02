@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from application.services.bayarea_dataset_builder import BayAreaRunFiles
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -106,7 +107,6 @@ class BayAreaRunner:
         partial_line = ""
         last_cycle = -1
         mcmc_started = False
-        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         if progress_callback is not None:
             progress_callback(0, "Starting BayArea")
 
@@ -118,7 +118,7 @@ class BayAreaRunner:
                 stdout=stdout_handle,
                 stderr=stderr_handle,
                 universal_newlines=True,
-                creationflags=creationflags,
+                creationflags=no_console_creationflags(),
             )
             try:
                 while proc.poll() is None:

@@ -1,11 +1,12 @@
 import json
 import copy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import List, Optional, Sequence
 
 from application.services.dec_dataset_builder import DECDatasetBuilder
-from domain.models.sbgb_config import normalize_sbgb_null_range_mode
+from domain.models.node_range_constraint import NodeRangeConstraint
+from domain.models.sbgb_config import SBGBConfig, normalize_sbgb_null_range_mode
 
 
 @dataclass
@@ -66,6 +67,7 @@ class BioGeoBEARSDatasetBuilder:
         period_matrices,
         root_age,
         scale_tree_to_root_age=False,
+        node_constraints=(),
     ) -> BioGeoBEARSRunFiles:
         workdir = Path(output_dir) / run_name
         workdir.mkdir(parents=True, exist_ok=True)
@@ -99,6 +101,30 @@ class BioGeoBEARSDatasetBuilder:
         )
         normalized_time_kind = self._normalize_time_matrix_kind(time_matrix_kind)
         normalized_root_age = self._normalize_root_age(root_age)
+        frozen_nodes = []
+        occupied = set()
+        for item in node_constraints:
+            constraint = NodeRangeConstraint.from_dict(item)
+            constraint.validate(area_names)
+            node = constraint.resolve(tree)
+            tips = tuple(sorted(node.get_leaf_names()))
+            if tips in occupied:
+                raise ValueError("Several range constraints resolve to the same ancestral node.")
+            occupied.add(tips)
+            taxon1, taxon2 = constraint.representative_pair(node)
+            frozen_nodes.append({**asdict(constraint), "clade_tips": list(tips),
+                                 "taxon1": taxon1, "taxon2": taxon2})
+        stratified = len(normalized_period_matrices) > 1 or any(
+            not self._is_default_matrix(value, len(area_names)) for value in normalized_period_matrices)
+        if frozen_nodes and normalized_time_kind != "dispersal_multipliers" and stratified:
+            raise ValueError("BioGeoBEARS node constraints support time-stratified dispersal multipliers only.")
+        written_tree, tree_scale_factor = self._prepare_tree_for_bgb(
+            tree,
+            root_age=normalized_root_age,
+            scale_tree_to_root_age=scale_tree_to_root_age,
+        )
+        if stratified:
+            SBGBConfig.require_time_coverage(normalized_period_times, written_tree.get_farthest_leaf()[1])
         timeperiods_path, period_matrix_path = self._write_time_stratified_files(
             workdir=workdir,
             area_names=area_names,
@@ -107,11 +133,6 @@ class BioGeoBEARSDatasetBuilder:
             time_matrix_kind=normalized_time_kind,
         )
 
-        written_tree, tree_scale_factor = self._prepare_tree_for_bgb(
-            tree,
-            root_age=normalized_root_age,
-            scale_tree_to_root_age=scale_tree_to_root_age,
-        )
         self._dec_builder._write_tree(written_tree, tree_path)
         self._write_geog_data(rows, area_names, geog_path)
         self._write_areas_json(
@@ -131,6 +152,7 @@ class BioGeoBEARSDatasetBuilder:
             root_age=normalized_root_age,
             scale_tree_to_root_age=bool(scale_tree_to_root_age and normalized_root_age),
             tree_scale_factor=tree_scale_factor,
+            node_constraints=frozen_nodes,
         )
 
         return BioGeoBEARSRunFiles(
@@ -197,6 +219,7 @@ class BioGeoBEARSDatasetBuilder:
         root_age,
         scale_tree_to_root_age,
         tree_scale_factor,
+        node_constraints=(),
     ) -> None:
         payload = {
             "area_names": list(area_names),
@@ -216,6 +239,8 @@ class BioGeoBEARSDatasetBuilder:
         }
         if period_matrix_path is not None:
             payload[self._matrix_filename_json_key(time_matrix_kind)] = period_matrix_path.name
+        if node_constraints:
+            payload["node_constraints"] = node_constraints
         areas_json_path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2),
             encoding="utf-8",
@@ -382,7 +407,7 @@ class BioGeoBEARSDatasetBuilder:
         timeperiods_path = workdir / "timeperiods.txt"
         times_to_write = list(period_times[1:] if period_times and period_times[0] == 0.0 else period_times)
         timeperiods_path.write_text(
-            "".join("%s\n" % self._format_float(value) for value in times_to_write),
+            "".join("%.17g\n" % value for value in times_to_write),
             encoding="utf-8",
         )
 

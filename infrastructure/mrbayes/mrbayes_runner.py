@@ -1,9 +1,12 @@
 import shutil
+import re
 import subprocess
+from infrastructure.task_cancellation import cancellable_run
 from dataclasses import dataclass
 from pathlib import Path
 
 from application.services.bbm_dataset_builder import BBMRunFiles
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -41,21 +44,53 @@ class MrBayesRunner:
 
         raise FileNotFoundError("MrBayes executable was not found. Expected engines/mrbayes/mb.3.2.7-win32.exe.")
 
+    def _prepare_constrained_moves(self, exe, files):
+        # All selected clades come from the same tree and exclude OG1 and OG2:
+        # distinct nontrivial clades are distinct compatible unrooted splits.
+        ntax = files.taxon_count + 2 + int(bool(files.config.large_dataset_mode))
+        selected = set(files.selected_node_ids)
+        splits = {frozenset(r["constraint_taxa"]) for r in files.node_records
+                  if r["display_node_id"] in selected}
+        if sum(2 <= len(s) <= ntax - 2 for s in splits) != ntax - 3:
+            return
+        text = files.nexus_path.read_text(encoding="utf-8")
+        prefix, marker, rest = text.partition("\nmcmc ")
+        if not marker:
+            raise ValueError("Missing sampling command in the BBM input.")
+        probe = files.workdir / "bbm_proposal_check.nex"
+        probe.write_text(prefix + "\nshowmoves;\nend;\n", encoding="utf-8")
+        proc = cancellable_run([str(exe), probe.name], cwd=str(files.workdir), input="\n",
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               universal_newlines=True, creationflags=no_console_creationflags())
+        (files.workdir / "bbm_proposal_check.log").write_text(proc.stdout, encoding="utf-8")
+        moves = re.findall(r"(?m)^\s*\d+ -- Move\s*=\s*(\S+)", proc.stdout)
+        if proc.returncode or not moves:
+            raise RuntimeError("Could not verify MrBayes proposal moves. See bbm_proposal_check.log.")
+        topology = [m for m in moves if "Tau" in m]
+        if topology:
+            if any(m not in ("ExtSPR(Tau,V)", "ParsSPR(Tau,V)", "NNI(Tau,V)") for m in topology):
+                raise RuntimeError("Unrecognized topology proposal on a fully constrained BBM tree: " + ", ".join(topology))
+            command = "\npropset " + " ".join(m + "$prob=0" for m in topology) + ";"
+            if not prefix.endswith(command):
+                files.nexus_path.write_text(prefix + command + marker + rest, encoding="utf-8")
+
     def run(self, run_files: BBMRunFiles) -> MrBayesRunOutput:
         exe = self.resolve_executable_path()
+        self._prepare_constrained_moves(exe, run_files)
         write_run_provenance(
             run_files.workdir,
             analysis="BBM / MrBayes",
             engine_paths={"mrbayes_executable": exe},
         )
         cmd = [str(exe), run_files.nexus_path.name]
-        proc = subprocess.run(
+        proc = cancellable_run(
             cmd,
             cwd=str(run_files.workdir),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
             input="\n",
+            creationflags=no_console_creationflags(),
         )
 
         stdout_text = proc.stdout if proc.stdout is not None else ""

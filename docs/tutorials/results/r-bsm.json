@@ -1,0 +1,152 @@
+{
+  "tables": [
+    {
+      "title": "Event counts",
+      "headers": [
+        "Scope",
+        "Event",
+        "Count"
+      ],
+      "rows": [
+        [
+          "Anagenetic",
+          "d - dispersal",
+          384
+        ],
+        [
+          "Anagenetic",
+          "e - extinction",
+          387
+        ],
+        [
+          "Cladogenetic",
+          "subset (s)",
+          49
+        ],
+        [
+          "Cladogenetic",
+          "sympatry (y)",
+          288
+        ],
+        [
+          "Cladogenetic",
+          "vicariance (v)",
+          23
+        ]
+      ],
+      "note": "Normalized events across all saved maps; cladogenetic daughter rows are not counted twice."
+    },
+    {
+      "title": "Dispersal routes",
+      "headers": [
+        "From",
+        "To",
+        "Total",
+        "Mean / map",
+        "Anagenetic",
+        "Founder-event"
+      ],
+      "rows": [
+        [
+          "A",
+          "B",
+          71.0,
+          3.55,
+          71.0,
+          0.0
+        ],
+        [
+          "A",
+          "C",
+          66.0,
+          3.3,
+          66.0,
+          0.0
+        ],
+        [
+          "A",
+          "D",
+          44.0,
+          2.2,
+          44.0,
+          0.0
+        ],
+        [
+          "B",
+          "A",
+          21.0,
+          1.05,
+          21.0,
+          0.0
+        ],
+        [
+          "B",
+          "C",
+          29.0,
+          1.45,
+          29.0,
+          0.0
+        ],
+        [
+          "B",
+          "D",
+          21.0,
+          1.05,
+          21.0,
+          0.0
+        ],
+        [
+          "C",
+          "A",
+          15.0,
+          0.75,
+          15.0,
+          0.0
+        ],
+        [
+          "C",
+          "B",
+          46.0,
+          2.3,
+          46.0,
+          0.0
+        ],
+        [
+          "C",
+          "D",
+          27.0,
+          1.35,
+          27.0,
+          0.0
+        ],
+        [
+          "D",
+          "A",
+          18.0,
+          0.9,
+          18.0,
+          0.0
+        ],
+        [
+          "D",
+          "B",
+          13.0,
+          0.65,
+          13.0,
+          0.0
+        ],
+        [
+          "D",
+          "C",
+          13.0,
+          0.65,
+          13.0,
+          0.0
+        ]
+      ],
+      "note": "All saved routes, without a display threshold."
+    }
+  ],
+  "caption": "20 stochastic maps",
+  "warnings": []
+}

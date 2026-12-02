@@ -1,0 +1,5 @@
+﻿Joint state,Observed state,Hidden category
+0 [R1],0,1
+1 [R1],1,1
+0 [R2],0,2
+1 [R2],1,2

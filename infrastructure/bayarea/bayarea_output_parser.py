@@ -1,5 +1,6 @@
 import math
 import re
+from infrastructure.mcmc_diagnostics import approximate_ess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -31,7 +32,7 @@ class BayAreaOutputParser:
         "#66a61e",
     ]
 
-    def parse(self, *, reference_tree, run_files, run_output=None):
+    def parse(self, *, reference_tree, run_files, run_output=None, write_chain_log=True):
         if run_files.area_states_path is None or not run_files.area_states_path.exists():
             raise FileNotFoundError("BayArea area_states output was not found.")
 
@@ -46,22 +47,7 @@ class BayAreaOutputParser:
         samples_by_node = defaultdict(int)
         ln_likelihood_by_cycle = {}
 
-        lines = run_files.area_states_path.read_text(
-            encoding="utf-8",
-            errors="replace",
-        ).splitlines()
-        for line in lines[1:]:
-            if not line.strip():
-                continue
-            parts = line.split("\t")
-            if len(parts) < 4:
-                continue
-            try:
-                cycle = int(float(parts[0]))
-                ln_likelihood = float(parts[1])
-                node_index = int(parts[2])
-            except Exception:
-                continue
+        for cycle, ln_likelihood, node_index, bits in self._state_samples(run_files):
             if not self._include_sample(cycle, run_files.burnin):
                 continue
             ln_likelihood_by_cycle[cycle] = ln_likelihood
@@ -70,7 +56,6 @@ class BayAreaOutputParser:
             clade_key = run_files.node_index_to_clade.get(node_index)
             if not clade_key:
                 continue
-            bits = self._normalize_bits(str(parts[3]).strip(), len(run_files.area_names))
             label = self._bits_to_label(bits, run_files.area_names)
             counts_by_node[clade_key][label] += 1
             bit_counts_by_node[clade_key][bits] += 1
@@ -123,6 +108,9 @@ class BayAreaOutputParser:
         result.model_statistics = self._build_model_statistics(run_files, run_output, ln_likelihoods)
         diagnostics = self._parameter_diagnostics(run_files)
         result.model_statistics.update(diagnostics.get("statistics", {}))
+        stdout = str(getattr(run_output, "stdout", "") or "")
+        for warning in re.findall(r"^WARNING: (BayArea initialization:[^\r\n]*)", stdout, re.MULTILINE):
+            result.parse_warnings.append(warning)
         if str(result.model_statistics.get("bayarea_model_type", "") or "").upper() == "INDEPENDENCE":
             result.parse_warnings.append(
                 "BayArea INDEPENDENCE is retained for legacy compatibility but is not recommended for "
@@ -131,6 +119,10 @@ class BayAreaOutputParser:
             )
         for warning in diagnostics.get("warnings", []):
             result.parse_warnings.append(warning)
+        if not result.node_results:
+            result.parse_warnings.append("BayArea output did not contain any internal-node state samples.")
+        if not write_chain_log:
+            return result
         try:
             analysis_log_path = self._write_legacy_analysis_log(
                 reference_tree=reference_tree,
@@ -144,9 +136,44 @@ class BayAreaOutputParser:
             run_files.analysis_log_path = analysis_log_path
         except Exception as exc:
             result.parse_warnings.append("Could not write legacy BayArea analysis_result.log: %s" % exc)
-        if not result.node_results:
-            result.parse_warnings.append("BayArea output did not contain any internal-node state samples.")
         return result
+
+    @staticmethod
+    def _state_samples(files):
+        path = files.area_states_path
+        # The engine can log tips only at the first cycle. Every retained
+        # reconstruction, however, must contain every internal node exactly once.
+        expected = set(files.node_index_to_clade)
+        allowed = set(range(files.taxon_count)) | expected
+        frequency = files.sample_frequency
+        if not expected or frequency <= 0 or files.chain_length < frequency or files.burnin > files.chain_length:
+            raise ValueError("Invalid BayArea sample schedule or node map: %s" % path)
+        bits_pattern = re.compile(r"[01]{%d}" % len(files.area_names))
+        seen, last = set(), 0
+        with path.open(encoding="utf-8-sig") as stream:
+            if next(stream, "").split() != ["n", "lnL", "node_index", "states"]:
+                raise ValueError("Unrecognized BayArea state sample header: %s" % path)
+            for line_no, line in enumerate(stream, 2):
+                if not line.strip():
+                    continue
+                try:
+                    gen, likelihood, node, bits = line.rstrip("\r\n").split("\t")
+                    cycle, ln_likelihood, idx = int(gen), float(likelihood), int(node)
+                except ValueError as exc:
+                    raise ValueError("Invalid BayArea state record at %s:%d" % (path, line_no)) from exc
+                if cycle != last or not seen:
+                    if cycle != last + frequency or (last and not expected.issubset(seen)):
+                        raise ValueError("Missing or unexpected BayArea samples before cycle %d in %s" % (cycle, path))
+                    last, seen = cycle, set()
+                if idx not in allowed or idx in seen:
+                    raise ValueError("Unexpected or duplicate BayArea node %d at cycle %d in %s" % (idx, cycle, path))
+                if not math.isfinite(ln_likelihood) or not bits_pattern.fullmatch(bits):
+                    raise ValueError("Invalid BayArea likelihood or area state at %s:%d" % (path, line_no))
+                seen.add(idx)
+                yield cycle, ln_likelihood, idx, bits
+        if last != files.chain_length or not expected.issubset(seen):
+            raise ValueError("Incomplete BayArea state file: expected all nodes through cycle %d in %s" %
+                             (files.chain_length, path))
 
     def _include_sample(self, cycle: int, burnin: int) -> bool:
         burnin = int(burnin or 0)
@@ -345,26 +372,7 @@ class BayAreaOutputParser:
             "ess_approx": self._approximate_ess(ess_values),
         }
 
-    def _approximate_ess(self, values, max_lag=500):
-        count = len(values)
-        if count < 3:
-            return float(count)
-        mean = sum(values) / float(count)
-        variance = sum((value - mean) ** 2 for value in values) / float(count)
-        if variance <= 0.0:
-            return float(count)
-
-        rho_sum = 0.0
-        for lag in range(1, min(int(max_lag), count - 1) + 1):
-            covariance = sum(
-                (values[index] - mean) * (values[index - lag] - mean)
-                for index in range(lag, count)
-            ) / float(count - lag)
-            rho = covariance / variance
-            if rho <= 0.0:
-                break
-            rho_sum += rho
-        return max(1.0, min(float(count), float(count) / (1.0 + 2.0 * rho_sum)))
+    _approximate_ess = staticmethod(approximate_ess)
 
     def _write_legacy_analysis_log(
         self,

@@ -1,0 +1,73 @@
+#NEXUS
+[R-package APE, Fri Mar 22 15:29:06 2019]
+
+BEGIN TAXA;
+	DIMENSIONS NTAX = 30;
+	TAXLABELS
+		Chesneya_astragalina
+		Chesneya_badachschanica
+		Chesneya_borissovae
+		Chesneya_botschantzevii
+		Chesneya_crassipes
+		Chesneya_cuneata
+		Chesneya_darvasica
+		Chesneya_depressa
+		Chesneya_dshungarica
+		Chesneya_ferganensis
+		Chesneya_gracilis
+		Chesneya_hissarica
+		Chesneya_kopetdaghensis
+		Chesneya_kschtutica
+		Chesneya_linczevskyi
+		Chesneya_macrantha
+		Chesneya_mongolica
+		Chesneya_neplii
+		Chesneya_nubigena
+		Chesneya_parviflora
+		Chesneya_polystichoides
+		Chesneya_purpurea
+		Chesneya_quinata
+		Chesneya_spinosa
+		Chesneya_tadzhikistana
+		Chesneya_ternata
+		Chesneya_tribuloides
+		Chesneya_trijuga
+		Chesneya_turkestanica
+		Chesneya_villosa
+	;
+END;
+BEGIN TREES;
+	TRANSLATE
+		1	Chesneya_astragalina,
+		2	Chesneya_badachschanica,
+		3	Chesneya_borissovae,
+		4	Chesneya_botschantzevii,
+		5	Chesneya_crassipes,
+		6	Chesneya_cuneata,
+		7	Chesneya_darvasica,
+		8	Chesneya_depressa,
+		9	Chesneya_dshungarica,
+		10	Chesneya_ferganensis,
+		11	Chesneya_gracilis,
+		12	Chesneya_hissarica,
+		13	Chesneya_kopetdaghensis,
+		14	Chesneya_kschtutica,
+		15	Chesneya_linczevskyi,
+		16	Chesneya_macrantha,
+		17	Chesneya_mongolica,
+		18	Chesneya_neplii,
+		19	Chesneya_nubigena,
+		20	Chesneya_parviflora,
+		21	Chesneya_polystichoides,
+		22	Chesneya_purpurea,
+		23	Chesneya_quinata,
+		24	Chesneya_spinosa,
+		25	Chesneya_tadzhikistana,
+		26	Chesneya_ternata,
+		27	Chesneya_tribuloides,
+		28	Chesneya_trijuga,
+		29	Chesneya_turkestanica,
+		30	Chesneya_villosa
+	;
+	TREE * UNTITLED = [&R] (((((((((1:0.9957278334,(4:0.1771416238,13:0.1771416238):0.8185862096):0.7365146253,20:1.732242459):2.368405585,((14:3.476890402,15:3.476890402):0.3732434745,28:3.850133877):0.2505141669):0.6437943558,(((2:0.7011598065,5:0.7011598065):1.671487172,7:2.372646979):1.236560801,(((3:1.539709224,18:1.539709224):0.3075012861,(12:0.8418402373,29:0.8418402373):1.005370273):0.9045203118,6:2.751730822):0.8574769579):1.135234619):0.1612861387,25:4.905728538):0.5998092548,((9:1.0357284,26:1.0357284):0.4641050996,23:1.4998335):4.005704293):5.9700175,24:11.47555529):5.789780776,((19:1.417707473,22:1.417707473):7.901173378,21:9.318880851):7.946455218):7.544100482,((((8:2.854233801,11:2.854233801):2.624690576,27:5.478924378):1.715753388,(10:1.825650318,30:1.825650318):5.369027448):10.44341531,(16:10.0158554,17:10.0158554):7.622237676):7.171343473);
+END;

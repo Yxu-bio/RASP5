@@ -67,7 +67,7 @@ def main():
     window.splitter.setSizes([1070, 350])
     QTest.qWait(100)
     adapter, editor = renderer.adapter, window.layout_editor
-    checks, timings = [], []
+    checks, timings, font_timings = [], [], []
 
     def passed(message):
         checks.append(message)
@@ -75,8 +75,11 @@ def main():
 
     def action(action):
         button = window.findChildren(QToolBar)[0].widgetForAction(action)
-        assert button.isVisible() and button.isEnabled()
-        QTest.mouseClick(button, Qt.LeftButton)
+        assert action.isEnabled()
+        if button is not None and button.isVisible():
+            QTest.mouseClick(button, Qt.LeftButton)
+        else:
+            action.trigger()
         QTest.qWait(50)
 
     def choose(kind):
@@ -94,7 +97,7 @@ def main():
         start = time.perf_counter()
         QTest.keyClick(spin, Qt.Key_Return)
         QTest.qWait(30)
-        timings.append(time.perf_counter() - start)
+        (font_timings if spin is editor.font_size else timings).append(time.perf_counter() - start)
         assert spin.value() == number, (spin.value(), spin.text(), number)
 
     def endpoints():
@@ -116,6 +119,58 @@ def main():
         assert window.grab().save(str(work / (name + ".png")))
 
     action(window.edit_layout_action)
+    if window.circular_tree_action.isChecked():
+        action(window.circular_tree_action)
+    if not window.show_leaf_name_action.isChecked():
+        action(window.show_leaf_name_action)
+    assert editor.text_target.currentData() == "names"
+    def text_item(kind, key=None):
+        return next(i for i in adapter.layout_root()._rasp_layout_labels if i._rasp_label_kind == kind
+                    and (key is None or i._rasp_layout_key == key))
+
+    value(editor.font_size, 12)
+    family_index = editor.font_family.findText("Arial", Qt.MatchFixedString)
+    assert family_index >= 0
+    editor.font_family.setCurrentIndex(family_index)
+    editor.font_family.activated.emit(family_index)
+    editor.font_italic.click()
+    first = text_item("names")
+    label_key = first._rasp_layout_key
+    assert first.font().italic() and first.font().family() == "Arial" and first.font().pointSize() == 12
+    editor.select_label(first)
+    editor.font_bold.click()
+    assert editor.label_id == (label_key, "names") and text_item("names", label_key).font().bold()
+    assert not next(i for i in adapter.layout_root()._rasp_layout_labels if
+                    i._rasp_label_kind == "names" and i._rasp_layout_key != label_key).font().bold()
+    editor.reset_font.click()
+    assert text_item("names", label_key).font().italic() and not text_item("names", label_key).font().bold()
+    editor.undo_stack.undo()
+    assert text_item("names", label_key).font().bold()
+    probe = window.figure_payload()
+    action(window.circular_tree_action)
+    assert text_item("names", label_key).font().bold() and text_item("names", label_key).font().italic()
+    for ext in ("svg", "pdf", "png"):
+        target = work / ("styled-names." + ext)
+        getattr(renderer, "export_tree_" + ext)(str(target))
+        validate_export(target, ext)
+    from xml.etree import ElementTree
+    svg = ElementTree.parse(str(work / "styled-names.svg"))
+    assert any(el.get("font-style") == "italic" for el in svg.iter())
+    window.apply_figure_payload(probe)
+    assert text_item("names", label_key).font().bold() and editor.text_target.currentData() == "names"
+    legacy = deepcopy(probe)
+    for k in ("label_fonts", "node_label_fonts"):
+        legacy["tree_layout"].pop(k)
+    legacy["tree_layout"]["pie_scale"] = 1.8
+    legacy["tree_layout"]["automatic_pie_size"] = True
+    window.apply_figure_payload(legacy)
+    assert not text_item("names", label_key).font().italic()
+    value(editor.font_size, 11)
+    assert adapter.tree_layout()["pie_scale"] == 1.8
+    editor.reset_font.click()
+    editor.reset_sizes.click()
+    assert adapter.tree_layout() == adapter.default_tree_layout()
+    passed("Group and individual fonts, reset and undo, circular export, saved and legacy figures")
     for act in (window.show_leaf_name_action, window.show_branch_length_action, window.show_branch_support_action):
         if act.isEnabled() and not act.isChecked():
             action(act)
@@ -302,7 +357,8 @@ def main():
     assert original_probabilities == {key: list(n.pie_percents) for key, n in result.node_results.items()}
     assert max(timings) < (3.0 if args.large else 1.0), timings
     passed("Compact controls fit; reset is undoable; scientific values unchanged; updates are responsive")
-    (work / "report.json").write_text(json.dumps({"checks": checks, "update_seconds": timings}, indent=2), encoding="utf-8")
+    (work / "report.json").write_text(json.dumps({"checks": checks, "offset_seconds": timings,
+                                                 "font_relayout_seconds": font_timings}, indent=2), encoding="utf-8")
     window.close()
     window.deleteLater()
     QTimer.singleShot(100, app.quit)

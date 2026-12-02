@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>dtt · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>教程与配套记录</span><a class="source-link" href="../results/dtt.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="dtt">dtt</h1>
+<p class="chapter-links"><a href="results-README.html">结果总览</a> · <a href="index.html">教程目录</a></p>
+<p>本页数值来自本次真实运行。显示小数适度缩短；完整精度见CSV/JSON。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：实际界面" title="放大图片"><img src="../assets/dtt.png" alt="实际界面" width="1280" height="850" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<h2 id="dtt-time-slices">DTT time slices</h2>
+<p>共51行，<a href="../results/dtt--dtt-time-slices.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Age</th><th scope="col">Total mean</th><th scope="col">Total lower</th><th scope="col">Total upper</th><th scope="col">Contributing trees</th><th scope="col">Replicates</th></tr></thead><tbody><tr><td>73.00302</td><td>0</td><td>0</td><td>0</td><td>1</td><td>100</td></tr><tr><td>71.54296</td><td>0.0001181284</td><td>0</td><td>0.0011379957</td><td>1</td><td>100</td></tr><tr><td>70.082899</td><td>0.00022321485</td><td>0</td><td>0.0011379957</td><td>1</td><td>100</td></tr><tr><td>68.622839</td><td>0.00060724436</td><td>0</td><td>0.00075866382</td><td>1</td><td>100</td></tr><tr><td>67.162778</td><td>0.0079487467</td><td>0</td><td>0.077793241</td><td>1</td><td>100</td></tr><tr><td>65.702718</td><td>0.017435749</td><td>0</td><td>0.12556289</td><td>1</td><td>100</td></tr><tr><td>64.242658</td><td>0.023258432</td><td>0</td><td>0.12823629</td><td>1</td><td>100</td></tr><tr><td>62.782597</td><td>0.027044024</td><td>0</td><td>0.12823629</td><td>1</td><td>100</td></tr><tr><td>61.322537</td><td>0.018537116</td><td>0</td><td>0.091814475</td><td>1</td><td>100</td></tr><tr><td>59.862476</td><td>0.025388911</td><td>0</td><td>0.15673077</td><td>1</td><td>100</td></tr></tbody></table></div>
+<p>Time-slicing with replacement bootstrap; saved phytools fastAnc + 95% CI point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.</p>
+<h2 id="实际设置与后端">实际设置与后端</h2>
+<p>主机绝对路径在公开记录中替换为<code>&lt;local&gt;</code>；原完整项目与日志保留在验证目录。</p>
+<pre><code class="language-json">{
+  &quot;label&quot;: &quot;dtt&quot;,
+  &quot;method&quot;: &quot;DTT&quot;,
+  &quot;run_id&quot;: &quot;run_20261109_235755_6635d579&quot;,
+  &quot;seconds&quot;: 19.42,
+  &quot;requested&quot;: {
+    &quot;trait_column&quot;: &quot;Brain size species mean&quot;,
+    &quot;transform&quot;: &quot;log10&quot;,
+    &quot;split_method&quot;: &quot;gradual_corrected&quot;,
+    &quot;time_unit&quot;: &quot;tree units&quot;,
+    &quot;youngest_tip_age&quot;: 0.0,
+    &quot;time_step&quot;: 1.4600604,
+    &quot;oldest_slice&quot;: 73.00302,
+    &quot;youngest_slice&quot;: 0.0,
+    &quot;bootstrap_count&quot;: 100,
+    &quot;seed&quot;: 1,
+    &quot;threads&quot;: 2,
+    &quot;dated_tree_confirmed&quot;: true,
+    &quot;scope_taxa&quot;: [],
+    &quot;scope_name&quot;: &quot;Whole tree&quot;,
+    &quot;partition&quot;: false,
+    &quot;groups&quot;: [],
+    &quot;source_result_object_id&quot;: &quot;trait_result_fe6255be8a1c&quot;,
+    &quot;source_result_sha256&quot;: &quot;eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521&quot;,
+    &quot;estimator&quot;: &quot;phytools fastAnc + 95% CI&quot;,
+    &quot;input_profile&quot;: {
+      &quot;mode&quot;: &quot;saved_reconstruction&quot;,
+      &quot;preferred_column&quot;: &quot;Brain size species mean&quot;
+    }
+  },
+  &quot;effective&quot;: {
+    &quot;trait_column&quot;: &quot;Brain size species mean&quot;,
+    &quot;transform&quot;: &quot;log10&quot;,
+    &quot;split_method&quot;: &quot;gradual_corrected&quot;,
+    &quot;time_unit&quot;: &quot;tree units&quot;,
+    &quot;youngest_tip_age&quot;: 0.0,
+    &quot;time_step&quot;: 1.4600604,
+    &quot;oldest_slice&quot;: 73.00302,
+    &quot;youngest_slice&quot;: 0.0,
+    &quot;bootstrap_count&quot;: 100,
+    &quot;seed&quot;: 1,
+    &quot;threads&quot;: 2,
+    &quot;dated_tree_confirmed&quot;: true,
+    &quot;scope_taxa&quot;: [],
+    &quot;scope_name&quot;: &quot;Whole tree&quot;,
+    &quot;partition&quot;: false,
+    &quot;groups&quot;: [],
+    &quot;result_kind&quot;: &quot;dtt&quot;,
+    &quot;method&quot;: &quot;DTT&quot;,
+    &quot;input_tree_count&quot;: 1,
+    &quot;scientific_method&quot;: {
+      &quot;estimator&quot;: &quot;phytools fastAnc + 95% CI (mean; saved reference-tree estimates)&quot;,
+      &quot;bootstrap&quot;: &quot;branches with replacement; rarefaction n down to 5, or n when n &lt; 5&quot;,
+      &quot;split_weights&quot;: &quot;endpoint_proximity&quot;,
+      &quot;node_boundary&quot;: &quot;inclusive; 8-epsilon scaled roundoff tolerance&quot;,
+      &quot;summary&quot;: &quot;pooled replicate mean; percentile interval&quot;,
+      &quot;note&quot;: &quot;Time-slicing with replacement bootstrap; saved phytools fastAnc + 95% CI point estimates. Bands are 2.5-97.5% resampling percentiles, not full ancestral-state uncertainty. Means use pooled tree/rarefaction replicates. Gradual split: the nearer endpoint has higher sampling probability.&quot;,
+      &quot;paper_doi&quot;: &quot;10.1126/sciadv.aeb0801&quot;,
+      &quot;groups&quot;: [
+        {
+          &quot;name&quot;: &quot;Remaining lineages&quot;,
+          &quot;taxa&quot;: []
+        }
+      ],
+      &quot;threads&quot;: 1,
+      &quot;versions&quot;: [
+        [
+          &quot;R version 4.5.3 (2026-03-11 ucrt)&quot;,
+          &quot;2.5.2&quot;
+        ]
+      ],
+      &quot;observed_points&quot;: {
+        &quot;format&quot;: &quot;rasp5_dtt_observed_points_v1&quot;,
+        &quot;path&quot;: &quot;observed_points.tsv&quot;,
+        &quot;sha256&quot;: &quot;b7a461c8bb5f9ccfc73bf159b7d62ecd4727fae34da3ad415473cb45c192397e&quot;,
+        &quot;rows&quot;: 42,
+        &quot;age_basis&quot;: &quot;reference_tree_tip_age&quot;,
+        &quot;reference_tree&quot;: &quot;observation_reference.nwk&quot;,
+        &quot;reference_tree_sha256&quot;: &quot;97a50238080a6e7e25318f72dfef921ffefb067f577f9ee24b998fbc54897487&quot;
+      },
+      &quot;reconstruction&quot;: {
+        &quot;format&quot;: &quot;rasp5_dtt_reconstruction_v1&quot;,
+        &quot;path&quot;: &quot;reconstruction.json&quot;,
+        &quot;sha256&quot;: &quot;8f2cab99a064c4f3b6429c521ece78299df4dec189f0dd61eff13029f53002a3&quot;,
+        &quot;source_result_object_id&quot;: &quot;trait_result_fe6255be8a1c&quot;,
+        &quot;source_result_sha256&quot;: &quot;eedc177f1bf5e4e9e854a3f421eaa7570d913e5e61bd5b9c22fea08be4cfa521&quot;
+      },
+      &quot;interactive_plot&quot;: {
+        &quot;format&quot;: &quot;rasp5_dtt_interactive_plot_v1&quot;,
+        &quot;basis&quot;: &quot;saved_reference_endpoints&quot;,
+        &quot;default_slices&quot;: 10,
+        &quot;interpolation&quot;: &quot;linear on the saved analysis scale; display only&quot;,
+        &quot;log10_range&quot;: [
+          0.2477380116753946,
+          2.6657322327167203
+        ],
+        &quot;manifest&quot;: &quot;figures/plot_manifest.json&quot;,
+        &quot;manifest_sha256&quot;: &quot;a9ec696ad50449f93aecb8b044ceb4a85ece25a245b319c48b557e7c6ed32bed&quot;
+      },
+      &quot;figure_format&quot;: &quot;rasp5_dtt_figures_v4&quot;,
+      &quot;point_plot&quot;: {
+        &quot;observed_tip&quot;: 42,
+        &quot;fastAnc_node&quot;: 0,
+        &quot;reconstruction_node&quot;: 41,
+        &quot;nonpositive&quot;: 0,
+        &quot;in_window&quot;: 83,
+        &quot;sample_rows&quot;: 1262,
+        &quot;sample_occurrences&quot;: 746600,
+        &quot;sampled_nonpositive&quot;: 0,
+        &quot;left_axis&quot;: &quot;log10 of original trait&quot;,
+        &quot;right_axis&quot;: &quot;variance of log10 trait&quot;,
+        &quot;note&quot;: &quot;Left axis: one observed trait per taxon at its reference time-tree tip age. No ancestral node or bootstrap sample points, interpolation or jitter. S-DTT uses the same reference observations once; all selected trees still contribute to variance. Right axis: variance of log10 trait. Scatter follows the paper&#39;s observation layer, not its unavailable final plotting code.&quot;,
+        &quot;observations&quot;: 42,
+        &quot;observations_in_window&quot;: 42,
+        &quot;omitted_observations&quot;: 0,
+        &quot;plotted_observations&quot;: 42,
+        &quot;kind&quot;: &quot;observed_taxa&quot;,
+        &quot;age_basis&quot;: &quot;reference_tree_tip_age&quot;
+      },
+      &quot;figures&quot;: {
+        &quot;total&quot;: {
+          &quot;png&quot;: {
+            &quot;path&quot;: &quot;figures/total.png&quot;,
+            &quot;sha256&quot;: &quot;88ae56554f54078ef6f5045790bfd8499b35b43e20bd05e40f4ee13ef30fe441&quot;
+          },
+          &quot;svg&quot;: {
+            &quot;path&quot;: &quot;figures/total.svg&quot;,
+            &quot;sha256&quot;: &quot;edd80cc0f5fab252b1c465ed6ea7114b2fdac9c22df0e1f4287cfce1ddfe996a&quot;
+          },
+          &quot;pdf&quot;: {
+            &quot;path&quot;: &quot;figures/total.pdf&quot;,
+            &quot;sha256&quot;: &quot;ef4e89ada6360c87e5fc6825bfec601193c61059994ab50f15d5bd81f945067b&quot;
+          }
+        }
+      }
+    },
+    &quot;source_result_object_id&quot;: &quot;trait_result_fe6255be8a1c&quot;
+  },
+  &quot;engine&quot;: {
+    &quot;rscript_executable&quot;: {
+      &quot;path&quot;: &quot;&lt;local&gt;/Rscript.exe&quot;,
+      &quot;sha256&quot;: &quot;d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759&quot;
+    },
+    &quot;dtt_runner_script&quot;: {
+      &quot;path&quot;: &quot;&lt;local&gt;/dtt_runner.R&quot;,
+      &quot;sha256&quot;: &quot;45bd9ceb366d00ba3018e546e03f11efcd1af9e35d19af483ff0d8d6a6b495ab&quot;
+    },
+    &quot;dtt_plot_script&quot;: {
+      &quot;path&quot;: &quot;&lt;local&gt;/dtt_plot.R&quot;,
+      &quot;sha256&quot;: &quot;4c0216dc7273ccb3520d408c66a9cac7079789715d556f51b6beccd539034c16&quot;
+    }
+  },
+  &quot;outputs&quot;: [
+    {
+      &quot;id&quot;: &quot;dtt_result_767787c40c55&quot;,
+      &quot;type&quot;: &quot;dtt_result&quot;,
+      &quot;path&quot;: &quot;runs/run_20261109_235755_6635d579/dtt_result.json&quot;
+    }
+  ],
+  &quot;reopen_verified&quot;: true,
+  &quot;evidence_report_sha256&quot;: &quot;8acb98268312a74c8c00c05e1dd93b3a2660eac48da62ca9256d5287c745e4be&quot;,
+  &quot;input_case&quot;: &quot;continuous03&quot;,
+  &quot;diagnostic_warnings&quot;: [],
+  &quot;tables&quot;: &quot;dtt.json&quot;
+}
+</code></pre>
+</article><nav class="page-nav" aria-label="章节翻页"><span></span><a href="index.html">返回总目录</a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#dtt-time-slices">DTT time slices</a><a href="#实际设置与后端">实际设置与后端</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

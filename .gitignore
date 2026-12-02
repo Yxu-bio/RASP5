@@ -1,5 +1,6 @@
 # Runtime outputs and generated analysis artifacts
 runs/
+/Projects/
 dist/
 *.log
 *.tmp
@@ -13,9 +14,16 @@ engines/*
 !engines/biogeobears/
 engines/biogeobears/*
 !engines/biogeobears/bgb_runner.R
+!engines/biogeobears/setup_biogeobears_lib.R
 
 # Legacy/reference source kept for comparison, not part of this codebase backup.
 _reference_RASP/
+/.work/
+/.codex-tmp/
+/_weave_evidence/
+/_corhmm_history_checks/
+/_upstream_corhmm_*/
+/植物数据/
 
 # Python caches
 __pycache__/

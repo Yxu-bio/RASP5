@@ -3,7 +3,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import asdict, is_dataclass
 
-from PyQt5.QtCore import QPointF, QRectF, Qt
+from PyQt5.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QBrush, QFont, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt5.QtWidgets import (
     QComboBox,
@@ -37,6 +37,7 @@ from PyQt5.QtWidgets import (
 from application.services.bsm_dispersal_network_service import BSMDispersalNetworkService
 from gui.window_behavior import configure_resizable_window
 from gui.file_dialog_paths import get_save_file_name
+from gui.presentation import button_style
 
 
 class _NetworkGraphicsView(QGraphicsView):
@@ -61,6 +62,8 @@ class _NetworkGraphicsView(QGraphicsView):
 
 
 class BSMEventTableDialog(QDialog):
+    link_selection_changed = pyqtSignal(object)
+
     def __init__(self, result, area_records=None, range_matrix=None, parent=None):
         super().__init__(parent)
         self.result = result
@@ -97,6 +100,9 @@ class BSMEventTableDialog(QDialog):
         self.events_caption_label = QLabel(self._events_caption(), page)
         top.addWidget(self.events_caption_label)
         top.addStretch(1)
+        self.link_button = QPushButton("Link trait analysis...", page)
+        button_style(self.link_button, "Network")
+        top.addWidget(self.link_button)
         top.addWidget(self.export_events_button)
         layout.addLayout(top)
 
@@ -155,8 +161,33 @@ class BSMEventTableDialog(QDialog):
         self.events_table = QTableWidget(page)
         self.events_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.events_table.setAlternatingRowColors(True)
+        self.events_table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.events_table.setSelectionMode(QTableWidget.SingleSelection)
+        self.events_table.currentCellChanged.connect(
+            lambda *args: self.link_selection_changed.emit(self.selected_link_event()))
         layout.addWidget(self.events_table, 1)
         return page
+
+    def selected_link_event(self):
+        row = self.events_table.currentRow()
+        item = self.events_table.item(row, 0) if row >= 0 else None
+        return item.data(Qt.UserRole) if item is not None else None
+
+    def link_time_window(self):
+        return tuple(float(edit.text()) if edit.text().strip() else None
+                     for edit in (self.time_min_edit, self.time_max_edit))
+
+    def set_link_time_window(self, low, high):
+        selected = self.selected_link_event()
+        for edit, value in ((self.time_min_edit, low), (self.time_max_edit, high)):
+            edit.blockSignals(True)
+            edit.setText("%.17g" % value)
+            edit.blockSignals(False)
+        self._apply_filters()
+        for index in range(self.events_table.rowCount()):
+            if selected is not None and self.events_table.item(index, 0).data(Qt.UserRole) == selected:
+                self.events_table.setCurrentCell(index, 0)
+                break
 
     def _build_summary_tab(self):
         page = QWidget(self)
@@ -305,6 +336,7 @@ class BSMEventTableDialog(QDialog):
         return prefix
 
     def _populate_events_table(self):
+        self.events_table.setCurrentCell(-1, -1)
         events = list(self.filtered_events or [])
         headers = [
             "scope",
@@ -334,7 +366,7 @@ class BSMEventTableDialog(QDialog):
                 getattr(event, "dispersal_to", ""),
                 getattr(event, "extirpation_from", ""),
             ])
-        self._fill_table(self.events_table, headers, rows)
+        self._fill_table(self.events_table, headers, rows, row_payloads=events)
         labels = ["Scope", "Map / sample", "Time", "Node", "Branch", "Event type",
                   "Event", "Source range", "Target range", "Dispersal to", "Extirpation from"]
         explanations = {"scope": "Anagenetic: along a branch. Cladogenetic: at a lineage split.",
@@ -1482,7 +1514,7 @@ class BSMEventTableDialog(QDialog):
         except Exception as exc:
             QMessageBox.critical(self, "Export failed", str(exc))
 
-    def _fill_table(self, table, headers, rows):
+    def _fill_table(self, table, headers, rows, row_payloads=None):
         headers = [str(header) for header in list(headers or [])]
         rows = list(rows or [])
         table.setSortingEnabled(False)
@@ -1494,6 +1526,8 @@ class BSMEventTableDialog(QDialog):
             for col_idx, value in enumerate(list(row or [])):
                 item = QTableWidgetItem(str(value))
                 item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+                if col_idx == 0 and row_payloads is not None:
+                    item.setData(Qt.UserRole, row_payloads[row_idx])
                 table.setItem(row_idx, col_idx, item)
         table.resizeColumnsToContents()
         table.setSortingEnabled(True)

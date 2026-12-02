@@ -1,4 +1,4 @@
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -37,9 +37,11 @@ from gui.window_behavior import configure_resizable_window
 
 
 class BayesTraitsConfigDialog(QDialog):
+    result_goal_changed = pyqtSignal()
+
     def __init__(self, trait_columns, node_records, config=None, tree_set_available=False, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("BayesTraits")
+        self.setWindowTitle("S-BayesTraits" if tree_set_available else "BayesTraits")
         self.resize(900, 620)
         self.setMinimumSize(760, 520)
         configure_resizable_window(self)
@@ -92,6 +94,13 @@ class BayesTraitsConfigDialog(QDialog):
         self.prior_group = self._build_prior_group()
         self.advanced_group = self._build_advanced_group()
         right_content_layout.addWidget(self.model_group)
+        self.result_summary = QLabel(right_content)
+        self.result_summary.setWordWrap(True)
+        self.result_summary.setTextFormat(Qt.PlainText)
+        summary_font = self.result_summary.font()
+        summary_font.setBold(True)
+        self.result_summary.setFont(summary_font)
+        right_content_layout.addWidget(self.result_summary)
         self.result_note = QLabel(right_content)
         self.result_note.setWordWrap(True)
         self.result_note.setTextFormat(Qt.PlainText)
@@ -104,7 +113,7 @@ class BayesTraitsConfigDialog(QDialog):
         right_scroll = QScrollArea(right)
         right_scroll.setWidgetResizable(True)
         right_scroll.setFrameShape(QScrollArea.NoFrame)
-        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         right_scroll.setWidget(right_content)
         right_layout.addWidget(right_scroll, 1)
 
@@ -127,8 +136,13 @@ class BayesTraitsConfigDialog(QDialog):
         buttons.addWidget(self.cancel_button)
         right_layout.addLayout(buttons)
 
-        layout.addWidget(left, 3)
-        layout.addWidget(right, 2)
+        layout.addWidget(left, 2)
+        layout.addWidget(right, 3)
+        for form in right_content.findChildren(QFormLayout):
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        for combo in right_content.findChildren(QComboBox):
+            combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(16)
 
     def _build_node_group(self):
         group = QGroupBox("Node reconstruction / fossilisation", self)
@@ -191,8 +205,8 @@ class BayesTraitsConfigDialog(QDialog):
             self.continuous_transform_combo.addItem(label, key)
         self.continuous_transform_combo.currentIndexChanged.connect(self._on_continuous_transform_changed)
         form.addRow("Model", self.model_combo)
-        form.addRow("Analysis", self.analysis_combo)
-        form.addRow("Output", self.output_mode_combo)
+        form.addRow("Result goal", self.output_mode_combo)
+        form.addRow("Estimation", self.analysis_combo)
         form.addRow("Primary trait", self.trait_column_combo)
         form.addRow("Trait transform", self.continuous_transform_combo)
         layout.addLayout(form)
@@ -233,11 +247,24 @@ class BayesTraitsConfigDialog(QDialog):
         self.mltries_spin.setRange(1, 1000000)
         self.seed_spin = QSpinBox(group)
         self.seed_spin.setRange(0, 2147483647)
-        self.seed_spin.setToolTip("0 lets BayesTraits choose the seed; a positive value makes MCMC runs reproducible.")
+        self.seed_spin.setToolTip("0 selects a seed automatically; a positive value makes runs reproducible.")
+        self.chains_spin = QSpinBox(group)
+        self.chains_spin.setRange(1, 8)
+        self.chains_spin.setToolTip("Compare independent runs. Node probabilities shown are from the first chain.")
+        self.sampler_combo = QComboBox(group)
+        self.sampler_combo.addItem("BayesTraits standard", "standard")
+        self.sampler_combo.addItem("Mixed-scale (binary only)", "mixed_binary")
+        self.sampler_combo.setToolTip("Mixed-scale changes how two free rates are sampled, not their prior.")
+        self.threads_spin = QSpinBox(group)
+        self.threads_spin.setRange(1, 64)
+        self.threads_spin.setToolTip("Maximum concurrent single-tree jobs; each runs both native MCMC stages.")
         form.addRow("Iterations", self.iterations_spin)
         form.addRow("Sample", self.sample_spin)
         form.addRow("BurnIn", self.burnin_spin)
         form.addRow("Seed", self.seed_spin)
+        form.addRow("Independent chains", self.chains_spin)
+        form.addRow("Rate sampler", self.sampler_combo)
+        form.addRow("Parallel trees", self.threads_spin)
         form.addRow("MLTries", self.mltries_spin)
         self.runtime_form = form
         return group
@@ -280,6 +307,7 @@ class BayesTraitsConfigDialog(QDialog):
         return combo
 
     def _load_config(self, config):
+        config.use_tree_collection = self.tree_set_available
         self._set_combo_data(self.model_combo, normalize_bayestraits_model(getattr(config, "model", "MULTISTATE")))
         self._set_combo_data(self.analysis_combo, normalize_bayestraits_analysis_method(config.analysis_method))
         self._set_combo_data(self.trait_column_combo, str(config.trait_column or ""))
@@ -295,6 +323,9 @@ class BayesTraitsConfigDialog(QDialog):
         self.extra_commands_edit.setPlainText(str(config.extra_commands or ""))
         self.auto_map_check.setChecked(bool(config.auto_map_categorical))
         self.seed_spin.setValue(int(getattr(config, "random_seed", 0) or 0))
+        self.chains_spin.setValue(config.independent_chains)
+        self._set_combo_data(self.sampler_combo, config.rate_sampler)
+        self.threads_spin.setValue(int(getattr(config, "threads", 4)))
         self._refresh_output_modes(
             preferred=(
                 "INTERNAL_NODES"
@@ -327,11 +358,18 @@ class BayesTraitsConfigDialog(QDialog):
             stones=str(self.stones_combo.currentText() or ""),
             extra_commands=self.extra_commands_edit.toPlainText(),
             random_seed=int(self.seed_spin.value()),
+            independent_chains=int(self.chains_spin.value()),
+            rate_sampler=(self.sampler_combo.currentData()
+                          if self.model_combo.currentData() == "MULTISTATE"
+                          and self.analysis_combo.currentData() == "MCMC" and not self.tree_set_available
+                          else "standard"),
             auto_map_categorical=bool(self.auto_map_check.isChecked()),
             continuous_asr=str(self.output_mode_combo.currentData() or "") == "INTERNAL_NODES",
             continuous_transform=str(self.continuous_transform_combo.currentData() or "none"),
             selected_node_ids=self._selected_node_ids(),
             fossil_states=self._fossil_states(),
+            use_tree_collection=self.tree_set_available,
+            threads=int(self.threads_spin.value()),
         )
 
     def _update_controls(self):
@@ -358,6 +396,9 @@ class BayesTraitsConfigDialog(QDialog):
         self.runtime_group.setTitle("MCMC settings" if is_mcmc else "ML settings")
         for widget in [self.iterations_spin, self.sample_spin, self.burnin_spin, self.seed_spin]:
             self._set_form_field_visible(self.runtime_form, widget, is_mcmc)
+        self._set_form_field_visible(self.runtime_form, self.threads_spin, self.tree_set_available and continuous_asr)
+        self._set_form_field_visible(self.runtime_form, self.chains_spin, is_mcmc and is_multistate and not self.tree_set_available)
+        self._set_form_field_visible(self.runtime_form, self.sampler_combo, is_mcmc and is_multistate and not self.tree_set_available)
         self._set_form_field_visible(self.runtime_form, self.mltries_spin, not is_mcmc)
         self.prior_group.setTitle(
             "MCMC priors and rate restrictions" if is_mcmc else "Rate restrictions"
@@ -387,18 +428,40 @@ class BayesTraitsConfigDialog(QDialog):
         self._enforce_trait_selection_for_model()
 
         if is_multistate:
+            summary = "Result: selected-node state probabilities"
             note = "State probabilities for the selected nodes; unselected nodes have no displayed estimate."
         elif continuous_asr:
+            summary = "Result: ancestral result tree and node posterior intervals"
             note = ("Estimates and 95% posterior intervals for all internal nodes. "
                     "The root uses model-building Alpha samples; other nodes use loaded-model MCMC.")
         else:
-            note = "Model-level statistics only. This output does not contain internal-node ancestral estimates."
+            summary = "Result: model parameter table, not an ancestral result tree"
+            note = "Model fitting only; no full ancestral-node reconstruction."
+            if supports_continuous_asr:
+                note += (" Alpha estimates the root value, not all internal nodes. "
+                         "For a result tree, choose All internal-node reconstruction (MCMC).")
+        if self.tree_set_available:
+            if is_multistate:
+                note = "Selected-node probabilities for exact reference clades; only valid node rows contribute. Tree coverage can differ by node."
+            elif continuous_asr:
+                note = ("Two native MCMC stages per sampled tree. Exact reference clades only; "
+                        "each successful tree with the clade contributes equal weight to the posterior mixture. "
+                        "The root uses each tree's model-building Alpha samples. Missing clades are not replaced by a larger MRCA.")
+            if not continuous_asr:
+                note += " MCMC: one chain across trees." if is_mcmc else " ML: one fit per tree."
         if is_mcmc:
             note += " Run completion does not establish convergence; inspect chains and effective sample sizes."
+        self.result_summary.setText(summary)
         self.result_note.setText(note)
         self.analysis_combo.setToolTip(
             "Internal-node continuous reconstruction requires MCMC." if continuous_asr else
             "This model supports MCMC only." if forced_method else "")
+        self.result_goal_changed.emit()
+
+    def run_button_text(self):
+        if self.output_mode_combo.currentData() == "MODEL_STATISTICS":
+            return "Run Model Fit"
+        return "Run Reconstruction"
 
     def _exclusive_rjhp_resall(self):
         sender = self.sender()
@@ -423,11 +486,11 @@ class BayesTraitsConfigDialog(QDialog):
             modes = [("Selected-node reconstruction", "SELECTED_NODES")]
         elif bool(spec.get("supports_continuous_asr", False)):
             modes = [
-                ("Model statistics only", "MODEL_STATISTICS"),
+                ("Model fitting only", "MODEL_STATISTICS"),
                 ("All internal-node reconstruction (MCMC)", "INTERNAL_NODES"),
             ]
         else:
-            modes = [("Model statistics only", "MODEL_STATISTICS")]
+            modes = [("Model fitting only", "MODEL_STATISTICS")]
 
         self.output_mode_combo.blockSignals(True)
         try:

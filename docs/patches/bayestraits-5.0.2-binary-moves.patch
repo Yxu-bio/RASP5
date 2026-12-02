@@ -1,0 +1,129 @@
+diff --git a/src/TypeDef.h b/src/TypeDef.h
+--- a/src/TypeDef.h
++++ b/src/TypeDef.h
+@@ -191,5 +191,5 @@
+ //extern double LhPraxis(LhPraxisdouble *);
+ 
+-#define DISPLAY_INFO	printf("BayesTraits V5.0.2 (%s)\nMark Pagel and Andrew Meade\nwww.evolution.reading.ac.uk\n\n\n",__DATE__);fflush(stdout);
++#define DISPLAY_INFO	printf("BayesTraits V5.0.2 (RASP binary proposals v1)\nMark Pagel and Andrew Meade\nwww.evolution.reading.ac.uk\n\n\n");fflush(stdout);
+ 
+ #define MIN_DELTA	1E-07
+@@ -1282,5 +1282,6 @@
+ {
+ 	MODEL		Model;
+-	ANALSIS		Analsis;
++	ANALSIS		Analsis;
++	int RaspBinaryMoves;
+ 	MODEL_TYPE	ModelType;
+ 
+diff --git a/src/BayesTraits.c b/src/BayesTraits.c
+--- a/src/BayesTraits.c
++++ b/src/BayesTraits.c
+@@ -154,5 +154,7 @@
+ 	int			NoSites;
+ 
+-	DISPLAY_INFO;
++	int mixed = argc == 4 && strcmp(argv[3], "--rasp-binary-moves") == 0;
++	if(mixed) argc--;
++	DISPLAY_INFO;
+ 
+ 
+@@ -188,5 +190,18 @@
+ 	PrintOptions(stdout, Opt, Trees);
+ 	
+-	GetOptions(Opt, Trees);
++	GetOptions(Opt, Trees);
++	if(mixed)
++	{
++		if(Opt->Model != M_MULTISTATE || Opt->Analsis != ANALYSIS_MCMC ||
++		   Trees->NoTrees != 1 || Trees->NoSites != 1 || Trees->NoStates != 2 ||
++		   Opt->UseRJMCMC || Opt->UseCovarion || Opt->UseRModel || Opt->LoadModels ||
++		   Opt->NoOfRates != 2 || Opt->ResTypes[0] != RESNONE || Opt->ResTypes[1] != RESNONE ||
++		   Opt->RateMin != RATE_MIN || Opt->RateMax != RATE_MAX)
++		{
++			fprintf(stderr, "Mixed-scale proposals require one binary MultiState tree and two free rates.\n");
++			return 1;
++		}
++		Opt->RaspBinaryMoves = TRUE;
++	}
+ 
+ //	MakeAncVMatrix(Opt, Trees);
+diff --git a/src/Options.c b/src/Options.c
+--- a/src/Options.c
++++ b/src/Options.c
+@@ -494,5 +494,8 @@
+ 			fprintf(Str, "Schedule File:                   %s%s\n", Opt->BaseOutputFN, OUTPUT_EXT_SCHEDULE);
+ 
+-		fprintf(Str, "Rate Dev:                        AutoTune\n");
++		if(Opt->RaspBinaryMoves)
++			fprintf(Str, "Rate proposals:                  RASP binary mixed-scale v1\n");
++		else
++			fprintf(Str, "Rate Dev:                        AutoTune\n");
+ 
+ 		if(Opt->Model == M_FATTAIL)
+@@ -1390,5 +1393,6 @@
+ 
+ 	Ret->RateMin		= RATE_MIN;
+-	Ret->RateMax		= RATE_MAX;
++	Ret->RateMax		= RATE_MAX;
++	Ret->RaspBinaryMoves = FALSE;
+ 
+ 	if(Ret->Analsis == ANALYSIS_ML)
+diff --git a/src/Rates.c b/src/Rates.c
+--- a/src/Rates.c
++++ b/src/Rates.c
+@@ -2653,5 +2653,39 @@
+ }
+ 
+-void	ChangeRates(OPTIONS* Opt, RATES* Rates, SCHEDULE* Shed, size_t It, TREES *Trees)
++/* Fixed mixture of reversible kernels on the original bounded rate pair.
++ * Log-coordinate proposals need the Jacobian for density in raw rates.
++ * Out-of-bounds local proposals stay put; retrying until in bounds would
++ * make the proposal asymmetric near the boundary. */
++static void RaspBinaryMove(RATES *rates)
++{
++	double old[2], proposed[2], shift, u, log_ratio = 0.0;
++	int i;
++	u = gsl_rng_uniform_pos(rates->RNG);
++	shift = 8.0 * (gsl_rng_uniform_pos(rates->RNG) - 0.5);
++	for(i = 0; i < 2; ++i)
++	{
++		old[i] = rates->Rates[i];
++		if(u < 0.125)
++			proposed[i] = RATE_MIN + (RATE_MAX - RATE_MIN) * gsl_rng_uniform_pos(rates->RNG);
++		else if(u < 0.375)
++			proposed[i] = exp(log(RATE_MIN) + log(RATE_MAX / RATE_MIN) * gsl_rng_uniform_pos(rates->RNG));
++		else if(u < 0.625)
++			proposed[i] = old[i] * exp(shift);
++		else
++			proposed[i] = old[i] * exp(1.6 * (gsl_rng_uniform_pos(rates->RNG) - 0.5));
++		if(proposed[i] < RATE_MIN || proposed[i] > RATE_MAX)
++		{
++			rates->LnHastings = -INFINITY;
++			return;
++		}
++		if(u >= 0.125)
++			log_ratio += log(proposed[i] / old[i]);
++	}
++	rates->Rates[0] = proposed[0];
++	rates->Rates[1] = proposed[1];
++	rates->LnHastings += log_ratio;
++}
++
++void	ChangeRates(OPTIONS* Opt, RATES* Rates, SCHEDULE* Shed, size_t It, TREES *Trees)
+ {
+ 	int Index, NoOfRates;
+@@ -2666,5 +2700,11 @@
+ 	if(Opt->DataType == DISCRETE)
+ 	{
+-		NoOfRates = Rates->NoOfRates;
+-		if(Opt->UseRJMCMC == TRUE)
++		if(Opt->RaspBinaryMoves)
++		{
++			RaspBinaryMove(Rates);
++			Shed->PNo = 0;
++			return;
++		}
++		NoOfRates = Rates->NoOfRates;
++		if(Opt->UseRJMCMC == TRUE)
+ 			NoOfRates = Rates->NoOfRJRates;

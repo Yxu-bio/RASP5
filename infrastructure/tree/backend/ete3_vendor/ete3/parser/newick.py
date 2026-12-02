@@ -420,6 +420,9 @@ def _read_node_data(subnw, current_node, node_type, matcher, formatcode):
         node = current_node
 
     subnw = subnw.strip()
+    # ETE fills omitted lengths with 1. Keep that behavior, but do not
+    # present those synthetic lengths as a measured axis in RASP.
+    node._rasp_missing_branch_length = True
 
     if not subnw and node_type == 'leaf' and formatcode != 100:
         raise NewickError('Empty leaf node found')
@@ -448,6 +451,8 @@ def _read_node_data(subnw, current_node, node_type, matcher, formatcode):
 
         if data[1] is not None and data[1] != '':
             node.add_feature(container2, converterFn2(data[1][1:].strip()))
+            if container2 == 'dist':
+                node._rasp_missing_branch_length = False
 
         if data[2] is not None \
                 and data[2].startswith("[&&NHX"):

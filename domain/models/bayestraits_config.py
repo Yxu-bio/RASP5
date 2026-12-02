@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Dict, List
 
@@ -82,7 +83,7 @@ BAYESTRAITS_MODELS = {
 BAYESTRAITS_HYPER_PRIOR_ALL = [
     "",
     "HyperPriorAll gamma 0 10 0 10",
-    "HyperPriorAll exponential 0 10",
+    "HyperPriorAll exp 0 10",
     "HyperPriorAll beta 0 100 0 50",
     "HyperPriorAll uniform 0 100 0 100",
 ]
@@ -91,7 +92,7 @@ BAYESTRAITS_HYPER_PRIOR_ALL = [
 BAYESTRAITS_REVJUMP_HP = [
     "",
     "RevJumpHP gamma 0 10 0 10",
-    "RevJumpHP exponential 0 10",
+    "RevJumpHP exp 0 10",
     "RevJumpHP beta 0 100 0 50",
     "RevJumpHP uniform 0 100 0 100",
 ]
@@ -137,6 +138,24 @@ class BayesTraitsConfig:
 
     selected_node_ids: List[str] = field(default_factory=list)
     fossil_states: Dict[str, str] = field(default_factory=dict)
+    use_tree_collection: bool = False
+    threads: int = 4
+    independent_chains: int = 1
+    rate_sampler: str = "standard"
+
+    def mixed_sampler_limitation(self, state_count=None):
+        if self.model != "MULTISTATE" or self.analysis_method != "MCMC" or self.use_tree_collection:
+            return "Mixed-scale sampling is only available for single-tree MultiState MCMC."
+        if (self.restrict_all or self.revjump_hp or self.hyper_prior_all
+                or self.extra_commands.strip() or self.fossil_states):
+            return "Mixed-scale sampling requires two free rates, default priors and no custom commands or fossil constraints."
+        if state_count is not None and state_count != 2:
+            return "Mixed-scale sampling needs exactly two observed states; found %d." % state_count
+        if self.stones:
+            match = re.fullmatch(r"stones[ \t]+([0-9]+)[ \t]+([0-9]+)", self.stones, flags=re.I)
+            if not match or not all(int(x) > 0 for x in match.groups()):
+                return "Mixed-scale sampling requires 'stones <count> <iterations>' or an empty Stone setting."
+        return ""
 
     @classmethod
     def default_for_columns(cls, trait_columns, node_ids=None):
@@ -146,6 +165,7 @@ class BayesTraitsConfig:
             trait_column=columns[0] if columns else "",
             selected_trait_columns=[columns[0]] if columns else [],
             selected_node_ids=[str(x).strip() for x in list(node_ids or []) if str(x).strip()],
+            independent_chains=3,
         )
 
     def validate(self) -> None:
@@ -163,6 +183,10 @@ class BayesTraitsConfig:
         self.model = normalize_bayestraits_model(self.model)
         model_spec = BAYESTRAITS_MODELS[self.model]
         self.continuous_asr = bool(self.continuous_asr)
+        self.use_tree_collection = bool(self.use_tree_collection)
+        self.threads = int(self.threads)
+        if not 1 <= self.threads <= 64:
+            raise ValueError("Parallel trees must be between 1 and 64.")
         self.continuous_transform = normalize_bayestraits_continuous_transform(
             getattr(self, "continuous_transform", "none")
         )
@@ -234,9 +258,46 @@ class BayesTraitsConfig:
 
         self.hyper_prior_all = str(self.hyper_prior_all or "").strip()
         self.revjump_hp = str(self.revjump_hp or "").strip()
+        for field_name, command in (("hyper_prior_all", "hyperpriorall"), ("revjump_hp", "revjumphp")):
+            parts = getattr(self, field_name).split()
+            if len(parts) >= 2 and [p.lower() for p in parts[:2]] == [command, "exponential"]:
+                parts[1] = "exp"
+                setattr(self, field_name, " ".join(parts))
         self.restrict_all = str(self.restrict_all or "").strip()
         self.stones = str(self.stones or "").strip()
         self.extra_commands = str(self.extra_commands or "").replace("\r\n", "\n").replace("\r", "\n")
+        if self.rate_sampler not in ("standard", "mixed_binary"):
+            raise ValueError("Unknown BayesTraits rate sampler: %s" % self.rate_sampler)
+        if self.rate_sampler == "mixed_binary":
+            reason = self.mixed_sampler_limitation()
+            if reason:
+                raise ValueError(reason + " Choose the standard sampler for this configuration.")
+        if self.model == "MULTISTATE" and self.analysis_method == "MCMC":
+            for line in self.extra_commands.splitlines():
+                if line.lower().split()[:1] in (["sample"], ["burnin"], ["iterations"]):
+                    raise ValueError("Set Sample, BurnIn and Iterations in the MCMC fields, not in extra commands.")
+        if (self.model == "MULTISTATE" and self.analysis_method == "MCMC" and not self.use_tree_collection
+                and not self.extra_commands.strip() and not self.revjump_hp):
+            restriction = self.restrict_all.lower().split()
+            if len(restriction) == 2 and restriction[0] == "restrictall":
+                try:
+                    fixed_rate = float(restriction[1])
+                except ValueError:
+                    fixed_rate = None
+                if fixed_rate is not None and fixed_rate >= 0:
+                    raise ValueError("All transition rates are fixed and there are no parameters to sample. "
+                                     "Use Maximum Likelihood to reconstruct nodes at these rates, "
+                                     "or remove the restriction to estimate rates with MCMC.")
+        self.independent_chains = int(self.independent_chains)
+        if self.model != "MULTISTATE" or self.analysis_method != "MCMC" or self.use_tree_collection:
+            self.independent_chains = 1
+        if not 1 <= self.independent_chains <= 8:
+            raise ValueError("Independent chains must be between 1 and 8.")
+        if self.independent_chains > 1:
+            if self.random_seed > 2147483647:
+                raise ValueError("Use a seed between 0 and 2147483647.")
+            if any(line.lower().split()[:1] == ["seed"] for line in self.extra_commands.splitlines()):
+                raise ValueError("Set the starting seed in Seed, not in extra commands, for independent chains.")
 
         selected = [str(x).strip() for x in list(self.selected_node_ids or []) if str(x).strip()]
         if bool(model_spec.get("supports_nodes", False)):
@@ -278,6 +339,10 @@ class BayesTraitsConfig:
             "continuous_plot_scale": str(getattr(self, "continuous_plot_scale", "analysis") or "analysis"),
             "selected_node_ids": list(self.selected_node_ids or []),
             "fossil_states": dict(self.fossil_states or {}),
+            "use_tree_collection": bool(self.use_tree_collection),
+            "threads": int(self.threads),
+            "independent_chains": self.independent_chains,
+            "rate_sampler": self.rate_sampler,
         }
 
     def to_preset_json_text(self) -> str:
@@ -361,6 +426,10 @@ class BayesTraitsConfig:
             continuous_plot_scale=str(value("continuous_plot_scale", getattr(default, "continuous_plot_scale", "analysis")) or "analysis"),
             selected_node_ids=selected,
             fossil_states=fossils,
+            use_tree_collection=bool(value("use_tree_collection", False)),
+            threads=int(value("threads", default.threads)),
+            independent_chains=int(data.get("independent_chains", 1)),
+            rate_sampler=data.get("rate_sampler", "standard"),
         )
         config.validate()
         return config

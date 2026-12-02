@@ -268,6 +268,7 @@ build_bgb_cache_key <- function(
     vector_key(areas_meta$include_ranges, sort_values = TRUE),
     vector_key(areas_meta$exclude_ranges, sort_values = TRUE),
     period_ranges_key(areas_meta$allowed_ranges_by_period),
+    jsonlite::toJSON(areas_meta$node_constraints, auto_unbox = TRUE, null = "null"),
     as.character(areas_meta$time_matrix_kind),
     file_md5_key(timeperiods_path),
     file_md5_key(dispersal_multipliers_path),
@@ -390,6 +391,58 @@ build_configured_states_list <- function(area_names, max_range_size, include_nul
   }
 
   states[keep]
+}
+
+apply_node_range_constraints <- function(runobj, constraints, treefile, area_names, timeperiods_path) {
+  if (length(constraints) == 0L) {
+    return(runobj)
+  }
+  phy <- ape::read.tree(treefile)
+  labels <- vapply(runobj$states_list, range_label_for_state, character(1),
+                   area_names = as.character(unlist(area_names)))
+  state_areas <- strsplit(labels, "", fixed = TRUE)
+  numbers <- integer(length(constraints))
+  masks <- matrix(0, nrow = length(constraints), ncol = length(labels))
+  for (i in seq_along(constraints)) {
+    item <- constraints[[i]]
+    tips <- c(item$taxon1, item$taxon2)
+    if (length(tips) != 2L || any(!tips %in% phy$tip.label) || tips[[1]] == tips[[2]]) {
+      stop("An ancestral range constraint could not be located on the BioGeoBEARS tree.")
+    }
+    numbers[[i]] <- ape::getMRCA(phy, tips)
+    child_lengths <- phy$edge.length[phy$edge[, 1] == numbers[[i]]]
+    if (any(child_lengths <= runobj$min_branchlength)) {
+      stop(sprintf(paste("BioGeoBEARS cannot reliably apply node constraints at MRCA(%s, %s)",
+                         "with child branches at or below %.6g."),
+                   tips[[1]], tips[[2]], runobj$min_branchlength))
+    }
+    if (!is.null(timeperiods_path) && file.exists(timeperiods_path)) {
+      ages <- ape::node.depth.edgelength(phy)
+      node_age <- max(ages[seq_along(phy$tip.label)]) - ages[[numbers[[i]]]]
+      boundaries <- scan(timeperiods_path, quiet = TRUE)
+      if (any(abs(node_age - boundaries) <= runobj$min_branchlength)) {
+        stop(sprintf("BioGeoBEARS cannot reliably apply node constraints at MRCA(%s, %s) on a time boundary.",
+                     tips[[1]], tips[[2]]))
+      }
+    }
+    required <- strsplit(item$range_name, "", fixed = TRUE)[[1]]
+    keep <- switch(item$mode,
+      fixed = vapply(state_areas, setequal, logical(1), y = required),
+      include = vapply(state_areas, function(state) all(required %in% state), logical(1)),
+      stop("Unrecognized ancestral range constraint mode.")
+    )
+    if (!any(keep)) {
+      stop(sprintf("No modeled range satisfies the constraint at MRCA(%s, %s).", tips[[1]], tips[[2]]))
+    }
+    masks[i, ] <- as.numeric(keep)
+  }
+  if (anyDuplicated(numbers)) {
+    stop("Several range constraints target the same BioGeoBEARS node.")
+  }
+  idx <- order(numbers)
+  runobj$fixnode <- numbers[idx]
+  runobj$fixlikes <- masks[idx, , drop = FALSE]
+  runobj
 }
 
 build_period_states_lists <- function(period_ranges, states_list, area_names) {
@@ -1086,6 +1139,17 @@ runobj$states_list <- build_configured_states_list(
   include_ranges = areas_meta$include_ranges,
   exclude_ranges = areas_meta$exclude_ranges
 )
+if (length(areas_meta$node_constraints) > 0L) {
+  if (!is.null(args[["bsm_outdir"]])) {
+    stop("BioGeoBEARS stochastic mapping is not enabled for node-constrained fits.")
+  }
+  if (!is.null(timeperiods_path) && (areas_meta$time_matrix_kind != "dispersal_multipliers" ||
+      length(areas_meta$allowed_ranges_by_period) > 0L)) {
+    stop("BioGeoBEARS node constraints support time-stratified dispersal multipliers only.")
+  }
+  runobj <- apply_node_range_constraints(runobj, areas_meta$node_constraints, treefile,
+                                         areas_meta$area_names, timeperiods_path)
+}
 period_states_lists <- build_period_states_lists(
   areas_meta$allowed_ranges_by_period,
   runobj$states_list,

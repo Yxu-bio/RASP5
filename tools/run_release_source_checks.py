@@ -3,6 +3,7 @@
 from __future__ import print_function
 
 import argparse
+import ast
 import csv
 import hashlib
 import json
@@ -93,7 +94,7 @@ def validate_release_identity(root):
     sys.path.insert(0, str(root))
     from app.version import DISPLAY_VERSION, __version__
 
-    if __version__ != "5.0.0.dev0" or DISPLAY_VERSION != "5.0.0-dev.0":
+    if __version__ != "5.0.0.dev20260930" or DISPLAY_VERSION != "5.0.0-dev.20260930":
         raise AssertionError(
             "Unexpected application version: %s / %s" % (__version__, DISPLAY_VERSION)
         )
@@ -278,7 +279,8 @@ def validate_windows_package_contract(root):
         "SaveStringToFile",
         "GetCustomSetupExitCode",
         "RelocationSucceeded",
-        "RASP5.cmd",
+        'Filename: "{app}\\runtime\\python\\pythonw.exe"; Parameters: "-B -m app.main"',
+        "RASP5-debug.cmd",
     ):
         if safeguard not in inno:
             raise AssertionError("Windows installer lacks relocation safeguard: %s" % safeguard)
@@ -655,6 +657,39 @@ def check_bsm_source_contract(root):
     return len(edges)
 
 
+def check_runtime_console_launches(root):
+    checked = 0
+    missing = []
+    for directory in RUNTIME_ROOTS:
+        for path in (root / directory).rglob("*.py"):
+            if "ete3_vendor" in path.parts:
+                continue
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                call = node.func
+                if not (
+                    isinstance(call, ast.Attribute)
+                    and isinstance(call.value, ast.Name)
+                    and call.value.id == "subprocess"
+                    and call.attr in ("run", "Popen")
+                ):
+                    continue
+                checked += 1
+                if not any(
+                    keyword.arg == "creationflags"
+                    and isinstance(keyword.value, ast.Call)
+                    and isinstance(keyword.value.func, ast.Name)
+                    and keyword.value.func.id == "no_console_creationflags"
+                    for keyword in node.keywords
+                ):
+                    missing.append("%s:%s" % (path.relative_to(root), node.lineno))
+    if missing:
+        raise AssertionError("Runtime subprocesses may open consoles: %s" % ", ".join(missing))
+    return checked
+
+
 def run_engine_audit(root):
     command = [
         sys.executable,
@@ -679,7 +714,10 @@ def main():
     args = parser.parse_args()
 
     root = repository_root()
+    sys.path.insert(0, str(root))
+    from tools.build_tutorial_publication import verify_published_bytes
     results = {
+        "published_tutorial_entries": verify_published_bytes(root),
         "compiled_files": compile_first_party(root),
         "json_files": validate_json_files(root),
         "engine_components": validate_release_identity(root),
@@ -693,6 +731,7 @@ def main():
         "workspace_path_hits": validate_no_workspace_paths(root),
         "spatial_fixture_rows": check_spatial_contract(root),
         "application_path_modes": check_application_paths(root),
+        "runtime_console_launches": check_runtime_console_launches(root),
         "run_provenance_records": check_run_provenance_contract(root),
         "bsm_edges": check_bsm_source_contract(root),
     }

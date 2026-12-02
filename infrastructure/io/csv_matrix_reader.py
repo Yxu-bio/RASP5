@@ -24,6 +24,15 @@ class CsvMatrixReader:
             raise ValueError("Matrix file is empty")
 
         header = [col.strip() for col in rows[0]]
+        headerless_range = (
+            len(header) == 3
+            and header[0].isdigit()
+            and bool(header[1])
+            and header[2].isalpha()
+            and header[2].isupper()
+        )
+        if headerless_range:
+            header = ["ID", "Name", "State"]
         has_id_name = len(header) >= 3 and header[0] == "ID" and header[1] == "Name"
         has_name_only = len(header) >= 2 and self._is_taxon_name_column(header[0])
         if not has_id_name and not has_name_only:
@@ -40,7 +49,8 @@ class CsvMatrixReader:
         ids = []
         taxa_names = []
 
-        for i, row in enumerate(rows[1:], start=2):
+        data_rows = rows if headerless_range else rows[1:]
+        for i, row in enumerate(data_rows, start=1 if headerless_range else 2):
             row = [cell.strip() for cell in row]
             if len(row) < len(header):
                 row.extend([""] * (len(header) - len(row)))
@@ -94,6 +104,7 @@ class CsvMatrixReader:
         normalized = str(name or "").strip().lower().replace(" ", "_")
         return normalized in {
             "name",
+            "tip",
             "taxon",
             "taxa",
             "taxon_name",

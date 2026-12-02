@@ -19,6 +19,7 @@ class BSMDispersalNetworkService:
     SOURCE_METHOD_UNIQUE = "biogeobears_probabilistic_unique_source"
     SOURCE_METHOD_FRACTIONAL = "fractional_equal_split_fallback"
     SOURCE_METHOD_MIXED = "mixed_unique_and_fractional_fallback"
+    SOURCE_METHOD_RUST_CANDIDATE = "rust_candidate_equal_allocation_not_sampled"
     KNOWN_AREA_ALIASES = {
         "A": "Afrotropics",
         "U": "Australasia",
@@ -92,6 +93,11 @@ class BSMDispersalNetworkService:
                 "threshold_metric": "mean_per_map",
                 "metric_definitions": self._metric_definitions(source_assignment_method),
                 "source_assignment_method": source_assignment_method,
+                "source_seed": dict(getattr(result, "summary", {}) or {}).get("source_seed"),
+                "source_allocation_mode": dict(getattr(result, "summary", {}) or {}).get("source_allocation_mode", ""),
+                "source_assignment_counts": dict(getattr(result, "summary", {}) or {}).get("source_assignment_counts", {}),
+                "source_reason_counts": dict(getattr(result, "summary", {}) or {}).get("source_reason_counts", {}),
+                "source_route_rows": dict(getattr(result, "summary", {}) or {}).get("source_route_rows", 0),
                 "edge_rows": edge_rows,
                 "display_edge_rows": display_edges,
                 "node_rows": node_rows,
@@ -387,7 +393,26 @@ class BSMDispersalNetworkService:
             )
 
     def _metric_definitions(self, source_assignment_method):
-        if source_assignment_method == self.SOURCE_METHOD_UNIQUE:
+        if source_assignment_method == "rust_effective_dmat_joint_conditional_probabilities":
+            total_count = (
+                "Expected event contribution allocated across source-target routes using fitted effective "
+                "weights. Each assignable original expansion, switching, or founder event contributes one "
+                "in total across its candidates; candidate rows are not additional events. "
+                "Undetermined events contribute no edge."
+            )
+        elif source_assignment_method == "rust_effective_dmat_conditional_sampled":
+            total_count = (
+                "Each assigned Rust BSM expansion, switching or founder event contributes one count. "
+                "Sources are conditional allocations from the saved effective dispersal matrix; "
+                "undetermined events are excluded, without equal allocation or probability weighting."
+            )
+        elif source_assignment_method == self.SOURCE_METHOD_RUST_CANDIDATE:
+            total_count = (
+                "Visualization-only allocation of Rust BSM range expansions and founder events "
+                "among candidate area pairs; switching uses its recorded state transition. "
+                "The engine did not sample dispersal source areas or complete routes."
+            )
+        elif source_assignment_method == self.SOURCE_METHOD_UNIQUE:
             total_count = (
                 "Anagenetic plus founder-event dispersal counts after BioGeoBEARS "
                 "probabilistically assigns one source area to each event."
@@ -489,7 +514,12 @@ class BSMDispersalNetworkService:
         return self.SOURCE_METHOD_FRACTIONAL
 
     def _append_source_assignment_warning(self, warnings, source_assignment_method):
-        if source_assignment_method == self.SOURCE_METHOD_FRACTIONAL:
+        if source_assignment_method == self.SOURCE_METHOD_RUST_CANDIDATE:
+            warnings.append(
+                "Rust BSM network links are visualization allocations, not sampled dispersal "
+                "routes or route posterior probabilities."
+            )
+        elif source_assignment_method == self.SOURCE_METHOD_FRACTIONAL:
             warnings.append(
                 "BSM tables do not contain BioGeoBEARS unique source-area assignments; "
                 "multi-area sources are represented by equal fractional allocation."

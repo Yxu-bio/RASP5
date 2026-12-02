@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>11. corHMM 的离散分析 · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html" aria-current="page"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>性状与历史</span><a class="source-link" href="../zh-CN/11-corhmm.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="11-corhmm-的离散分析">11. corHMM 的离散分析</h1>
+<p class="chapter-links"><a href="index.html">总目录</a> · 上一章：<a href="10-discrete-traits.html">离散性状</a> · 下一章：<a href="12-continuous-traits.html">连续性状</a></p>
+<h2 id="111-适用范围">11.1 适用范围</h2>
+<p>corHMM 用于离散性状，不用于连续数值的祖先重建。
+它可以让相同观察状态处在不同隐藏速率类别，例如都观察为 0，但某类谱系变化快、另一类慢。
+隐藏类别不是额外观察到的性状，类别切换也不一定是性状改变。</p>
+<p>当前本地使用作者版 2.10.5，不与旧补丁包并存。旧结果可读；旧保存拟合不能跨包版本直接续抽历史。</p>
+<h2 id="112-单性状与隐藏类别的完整例子">11.2 单性状与隐藏类别的完整例子</h2>
+<ol>
+<li>导入 <a href="data-corHMM_Primates.html">corHMM_Primates</a> 的 tree.nwk、traits.csv。</li>
+<li>New Analysis &gt; <strong>Traits - Single Tree &gt; corHMM</strong>。</li>
+<li>选择 T1，模型 ER，Rate categories = 1，Root prior = yang。</li>
+<li>Starts = 4，Threads = 4，Seed = 29，Node method = marginal。</li>
+<li>运行，查看节点概率、Q、模型统计和起点表。</li>
+<li>新建另一项，只把类别数改为 2，其他条件保持一致。</li>
+</ol>
+<p>这里多起点是尝试不同优化起始位置，不是四条 MCMC 链。
+并发工作进程使起点同时计算；固定种子和设置记录用于复现。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：corHMM 隐藏类别结果" title="放大图片"><img src="../assets/corhmm-hidden.png" alt="corHMM 隐藏类别结果" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图11-1｜corHMM隐藏类别模型的观察状态结果。底部保留2个速率类别的信息，右侧图例仍显示观察到的0/1；隐藏类别并不自动变成新的生物学性状。</em></p>
+<h2 id="113-双性状依赖与独立模型">11.3 双性状依赖与独立模型</h2>
+<ol>
+<li>仍用同一树，选择 T1、T2 两列。</li>
+<li>ARD、1 类别、Dependent，运行并保存。</li>
+<li>再新建 Independent，保持同样的数据、根先验和其他设置。</li>
+<li>查看组合字典，再看实际自由速率数、lnL、AIC/AICc。</li>
+</ol>
+<p>独立模型表示一个性状的转变规则不因另一个性状状态而改变；依赖模型允许相应变化。
+组合状态 <code>0&amp;1</code> 是两列共同状态，不是一列里的不确定观察。
+不能把重复/闲置参数索引计入自由参数；RASP 记录实际有效参数数及原包统计供核对。
+本次四项真实拟合数值见<a href="results-README.html#corhmm">corHMM 结果</a>。</p>
+<h2 id="114-节点输出模式">11.4 节点输出模式</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">模式</th><th scope="col">输出</th><th scope="col">解释</th></tr></thead><tbody><tr><td>marginal</td><td>每节点各状态概率</td><td>每个节点单独总结</td></tr><tr><td>joint</td><td>一组联合状态配置</td><td>不是每节点概率表</td></tr><tr><td>scaled</td><td>归一化后的似然量</td><td>不自动称为后验概率</td></tr><tr><td>none / fit-only</td><td>模型拟合统计</td><td>不生成祖先结果树</td></tr></tbody></table></div>
+<p>同一列数值不能只改标题就从 likelihood 变成 posterior。
+原包没有明确提供优化收敛码时，状态为 Not reported，而不是保证已收敛。</p>
+<h2 id="115-根先验">11.5 根先验</h2>
+<p>yang、maddfitz、equal 和用户数值权重有各自含义。
+需要均匀先验时选 <strong>equal</strong>，RASP 向原包传入按实际联合状态顺序归一化的 1/N 向量。
+不要输入 <code>flat</code> 假装原包接受这个官方模式。
+自定义权重逐项对应状态字典；隐藏类别增加后 N 也会改变。</p>
+<p>跨模型比较仍需检查权重与归一化，不只检查“都均匀”。</p>
+<h2 id="116-约束初值和未观测组合">11.6 约束、初值和未观测组合</h2>
+<p>Constraints 页可编辑速率索引：同一索引共享速率，禁止转变与自由转变分开。
+使用已知的完整固定速率向量时，实际拟合速率数为 0；不能把从本数据估得的速率伪装成独立已知。
+状态空间改变后重新检查矩阵索引，不能沿用旧顺序。</p>
+<p><code>collapse</code> 影响是否只保留观察组合。关闭后可以保留未观测组合；当前作者版接口已验证对应拟合、节点和历史流程。
+但组合数越多越难估计，界面限制最多 64 个联合状态。
+独立模式目前为单隐藏类别的 ARD；并非提供自动搜索所有组合的模型工厂。</p>
+<h2 id="117-固定节点与-lewis-校正">11.7 固定节点与 Lewis 校正</h2>
+<p>当前固定祖先约束只允许<strong>单类别、纯拟合</strong>，不开放其节点重建和随机历史。
+原因是原包这些输出在已核查条件下没有一致地使用约束；不能把指定节点涂成指定颜色就当成正确条件化。
+Lewis 条件校正同样不开放；不会悄悄换成未校正似然。
+这两个限制影响对应功能，不影响本章无固定节点的常规例子。</p>
+<h2 id="118-保存拟合生成历史">11.8 保存拟合生成历史</h2>
+<p>对支持的已保存结果使用 <strong>Generate Histories...</strong>，设置数量、种子和工作进程。
+它复用拟合 Q，不重新优化。原始拟合和来源指纹必须完整。
+观察状态与隐藏类别在历史窗口分别查看，操作见<a href="14-trait-histories.html">第 14 章</a>。</p>
+</article><nav class="page-nav" aria-label="章节翻页"><a href="10-discrete-traits.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><small>上一章</small>10. 离散性状重建</span></a><a href="12-continuous-traits.html"><span><small>下一章</small>12. 连续性状：拟合不等于重建</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#111-适用范围">11.1 适用范围</a><a href="#112-单性状与隐藏类别的完整例子">11.2 单性状与隐藏类别的完整例子</a><a href="#113-双性状依赖与独立模型">11.3 双性状依赖与独立模型</a><a href="#114-节点输出模式">11.4 节点输出模式</a><a href="#115-根先验">11.5 根先验</a><a href="#116-约束初值和未观测组合">11.6 约束、初值和未观测组合</a><a href="#117-固定节点与-lewis-校正">11.7 固定节点与 Lewis 校正</a><a href="#118-保存拟合生成历史">11.8 保存拟合生成历史</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

@@ -1,0 +1,19 @@
+{
+  "design": "Approved R monogram with binary trait-reconstruction tree",
+  "approved_on": "2026-11-16",
+  "source": "rasp5-source.png",
+  "source_sha256": "e6a55af6514f60fea3ca7dac7249ed6c8d3e83c15817ae3d06d402d3f4e56f3a",
+  "icon": "rasp5.ico",
+  "sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "icon_sha256": "17d728255f9a304650e0cb4b87d07c832165453d3e346f161d3e5b1dba9db90a"
+}

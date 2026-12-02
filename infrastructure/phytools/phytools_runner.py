@@ -1,10 +1,12 @@
 import shutil
 import subprocess
+from infrastructure.task_cancellation import cancellable_run
 from dataclasses import dataclass
 from pathlib import Path
 
 from application.services.phytools_dataset_builder import PhytoolsRunFiles
 from infrastructure.r_runtime_environment import build_r_subprocess_environment
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -77,13 +79,14 @@ class PhytoolsRunner:
         site_lib = self.resolve_site_library_path()
         env = build_r_subprocess_environment(site_lib)
 
-        proc = subprocess.run(
+        proc = cancellable_run(
             cmd,
             cwd=str(run_files.workdir),
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
+            creationflags=no_console_creationflags(),
         )
         stdout_text = proc.stdout if proc.stdout is not None else ""
         stderr_text = proc.stderr if proc.stderr is not None else ""

@@ -132,6 +132,8 @@ def expected_commands(config, records, selected_node_ids, taxon_count, label_con
             "prset statefreqpr=dirichlet(%s,%s);"
             % (format_float(config.dirichlet_alpha), format_float(config.dirichlet_beta))
         )
+    elif label_constraints:
+        commands.append("prset statefreqpr=fixed(equal);")
     if config.rate_variation_model == "GAMMA":
         commands.append("lset nst=1 rates=gamma;")
         commands.append(
@@ -412,7 +414,7 @@ def read_probability_table(path, run_files):
     alpha_index = 5 + with_g
     if len(header) > alpha_index and header[alpha_index].strip().lower() == "alpha":
         with_g += 1
-    base = 5 + with_g
+    base = next(i for i, name in enumerate(header) if name.startswith("p(0){"))
 
     stats = {
         "raw_sample_rows": len(data_lines),
@@ -752,8 +754,11 @@ def run_native_comparison(executable, rows, legacy_records, base_run_files, refe
     legacy_dir.mkdir(parents=True, exist_ok=True)
 
     current_nexus = current_dir / "current_seeded.nex"
+    # Replay the historical scientific model for this label-vs-index comparison only.
+    historical = base_run_files.nexus_path.read_text(encoding="utf-8").replace(
+        "prset statefreqpr=fixed(equal);", "")
     current_nexus.write_text(
-        inject_seed(base_run_files.nexus_path.read_text(encoding="utf-8")),
+        inject_seed(historical),
         encoding="utf-8",
     )
     legacy_nexus = legacy_dir / "legacy_seeded.nex"

@@ -1,0 +1,32 @@
+{
+  "format": "rasp5-weave-forward-design-v1",
+  "tree": "eight-tip.nwk",
+  "model": "DEC",
+  "areas": ["A", "B", "C"],
+  "max_range_size": 3,
+  "include_null_range": false,
+  "d": 0.2,
+  "e": 0.1,
+  "j": 0.0,
+  "trait_multipliers": [1.0, 3.0],
+  "root_trait": [0.5, 0.5],
+  "root_range": [
+    {"bits": 1, "probability": 0.14285714285714285},
+    {"bits": 2, "probability": 0.14285714285714285},
+    {"bits": 3, "probability": 0.14285714285714285},
+    {"bits": 4, "probability": 0.14285714285714285},
+    {"bits": 5, "probability": 0.14285714285714285},
+    {"bits": 6, "probability": 0.14285714285714285},
+    {"bits": 7, "probability": 0.14285714285714285}
+  ],
+  "periods": [
+    {"younger": 0.0, "older": 1.0, "q01": 2.0, "q10": 0.05,
+     "dispersal": [[0.0, 0.1, 0.1], [10.0, 0.0, 10.0], [1.0, 1.0, 0.0]]},
+    {"younger": 1.0, "older": 3.0, "q01": 0.05, "q10": 2.0,
+     "dispersal": [[0.0, 0.001, 0.001], [0.1, 0.0, 0.1], [0.01, 0.01, 0.0]]}
+  ],
+  "replicates": 8,
+  "seed": 2026102402,
+  "threads": 4,
+  "max_events_per_history": 100000
+}

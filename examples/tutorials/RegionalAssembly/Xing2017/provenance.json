@@ -1,0 +1,12 @@
+{
+  "doi": "10.1073/pnas.1616063114",
+  "source_pdf": "PNAS-2017-Xing-1616063114.pdf",
+  "sha256": "cd8b4fb1de837af71c445a7c8f03042cc5adde844839229b824d728f4685c43f",
+  "page": 2,
+  "status": "Published reference values only; NOT a RASP run or importable event table.",
+  "missing_inputs": [
+    "19 clade dated posterior tree sets",
+    "Per-clade geographic distributions and region definitions",
+    "Original reconstructed histories or node-event mappings"
+  ]
+}

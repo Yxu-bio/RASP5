@@ -25,12 +25,12 @@ def input_support(node):
 
 
 class TreeLabel(QGraphicsSimpleTextItem):
-    def __init__(self, text, node, kind, parent):
+    def __init__(self, text, node, kind, parent, font):
         super().__init__(text, parent)
         self.node = node
         self.kind = kind
         self.always_render = False
-        self.setFont(QFont("Arial", 9 if kind == "names" else 8))
+        self.setFont(font)
         self._baseline = QFontMetricsF(self.font()).ascent()
         self._text_path = None
         self.setBrush(QColor("#222222" if kind != "support" else "#8b3030"))
@@ -70,11 +70,11 @@ class TreeLabel(QGraphicsSimpleTextItem):
                 painter.fillPath(self._text_path, self.brush())
 
 
-def add_tree_annotations(parent, n2i, n2f, style, flags):
+def add_tree_annotations(parent, n2i, n2f, style, flags, font_for_node):
     labels = []
     bounds = QRectF()
     circular = style.mode == "c"
-    number_metrics = QFontMetricsF(QFont("Arial", 8))
+    number_height = QFontMetricsF(QFont("Arial", 8)).height()
     circular_scale = 1.0
     if circular:
         spacing = [max(1.0, item.radius) * math.radians(item.angle_span)
@@ -84,9 +84,9 @@ def add_tree_annotations(parent, n2i, n2f, style, flags):
             # branch. Match tip density without changing the branch geometry.
             circular_scale = min(1.0, 0.8 * median(spacing) / QFontMetricsF(QFont("Arial", 9)).height())
 
-    def add(text, node, kind, point, rotation, scale=1.0, outward=False):
+    def add(text, node, kind, point, rotation, font, scale=1.0, outward=False):
         nonlocal bounds
-        label = TreeLabel(text, node, kind, parent)
+        label = TreeLabel(text, node, kind, parent, font)
         label.always_render = circular
         width, height = label.boundingRect().width(), label.boundingRect().height()
         flipped = 90 < rotation % 360 < 270
@@ -136,7 +136,7 @@ def add_tree_annotations(parent, n2i, n2f, style, flags):
             # Explicitly enabled labels keep one font size. Per-tip shrinking
             # made dense-tree labels effectively invisible even after zooming.
             point = item.content.mapToItem(parent, item.branch_length + marker_radius(node) + 5, item.center)
-            add(str(node.name), node, "names", point, rotation, circular_scale, outward=True)
+            add(str(node.name), node, "names", point, rotation, font_for_node("names", node), circular_scale, outward=True)
 
         if node.is_root():
             continue
@@ -147,15 +147,17 @@ def add_tree_annotations(parent, n2i, n2f, style, flags):
             # Use the actual subtree's vertical space, not nodeRegion (which
             # can be only the tiny node dot). Dense overviews reveal their
             # terminal numbers on zoom without piling full-size text together.
-            scale = min(1.0, item.fullRegion.height() / (4 * number_metrics.height()))
+            scale = min(1.0, item.fullRegion.height() / (4 * number_height))
             for kind, value, side in (("lengths", branch_length, -1), ("support", support, 1)):
                 if value is None:
                     continue
                 text = "%.3g" % value
+                font = font_for_node(kind, node)
+                number_metrics = QFontMetricsF(font)
                 x = item.branch_length - marker_radius(node) - 3 - number_metrics.width(text) * scale / 2
                 y = item.center + side * (number_metrics.height() / 2 + 3) * scale
                 point = item.content.mapToItem(parent, x, y)
-                add(text, node, kind, point, 0, scale)
+                add(text, node, kind, point, 0, font, scale)
             continue
         start = item.branch_length - branch_span + marker_radius(ancestor) + 3
         end = item.branch_length - marker_radius(node) - 3
@@ -165,11 +167,12 @@ def add_tree_annotations(parent, n2i, n2f, style, flags):
             if value is None:
                 continue
             text = "%.3g" % value
-            offset = (number_metrics.height() / 2 + 3) * circular_scale
+            font = font_for_node(kind, node)
+            offset = (QFontMetricsF(font).height() / 2 + 3) * circular_scale
             if available <= 0:
                 offset += max(marker_radius(node), marker_radius(ancestor))
             point = item.content.mapToItem(parent, midpoint, item.center + side * offset)
-            add(text, node, kind, point, rotation, circular_scale)
+            add(text, node, kind, point, rotation, font, circular_scale)
 
     parent._rasp_annotations = labels
     return bounds

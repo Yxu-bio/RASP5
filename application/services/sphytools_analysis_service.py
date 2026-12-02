@@ -1,7 +1,8 @@
 import copy
 import math
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import as_completed
+from infrastructure.task_cancellation import CancellableThreadPoolExecutor as ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 

@@ -1,5 +1,5 @@
 from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QFont, QTextCursor
+from PyQt5.QtGui import QFont, QKeySequence, QTextCursor
 from PyQt5.QtWidgets import (
     QAction,
     QApplication,
@@ -17,6 +17,7 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
+from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict, fields, replace
 from pathlib import Path
@@ -35,9 +36,17 @@ from application.services.bbm_analysis_service import BBMAnalysisService
 from application.services.bayestraits_analysis_service import BayesTraitsAnalysisService
 from application.services.phytools_analysis_service import PhytoolsAnalysisService
 from application.services.sphytools_analysis_service import SPhytoolsAnalysisService
+from application.services.dtt_analysis_service import DTTAnalysisService
 from application.services.taxon_match_service import TaxonMatchService
 from application.services.tree_collection_prepare_service import TreeCollectionPrepareService
 from application.services.biogeobears_model_test_service import BioGeoBEARSModelTestService
+from application.services.biogeo_rs_model_service import BiogeoRSModelService
+from application.services.biogeo_rs_bsm_service import BiogeoRSBSMService
+from application.services.biogeo_rs_source_service import BiogeoRSSourceService
+from application.services.biogeo_rs_posterior_service import BiogeoRSPosteriorService
+from application.services.biogeo_rs_single_model_service import BiogeoRSSingleModelService
+from application.services.sbiogeo_rs_analysis_service import SBiogeoRSAnalysisService
+from gui.workers.sbiogeo_rs_run_worker import SBiogeoRSRunWorker
 from application.services.project_import_service import ProjectImportService
 from application.services.project_service import ProjectService
 from application.services.biogeographic_result_snapshot_service import (
@@ -64,7 +73,11 @@ from gui.workers.bbm_run_worker import BBMRunWorker
 from gui.workers.bayestraits_run_worker import BayesTraitsRunWorker
 from gui.workers.phytools_run_worker import PhytoolsRunWorker
 from gui.workers.sphytools_run_worker import SPhytoolsRunWorker
+from gui.workers.dtt_run_worker import DTTRunWorker
 from gui.workers.biogeobears_model_test_worker import BioGeoBEARSModelTestWorker
+from gui.workers.biogeo_rs_model_worker import BiogeoRSModelWorker
+from gui.workers.biogeo_rs_bsm_worker import BiogeoRSBSMWorker
+from gui.workers.biogeo_rs_posterior_worker import BiogeoRSPosteriorWorker
 from gui.workers.project_cache_clear_worker import ProjectCacheClearWorker
 from gui.workers.project_run_delete_worker import ProjectRunDeleteWorker
 from gui.workers.project_run_package_worker import ProjectRunPackageWorker
@@ -74,6 +87,7 @@ from domain.models.sdiva_config import SDivaConfig, infer_sdiva_area_names
 from domain.models.sdec_config import SDECConfig
 from domain.models.diva_result import DivaRunArtifacts
 from domain.models.sbgb_config import SBGBConfig, SBGB_MODEL_DISPLAY
+from domain.models.biogeo_rs_config import BiogeoRSConfig
 from domain.models.bayarea_config import BayAreaConfig
 from domain.models.bbm_config import BBMConfig
 from domain.models.bayestraits_config import BayesTraitsConfig
@@ -93,6 +107,8 @@ from gui.dialogs.bbm_config_dialog import BBMConfigDialog
 from gui.dialogs.bayestraits_config_dialog import BayesTraitsConfigDialog
 from gui.dialogs.trait_model_statistics_dialog import TraitModelStatisticsDialog
 from gui.dialogs.phytools_config_dialog import PhytoolsConfigDialog
+from gui.dialogs.dtt_config_dialog import DTTConfigDialog
+from gui.dialogs.dtt_result_dialog import DTTResultDialog
 from gui.dialogs.project_import_dialog import ProjectImportDialog
 from gui.dialogs.new_project_dialog import NewProjectDialog
 from gui.dialogs.result_view_window import LINEAGE_RANGE_DYNAMICS_ENABLED, ResultViewWindow
@@ -102,7 +118,7 @@ from gui.dialogs.bsm_run_config_dialog import BSMRunConfigDialog
 from gui.dialogs.spatial_data_manager_dialog import SpatialDataManagerDialog
 from gui.dialogs.region_geojson_builder_dialog import RegionGeoJsonBuilderDialog
 from gui.window_behavior import configure_resizable_window
-from gui.file_dialog_paths import initial_path, remember_path, get_open_file_name
+from gui.file_dialog_paths import DATA_FILE_FILTERS, initial_path, remember_path, get_open_file_name, recent_projects
 from gui.widgets.matrix_preview_table import MatrixPreviewTable
 from gui.widgets.progress_panel import ProgressPanel
 from gui.presentation import code_font
@@ -192,6 +208,12 @@ class MainWindow(QMainWindow):
         )
 
         self.biogeobears_model_test_service = BioGeoBEARSModelTestService(self.biogeobears_service)
+        self.biogeo_rs_service = BiogeoRSModelService()
+        self.biogeo_rs_bsm_service = BiogeoRSBSMService()
+        self.biogeo_rs_source_service = BiogeoRSSourceService()
+        self.biogeo_rs_posterior_service = BiogeoRSPosteriorService()
+        self.biogeo_rs_single_service = BiogeoRSSingleModelService()
+        self.sbiogeo_rs_service = SBiogeoRSAnalysisService()
 
         default_bayarea_engine = project_root / "engines" / "bayarea" / "bin" / "bayarea.exe"
         default_bayarea_work_root = runs_root / "bayarea"
@@ -225,6 +247,27 @@ class MainWindow(QMainWindow):
             self.phytools_service,
             work_root=default_sphytools_work_root,
         )
+        self.dtt_service = DTTAnalysisService(self.phytools_service.runner, runs_root / "dtt")
+        self._dtt_windows = {}
+        from gui.analysis_links import AnalysisLinkController
+        self.analysis_links = AnalysisLinkController(self)
+        self.analysis_link_worker = None
+        from gui.trait_histories import TraitHistoryController
+        self.trait_histories = TraitHistoryController(self)
+        self.trait_history_worker = None
+        from gui.weave import WeaveController
+        self.weave = WeaveController(self)
+        self.weave_worker = None
+        self._pending_weave_run_id = ""
+        from gui.regional_assembly import RegionalAssemblyController
+        self.regional_assembly = RegionalAssemblyController(self)
+        self.regional_assembly_worker = None
+        self._pending_regional_assembly_run_id = ""
+        from gui.corhmm import CorHMMController
+        self.corhmm = CorHMMController(self)
+        from gui.corhmm_histories import CorHMMHistoryController
+        self.corhmm_histories = CorHMMHistoryController(self)
+        self.corhmm_worker = None
 
 
         # ---------------- 当前单树、矩阵、结果、树集合状态 ----------------
@@ -250,6 +293,13 @@ class MainWindow(QMainWindow):
         self._pending_bsm_project_run_id = ""
         self._pending_trait_project_run_id = ""
         self._pending_model_comparison_project_run_id = ""
+        self._pending_biogeo_rs_posterior_run_id = ""
+        self._pending_sbiogeo_rs_run_id = ""
+        self._pending_biogeo_rs_single_run_id = ""
+        self._biogeo_rs_posterior_open_id = ""
+        self._pending_biogeo_rs_bsm_run_id = ""
+        self._pending_biogeo_rs_sources_run_id = ""
+        self._biogeo_rs_source_open_request = None
         self._current_bsm_project_object_id = ""
         self.tree_collection_options = TreeCollectionOptions()
         self.current_prepared_tree_entries = []
@@ -265,12 +315,19 @@ class MainWindow(QMainWindow):
         self.dec_worker = None
         self.sdec_worker = None
         self.biogeobears_model_test_worker = None
+        self.biogeo_rs_model_worker = None
+        self.biogeo_rs_bsm_worker = None
+        self.biogeo_rs_sources_worker = None
+        self.biogeo_rs_posterior_worker = None
+        self.biogeo_rs_single_worker = None
+        self.sbiogeo_rs_worker = None
         self.sbgb_worker = None
         self.bayarea_worker = None
         self.bbm_worker = None
         self.bayestraits_worker = None
         self.phytools_worker = None
         self.sphytools_worker = None
+        self.dtt_worker = None
         self.ape_worker = None
         self.sape_worker = None
         self.project_cache_clear_worker = None
@@ -291,12 +348,17 @@ class MainWindow(QMainWindow):
         self.current_biogeobears_result = None
         self.current_bgb_bsm_event_result = None
         self.current_biogeobears_model_test_config = None
+        self.current_biogeo_rs_model_config = None
+        self.current_biogeo_rs_single_config = None
+        self.current_sbiogeo_rs_config = None
         self.current_biogeobears_model_test_result = None
         self._model_comparison_dialog = None
         self.current_bayarea_config = None
         self.current_bbm_config = None
         self.current_bayestraits_config = None
+        self.current_sbayestraits_config = None
         self.current_phytools_config = None
+        self.current_corhmm_config = None
         self.current_sphytools_config = None
         self.current_ape_config = None
         self.current_sape_config = None
@@ -307,6 +369,7 @@ class MainWindow(QMainWindow):
         self._logging_run_id = ""
         self._run_log_write_error = ""
         self._last_task_run_id = ""
+        self._task_error_uses_run_log = False
 
 
         # ---------------- 主工作台：矩阵 + 日志 + 状态 ----------------
@@ -353,6 +416,7 @@ class MainWindow(QMainWindow):
 
         # ---------------- 持久化项目对象 ----------------
         self.project_explorer = ProjectExplorerWidget(self)
+        self.project_explorer.import_requested.connect(self.import_data_files)
         self.project_explorer.new_analysis_requested.connect(self.new_project_analysis)
         self.project_explorer.object_selected.connect(self._inspect_project_object)
         self.project_explorer.run_selected.connect(self._inspect_project_run)
@@ -366,7 +430,14 @@ class MainWindow(QMainWindow):
         self.project_explorer.run_bayarea_requested.connect(self.run_bayarea)
         self.project_explorer.run_bbm_requested.connect(self.run_bbm)
         self.project_explorer.run_model_comparison_requested.connect(self.run_biogeobears_model_test)
+        self.project_explorer.run_rust_comparison_requested.connect(
+            lambda: self.new_project_analysis("biogeo-rs Model Test"))
+        self.project_explorer.run_rust_series_requested.connect(
+            lambda: self.new_project_analysis("S-biogeo-rs"))
+        self.project_explorer.run_rust_single_requested.connect(
+            lambda: self.new_project_analysis("biogeo-rs"))
         self.project_explorer.run_trait_requested.connect(self._run_project_trait_method)
+        self.project_explorer.generate_corhmm_histories_requested.connect(self.corhmm_histories.run_for_result)
         self.project_explorer.generate_bsm_requested.connect(
             self._generate_project_bsm_for_result
         )
@@ -414,14 +485,19 @@ class MainWindow(QMainWindow):
         self.progress_panel.set_idle('Idle')
         self.task_details_button = QPushButton("Open Analysis", self)
         from gui.presentation import button_style
-        button_style(self.task_details_button, "SlidersHorizontal", "accent")
-        self.task_details_button.setEnabled(False)
+        button_style(self.task_details_button, "FileText", "accent")
         self.task_details_button.hide()
-        self.task_details_button.clicked.connect(
-            lambda: self.project_explorer.select_run(self._last_task_run_id))
+        self.task_details_button.clicked.connect(self._open_task_details)
         self.progress_panel.layout().addWidget(self.task_details_button)
-        self.progress_dock.dockLocationChanged.connect(self._sync_task_dock_layout)
-        self._sync_task_dock_layout(Qt.BottomDockWidgetArea)
+        self.dismiss_task_button = QPushButton("Dismiss", self)
+        button_style(self.dismiss_task_button, "X")
+        self.dismiss_task_button.hide()
+        self.dismiss_task_button.clicked.connect(lambda: self.progress_panel.set_idle())
+        self.progress_panel.layout().addWidget(self.dismiss_task_button)
+        self.progress_panel.activity_changed.connect(self._on_task_activity)
+        status_bar = self.statusBar()
+        status_bar.messageChanged.connect(lambda text: status_bar.setVisible(bool(text)))
+        status_bar.hide()
 
         # ---------------- 信号绑定 ----------------
         self.tree_collection_panel.pre_burnin_changed.connect(self._on_pre_burnin_changed)
@@ -431,6 +507,9 @@ class MainWindow(QMainWindow):
 
         # ---------------- 菜单构建 ----------------
         self._build_menu()
+        self.project_dock.hide()
+        self.progress_dock.hide()
+        self._set_data_import_available(False)
         self._connect_project_analysis_actions()
 
         # ---------------- 初始界面刷新 ----------------
@@ -440,24 +519,43 @@ class MainWindow(QMainWindow):
         from gui.file_drop_import import FileDropImport
         self.file_drop_import = FileDropImport(self)
 
-    def _set_task_run(self, run=None):
+    def _set_task_run(self, run=None, *, use_run_log=True):
         self._last_task_run_id = run.run_id if run is not None else ""
-        self.task_details_button.setEnabled(run is not None)
-        self.task_details_button.setVisible(run is not None)
+        self._task_error_uses_run_log = run is not None and use_run_log
         context = "%s - %s" % (run.method, run.started_at) if run is not None else ""
         self.task_details_button.setToolTip(context)
         self.progress_panel.set_task_context(context)
+        self._sync_task_details()
 
-    def _sync_task_dock_layout(self, area):
-        from PyQt5.QtWidgets import QBoxLayout
-        self.progress_dock.setMaximumHeight(16777215)
-        vertical = area in (Qt.LeftDockWidgetArea, Qt.RightDockWidgetArea)
-        layout = self.progress_panel.layout()
-        layout.setDirection(QBoxLayout.TopToBottom if vertical else QBoxLayout.LeftToRight)
-        layout.setStretch(0, 0 if vertical else 1)
-        layout.setStretch(1, 0 if vertical else 1)
-        layout.activate()
-        self.progress_dock.setMaximumHeight(self.progress_dock.minimumSizeHint().height())
+    def _sync_task_details(self):
+        activity = self.progress_panel.activity
+        has_run = bool(self._last_task_run_id)
+        self.task_details_button.setVisible(activity == "failed" or (activity == "running" and has_run))
+        if activity == "failed":
+            self.task_details_button.setText("Open Analysis Log" if self._task_error_uses_run_log else "Application Log")
+        else:
+            self.task_details_button.setText("Open Analysis")
+
+    def _open_task_details(self):
+        project = self.current_project
+        failed = self.progress_panel.activity == "failed"
+        if failed and not self._task_error_uses_run_log:
+            self.application_log_dock.show()
+            return
+        if project and project.run_by_id(self._last_task_run_id):
+            self.project_explorer.select_run(self._last_task_run_id)
+            if failed:
+                self.workspace.show_run_record()
+        elif failed:
+            self.application_log_dock.show()
+
+    def _on_task_activity(self, activity, message):
+        self._sync_task_details()
+        self.dismiss_task_button.setVisible(activity == "failed")
+        self.progress_dock.setVisible(activity in ("running", "failed"))
+        self.statusBar().clearMessage()
+        if activity == "completed" or (activity == "idle" and message != "Idle"):
+            self._set_status_message(message)
 
     def closeEvent(self, event):
         if (
@@ -494,8 +592,11 @@ class MainWindow(QMainWindow):
                 event.ignore()
                 return
         if self.current_result_window is not None:
-            self.current_result_window.close()
+            if not self.current_result_window.close():
+                event.ignore()
+                return
         self.workspace.close_tree_windows()
+        self._close_dtt_windows()
         super().closeEvent(event)
 
     def _wrap_workspace_panel(self, title, widget):
@@ -512,17 +613,39 @@ class MainWindow(QMainWindow):
         menubar = self.menuBar()
 
         file_menu = menubar.addMenu("File")
-        spatial_menu = menubar.addMenu("Spatial Data")
-        reconstruction_menu = menubar.addMenu("Ancestral Distribution Reconstruction")
-        consensus_tree_menu = reconstruction_menu.addMenu("On Consensus Tree")
-        trees_menu = reconstruction_menu.addMenu("On Trees")
-        model_test_menu = reconstruction_menu.addMenu("Model Test")
-        event_menu = menubar.addMenu("Biogeographic Event Analysis")
-        trait_menu = menubar.addMenu("Trait Reconstruction")
-        trait_consensus_tree_menu = trait_menu.addMenu("On Consensus Tree")
-        trait_trees_menu = trait_menu.addMenu("On Trees")
+        data_menu = menubar.addMenu("Data")
+        biogeography_menu = menubar.addMenu("Biogeography")
+        reconstruction_menu = biogeography_menu.addMenu("Ancestral Range Reconstruction")
+        consensus_tree_menu = reconstruction_menu.addMenu("Single Tree")
+        trees_menu = reconstruction_menu.addMenu("Tree Set")
+        model_test_menu = biogeography_menu.addMenu("Model Comparisons")
+        event_menu = biogeography_menu.addMenu("Stochastic Histories")
+        trait_menu = menubar.addMenu("Traits")
+        regional_menu = menubar.addMenu("Regional Assembly")
+        self.run_regional_assembly_action = QAction("Regional Assembly Workspace...", self)
+        self.run_regional_assembly_action.triggered.connect(lambda: self.regional_assembly.open_workspace())
+        regional_menu.addAction(self.run_regional_assembly_action)
+        for label, stage in (("1  Study data...", 0), ("2  Assembly history...", 1),
+                            ("3  Statistical tests...", 2), ("4  Geographic associations...", 3)):
+            action = QAction(label, self)
+            action.triggered.connect(lambda checked=False, s=stage: self.regional_assembly.open_workspace(s))
+            regional_menu.addAction(action)
+        trait_reconstruction_menu = trait_menu.addMenu("Ancestral Trait Reconstruction")
+        trait_history_menu = trait_menu.addMenu("Stochastic Histories")
+        dynamics_menu = trait_menu.addMenu("Disparity Through Time (DTT)")
         view_menu = menubar.addMenu("View")
         view_menu.addAction(self.application_log_dock.toggleViewAction())
+        help_menu = menubar.addMenu("Help")
+        from gui.project_home_resources import open_guide, show_about
+        tutorial_action = QAction("Tutorials...", self)
+        tutorial_action.triggered.connect(lambda: open_guide(self))
+        help_menu.addAction(tutorial_action)
+        examples_action = QAction("Example Data...", self)
+        examples_action.triggered.connect(lambda: open_guide(self, "data-index.html"))
+        help_menu.addAction(examples_action)
+        about_action = QAction("About RASP5...", self)
+        about_action.triggered.connect(lambda: show_about(self))
+        help_menu.addAction(about_action)
         self.new_analysis_action = QAction("New Analysis...", self)
         self.new_analysis_action.triggered.connect(self.new_project_analysis)
         file_menu.addAction(self.new_analysis_action)
@@ -532,8 +655,14 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.new_rasp_project_action)
 
         self.open_rasp_project_action = QAction("Open RASP5 Project...", self)
+        self.open_rasp_project_action.setShortcut(QKeySequence.Open)
         self.open_rasp_project_action.triggered.connect(self.open_rasp_project)
         file_menu.addAction(self.open_rasp_project_action)
+
+        self.recent_projects_menu = file_menu.addMenu("Recent Projects")
+        self.recent_projects_menu.setToolTipsVisible(True)
+        self.recent_projects_menu.aboutToShow.connect(self._refresh_recent_projects_menu)
+        self.project_explorer.project_picker.setMenu(self.recent_projects_menu)
 
         self.save_rasp_project_action = QAction("Save Project", self)
         self.save_rasp_project_action.triggered.connect(self.save_rasp_project)
@@ -548,23 +677,25 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.clear_project_cache_action)
         file_menu.addSeparator()
 
-        self.open_tree_action = QAction("Open Tree File", self)
+        self.import_files_action = QAction("Import Files...", self)
+        self.import_files_action.triggered.connect(self.import_data_files)
+        data_menu.addAction(self.import_files_action)
+        self.import_menu = data_menu.addMenu("Import by Type")
+        self.open_tree_action = QAction("Tree...", self)
         self.open_tree_action.triggered.connect(self.open_tree_file)
-        file_menu.addAction(self.open_tree_action)
-        file_menu.addSeparator()
+        self.import_menu.addAction(self.open_tree_action)
 
-        self.open_tree_collection_action = QAction("Import Tree Set", self)
+        self.open_tree_collection_action = QAction("Tree Set...", self)
         self.open_tree_collection_action.triggered.connect(self.open_tree_collection_file)
-        file_menu.addAction(self.open_tree_collection_action)
-        file_menu.addSeparator()
+        self.import_menu.addAction(self.open_tree_collection_action)
 
-        self.open_matrix_action = QAction("Import Range Matrix", self)
+        self.open_matrix_action = QAction("Range Matrix...", self)
         self.open_matrix_action.triggered.connect(self.open_matrix_file)
-        file_menu.addAction(self.open_matrix_action)
+        self.import_menu.addAction(self.open_matrix_action)
 
-        self.open_trait_matrix_action = QAction("Import Trait Dataset", self)
+        self.open_trait_matrix_action = QAction("Trait Dataset...", self)
         self.open_trait_matrix_action.triggered.connect(self.open_trait_matrix_file)
-        file_menu.addAction(self.open_trait_matrix_action)
+        self.import_menu.addAction(self.open_trait_matrix_action)
         file_menu.addSeparator()
 
         self.exit_action = QAction("Exit", self)
@@ -572,16 +703,17 @@ class MainWindow(QMainWindow):
         file_menu.addAction(self.exit_action)
 
         file_menu.addSeparator()
-        self.open_project_action = QAction("Quick Import Data Folder...", self)
+        self.open_project_action = QAction("Import Data Folder...", self)
         self.open_project_action.triggered.connect(self.open_project_folder)
-        file_menu.addAction(self.open_project_action)
+        data_menu.addAction(self.open_project_action)
 
         self.open_spatial_data_manager_action = QAction("Spatial Data Manager...", self)
         self.open_spatial_data_manager_action.triggered.connect(self.open_spatial_data_manager)
-        spatial_menu.addAction(self.open_spatial_data_manager_action)
+        data_menu.addSeparator()
+        data_menu.addAction(self.open_spatial_data_manager_action)
         self.open_region_geojson_builder_action = QAction("Region GeoJSON Builder...", self)
         self.open_region_geojson_builder_action.triggered.connect(self.open_region_geojson_builder)
-        spatial_menu.addAction(self.open_region_geojson_builder_action)
+        data_menu.addAction(self.open_region_geojson_builder_action)
 
         self.run_diva_action = QAction("DIVA", self)
         self.run_diva_action.triggered.connect(self.run_diva)
@@ -609,38 +741,77 @@ class MainWindow(QMainWindow):
 
         self.run_bayestraits_action = QAction("BayesTraits", self)
         self.run_bayestraits_action.triggered.connect(self.run_bayestraits)
-        trait_consensus_tree_menu.addAction(self.run_bayestraits_action)
+
+        self.run_sbayestraits_action = QAction("S-BayesTraits", self)
+        self.run_sbayestraits_action.triggered.connect(self.run_sbayestraits)
 
         self.run_phytools_action = QAction("phytools", self)
         self.run_phytools_action.triggered.connect(self.run_phytools)
-        trait_consensus_tree_menu.addAction(self.run_phytools_action)
+        self.run_trait_histories_action = QAction("phytools (Fit and Sample)...", self)
+        self.run_trait_histories_action.triggered.connect(self.run_trait_histories)
+        trait_history_menu.addAction(self.run_trait_histories_action)
+        self.generate_corhmm_histories_action = QAction("corHMM (From Selected Fit)...", self)
+        self.generate_corhmm_histories_action.triggered.connect(self._generate_selected_corhmm_histories)
+        trait_history_menu.addAction(self.generate_corhmm_histories_action)
+        self.run_corhmm_action = QAction("corHMM", self)
+        self.run_corhmm_action.triggered.connect(self.run_corhmm)
+        self.run_weave_action = QAction("State x Event (PhyloWeave)", self)
+        self.run_weave_action.triggered.connect(lambda: self.weave.run(comparison="descriptive"))
+        self.run_weave_action.setVisible(False)
+        self.run_weave_state_state_action = QAction("State Coexistence (PhyloWeave)...", self)
+        self.run_weave_state_state_action.triggered.connect(lambda: self.weave.run(comparison="state_state"))
+        trait_menu.addAction(self.run_weave_state_state_action)
+        self.run_dtt_action = QAction("From Continuous Reconstruction...", self)
+        self.run_dtt_action.triggered.connect(self.run_dtt)
+        dynamics_menu.addAction(self.run_dtt_action)
+        self.run_sdtt_action = QAction("Across a Tree Set (S-DTT)...", self)
+        self.run_sdtt_action.triggered.connect(self.run_sdtt)
+        dynamics_menu.addAction(self.run_sdtt_action)
 
         self.run_ape_action = QAction("ape", self)
         self.run_ape_action.triggered.connect(self.run_ape)
-        trait_consensus_tree_menu.addAction(self.run_ape_action)
+        self.run_ape_action.setVisible(False)
 
         self.run_sphytools_action = QAction("S-phytools", self)
         self.run_sphytools_action.triggered.connect(self.run_sphytools)
-        trait_trees_menu.addAction(self.run_sphytools_action)
+        trait_single_menu = trait_reconstruction_menu.addMenu("Single Tree")
+        for action in (self.run_phytools_action, self.run_corhmm_action, self.run_bayestraits_action):
+            trait_single_menu.addAction(action)
+        trait_set_menu = trait_reconstruction_menu.addMenu("Tree Set")
+        for action in (self.run_sphytools_action, self.run_sbayestraits_action):
+            trait_set_menu.addAction(action)
 
         self.run_sape_action = QAction("S-ape", self)
         self.run_sape_action.triggered.connect(self.run_sape)
-        trait_trees_menu.addAction(self.run_sape_action)
+        self.run_sape_action.setVisible(False)
 
         self.run_sbgb_action = QAction("S-BioGeoBEARS", self)
         self.run_sbgb_action.triggered.connect(self.run_sbgb)
         trees_menu.addAction(self.run_sbgb_action)
+        self.run_sbiogeo_rs_action = QAction("S-biogeo-rs", self)
+        self.run_sbiogeo_rs_action.triggered.connect(
+            lambda: self.new_project_analysis("S-biogeo-rs"))
+        trees_menu.addAction(self.run_sbiogeo_rs_action)
 
         self.run_bgb_action = QAction("BioGeoBEARS", self)
         self.run_bgb_action.triggered.connect(lambda: self.run_biogeobears())
         consensus_tree_menu.addAction(self.run_bgb_action)
 
+        self.run_biogeo_rs_single_action = QAction("biogeo-rs", self)
+        self.run_biogeo_rs_single_action.triggered.connect(
+            lambda: self.new_project_analysis("biogeo-rs"))
+        consensus_tree_menu.addAction(self.run_biogeo_rs_single_action)
+
         self.run_bgb_model_test_action = QAction("Compare Models Using BioGeoBEARS", self)
         self.run_bgb_model_test_action.triggered.connect(self.run_biogeobears_model_test)
         model_test_menu.addAction(self.run_bgb_model_test_action)
+        self.run_biogeo_rs_model_action = QAction("Compare Models Using biogeo-rs", self)
+        self.run_biogeo_rs_model_action.triggered.connect(
+            lambda: self.new_project_analysis("biogeo-rs Model Test"))
+        model_test_menu.addAction(self.run_biogeo_rs_model_action)
 
-        self.generate_bgb_bsm_action = QAction("Generate BioGeoBEARS BSM Events", self)
-        self.generate_bgb_bsm_action.triggered.connect(self.generate_biogeobears_bsm_events)
+        self.generate_bgb_bsm_action = QAction("Generate BSM from Selected Result...", self)
+        self.generate_bgb_bsm_action.triggered.connect(lambda: self._selected_bsm_action("generate"))
         event_menu.addAction(self.generate_bgb_bsm_action)
 
         self.load_existing_bgb_bsm_action = QAction("Load Existing BioGeoBEARS BSM Result...", self)
@@ -648,12 +819,12 @@ class MainWindow(QMainWindow):
         event_menu.addAction(self.load_existing_bgb_bsm_action)
         event_menu.addSeparator()
 
-        self.open_bsm_event_table_action = QAction("BSM Event Table Viewer", self)
-        self.open_bsm_event_table_action.triggered.connect(self.open_bsm_event_table_viewer)
+        self.open_bsm_event_table_action = QAction("Open Selected Events", self)
+        self.open_bsm_event_table_action.triggered.connect(lambda: self._selected_bsm_action("events"))
         event_menu.addAction(self.open_bsm_event_table_action)
 
-        self.open_bsm_network_map_editor_action = QAction("BSM Network Map Editor", self)
-        self.open_bsm_network_map_editor_action.triggered.connect(self.open_bsm_network_map_editor)
+        self.open_bsm_network_map_editor_action = QAction("Open Selected Network", self)
+        self.open_bsm_network_map_editor_action.triggered.connect(lambda: self._selected_bsm_action("network"))
         event_menu.addAction(self.open_bsm_network_map_editor_action)
 
         self.open_result_action = QAction("Open Result Window", self)
@@ -678,6 +849,7 @@ class MainWindow(QMainWindow):
             (self.open_spatial_data_manager_action, "Map", "spatial"),
             (self.open_region_geojson_builder_action, "MapPin", "spatial"),
             (self.run_bgb_model_test_action, "SlidersHorizontal", "accent"),
+            (self.run_biogeo_rs_model_action, "SlidersHorizontal", "accent"),
             (self.generate_bgb_bsm_action, "Play", "accent"),
             (self.load_existing_bgb_bsm_action, "FolderOpen", "muted"),
             (self.open_bsm_event_table_action, "Table2", "matrix"),
@@ -687,33 +859,45 @@ class MainWindow(QMainWindow):
         ):
             action.setIcon(icon(name, tone))
 
-    def _choose_file(self, title, file_filter):
-        dialog = QFileDialog(self, title, initial_path(self, "import"))
-        dialog.setOption(QFileDialog.DontUseNativeDialog, True)
-        dialog.setAcceptMode(QFileDialog.AcceptOpen)
-        dialog.setFileMode(QFileDialog.ExistingFile)
-        dialog.setNameFilter(file_filter)
-        dialog.setMinimumSize(640, 420)
-        dialog.resize(860, 560)
-        configure_resizable_window(dialog)
-        if dialog.exec_() != QDialog.Accepted:
-            return ""
-        selected_files = dialog.selectedFiles()
-        return remember_path(self, "import", selected_files[0] if selected_files else "")
+    def _selected_bsm_action(self, operation):
+        explorer = self.project_explorer
+        item = explorer._action_object(*explorer._selected_identity())
+        valid = item is not None and (
+            item.object_type == "reconstruction_result" and item.metadata.get("method") in ("BioGeoBEARS", "biogeo-rs")
+            if operation == "generate" else
+            item.object_type in ("bsm_event_set", "biogeo_rs_bsm", "biogeo_rs_sources"))
+        if not valid:
+            message = ("Select a saved BioGeoBEARS or biogeo-rs reconstruction result first."
+                       if operation == "generate" else "Select a saved BSM event result first.")
+            QMessageBox.information(self, "Select a Result", message)
+            return
+        if operation == "generate":
+            self._generate_project_bsm_for_result(item.object_id)
+        elif operation == "network":
+            self._open_project_bsm_network(item.object_id)
+        else:
+            self._open_workspace_object(item.object_id)
 
-    def _choose_directory(self, title):
-        dialog = QFileDialog(self, title, initial_path(self, "project"))
-        dialog.setOption(QFileDialog.DontUseNativeDialog, True)
-        dialog.setAcceptMode(QFileDialog.AcceptOpen)
-        dialog.setFileMode(QFileDialog.Directory)
-        dialog.setOption(QFileDialog.ShowDirsOnly, True)
-        dialog.setMinimumSize(640, 420)
-        dialog.resize(860, 560)
-        configure_resizable_window(dialog)
+    def _generate_selected_corhmm_histories(self):
+        explorer = self.project_explorer
+        item = explorer._action_object(*explorer._selected_identity())
+        if item is None or item.object_type != "trait_result" or item.metadata.get("method") != "corHMM":
+            QMessageBox.information(self, "Select a corHMM Fit", "Select a saved corHMM result first.")
+            return
+        self.corhmm_histories.run_for_result(item.object_id)
+
+    def _choose_file(self, title, file_filter):
+        return get_open_file_name(self, title, name_filter=file_filter)[0]
+
+    def _choose_directory(self, title, operation="project"):
+        from gui.dialogs.workspace_folder_dialog import WorkspaceFolderDialog
+        dialog = WorkspaceFolderDialog(self, title, initial_path(self, operation),
+                                       self.project_service.MANIFEST_FILENAME if operation == "project" else None)
         if dialog.exec_() != QDialog.Accepted:
             return ""
-        selected = dialog.selectedFiles()
-        return remember_path(self, "project", selected[0] if selected else "", directory=True)
+        if operation != "project":
+            remember_path(self, operation, dialog.folder, directory=True)
+        return dialog.folder
 
     def _choose_save_file(self, title, suggested_path, file_filter):
         dialog = QFileDialog(self, title, initial_path(self, "package", str(suggested_path or "")))
@@ -756,19 +940,71 @@ class MainWindow(QMainWindow):
         try:
             project = self.project_service.open(folder_path)
             self._set_current_project(project, restore=True)
+            remember_path(self, "project", project.root_path)
         except Exception as exc:
             QMessageBox.critical(self, "Open Project Failed", str(exc))
 
-    def _create_project_for_import(self, inputs, name_hint):
+    def _refresh_recent_projects_menu(self):
+        from gui.icons import icon
+
+        menu = self.recent_projects_menu
+        menu.clear()
+        entries = recent_projects()
+        project = self.current_project
+        active_path = Path(project.root_path) if project else None
+        if project and not any(Path(entry["path"]) == active_path for entry in entries):
+            entries.append({"path": project.root_path, "name": project.name})
+        names = Counter(entry["name"].casefold() for entry in entries)
+        labels = set()
+        for entry in entries:
+            path = Path(entry["path"])
+            current = path == active_path
+            try:
+                available = (path / self.project_service.MANIFEST_FILENAME).is_file()
+            except OSError:
+                available = False
+            name = entry["name"]
+            label = "%s | %s" % (name, path) if names[name.casefold()] > 1 else name
+            short_label = menu.fontMetrics().elidedText(label, Qt.ElideMiddle, 480)
+            label, suffix = short_label, 1
+            while label.casefold() in labels:
+                suffix += 1
+                label = "%s [%d]" % (short_label, suffix)
+            labels.add(label.casefold())
+            label = label.replace("&", "&&")
+            if current:
+                label += " (Current)"
+            elif not available:
+                label += " (Unavailable)"
+            symbol = icon("MapPin", "accent") if entry.get("pinned") else icon("FolderOpen")
+            action = menu.addAction(symbol, label)
+            action.setData(str(path))
+            action.setToolTip(str(path))
+            action.setEnabled(available and not current)
+            if current:
+                action.setCheckable(True)
+                action.setChecked(True)
+            else:
+                action.triggered.connect(lambda checked=False, folder=str(path): self._open_rasp_project_path(folder))
+        if not entries:
+            menu.addAction("No recent projects").setEnabled(False)
+        menu.addSeparator()
+        menu.addAction(self.open_rasp_project_action)
+
+    def _create_project_for_import(self, inputs, name_hint, *, protected_root=None):
         if self._project_switch_blocked():
             return False
         dialog = NewProjectDialog(
             self.project_service, initial_path(self, "project_create"),
             QApplication.activeModalWidget() or self,
-            name_hint=name_hint, initial_inputs=inputs)
+            name_hint=name_hint, initial_inputs=inputs, protected_root=protected_root)
         if dialog.exec_() != QDialog.Accepted:
             return False
         remember_path(self, "project_create", dialog.created_project.root_path)
+        # Files belong to the project; analysis inputs are chosen separately.
+        for role in ("tree", "tree_set", "range_matrix", "trait_dataset"):
+            dialog.created_project.active_object_ids.pop(role, None)
+        self.project_service.save(dialog.created_project)
         self._set_current_project(dialog.created_project, restore=False)
         return True
 
@@ -840,7 +1076,7 @@ class MainWindow(QMainWindow):
             )
 
         self.project_run_package_worker = worker
-        self._set_task_run(run)
+        self._set_task_run(run, use_run_log=False)
         self.project_explorer.set_busy(True)
         self.clear_project_cache_action.setEnabled(False)
         self.save_rasp_project_action.setEnabled(False)
@@ -1076,10 +1312,23 @@ class MainWindow(QMainWindow):
         worker.start()
 
     def _set_current_project(self, project, restore):
+        from gui.file_dialog_paths import last_inspection
+        inspection = last_inspection(project) if restore else ("", "")
         if self.current_project is not None and self.current_project is not project:
             self.project_service.save(self.current_project)
-        self._dispose_result_window()
+        if not self._dispose_result_window():
+            return
+        self._close_dtt_windows()
+        if self.current_project is not project:
+            for window in self.findChildren(QDialog):
+                if window.property("rustHistoryWindow"):
+                    window.close()
         self.current_project = project
+        if self.regional_assembly.workspace is not None:
+            self.regional_assembly.workspace.refresh()
+        from gui.file_dialog_paths import remember_project
+        remember_project(project)
+        self.project_dock.show()
         self._pending_diva_project_run_id = ""
         self._pending_sdiva_project_run_id = ""
         self._pending_dec_project_run_id = ""
@@ -1093,6 +1342,10 @@ class MainWindow(QMainWindow):
         self._pending_model_comparison_project_run_id = ""
         self._current_bsm_project_object_id = ""
         interrupted_runs = self.project_service.recover_interrupted_runs(project) if restore else []
+        self._pending_sbiogeo_rs_run_id = ""
+        self._pending_biogeo_rs_posterior_run_id = ""
+        self._pending_biogeo_rs_single_run_id = ""
+        self._biogeo_rs_posterior_open_id = ""
         self.diva_service.work_root = Path(project.root_path) / "runs"
         self.sdiva_service.work_root = Path(project.root_path) / "runs"
         self.dec_service.work_root = Path(project.root_path) / "runs"
@@ -1104,6 +1357,7 @@ class MainWindow(QMainWindow):
         self.bayestraits_service.work_root = Path(project.root_path) / "runs"
         self.phytools_service.work_root = Path(project.root_path) / "runs"
         self.sphytools_service.work_root = Path(project.root_path) / "runs"
+        self.dtt_service.work_root = Path(project.root_path) / "runs"
         self.save_rasp_project_action.setEnabled(True)
         self.clear_project_cache_action.setEnabled(True)
         self.setWindowTitle("RASP5 - %s" % project.name)
@@ -1117,6 +1371,7 @@ class MainWindow(QMainWindow):
                 % (project.name, project.root_path)
             )
         self._refresh_project_explorer()
+        self.project_explorer.restore_inspection(*inspection)
         self.append_run_log("Project opened: %s" % (Path(project.root_path) / self.project_service.MANIFEST_FILENAME))
         if interrupted_runs:
             self.append_run_log(
@@ -1146,6 +1401,11 @@ class MainWindow(QMainWindow):
 
     def _project_reconstruction_running(self):
         worker_names = (
+            "regional_assembly_worker",
+            "weave_worker",
+            "trait_history_worker",
+            "corhmm_worker",
+            "analysis_link_worker",
             "diva_worker",
             "sdiva_worker",
             "dec_worker",
@@ -1153,6 +1413,12 @@ class MainWindow(QMainWindow):
             "biogeobears_worker",
             "sbgb_worker",
             "biogeobears_model_test_worker",
+            "biogeo_rs_model_worker",
+            "biogeo_rs_bsm_worker",
+            "biogeo_rs_sources_worker",
+            "biogeo_rs_posterior_worker",
+            "biogeo_rs_single_worker",
+            "sbiogeo_rs_worker",
             "biogeobears_bsm_worker",
             "biogeobears_bsm_load_worker",
             "bayarea_worker",
@@ -1160,6 +1426,7 @@ class MainWindow(QMainWindow):
             "bayestraits_worker",
             "phytools_worker",
             "sphytools_worker",
+            "dtt_worker",
             "ape_worker",
             "sape_worker",
             "project_cache_clear_worker",
@@ -1177,6 +1444,7 @@ class MainWindow(QMainWindow):
             or self._pending_sdec_project_run_id
             or self._pending_biogeobears_project_run_id
             or self._pending_sbgb_project_run_id
+            or self._pending_sbiogeo_rs_run_id
             or self._pending_bayarea_project_run_id
             or self._pending_bbm_project_run_id
             or self._pending_bsm_project_run_id
@@ -1256,7 +1524,9 @@ class MainWindow(QMainWindow):
         self.current_bayarea_config = None
         self.current_bbm_config = None
         self.current_bayestraits_config = None
+        self.current_sbayestraits_config = None
         self.current_phytools_config = None
+        self.current_corhmm_config = None
         self.current_sphytools_config = None
         self.current_ape_config = None
         self.current_sape_config = None
@@ -1270,51 +1540,33 @@ class MainWindow(QMainWindow):
     def _clear_project_reconstruction_selection(self, *, close_window=True):
         if self.current_project is None:
             return
+        if close_window and not self._dispose_result_window():
+            return False
         self.project_service.set_active_object(
             self.current_project,
             "reconstruction_result",
             "",
         )
         self._project_reconstruction_result_cache.clear()
-        if close_window:
-            self._dispose_result_window()
         if self.current_trait_statistics_dialog is not None:
             self.current_trait_statistics_dialog.close()
             self.current_trait_statistics_dialog = None
+        return True
 
     def _import_and_load_tree(self, file_path):
-        item = self._register_project_input(file_path, "tree")
-        if item is None:
-            return False
-        project_path = self.project_service.resolve_object_path(self.current_project, item)
-        self._load_tree_from_path(str(project_path))
-        item.metadata["tip_count"] = int(len(self.current_tree.get_leaf_names()))
-        self.project_service.set_active_object(self.current_project, "tree", item.object_id)
-        self._clear_project_reconstruction_selection()
-        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
-        self.project_service.save(self.current_project)
-        self._refresh_project_explorer(select_object_id=item.object_id)
-        return item
+        return self._import_project_data(file_path, "tree")
 
     def _import_and_load_matrix(self, file_path, object_type="range_matrix"):
         object_type = str(object_type or "range_matrix")
         if object_type not in ("range_matrix", "trait_dataset"):
             raise ValueError("Unsupported matrix project object type: %s" % object_type)
+        return self._import_project_data(file_path, object_type)
+
+    def _import_project_data(self, file_path, object_type):
+        """Add and preview a dataset without changing any analysis inputs."""
         item = self._register_project_input(file_path, object_type)
         if item is None:
             return False
-        project_path = self.project_service.resolve_object_path(self.current_project, item)
-        self._load_matrix_from_path(str(project_path))
-        self.project_service.set_active_object(self.current_project, object_type, item.object_id)
-        if object_type == "range_matrix":
-            self.project_service.set_active_object(self.current_project, "trait_dataset", "")
-            self._set_active_spatial_assignment_for_range(item)
-        else:
-            self.project_service.set_active_object(self.current_project, "range_matrix", "")
-            self.project_service.set_active_object(self.current_project, "spatial_assignment", "")
-        self._clear_project_reconstruction_selection()
-        self.project_service.set_active_object(self.current_project, "bsm_event_set", "")
-        self.project_service.save(self.current_project)
         self._refresh_project_explorer(select_object_id=item.object_id)
         return item
 
@@ -1327,7 +1579,6 @@ class MainWindow(QMainWindow):
                 Path(file_path).stem,
             ):
                 return None
-            return self.current_project.object_by_id(self.current_project.active_object_ids[object_type])
         return self.project_service.import_data_object(
             self.current_project, file_path, object_type, metadata=metadata)
 
@@ -1341,7 +1592,10 @@ class MainWindow(QMainWindow):
             collection = self.tree_reader.read_tree_collection(file_path)
             if not collection.raw_tree_count:
                 raise ValueError("The tree set contains no trees.")
-            metadata = {"tree_count": int(collection.raw_tree_count)}
+            errors = [entry for entry in collection.entries if entry.parse_error]
+            if len(errors) == collection.raw_tree_count:
+                raise ValueError("No readable trees. %s: %s" % (errors[0].tree_name, errors[0].parse_error))
+            metadata = {"tree_count": int(collection.raw_tree_count), "parse_error_count": len(errors)}
         elif object_type in ("range_matrix", "trait_dataset"):
             matrix = self.matrix_reader.read(file_path)
             if not matrix.row_count() or not matrix.state_columns:
@@ -1349,24 +1603,27 @@ class MainWindow(QMainWindow):
             metadata = {"row_count": int(matrix.row_count()),
                         "state_columns": list(matrix.state_columns),
                         "matrix_role": "range" if object_type == "range_matrix" else "trait"}
+            if object_type == "range_matrix":
+                from application.services.range_input_detection import detect_range_input
+                try:
+                    metadata["range_input"] = detect_range_input(matrix, self.dec_service.dataset_builder)
+                    metadata["range_input_sha256"] = self.project_service.sha256(Path(file_path))
+                except ValueError:
+                    pass
         else:
             raise ValueError("Unsupported input type: %s" % object_type)
         return metadata
 
     def _import_and_load_tree_collection(self, file_path):
-        item = self._register_project_input(file_path, "tree_set")
-        if item is None:
-            return False
-        project_path = self.project_service.resolve_object_path(self.current_project, item)
-        self._load_tree_collection_from_path(str(project_path))
-        item.metadata["tree_count"] = int(self.current_tree_collection.raw_tree_count)
-        self.project_service.set_active_object(self.current_project, "tree_set", item.object_id)
-        self.project_service.save(self.current_project)
-        self._refresh_project_explorer(select_object_id=item.object_id)
-        return item
+        return self._import_project_data(file_path, "tree_set")
+
+    def _set_data_import_available(self, available):
+        for action in (self.import_files_action, self.import_menu, self.open_project_action):
+            action.setEnabled(available)
 
     def _refresh_project_explorer(self, select_object_id=""):
         self.project_explorer.set_project(self.current_project)
+        self._set_data_import_available(self.current_project is not None and not self._project_reconstruction_running())
         trait_active = bool(
             self.current_project is not None
             and self.current_project.active_object_ids.get("trait_dataset")
@@ -1469,13 +1726,23 @@ class MainWindow(QMainWindow):
             "run_diva_action": "DIVA", "run_sdiva_action": "S-DIVA", "run_dec_action": "DEC",
             "run_sdec_action": "S-DEC", "run_bgb_action": "BioGeoBEARS", "run_sbgb_action": "S-BioGeoBEARS",
             "run_bayarea_action": "BayArea", "run_bbm_action": "BBM", "run_bgb_model_test_action": "BioGeoBEARS Model Test",
+            "run_biogeo_rs_model_action": "biogeo-rs Model Test",
+            "run_biogeo_rs_single_action": "biogeo-rs",
+            "run_sbiogeo_rs_action": "S-biogeo-rs",
             "run_bayestraits_action": "BayesTraits", "run_phytools_action": "phytools", "run_ape_action": "ape",
+            "run_sbayestraits_action": "S-BayesTraits",
             "run_sphytools_action": "S-phytools", "run_sape_action": "S-ape",
+            "run_dtt_action": "DTT", "run_sdtt_action": "S-DTT",
+            "run_trait_histories_action": "Discrete Trait Histories",
+            "run_corhmm_action": "corHMM",
         }
         for name, method in methods.items():
             action = getattr(self, name)
             action.triggered.disconnect()
-            action.triggered.connect(lambda _checked=False, value=method: self.new_project_analysis(value))
+            if method == "DTT":
+                action.triggered.connect(lambda _checked=False: self.run_dtt())
+            else:
+                action.triggered.connect(lambda _checked=False, value=method: self.new_project_analysis(value))
 
     def _analysis_handler(self, method):
         return {
@@ -1483,12 +1750,22 @@ class MainWindow(QMainWindow):
             "BioGeoBEARS": self.run_biogeobears, "S-BioGeoBEARS": self.run_sbgb,
             "BayArea": self.run_bayarea, "BBM": self.run_bbm,
             "BioGeoBEARS Model Test": self.run_biogeobears_model_test,
+            "biogeo-rs Model Test": self.run_biogeo_rs_model_test,
+            "biogeo-rs": self.run_biogeo_rs_single,
+            "S-biogeo-rs": self.run_sbiogeo_rs,
             "BayesTraits": self.run_bayestraits, "phytools": self.run_phytools, "ape": self.run_ape,
+            "S-BayesTraits": self.run_sbayestraits,
             "S-phytools": self.run_sphytools, "S-ape": self.run_sape,
+            "DTT": self.run_dtt, "S-DTT": self.run_sdtt,
+            "Discrete Trait Histories": self.run_trait_histories,
+            "corHMM": self.run_corhmm,
         }[method]
 
     def new_project_analysis(self, method="", source_run_id=""):
         method = str(method or "")
+        if method in ("ape", "S-ape"):
+            QMessageBox.information(self, "New Analysis", "The ape analysis entry has been retired. Saved results remain available.")
+            return
         if self.current_project is None:
             QMessageBox.information(self, "New Analysis", "Create or open a RASP5 project first.")
             return
@@ -1496,8 +1773,25 @@ class MainWindow(QMainWindow):
             return
         defaults = {}
         source_run = self.current_project.run_by_id(source_run_id)
+        if method == "DTT" or (source_run is not None and source_run.method == "DTT"):
+            if source_run is not None:
+                for identity in source_run.output_object_ids:
+                    item = self.current_project.object_by_id(identity)
+                    if item is not None and item.object_type == "dtt_result":
+                        self._open_project_dtt_result(item)
+                        return
+                source_id = source_run.requested_config.get("source_result_object_id")
+                source_item = self.current_project.object_by_id(source_id) if source_id else None
+                if source_item is not None:
+                    if not self._restore_project_reconstruction_result(source_item):
+                        return
+            self.run_dtt()
+            return
         if source_run is not None:
-            method = source_run.method
+            method = ProjectExplorerWidget.analysis_method_for_run(source_run.method)
+            if not method:
+                QMessageBox.information(self, "New Analysis", "This analysis cannot be configured from this entry.")
+                return
             defaults["input_profile"] = deepcopy(source_run.requested_config.get("input_profile", {}))
             tree_set_profile = source_run.requested_config.get("tree_set_profile", {})
             defaults["tree_set_options"] = {
@@ -1514,7 +1808,8 @@ class MainWindow(QMainWindow):
         item = self.current_project.object_by_id(identity) if kind == "object" else None
         if item is not None and item.object_type in ProjectExplorerWidget.DATA_TYPES:
             defaults[item.object_type] = item.object_id
-            column = self.workspace.selected_column(item.object_id)
+            column = (self.workspace.selected_column(item.object_id)
+                      if item.object_type == "trait_dataset" else "")
             if column:
                 defaults["input_profile"] = {"preferred_column": column}
             if not method and item.object_type == "trait_dataset":
@@ -1526,19 +1821,14 @@ class MainWindow(QMainWindow):
         selection = dialog.selection()
         try:
             self._apply_analysis_input_draft(selection)
-            if selection["method"] == "DEC":
-                self.run_dec(prepared_config=dialog.configured_dec)
-            else:
-                if self._can_reuse_analysis_parameters(source_run, selection):
-                    self._reuse_analysis_parameters(source_run)
-                self._analysis_handler(selection["method"])()
+            self._analysis_handler(selection["method"])(prepared_config=dialog.prepared_config)
         except Exception as exc:
             QMessageBox.critical(self, "Cannot Configure Analysis", str(exc))
         finally:
             self._analysis_input_draft = None
 
     def _can_reuse_analysis_parameters(self, run, selection):
-        if run is None or run.method != selection["method"]:
+        if run is None or ProjectExplorerWidget.analysis_method_for_run(run.method) != selection["method"]:
             return False
         for identity in run.input_object_ids:
             item = self.current_project.object_by_id(identity)
@@ -1546,6 +1836,8 @@ class MainWindow(QMainWindow):
                 return False
         previous = run.requested_config.get("input_profile", {})
         selected = selection.get("input_profile", {})
+        if previous.get("mode") == selected.get("mode") == "trait":
+            return previous.get("preferred_column") == selected.get("preferred_column")
         return all(previous.get(key) == selected.get(key) for key in ("mode", "source_columns", "area_names"))
 
     def _open_workspace_object(self, object_id):
@@ -1557,6 +1849,8 @@ class MainWindow(QMainWindow):
                 self._inspect_project_object(object_id)
                 if item.object_type == "tree":
                     self.workspace.open_tree_window(item)
+                elif item.object_type == "tree_set":
+                    self.workspace.open_tree_set_window(item)
             except Exception as exc:
                 QMessageBox.critical(self, "Open Data Failed", str(exc))
         else:
@@ -1567,19 +1861,28 @@ class MainWindow(QMainWindow):
         payload.pop("input_profile", None)
         payload.pop("tree_set_profile", None)
         method = run.method
+        if method == "biogeo-rs" and "regional_batch_run_id" in payload:
+            for key in ("regional_batch_run_id", "regional_batch_job_index", "selected_tree_index"):
+                payload.pop(key, None)
         definitions = {
             "DIVA": (SDivaConfig, "current_diva_config"), "S-DIVA": (SDivaConfig, "current_sdiva_config"),
             "DEC": (SDECConfig, "current_dec_config"), "S-DEC": (SDECConfig, "current_sdec_config"),
             "BioGeoBEARS": (SBGBConfig, "current_biogeobears_config"), "S-BioGeoBEARS": (SBGBConfig, "current_sbgb_config"),
             "BioGeoBEARS Model Test": (SBGBConfig, "current_biogeobears_model_test_config"),
+            "biogeo-rs Model Test": (BiogeoRSConfig, "current_biogeo_rs_model_config"),
+            "biogeo-rs": (BiogeoRSConfig, "current_biogeo_rs_single_config"),
+            "S-biogeo-rs": (BiogeoRSConfig, "current_sbiogeo_rs_config"),
             "BayArea": (BayAreaConfig, "current_bayarea_config"), "BBM": (BBMConfig, "current_bbm_config"),
             "BayesTraits": (BayesTraitsConfig, "current_bayestraits_config"),
+            "S-BayesTraits": (BayesTraitsConfig, "current_sbayestraits_config"),
             "phytools": (PhytoolsConfig, "current_phytools_config"), "ape": (PhytoolsConfig, "current_ape_config"),
             "S-phytools": (PhytoolsConfig, "current_sphytools_config"), "S-ape": (PhytoolsConfig, "current_sape_config"),
         }
         cls, attribute = definitions[method]
         text = json.dumps(payload, ensure_ascii=False)
-        if cls is SDivaConfig:
+        if cls is BiogeoRSConfig:
+            config = cls.from_preset_dict(payload)
+        elif cls is SDivaConfig:
             config = cls.from_preset_dict(payload)
         elif cls is PhytoolsConfig:
             names = {field.name for field in fields(cls)}
@@ -1652,6 +1955,9 @@ class MainWindow(QMainWindow):
         item = self.current_project.object_by_id(object_id)
         if item is None:
             return
+        if item.object_type in ('tree', 'range_matrix', 'trait_dataset', 'spatial_assignment'):
+            if not self._dispose_result_window():
+                return
         try:
             if item.object_type == "tree":
                 self._load_tree_from_path(str(self.project_service.verify_object_path(self.current_project, item)))
@@ -1687,8 +1993,8 @@ class MainWindow(QMainWindow):
                 self._activate_project_spatial_assignment(item)
                 self.open_spatial_data_manager()
             elif item.object_type in ("reconstruction_result", "trait_result"):
-                self._restore_project_reconstruction_result(item)
-                self.open_result_window()
+                if self._restore_project_reconstruction_result(item):
+                    self.open_result_window()
             elif item.object_type == "bsm_event_set":
                 self._activate_project_bsm_inputs(item)
                 self._load_project_bsm_result(item)
@@ -1702,6 +2008,22 @@ class MainWindow(QMainWindow):
                 self._open_project_bsm_network_layout(item)
             elif item.object_type == "model_comparison":
                 self._open_project_model_comparison(item)
+            elif item.object_type == "dtt_result":
+                self._open_project_dtt_result(item)
+            elif item.object_type in ("regional_assembly_result", "regional_study_result"):
+                self.regional_assembly.open_saved(item)
+                return
+            elif item.object_type in ("weave_result", "weave_null_result", "weave_state_state_result"):
+                self.workspace.show_run(item.generated_by_run_id)
+            elif item.object_type == "analysis_link":
+                self.analysis_links.open_saved(item)
+            elif item.object_type == "trait_history_set":
+                self.trait_histories.open_saved(item)
+            elif item.object_type == "corhmm_history_set":
+                self.corhmm_histories.open_saved(item)
+            elif item.object_type in ("biogeo_rs_sources", "biogeo_rs_bsm"):
+                self._open_project_biogeo_rs_bsm_events(item)
+                return
             elif item.object_type == "tree_figure":
                 self._open_project_tree_figure(item)
             self.project_service.save(self.current_project)
@@ -1775,7 +2097,10 @@ class MainWindow(QMainWindow):
             and self.current_result_window is not None
             and self.current_result_window.isVisible()
         )
-        self._clear_project_reconstruction_selection(close_window=not keep_window)
+        if keep_window and not self.current_result_window.confirm_figure_close():
+            return False
+        if self._clear_project_reconstruction_selection(close_window=not keep_window) is False:
+            return False
         try:
             self._activate_result_inputs(item)
             self._load_project_reconstruction_result(item)
@@ -1783,10 +2108,12 @@ class MainWindow(QMainWindow):
                 self.current_project, "reconstruction_result", item.object_id
             )
             if keep_window:
-                self._refresh_result_window_if_open()
+                self._update_result_window(activate=False, discard_confirmed=True)
         except Exception:
             self._clear_project_reconstruction_selection()
             raise
+
+        return True
 
     def _activate_result_inputs(self, result_item):
         run = self.current_project.run_by_id(result_item.generated_by_run_id)
@@ -1851,11 +2178,11 @@ class MainWindow(QMainWindow):
     def _project_bsm_layout_source(self, item):
         if item.object_type != "bsm_network_layout":
             raise ValueError("The selected project object is not a BSM network layout.")
-        source_id = str(
-            dict(item.metadata or {}).get("source_bsm_event_set_object_id", "") or ""
-        )
+        metadata = dict(item.metadata or {})
+        source_id = str(metadata.get("source_bsm_object_id") or
+                        metadata.get("source_bsm_event_set_object_id") or "")
         source_item = self.current_project.object_by_id(source_id) if source_id else None
-        if source_item is None or source_item.object_type != "bsm_event_set":
+        if source_item is None or source_item.object_type not in ("bsm_event_set", "biogeo_rs_bsm", "biogeo_rs_sources"):
             raise ValueError("The BSM network layout's source event set is missing.")
         return source_item
 
@@ -1865,6 +2192,9 @@ class MainWindow(QMainWindow):
         range_object_id=None,
         area_object_id=None,
     ):
+        if bsm_item.object_type in ("biogeo_rs_bsm", "biogeo_rs_sources"):
+            return self._project_biogeo_rs_bsm_visualization_objects(
+                bsm_item, range_object_id, area_object_id)
         source_item = self._project_bsm_source_result(bsm_item, required=False)
         if source_item is None:
             if range_object_id or area_object_id:
@@ -1971,10 +2301,25 @@ class MainWindow(QMainWindow):
         item = self.current_project.object_by_id(object_id)
         if item is None:
             return
+        if dict(item.metadata or {}).get("method") == "biogeo-rs":
+            try:
+                if not self._restore_project_reconstruction_result(item):
+                    return
+            except Exception as exc:
+                QMessageBox.critical(self, "Cannot Generate BSM", str(exc))
+                return
+            metadata = dict(item.metadata or {})
+            if metadata.get("source_comparison_object_id"):
+                self._start_biogeo_rs_bsm(
+                    metadata["source_comparison_object_id"], metadata.get("source_model"))
+            else:
+                self._start_biogeo_rs_bsm(object_id)
+            return
         try:
             if dict(item.metadata or {}).get("method") != "BioGeoBEARS":
                 raise ValueError("Select a BioGeoBEARS reconstruction result to generate BSM events.")
-            self._restore_project_reconstruction_result(item, refresh_visible_window=True)
+            if not self._restore_project_reconstruction_result(item, refresh_visible_window=True):
+                return
             self._refresh_project_explorer(select_object_id=item.object_id)
         except Exception as exc:
             QMessageBox.critical(self, "Cannot Generate BSM", str(exc))
@@ -1986,6 +2331,9 @@ class MainWindow(QMainWindow):
             return
         item = self.current_project.object_by_id(object_id)
         if item is None:
+            return
+        if item.object_type in ("biogeo_rs_bsm", "biogeo_rs_sources"):
+            self._open_project_biogeo_rs_bsm_network(item)
             return
         try:
             self._activate_project_bsm_inputs(item)
@@ -2011,6 +2359,11 @@ class MainWindow(QMainWindow):
         area_object_id = str(metadata.get("source_area_definition_object_id", "") or "")
         if resolved_mode == "map" and not area_object_id:
             raise ValueError("The saved map layout has no area definition dependency.")
+        if source_item.object_type in ("biogeo_rs_bsm", "biogeo_rs_sources"):
+            self._open_project_biogeo_rs_bsm_network(
+                source_item, initial_layout_path=str(layout_path),
+                range_object_id=range_object_id, area_object_id=area_object_id)
+            return
         self._activate_project_bsm_inputs(source_item)
         self._load_project_bsm_result(source_item)
         self.project_service.set_active_object(
@@ -2043,7 +2396,8 @@ class MainWindow(QMainWindow):
                     or run is None or source_id not in run.input_object_ids
                     or payload.get("source_result_object_id") != source_id):
                 raise ValueError("The saved tree figure has no matching source result.")
-            self._restore_project_reconstruction_result(source)
+            if not self._restore_project_reconstruction_result(source):
+                return
             self.open_result_window()
             if self.current_result_window is None or self.current_result_window.project_source_object_id != source_id:
                 raise ValueError("The source result has no reconstructable tree view.")
@@ -2064,8 +2418,15 @@ class MainWindow(QMainWindow):
                     or payload.get("source_result_object_id") != source_result_id):
                 raise ValueError("The source tree result is no longer in this project.")
             self.project_service.verify_object_path(self.current_project, source)
+            inputs = [source_result_id]
+            if payload["controls"].get("detail") == "occupancy":
+                from application.services.bsm_branch_occupancy import linked_histories
+                history_id = payload["controls"]["occupancy_source"]
+                if history_id not in {item.object_id for item in linked_histories(self.current_project, source_result_id)}:
+                    raise ValueError("The BSM histories used for this tree figure are no longer available.")
+                inputs.append(history_id)
             run = self.project_service.begin_analysis_run(
-                self.current_project, "Tree figure", [source_result_id],
+                self.current_project, "Tree figure", inputs,
                 requested_config=dict(payload["controls"]),
             )
             directory = Path(self.current_project.root_path) / "derived" / "tree_figures"
@@ -2093,6 +2454,7 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, "Save Tree Figure Failed", str(exc))
             return None
         self._refresh_project_explorer(select_object_id=item.object_id)
+        self.current_result_window.mark_figure_clean(saved=True)
         self.current_result_window.statusBar().showMessage("Saved tree figure under its source analysis.")
         return item
 
@@ -2115,16 +2477,42 @@ class MainWindow(QMainWindow):
         if method == "DEC":
             self._load_project_dec_result(item)
             return
-        if method in ("S-DIVA", "S-DEC", "S-BioGeoBEARS"):
+        if method in ("S-DIVA", "S-DEC", "S-BioGeoBEARS", "S-biogeo-rs"):
             self._load_project_series_result(item, method)
             return
         if method == "BioGeoBEARS":
             self._load_project_biogeobears_result(item)
             return
+        if method == "biogeo-rs":
+            self._load_project_biogeo_rs_posterior(item)
+            return
         if method in ("BayArea", "BBM"):
             self._load_project_snapshot_result(item, method)
             return
         raise ValueError("Unsupported project reconstruction result: %s" % (method or "unknown"))
+
+    def _load_project_biogeo_rs_posterior(self, item):
+        if self.current_tree is None:
+            raise ValueError("The biogeo-rs result's reference tree is unavailable.")
+        cached = self._project_reconstruction_result_cache.get(item.object_id)
+        if cached is not None:
+            return cached["result"]
+        path = self.project_service.verify_object_path(self.current_project, item)
+        result = self.biogeographic_result_snapshot_service.read(
+            path, reference_tree=self.current_tree,
+            project_root=self.current_project.root_path)
+        artifact = Path(str(result.model_statistics.get("artifact_path", "")))
+        project_root = Path(self.current_project.root_path).resolve()
+        if (not artifact.is_dir() or project_root not in artifact.resolve().parents or
+                not (artifact / "posteriors" / "metadata.tsv").is_file()):
+            raise ValueError("The saved biogeo-rs posterior artifact is missing.")
+        from infrastructure.biogeo_rs.posteriors import artifact_sha256_files
+        expected = dict(result.model_statistics.get("artifact_sha256", {}) or {})
+        if not expected or artifact_sha256_files(artifact) != expected:
+            raise ValueError("The saved biogeo-rs posterior artifact changed after the result tree was created.")
+        self._remember_project_reconstruction_result(item, "biogeo-rs", result)
+        self._update_analysis_feedback("biogeo-rs", result)
+        return result
 
     def _load_project_snapshot_result(self, item, method):
         if self.current_tree is None:
@@ -2241,6 +2629,9 @@ class MainWindow(QMainWindow):
                 area_names=area_names,
             )
             self.current_sdec_config = config
+        elif method == "S-biogeo-rs":
+            config = BiogeoRSConfig.from_preset_dict(config_payload)
+            self.current_sbiogeo_rs_config = config
         else:
             if range_matrix is None:
                 raise ValueError("The S-BioGeoBEARS result's range matrix cannot be restored.")
@@ -2477,6 +2868,48 @@ class MainWindow(QMainWindow):
         if run is None:
             raise ValueError("The model comparison has no pending project run.")
         run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        if getattr(result, "backend", "") == "biogeo-rs":
+            snapshot = self.model_comparison_snapshot_service.write(
+                result, run_dir / "model_comparison.json", self.current_project.root_path)
+            item = self.project_service.register_result_object(
+                self.current_project, run.run_id, object_type="model_comparison",
+                name="biogeo-rs model comparison %s" % run.started_at.replace("T", " "),
+                result_path=snapshot,
+                metadata={
+                    "backend": "biogeo-rs", "engine_version": result.engine_version,
+                    "exe_sha256": result.engine_sha256, "best_model": result.best_model_name,
+                    "criterion": result.criterion_used,
+                    "effective_model_count": result.effective_model_count,
+                    "failed_model_count": result.failed_model_count,
+                    "artifact_path": self.project_service.relative_path(
+                        self.current_project, run_dir / "biogeo-rs" / "workflow-result"),
+                })
+            effective = {
+                "backend": "biogeo-rs", "engine_version": result.engine_version,
+                "exe_sha256": result.engine_sha256,
+                "best_model": result.best_model_name,
+                "criterion": result.criterion_used,
+                "effective_model_count": result.effective_model_count,
+                "failed_model_count": result.failed_model_count,
+            }
+            provenance = {"biogeo_cli": {
+                "path": str(self.biogeo_rs_service.cli.executable),
+                "sha256": result.engine_sha256, "version": result.engine_version}}
+            if result.effective_model_count:
+                self.project_service.complete_analysis_run(
+                    self.current_project, run.run_id, effective_parameters=effective,
+                    generated_config_path=result.generated_config_path,
+                    log_paths=result.log_paths, engine=provenance)
+            else:
+                self.project_service.fail_analysis_run(
+                    self.current_project, run.run_id,
+                    "No candidate model was eligible; the diagnostic comparison is saved.",
+                    effective_parameters=effective,
+                    generated_config_path=result.generated_config_path,
+                    log_paths=result.log_paths, engine=provenance)
+            self._pending_model_comparison_project_run_id = ""
+            self._refresh_project_explorer(select_object_id=item.object_id)
+            return item
         for row in result.rows:
             if not row.success:
                 continue
@@ -2554,6 +2987,13 @@ class MainWindow(QMainWindow):
         self._show_biogeobears_model_test_dialog(result, project_item=item)
 
     def _fail_pending_project_model_comparison(self, message):
+        if self.current_project is not None and self._pending_model_comparison_project_run_id:
+            run = self.current_project.run_by_id(self._pending_model_comparison_project_run_id)
+            if run is not None and run.method == "biogeo-rs Model Test":
+                self._fail_pending_project_series_run(
+                    "_pending_model_comparison_project_run_id", message,
+                    {"biogeo_cli": str(self.biogeo_rs_service.cli.executable)})
+                return
         runner = self.biogeobears_service.runner
         self._fail_pending_project_series_run(
             "_pending_model_comparison_project_run_id", message,
@@ -2754,19 +3194,30 @@ class MainWindow(QMainWindow):
 
     def _run_project_trait_method(self, method):
         {
+            "corHMM": self.run_corhmm,
+            "Discrete Trait Histories": self.run_trait_histories,
             "BayesTraits": self.run_bayestraits,
+            "S-BayesTraits": self.run_sbayestraits,
             "phytools": self.run_phytools,
             "ape": self.run_ape,
             "S-phytools": self.run_sphytools,
             "S-ape": self.run_sape,
+            "DTT": self.run_dtt,
+            "S-DTT": self.run_sdtt,
         }[method]()
+
+    def run_trait_histories(self, _checked=False, *, prepared_config=None):
+        self.trait_histories.run(prepared_config)
+
+    def run_corhmm(self, _checked=False, *, prepared_config=None):
+        self.corhmm.run(prepared_config)
 
     def _begin_project_trait_run(self, method, config):
         if self.current_project is None:
             return ""
         config.validate()
         roles = ["tree", "trait_dataset"]
-        if method in ("S-phytools", "S-ape"):
+        if method in ("S-BayesTraits", "S-phytools", "S-ape", "S-DTT"):
             roles.insert(1, "tree_set")
             if not self.current_prepared_tree_entries:
                 raise ValueError("Prepare a tree set before running %s." % method)
@@ -2781,13 +3232,14 @@ class MainWindow(QMainWindow):
             self.project_service.verify_object_path(self.current_project, item)
             input_ids.append(item.object_id)
         columns = (
-            list(config.selected_trait_columns) if method == "BayesTraits"
+            list(config.selected_trait_columns) if method in ("BayesTraits", "S-BayesTraits")
+            else list(config.columns) if method == "corHMM"
             else [config.trait_column]
         )
         missing = [column for column in columns if column not in self.current_matrix.state_columns]
         if missing:
             raise ValueError("Trait columns are not present in the active dataset: %s" % ", ".join(missing))
-        payload = config.to_preset_dict() if method == "BayesTraits" else asdict(config)
+        payload = config.to_preset_dict() if method in ("BayesTraits", "S-BayesTraits") else asdict(config)
         payload["input_profile"] = {
             "mode": "trait",
             "preferred_column": config.trait_column,
@@ -2805,7 +3257,7 @@ class MainWindow(QMainWindow):
         return run.run_id
 
     def _project_trait_engine_paths(self, method):
-        if method == "BayesTraits":
+        if method in ("BayesTraits", "S-BayesTraits"):
             return {"bayestraits_executable": self.bayestraits_service.runner.executable_path}
         return {"rscript_executable": self.phytools_service.runner.rscript_path}
 
@@ -2831,6 +3283,9 @@ class MainWindow(QMainWindow):
             name: str(path or "")
             for name, path in self._project_trait_engine_paths(run.method).items()
         }
+        stats = dict(getattr(result, "model_statistics", {}) or {})
+        if run.method in ("BayesTraits", "S-BayesTraits") and stats.get("executable_path"):
+            result.engine_paths["bayestraits_executable"] = stats["executable_path"]
         result.effective_parameters = {
             "model_name": result.model_name,
             "result_kind": kind,
@@ -2840,10 +3295,12 @@ class MainWindow(QMainWindow):
             "result_node_count": len(getattr(result, "node_results", {}) or {}),
         }
         # Preserve engine-reported values without mixing file paths into the parameter summary.
-        for key, value in dict(getattr(result, "model_statistics", {}) or {}).items():
+        for key, value in stats.items():
             if isinstance(value, (bool, int, float)) or key in (
                 "analysis_method", "uncertainty_kind", "trait_transform", "r_method",
                 "phytools_method", "trait_display_scale", "trait_plot_scale",
+                "backend", "backend_version", "R_version", "optimization_status",
+                "root_prior_weights", "rate_sampler",
             ):
                 result.effective_parameters[key] = value
         snapshot_path = run_dir / "trait_result.json"
@@ -2859,7 +3316,9 @@ class MainWindow(QMainWindow):
         engine = {}
         for name, path in result.engine_paths.items():
             engine[name] = {"path": path}
-            if path and Path(path).is_file():
+            if name == "bayestraits_executable" and stats.get("executable_sha256"):
+                engine[name]["sha256"] = stats["executable_sha256"]
+            elif path and Path(path).is_file():
                 engine[name]["sha256"] = self.project_service.sha256(path)
         self.project_service.complete_analysis_run(
             self.current_project, run.run_id,
@@ -2896,7 +3355,9 @@ class MainWindow(QMainWindow):
         config = result.config
         config.validate()
         config_attr = {
+            "corHMM": "current_corhmm_config",
             "BayesTraits": "current_bayestraits_config", "phytools": "current_phytools_config",
+            "S-BayesTraits": "current_sbayestraits_config",
             "ape": "current_ape_config", "S-phytools": "current_sphytools_config", "S-ape": "current_sape_config",
         }[run.method]
         setattr(self, config_attr, deepcopy(config))
@@ -2910,8 +3371,17 @@ class MainWindow(QMainWindow):
         if self.current_project is None or not self._pending_trait_project_run_id:
             return
         run = self.current_project.run_by_id(self._pending_trait_project_run_id)
+        paths = self._project_trait_engine_paths(run.method)
+        if run.method in ("BayesTraits", "S-BayesTraits"):
+            from infrastructure.bayestraits.bayestraits_runner import recorded_bayestraits_engines
+            run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+            engines = recorded_bayestraits_engines(run_dir)
+            if not engines and paths.get("bayestraits_executable"):
+                engines["configured_bayestraits_executable"] = {"path": str(paths["bayestraits_executable"])}
+            self._fail_pending_project_series_run("_pending_trait_project_run_id", message, {}, engine_record=engines)
+            return
         self._fail_pending_project_series_run(
-            "_pending_trait_project_run_id", message, self._project_trait_engine_paths(run.method),
+            "_pending_trait_project_run_id", message, paths,
         )
 
     def _register_project_diva_result(self, result):
@@ -3106,6 +3576,8 @@ class MainWindow(QMainWindow):
                 record["sha256"] = self.project_service.sha256(text)
             engine_record[str(name)] = record
         effective = dict(getattr(result, "model_statistics", {}) or {})
+        if method == "S-biogeo-rs" and "biogeo_cli" in engine_record:
+            engine_record["biogeo_cli"]["version"] = effective.get("engine_version", "")
         effective.update(
             {
                 "input_tree_count": int(getattr(result, "input_tree_count", 0) or 0),
@@ -3136,9 +3608,11 @@ class MainWindow(QMainWindow):
 
     def _project_series_run_artifacts(self, run_dir, result=None):
         config_names = {
+            "series-request.json",
             "sdiva_config.txt", "run.conf", "areas.json", "run_config.json",
             "trait.ini", "trait_estimate_nodes.ini", "trait_save_models.ini", "phytools_manifest.json",
             "model_comparison_manifest.json",
+            "dtt_request.json", "request.json", "dtt_plot_request.json",
         }
         config_candidates = []
         log_candidates = []
@@ -3457,7 +3931,7 @@ class MainWindow(QMainWindow):
         if self.current_project is None:
             return None
         source_item = self.current_project.object_by_id(str(source_bsm_object_id or ""))
-        if source_item is None or source_item.object_type != "bsm_event_set":
+        if source_item is None or source_item.object_type not in ("bsm_event_set", "biogeo_rs_bsm", "biogeo_rs_sources"):
             QMessageBox.critical(
                 self,
                 "Save Layout Failed",
@@ -3519,7 +3993,9 @@ class MainWindow(QMainWindow):
                 name="BSM network layout %s" % run.started_at.replace("T", " "),
                 result_path=layout_path,
                 metadata={
-                    "source_bsm_event_set_object_id": source_item.object_id,
+                    "source_bsm_object_id": source_item.object_id,
+                    "source_bsm_event_set_object_id": (
+                        source_item.object_id if source_item.object_type == "bsm_event_set" else ""),
                     "source_range_matrix_object_id": (
                         range_item.object_id if range_item is not None else ""
                     ),
@@ -3654,7 +4130,7 @@ class MainWindow(QMainWindow):
         self._pending_biogeobears_project_run_id = ""
         self._refresh_project_explorer()
 
-    def _fail_pending_project_series_run(self, pending_attr, message, engine_paths):
+    def _fail_pending_project_series_run(self, pending_attr, message, engine_paths, engine_record=None):
         if self.current_project is None:
             return
         run_id = str(getattr(self, pending_attr, "") or "")
@@ -3666,7 +4142,7 @@ class MainWindow(QMainWindow):
             run.run_directory,
         )
         config_candidates, logs = self._project_series_run_artifacts(run_dir)
-        engine_record = {}
+        engine_record = dict(engine_record or {})
         for name, value in dict(engine_paths or {}).items():
             text = str(value or "")
             record = {"path": text}
@@ -3855,6 +4331,7 @@ class MainWindow(QMainWindow):
                 return False
             self.append_run_log(done_text)
             self.progress_panel.set_done(done_text)
+            return True
         except Exception as exc:
             self.append_run_log(error_progress_text + ": " + str(exc))
             self.progress_panel.set_error(error_progress_text)
@@ -3864,7 +4341,9 @@ class MainWindow(QMainWindow):
         self.center_info.setPlainText(text or "")
 
     def _set_status_message(self, text):
-        self.statusBar().showMessage(text or "")
+        if self.progress_panel.activity == "running" and text == self.progress_panel.message:
+            return
+        self.statusBar().showMessage(text or "", 5000)
 
     def _clear_analysis_results(
             self,
@@ -3916,6 +4395,7 @@ class MainWindow(QMainWindow):
         return (
             text.startswith("BioGeoBEARS")
             or text.startswith("S-BioGeoBEARS")
+            or text.startswith("S-biogeo-rs")
             or text.startswith("BayArea")
             or text.startswith("BBM")
         )
@@ -3924,6 +4404,7 @@ class MainWindow(QMainWindow):
         text = str(method_name or "")
         return (
             text.startswith("BayesTraits")
+            or text.startswith("S-BayesTraits")
             or text.startswith("phytools")
             or text.startswith("S-phytools")
             or text.startswith("ape")
@@ -3963,7 +4444,9 @@ class MainWindow(QMainWindow):
             "S-DIVA": SDivaResultRenderer,
             "S-DEC": SDECResultRenderer,
             "S-BioGeoBEARS": BioGeoBEARSResultRenderer,
+            "S-biogeo-rs": BioGeoBEARSResultRenderer,
             "BioGeoBEARS": BioGeoBEARSResultRenderer,
+            "biogeo-rs": BioGeoBEARSResultRenderer,
             "BayArea": BioGeoBEARSResultRenderer,
             "BBM": BioGeoBEARSResultRenderer,
         }.get(method)
@@ -3978,13 +4461,14 @@ class MainWindow(QMainWindow):
             return None
         cached = self._project_reconstruction_result_cache.get(item.object_id)
         if cached is None and load_if_needed:
-            self._restore_project_reconstruction_result(item)
+            if not self._restore_project_reconstruction_result(item):
+                raise ValueError('Result switch cancelled; the previous figure remains open.')
             self._refresh_project_explorer(select_object_id=item.object_id)
             cached = self._project_reconstruction_result_cache.get(item.object_id)
         return {
             "method_name": (
                 str(item.metadata.get("model_name", "") or method)
-                if is_trait or method in ("BioGeoBEARS", "S-BioGeoBEARS") else method
+                if is_trait or method in ("BioGeoBEARS", "S-BioGeoBEARS", "biogeo-rs", "S-biogeo-rs") else method
             ),
             "result": cached.get("result") if cached is not None else None,
             "renderer_cls": renderer_cls,
@@ -4127,8 +4611,19 @@ class MainWindow(QMainWindow):
 
     def _build_active_renderer(self, leaf_state_map, state_colors, context=None):
         ctx = context or self._get_active_result_context()
+        from domain.services.comparison_palette import apply_comparison_palette
+        apply_comparison_palette(ctx['result'], leaf_state_map.values())
+        if ctx['result'] is not None and type(ctx['result']).__name__ != 'ContinuousTraitResult':
+            state_colors = dict(getattr(ctx['result'], 'state_colors', {}) or state_colors)
 
         renderer = ctx["renderer_cls"]()
+        if self.current_project and self.current_tree is not None:
+            from domain.services.tree_branch_scale import input_tree_units
+            source = self.current_project.object_by_id(ctx.get("project_object_id", ""))
+            if source is not None:
+                units = input_tree_units(self.current_project, source)
+                self.current_tree._rasp_branch_unit = (next(iter(units)) if len(units) == 1 else
+                                                       "non_time" if "non_time" in units else "unknown")
         renderer.set_tree(self.current_tree)
         renderer.apply_leaf_states(leaf_state_map, state_colors)
 
@@ -4161,8 +4656,9 @@ class MainWindow(QMainWindow):
                 return self._build_trait_leaf_state_payload(column, result=result)
             return self._build_range_leaf_state_payload_from_matrix()
 
-        if self._is_trait_method(self.current_method_name) and str(self.current_method_name).startswith("BayesTraits"):
-            config = getattr(self, "current_bayestraits_config", None)
+        if str(self.current_method_name).startswith(("BayesTraits", "S-BayesTraits")):
+            config = (self.current_sbayestraits_config if str(self.current_method_name).startswith("S-")
+                      else self.current_bayestraits_config)
             if str(getattr(config, "model", "MULTISTATE") or "MULTISTATE") != "MULTISTATE":
                 return {}, {}
             return self._build_trait_leaf_state_payload(str(getattr(config, "trait_column", "") or ""))
@@ -4295,16 +4791,18 @@ class MainWindow(QMainWindow):
     def _dispose_result_window(self):
         window = self.current_result_window
         if window is not None:
-            window.close()
+            if not window.close():
+                return False
             # close() only hides a reusable window. Dispose discarded windows
             # in Qt's event loop, before Python collects their callback cycles.
             window.deleteLater()
             self.current_result_window = None
+        return True
 
     def open_result_window(self):
         return self._update_result_window(activate=True)
 
-    def _update_result_window(self, activate):
+    def _update_result_window(self, activate, discard_confirmed=False):
         project_context = self._active_project_reconstruction_context()
         if (
             project_context is not None
@@ -4360,6 +4858,11 @@ class MainWindow(QMainWindow):
         if self.current_result_window is None:
             self.current_result_window = ResultViewWindow()
             self.current_result_window.save_to_project_requested.connect(self._register_project_tree_figure)
+            self.current_result_window.bayarea_comparison_ready.connect(self._save_bayarea_comparison)
+            self.current_result_window.dtt_run_requested.connect(self._run_result_tree_dtt)
+            self.current_result_window.dtt_cancel_requested.connect(self._cancel_result_tree_dtt)
+            self.current_result_window.dtt_results_requested.connect(self._load_result_tree_dtt_results)
+            self.current_result_window.corhmm_histories_requested.connect(self.corhmm_histories.run_for_result)
         if self.current_trait_statistics_dialog is not None:
             self.current_trait_statistics_dialog.close()
             self.current_trait_statistics_dialog = None
@@ -4373,12 +4876,27 @@ class MainWindow(QMainWindow):
 
         source_id = str(ctx.get("project_object_id", "") or "")
         retained_figure = None
+        same_result = (self.current_result_window.project_source_object_id == source_id
+                       and self.current_result_window.current_result is ctx['result'])
+        if not same_result and self.current_result_window.has_unsaved_figure() and not discard_confirmed:
+            # Background completion must not replace the figure being edited.
+            if not activate or not self.current_result_window.confirm_figure_close():
+                return
         if (source_id and self.current_result_window.project_source_object_id == source_id
                 and self.current_result_window.current_result is ctx["result"]):
             retained_figure = self.current_result_window.figure_payload()
         self.current_result_window.set_project_source(source_id)
         self.current_result_window.project_root_path = getattr(self.current_project, "root_path", "")
         self.current_result_window.set_renderer(renderer)
+        from application.services.bsm_branch_occupancy import linked_histories, read_occupancy
+        project = self.current_project
+        sources = [(item.object_id, "%s%s | %s" % (item.name, " (refitted model)" if
+                    item.metadata.get("source_usage") == "configuration_and_inputs_refit_before_bsm" else "",
+                    item.generated_by_run_id))
+                   for item in linked_histories(project, source_id)]
+        self.current_result_window.set_occupancy_sources(sources, lambda identity, progress:
+            read_occupancy(self.project_service, project, source_id, identity, renderer.adapter.tree,
+                           self.phytools_service.runner, progress))
         self.current_result_window.set_leaf_state_context(leaf_state_map)
         self.current_result_window.set_analysis_context(self._build_project_context_text())
         if LINEAGE_RANGE_DYNAMICS_ENABLED:
@@ -4418,10 +4936,49 @@ class MainWindow(QMainWindow):
         if not self.current_result_window.isVisible():
             self.current_result_window.show()
         if retained_figure is not None:
-            self.current_result_window.apply_figure_payload(retained_figure)
+            self.current_result_window.apply_figure_payload(retained_figure, mark_saved=False)
         if activate:
             self.current_result_window.raise_()
             self.current_result_window.activateWindow()
+
+    def _save_bayarea_comparison(self, result, object_id, project_root):
+        from application.services.bayarea_comparison_service import BayAreaComparisonService
+        if self.current_project is None or str(self.current_project.root_path) != project_root:
+            return
+        item = self.current_project.object_by_id(object_id)
+        if item is None or item.metadata.get("method") != "BayArea":
+            return
+        original = None
+        path = temporary = None
+        old_hash = item.sha256
+        replaced = False
+        try:
+            path = self.project_service.verify_object_path(self.current_project, item)
+            original = path.read_bytes()
+            payload = json.loads(original.decode("utf-8-sig"))
+            key = BayAreaComparisonService.KEY
+            payload.setdefault("model_statistics", {})[key] = self.biogeographic_result_snapshot_service._portable_value(
+                result.model_statistics[key], Path(project_root).resolve())
+            temporary = path.with_suffix(path.suffix + ".comparison.tmp")
+            temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            temporary.replace(path)
+            replaced = True
+            item.sha256 = self.project_service.sha256(path)
+            self.project_service.save(self.current_project)
+        except Exception as exc:
+            item.sha256 = old_hash
+            if replaced:
+                try:
+                    temporary.write_bytes(original)
+                    temporary.replace(path)
+                except OSError as restore_error:
+                    exc = RuntimeError("%s\nCould not restore the original snapshot: %s" % (exc, restore_error))
+            QMessageBox.warning(self, "Comparison Not Saved", "The comparison is available in the window, but could not be saved to the project.\n%s" % exc)
+            return
+        self.statusBar().showMessage("BayArea distance-effect comparison saved to its analysis", 5000)
+        if (self.workspace.identity == ("run", item.generated_by_run_id)
+                and self.workspace.result_combo.currentData() == object_id):
+            self.workspace._result_changed()
 
     @staticmethod
     def _trait_result_has_nodes(result):
@@ -4470,7 +5027,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "BSM Event Table",
-                "No BioGeoBEARS BSM event table is available. Run a BioGeoBEARS result first, then use Biogeographic Event Analysis -> Generate BioGeoBEARS BSM Events.",
+                "No BioGeoBEARS BSM event table is available. Select a saved reconstruction result and choose Generate BSM.",
             )
             return
         spatial_areas, range_matrix = self._bsm_visualization_context()
@@ -4480,7 +5037,9 @@ class MainWindow(QMainWindow):
             range_matrix=range_matrix,
             parent=self,
         )
-        dialog.exec_()
+        self._bsm_events_dialog = dialog
+        self.analysis_links.attach(dialog, self._current_bsm_project_object_id)
+        dialog.show()
 
     def open_bsm_network_map_editor(
         self,
@@ -4496,7 +5055,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "BSM Network Map Editor",
-                "No BioGeoBEARS BSM event result is available. Run a BioGeoBEARS result first, then use Biogeographic Event Analysis -> Generate BioGeoBEARS BSM Events.",
+                "No BioGeoBEARS BSM event result is available. Select a saved reconstruction result and choose Generate BSM.",
             )
             return
         if visualization_context is None:
@@ -4908,7 +5467,7 @@ class MainWindow(QMainWindow):
             "5. Interpretation boundary",
             "--------------------------",
             "Result View Information/Time: old-RASP-style heuristic events inferred from node reconstructions.",
-            "Biogeographic Event Analysis: BioGeoBEARS stochastic mapping events summarized from BSM histories.",
+            "Biogeographic histories: events summarized from BioGeoBEARS stochastic histories.",
             "These two event layers are intentionally separate and should not be treated as the same data source.",
         ])
 
@@ -5100,7 +5659,7 @@ class MainWindow(QMainWindow):
         input_tree_count = int(getattr(result, "input_tree_count", 1) or 1)
         effective_tree_count = int(getattr(result, "effective_tree_count", 1) or 1)
         tree_lines = ""
-        if input_tree_count > 1 or method_name.startswith("S-BioGeoBEARS"):
+        if input_tree_count > 1 or method_name.startswith(("S-BioGeoBEARS", "S-biogeo-rs")):
             tree_lines = "\n".join(self._tree_set_accounting_lines(result)) + "\n"
         stats_lines = self._build_model_statistic_summary_lines(result, limit=8)
         if stats_lines:
@@ -5187,10 +5746,11 @@ class MainWindow(QMainWindow):
         model_count = len(getattr(result, "rows", []) or [])
 
         lines = []
-        lines.append("BioGeoBEARS model comparison completed")
+        lines.append("%s model comparison completed" % getattr(result, "backend", "BioGeoBEARS R"))
         lines.append("")
-        lines.append(f"Successful models: {result.effective_model_count}")
-        lines.append(f"Failed models: {result.failed_model_count}")
+        rust = getattr(result, "backend", "") == "biogeo-rs"
+        lines.append(f"{'Eligible' if rust else 'Successful'} models: {result.effective_model_count}")
+        lines.append(f"{'Not eligible' if rust else 'Failed'} models: {result.failed_model_count}")
         lines.append(f"Comparison criterion: {criterion}")
 
         if best_row is not None:
@@ -5263,7 +5823,7 @@ class MainWindow(QMainWindow):
         node_count = len(getattr(result, "node_results", {}) or {})
         input_tree_count = int(getattr(result, "input_tree_count", 1) or 1)
         effective_tree_count = int(getattr(result, "effective_tree_count", 1) or 1)
-        if input_tree_count > 1 or method_name.startswith("S-BioGeoBEARS"):
+        if input_tree_count > 1 or method_name.startswith(("S-BioGeoBEARS", "S-biogeo-rs")):
             failed_tree_count = int(getattr(result, "failed_tree_count", 0) or 0)
             return (
                 f"{method_name} completed: effective trees={effective_tree_count}/{input_tree_count}, "
@@ -5374,6 +5934,7 @@ class MainWindow(QMainWindow):
         self.current_dec_config = None
         self.current_bayestraits_config = None
         self.current_phytools_config = None
+        self.current_corhmm_config = None
         self.current_sphytools_config = None
         self.current_ape_config = None
         self.current_sape_config = None
@@ -5412,6 +5973,7 @@ class MainWindow(QMainWindow):
         self.current_dec_config = None
         self.current_bayestraits_config = None
         self.current_phytools_config = None
+        self.current_corhmm_config = None
         self.current_sphytools_config = None
         self.current_ape_config = None
         self.current_sape_config = None
@@ -5911,6 +6473,7 @@ class MainWindow(QMainWindow):
             self.current_dec_config = None
             self.current_bayestraits_config = None
             self.current_phytools_config = None
+            self.current_corhmm_config = None
             self.current_sphytools_config = None
             self.current_ape_config = None
             self.current_sape_config = None
@@ -5959,6 +6522,8 @@ class MainWindow(QMainWindow):
         self.current_selected_trait_column = column
         if self.current_bayestraits_config is not None and column in list(getattr(self.current_bayestraits_config, "trait_columns", []) or []):
             self.current_bayestraits_config.trait_column = column
+        if self.current_sbayestraits_config is not None and column in list(self.current_sbayestraits_config.trait_columns):
+            self.current_sbayestraits_config.trait_column = column
         if self.current_phytools_config is not None and column in list(getattr(self.current_phytools_config, "trait_columns", []) or []):
             self.current_phytools_config.trait_column = column
         if self.current_sphytools_config is not None and column in list(getattr(self.current_sphytools_config, "trait_columns", []) or []):
@@ -5996,79 +6561,20 @@ class MainWindow(QMainWindow):
         return profile
 
     def _detect_range_profile(self, matrix, preferred_column=None):
-        columns = [
-            str(col).strip()
-            for col in list(getattr(matrix, "state_columns", []) or [])
-            if str(col).strip() and str(col).strip() not in ("ID", "Name")
-        ]
-        rows = list(getattr(matrix, "rows", []) or [])
-        if not columns or not rows:
-            raise ValueError("No matrix columns/rows are available.")
-
+        from application.services.range_input_detection import binary_columns, detect_range_input
         builder = self.dec_service.dataset_builder
-        binary_columns = []
-        for column in columns:
-            values = [str(row.get(column, "") or "").strip() for row in rows]
-            if values and all(builder._is_binary_like(value) for value in values):
-                binary_columns.append(column)
-
         preferred = str(preferred_column or "").strip()
-        if preferred and preferred in columns:
-            if preferred in binary_columns and len(binary_columns) > 1:
-                return self._binary_range_profile(rows, binary_columns)
-            if self._column_looks_numeric(rows, preferred):
-                raise ValueError(
-                    "Selected column '%s' appears to be numeric/continuous. "
-                    "Biogeographic reconstruction methods require an encoded range column "
-                    "such as A/B/AB/BCD, or binary area columns." % preferred
-                )
-            try:
-                return self._encoded_range_profile(matrix, [preferred])
-            except Exception as exc:
-                raise ValueError(
-                    "Selected column '%s' cannot be used as a range column. "
-                    "Use values like A, B, AB, A+B, or A|B. Details: %s"
-                    % (preferred, exc)
-                )
-
-        if binary_columns:
-            return self._binary_range_profile(rows, binary_columns)
-
-        encoded_columns = [column for column in columns if column not in binary_columns]
-        encoded_header_names = {
-            "range", "ranges", "distribution", "distributions", "area", "areas",
-            "state", "states", "range_state", "geography", "geographic_range",
-        }
-        encoded_priority = [
-            "range",
-            "ranges",
-            "distribution",
-            "distributions",
-            "area",
-            "areas",
-            "state",
-            "states",
-            "range_state",
-            "geography",
-            "geographic_range",
-        ]
-        encoded_matches = [
-            column
-            for column in encoded_columns
-            if column.strip().lower() in encoded_header_names
-        ]
-        if encoded_matches:
-            encoded_matches.sort(
-                key=lambda col: encoded_priority.index(col.strip().lower())
-                if col.strip().lower() in encoded_priority
-                else len(encoded_priority)
-            )
-            return self._encoded_range_profile(matrix, [encoded_matches[0]])
-
-        raise ValueError(
-            "No range profile was detected. Use binary area columns such as A/B/C/D, "
-            "or select an encoded range column with values such as A/B/AB/BCD."
-        )
+        if preferred and preferred in matrix.state_columns:
+            binary = binary_columns(matrix, builder)
+            if preferred in binary:
+                return self._binary_range_profile(matrix.rows, binary)
+            if self._column_looks_numeric(matrix.rows, preferred):
+                raise ValueError("Selected column '%s' appears to be numeric/continuous, not an encoded range." % preferred)
+            return self._encoded_range_profile(matrix, [preferred])
+        detected = detect_range_input(matrix, builder)
+        if detected["mode"] == "binary":
+            return self._binary_range_profile(matrix.rows, detected["source_columns"])
+        return self._encoded_range_profile(matrix, detected["source_columns"])
 
     def _column_looks_numeric(self, rows, column):
         values = [
@@ -6217,7 +6723,7 @@ class MainWindow(QMainWindow):
             rows=rows,
             source_path=str(getattr(matrix, "source_path", "") or ""),
         )
-        area_names, bit_rows = builder._collect_area_names_and_rows(temp)
+        bit_rows, area_names = builder._collect_encoded_rows(temp.rows, temp.state_columns)
         taxon_ranges = [
             "".join(area for area, bit in zip(area_names, bits) if bit == "1")
             for _taxon, bits in bit_rows
@@ -6449,7 +6955,7 @@ class MainWindow(QMainWindow):
     def open_project_folder(self):
         if self._analysis_input_change_blocked():
             return
-        folder_path = self._choose_directory("Select Data Folder")
+        folder_path = self._choose_directory("Import Data Folder", "import")
         if not folder_path:
             return
         self._import_data_folder(folder_path)
@@ -6482,12 +6988,24 @@ class MainWindow(QMainWindow):
             ),
         )
 
+    def import_data_files(self):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, "Import Files", initial_path(self, "import"),
+            "Data Files (*.tre *.tree *.trees *.nwk *.newick *.nex *.nexus *.csv *.tsv *.txt *.xlsx *.geojson *.json);;All Files (*)")
+        if not paths:
+            return
+        try:
+            self.file_drop_import.import_paths(paths, files_only=True)
+        except Exception as exc:
+            QMessageBox.critical(self, "Import Failed", str(exc))
+
     def open_tree_file(self):
         if self._analysis_input_change_blocked():
             return
         file_path = self._choose_file(
-            "Select Tree File",
-            "Tree Files (*.tre *.tree *.nwk *.newick *.nex *.nexus *.txt);;All Files (*)",
+            "Import Tree", DATA_FILE_FILTERS["tree"],
         )
         if not file_path:
             return
@@ -6504,8 +7022,7 @@ class MainWindow(QMainWindow):
         if self._analysis_input_change_blocked():
             return
         file_path = self._choose_file(
-            "Select Matrix File",
-            "Table Files (*.csv *.tsv *.txt *.xlsx);;Excel Files (*.xlsx);;All Files (*)",
+            "Import Range Matrix", DATA_FILE_FILTERS["range_matrix"],
         )
         if not file_path:
             return
@@ -6523,7 +7040,7 @@ class MainWindow(QMainWindow):
             return
         file_path = self._choose_file(
             "Import Trait Dataset",
-            "Table Files (*.csv *.tsv *.txt *.xlsx);;Excel Files (*.xlsx);;All Files (*)",
+            DATA_FILE_FILTERS["trait_dataset"],
         )
         if not file_path:
             return
@@ -6541,7 +7058,7 @@ class MainWindow(QMainWindow):
             return
         file_path = self._choose_file(
             "Import Tree Set",
-            "Tree Collection Files (*.nex *.nexus *.tre *.trees *.txt);;All Files (*)",
+            DATA_FILE_FILTERS["tree_set"],
         )
         if not file_path:
             return
@@ -6678,10 +7195,13 @@ class MainWindow(QMainWindow):
         on_failed,
         on_finished,
         on_progress=None,
+        bind_running_run=True,
     ):
         self._set_task_run()
         run = None
-        if self.current_project is not None:
+        if not bind_running_run:
+            self._logging_run_id = ""
+        elif self.current_project is not None:
             run = next((run for run in reversed(self.current_project.runs) if run.status == "running"), None)
             if run is not None:
                 self._logging_run_id = run.run_id
@@ -6708,16 +7228,96 @@ class MainWindow(QMainWindow):
         self.append_run_log("Process begin at %s" % self._current_timestamp())
 
         setattr(self, worker_attr_name, worker)
-        worker.succeeded.connect(on_success)
-        worker.failed.connect(on_failed)
+        worker._rasp_project = self.current_project
+        worker._rasp_run_id = run.run_id if run is not None else ""
+        worker._rasp_cancel_requested = False
+        worker._rasp_terminal = False
+        worker._rasp_on_success = on_success
+        worker._rasp_on_failed = on_failed
+        worker._rasp_on_progress = on_progress
+        worker.succeeded.connect(self._analysis_worker_succeeded)
+        worker.failed.connect(self._analysis_worker_failed)
+        if hasattr(worker, "cancelled"):
+            worker.cancelled.connect(self._analysis_worker_cancelled)
         worker.finished.connect(on_finished)
         if on_progress is not None and hasattr(worker, "progress"):
-            worker.progress.connect(on_progress)
+            worker.progress.connect(self._analysis_worker_progress)
+        if hasattr(worker, "cancel"):
+            self.progress_panel.set_cancel_handler(lambda: self._request_analysis_cancel(worker))
         if run is not None:
             self.project_explorer.select_run(run.run_id)
         worker.start()
 
+    def _request_analysis_cancel(self, worker):
+        if worker._rasp_terminal or worker._rasp_cancel_requested:
+            return
+        worker._rasp_cancel_requested = True
+        self.append_run_log("Cancellation requested by user; stopping computation.")
+        self.progress_panel.set_cancelling()
+        if worker is getattr(self, "dtt_worker", None):
+            origin = getattr(self, "_dtt_origin_window", None)
+            if origin is not None and origin is self.current_result_window:
+                origin.dtt_panel.set_cancelling()
+        worker.cancel()
+
+    def _analysis_worker_progress(self, *args):
+        worker = self.sender()
+        if not worker._rasp_cancel_requested and not worker._rasp_terminal:
+            worker._rasp_on_progress(*args)
+
+    def _analysis_worker_succeeded(self, result):
+        worker = self.sender()
+        if worker._rasp_cancel_requested:
+            self._record_analysis_cancellation(worker)
+        elif not worker._rasp_terminal:
+            worker._rasp_terminal = True
+            worker._rasp_on_success(result)
+
+    def _analysis_worker_failed(self, message):
+        worker = self.sender()
+        if worker._rasp_cancel_requested:
+            self._record_analysis_cancellation(worker)
+        elif not worker._rasp_terminal:
+            worker._rasp_terminal = True
+            if not worker._rasp_run_id:
+                self.append_run_log("Task failed: %s" % message)
+            worker._rasp_on_failed(message)
+
+    def _analysis_worker_cancelled(self, message):
+        self._record_analysis_cancellation(self.sender(), message)
+
+    def _record_analysis_cancellation(self, worker, message="Analysis cancelled by the user."):
+        if worker._rasp_terminal:
+            return
+        worker._rasp_terminal = True
+        project, run_id = worker._rasp_project, worker._rasp_run_id
+        if project is not None and run_id:
+            run = project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(project, run.run_directory)
+            configs, logs = self._project_series_run_artifacts(directory)
+            existing_logs = [self.project_service.resolve_relative_path(project, path)
+                             for path in run.log_paths]
+            config = (self.project_service.resolve_relative_path(project, run.generated_config_path)
+                      if run.generated_config_path else (configs[0] if configs else ""))
+            try:
+                self.project_service.cancel_analysis_run(
+                    project, run_id, message,
+                    generated_config_path=config,
+                    log_paths=list(dict.fromkeys(existing_logs + list(logs))))
+            except OSError as exc:
+                run.status = "cancelled"
+                QMessageBox.critical(self, "Cannot Save Cancellation",
+                    "Computation stopped, but the cancellation record could not be saved. "
+                    "Check disk space and write permission, then save the project.\n\n%s" % exc)
+            for name, value in list(vars(self).items()):
+                if name.startswith("_pending_") and name.endswith("run_id") and value == run_id:
+                    setattr(self, name, "")
+        self.append_run_log(message)
+        self.progress_panel.set_cancelled("Task cancelled; inputs and logs kept")
+        self._refresh_project_explorer()
+
     def _finish_analysis_worker(self, worker_attr_name, action):
+        self.progress_panel.clear_cancel_handler()
         save_error = ""
         try:
             if self.current_project is not None and self._logging_run_id:
@@ -6891,6 +7491,7 @@ class MainWindow(QMainWindow):
         actual_name = str(getattr(result, "model_name", "") or method_name or "")
         if (
             actual_name.startswith("BayesTraits")
+            or actual_name.startswith("S-BayesTraits")
             or actual_name.startswith("phytools")
             or actual_name.startswith("S-phytools")
             or actual_name.startswith("ape")
@@ -7088,7 +7689,7 @@ class MainWindow(QMainWindow):
             return None
         return dialog.config()
 
-    def run_diva(self):
+    def run_diva(self, *, prepared_config=None):
         if self.diva_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -7101,7 +7702,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", "Import a matrix file first.")
             return
 
-        config = self._open_diva_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_diva_config_dialog()
         if config is None:
             return
         self.current_diva_config = config
@@ -7229,6 +7830,7 @@ class MainWindow(QMainWindow):
             root_age=self._estimate_root_age_for_config(),
             config=current_config,
             parent=self,
+            tree=self.current_tree,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
@@ -7258,6 +7860,7 @@ class MainWindow(QMainWindow):
             root_age=self._estimate_root_age_for_config(),
             config=current_config,
             parent=self,
+            tree=self.current_tree,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
@@ -7352,7 +7955,7 @@ class MainWindow(QMainWindow):
         taxon_id_map = builder._collect_taxon_ids(range_matrix, taxon_names)
         return builder.build_node_records(self.current_tree, taxon_id_map)
 
-    def _open_bayestraits_config_dialog(self):
+    def _open_bayestraits_config_dialog(self, *, tree_set=False):
         if self.current_matrix is None:
             QMessageBox.warning(self, "Cannot configure", "Please import a trait matrix first.")
             return None
@@ -7375,7 +7978,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot configure BayesTraits", str(exc))
             return None
 
-        current_config = self.current_bayestraits_config
+        current_config = self.current_sbayestraits_config if tree_set else self.current_bayestraits_config
         if current_config is not None and list(getattr(current_config, "trait_columns", []) or []) != trait_columns:
             current_config = None
 
@@ -7385,6 +7988,7 @@ class MainWindow(QMainWindow):
             if str(record.get("display_node_id", "")).strip()
         ]
         dialog_config = deepcopy(current_config) if current_config is not None else BayesTraitsConfig.default_for_columns(trait_columns, node_ids=node_ids)
+        dialog_config.use_tree_collection = tree_set
         selected_trait_column = str(getattr(self, "current_selected_trait_column", "") or "").strip()
         if selected_trait_column in trait_columns:
             dialog_config.trait_column = selected_trait_column
@@ -7403,7 +8007,7 @@ class MainWindow(QMainWindow):
             trait_columns=trait_columns,
             node_records=node_records,
             config=dialog_config,
-            tree_set_available=False,
+            tree_set_available=tree_set,
             parent=self,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
@@ -7487,6 +8091,7 @@ class MainWindow(QMainWindow):
             cores_label="Threads",
             parent=self,
             title="S-BioGeoBEARS",
+            tree=self.current_tree,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
@@ -7527,6 +8132,7 @@ class MainWindow(QMainWindow):
             show_cores_control=True,
             parent=self,
             title="BioGeoBEARS",
+            tree=self.current_tree,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
@@ -7568,6 +8174,7 @@ class MainWindow(QMainWindow):
             show_test_j_models=True,
             parent=self,
             title="Compare Models Using BioGeoBEARS",
+            tree=self.current_tree,
         )
         if self._exec_analysis_config(dialog) != QDialog.Accepted:
             return None
@@ -7709,7 +8316,7 @@ class MainWindow(QMainWindow):
             sanitized.fossil_values = [""] * len(current_signature)
         return sanitized
 
-    def run_sdiva(self):
+    def run_sdiva(self, *, prepared_config=None):
         if self.sdiva_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -7727,7 +8334,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", "Import a consensus tree first.")
             return
 
-        config = self._open_sdiva_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_sdiva_config_dialog()
         if config is None:
             return
         self.current_sdiva_config = config
@@ -7791,7 +8398,7 @@ class MainWindow(QMainWindow):
     def _on_sdiva_progress(self, done, total, message):
         self._on_series_progress("S-DIVA", done, total, message)
 
-    def run_dec(self, prepared_config=None):
+    def run_dec(self, *, prepared_config=None):
         if self.dec_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -7865,7 +8472,7 @@ class MainWindow(QMainWindow):
         )
 
 
-    def run_sdec(self):
+    def run_sdec(self, *, prepared_config=None):
         if self.sdec_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -7889,7 +8496,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", "lagrange-ng.exe was not found. Configure the DEC engine first.")
             return
 
-        config = self._open_sdec_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_sdec_config_dialog()
         if config is None:
             return
         self.current_sdec_config = config
@@ -7958,7 +8565,7 @@ class MainWindow(QMainWindow):
         self._on_series_progress("S-DEC", done, total, message)
 
 
-    def run_bayarea(self):
+    def run_bayarea(self, *, prepared_config=None):
         if self.bayarea_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -7978,7 +8585,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", str(exc))
             return
 
-        config = self._open_bayarea_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_bayarea_config_dialog()
         if config is None:
             return
         self.current_bayarea_config = config
@@ -8002,7 +8609,6 @@ class MainWindow(QMainWindow):
             config=config,
             run_name=(project_run_id + "/bayarea") if project_run_id else None,
         )
-        worker.cancelled.connect(self._on_bayarea_cancelled)
 
         self._start_analysis_worker(
             worker_attr_name="bayarea_worker",
@@ -8014,7 +8620,6 @@ class MainWindow(QMainWindow):
             on_finished=self._on_bayarea_worker_finished,
             on_progress=self._on_bayarea_progress,
         )
-        self.progress_panel.set_cancel_handler(self._cancel_bayarea, "Cancel BayArea")
 
     def _on_bayarea_progress(self, percent, message):
         self.progress_panel.set_progress(int(percent), str(message or "Running BayArea"))
@@ -8135,7 +8740,7 @@ class MainWindow(QMainWindow):
             action=self.run_bayarea_action,
         )
 
-    def run_bbm(self):
+    def run_bbm(self, *, prepared_config=None):
         if self.bbm_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -8155,7 +8760,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", str(exc))
             return
 
-        config = self._open_bbm_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_bbm_config_dialog()
         if config is None:
             return
         self.current_bbm_config = config
@@ -8209,7 +8814,11 @@ class MainWindow(QMainWindow):
             action=self.run_bbm_action,
         )
 
-    def run_bayestraits(self):
+    def run_sbayestraits(self, *, prepared_config=None):
+        self.run_bayestraits(prepared_config=prepared_config, tree_set=True)
+
+    def run_bayestraits(self, *, prepared_config=None, tree_set=False):
+        method = "S-BayesTraits" if tree_set else "BayesTraits"
         if self.current_project is not None and self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -8220,16 +8829,30 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", "Import a trait matrix first.")
             return
 
+        tree_entries = list(self.current_prepared_tree_entries or []) if tree_set else []
+        if tree_set and not tree_entries:
+            QMessageBox.warning(self, "Cannot Run S-BayesTraits", "Import a tree set and prepare analyzable trees first.")
+            return
+
         try:
             self.bayestraits_service.runner.resolve_executable_path()
         except Exception as exc:
             QMessageBox.warning(self, "Cannot Run", str(exc))
             return
 
-        config = self._open_bayestraits_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_bayestraits_config_dialog(tree_set=tree_set)
         if config is None:
             return
-        self.current_bayestraits_config = config
+        config.use_tree_collection = tree_set
+        try:
+            config.validate()
+        except ValueError as exc:
+            QMessageBox.warning(self, "Cannot Start " + method, str(exc))
+            return
+        if tree_set:
+            self.current_sbayestraits_config = config
+        else:
+            self.current_bayestraits_config = config
         trait_column = str(getattr(config, "trait_column", "") or "").strip()
         if trait_column:
             self.current_selected_trait_column = trait_column
@@ -8239,42 +8862,52 @@ class MainWindow(QMainWindow):
             return
 
         try:
-            project_run_id = self._begin_project_trait_run("BayesTraits", config)
+            project_run_id = self._begin_project_trait_run(method, config)
         except Exception as exc:
-            QMessageBox.warning(self, "Cannot Start BayesTraits", str(exc))
+            QMessageBox.warning(self, "Cannot Start " + method, str(exc))
             return
 
         worker = BayesTraitsRunWorker(
             service=self.bayestraits_service,
             reference_tree=self._copy_tree_for_worker(self.current_tree),
             matrix=deepcopy(self.current_matrix),
-            tree_entries=[],
-            run_name=project_run_id or "bayestraits_debug",
+            tree_entries=tree_entries,
+            run_name=project_run_id or ("sbayestraits_debug" if tree_set else "bayestraits_debug"),
             config=deepcopy(config),
         )
+        action = self.run_sbayestraits_action if tree_set else self.run_bayestraits_action
+        worker._rasp_bayestraits_action = action
+        worker._rasp_bayestraits_method = method
 
         self._start_analysis_worker(
             worker_attr_name="bayestraits_worker",
             worker=worker,
-            action=self.run_bayestraits_action,
-            busy_text="Running BayesTraits",
+            action=action,
+            busy_text=("Running %s | %s | %s trees" % (method, config.analysis_method, len(tree_entries))
+                       if tree_set else "Running BayesTraits"),
             on_success=self._on_bayestraits_finished,
             on_failed=self._on_bayestraits_failed,
             on_finished=self._on_bayestraits_worker_finished,
+            on_progress=self._on_bayestraits_progress,
         )
+
+    def _on_bayestraits_progress(self, done, total, message):
+        self.progress_panel.set_progress(min(99, int(100 * done / max(1, total))), message)
+        self._set_status_message(message)
 
     def _on_bayestraits_finished(self, result):
         self._complete_trait_run(result)
 
     def _on_bayestraits_failed(self, message):
+        method = getattr(self.bayestraits_worker, "_rasp_bayestraits_method", "BayesTraits")
         self._fail_pending_project_trait_run(message)
-        self.progress_panel.set_error("BayesTraits failed")
-        QMessageBox.critical(self, "BayesTraits Run Failed", message)
+        self.progress_panel.set_error(method + " failed")
+        QMessageBox.critical(self, method + " Run Failed", message)
 
     def _on_bayestraits_worker_finished(self):
         self._finish_analysis_worker(
             worker_attr_name="bayestraits_worker",
-            action=self.run_bayestraits_action,
+            action=getattr(self.bayestraits_worker, "_rasp_bayestraits_action", self.run_bayestraits_action),
         )
 
     def _confirm_bayestraits_runtime(self, config):
@@ -8287,8 +8920,16 @@ class MainWindow(QMainWindow):
         burnin = max(0, int(getattr(config, "burnin", 0) or 0))
         retained_samples = max(0, int((max(0, iterations - burnin) // sample_frequency) + 1))
         total_node_tags = internal_count
+        tree_count = len(self.current_prepared_tree_entries or []) if config.use_tree_collection else 1
+        total_node_tags *= tree_count
 
         warnings = []
+        if tree_count > 1:
+            warnings.append(
+                "Each of the %s selected trees runs both native MCMC stages, with up to %s parallel trees. "
+                "Memory and total computation grow with tree size, tree count and retained samples; "
+                "use tree sampling or fewer parallel trees for large datasets."
+                % (tree_count, min(config.threads, tree_count)))
         if retained_samples < 100:
             warnings.append(
                 "Retained posterior samples are fewer than 100; this is suitable for a smoke test, "
@@ -8301,7 +8942,7 @@ class MainWindow(QMainWindow):
             )
         if internal_count >= 300 and iterations >= 5000000:
             warnings.append(
-                "This is a large single-tree BayesTraits job. It can still take a long time on "
+                "This is a large BayesTraits job. It can still take a long time on "
                 "tetrapod-sized trees."
             )
 
@@ -8351,7 +8992,269 @@ class MainWindow(QMainWindow):
                 internals += 1
         return tips, internals
 
-    def run_phytools(self):
+    def run_sdtt(self, *, prepared_config=None):
+        self.run_dtt(prepared_config=prepared_config, tree_set=True)
+
+    def run_dtt(self, *, prepared_config=None, tree_set=False):
+        if self._analysis_input_change_blocked():
+            return
+        if prepared_config is None and not tree_set:
+            self.open_result_window()
+            view = self.current_result_window
+            if view is None or not view._is_continuous_result():
+                QMessageBox.information(self, "DTT", "Open a continuous ancestral reconstruction first.")
+                return
+            view.dtt_action.setChecked(True)
+            return
+        self._dtt_origin_window = None
+        method = "S-DTT" if tree_set else "DTT"
+        try:
+            if self.current_tree is None or self.current_matrix is None:
+                raise ValueError("Select a reference time tree and a continuous trait dataset.")
+            if tree_set and not self.current_prepared_tree_entries:
+                raise ValueError("Prepare a tree set before running S-DTT.")
+            self.dtt_service.runner.resolve_rscript_path()
+            config = prepared_config
+            if config is None:
+                column = self.current_selected_trait_column or self.current_matrix.state_columns[0]
+                dialog = DTTConfigDialog(tree=self.current_tree, trait_column=column,
+                                         tree_set=tree_set, parent=self)
+                if dialog.exec_() != QDialog.Accepted:
+                    return
+                config = dialog._collect_config()
+            config.validate()
+            self.dtt_service.validate_tree(self.current_tree, config)
+            self.dtt_service._trait_values(self.current_tree, self.current_matrix, config)
+            project_run_id = self._begin_project_trait_run(method, config)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start " + method, str(exc))
+            return
+        self._dtt_action = self.run_sdtt_action if tree_set else self.run_dtt_action
+        worker = DTTRunWorker(
+            service=self.dtt_service, tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(self.current_matrix), config=deepcopy(config),
+            tree_entries=deepcopy(self.current_prepared_tree_entries) if tree_set else None,
+            run_name=project_run_id or None,
+        )
+        self._start_analysis_worker(
+            worker_attr_name="dtt_worker", worker=worker, action=self._dtt_action,
+            busy_text="Running " + method, on_success=self._on_dtt_finished,
+            on_failed=self._on_dtt_failed, on_finished=self._on_dtt_worker_finished,
+            on_progress=self._on_dtt_progress,
+        )
+
+    def _load_result_tree_dtt_results(self, view):
+        project = self.current_project
+        if project is None or str(getattr(view, "project_root_path", "")) != str(project.root_path):
+            return
+        source = project.object_by_id(view.project_source_object_id)
+        if source is None:
+            return
+        loaded, errors = [], []
+        try:
+            self.project_service.verify_object_path(project, source)
+        except (OSError, ValueError) as exc:
+            view.dtt_panel.status.setText("Saved DTT results unavailable: %s" % exc)
+            return
+        for item in project.objects:
+            if item.object_type != "dtt_result" or item.metadata.get("source_result_object_id") != source.object_id:
+                continue
+            try:
+                path = self.project_service.verify_object_path(project, item)
+                result = self.dtt_service.read(path)
+                origin = result.method.get("reconstruction", {})
+                if (origin.get("source_result_object_id") != source.object_id or
+                        origin.get("source_result_sha256") != source.sha256):
+                    raise ValueError("Ancestral reconstruction fingerprint differs")
+                loaded.append(result)
+            except (OSError, ValueError, RuntimeError, KeyError) as exc:
+                errors.append("%s: %s" % (item.name, exc))
+        view.dtt_panel.load_results(loaded)
+        if errors:
+            view.dtt_panel.status.setText("%s saved DTT result(s) unavailable; see run log" % len(errors))
+            self.append_run_log("DTT result restoration:\n" + "\n".join(errors))
+
+    def _run_result_tree_dtt(self, config, view):
+        if self._analysis_input_change_blocked():
+            return
+        try:
+            config.validate()
+            source_id = view.project_source_object_id
+            source_sha256 = ""
+            source_item = None
+            if self.current_project is not None:
+                if str(getattr(view, "project_root_path", "")) != str(self.current_project.root_path):
+                    raise ValueError("This result tree belongs to a different project.")
+                source_item = self.current_project.object_by_id(source_id)
+                if source_item is None or source_item.object_type != "trait_result":
+                    raise ValueError("Save the source reconstruction to this project before running DTT.")
+                self.project_service.verify_object_path(self.current_project, source_item)
+                source_sha256 = source_item.sha256
+            tree, matrix, source = self.dtt_service.reconstruction_input(view.current_result, source_id, source_sha256)
+            if source_item is not None:
+                from domain.services.tree_branch_scale import input_tree_units, require_time_tree
+                for unit in input_tree_units(self.current_project, source_item):
+                    require_time_tree(unit, tree, confirmed=config.dated_tree_confirmed)
+                    if unit == "years" and config.time_unit == "Ma":
+                        raise ValueError("The source tree uses years, not Ma.")
+            self.dtt_service.validate_reconstruction(source, tree, matrix, config)
+            self.dtt_service.validate_tree(tree, config)
+            self.dtt_service.validate_time_window(tree, config)
+            self.dtt_service.runner.resolve_rscript_path()
+            project_run_id = ""
+            if self.current_project is not None:
+                requested = dict(config.to_preset_dict(), source_result_object_id=source_id,
+                                 source_result_sha256=source_sha256, estimator=source["model"],
+                                 input_profile={"mode": "saved_reconstruction", "preferred_column": config.trait_column})
+                run = self.project_service.begin_analysis_run(self.current_project, "DTT", [source_id],
+                                                               requested_config=requested)
+                project_run_id = self._pending_trait_project_run_id = run.run_id
+                self._refresh_project_explorer()
+            self._dtt_origin_window = view
+            self._dtt_origin_result = view.current_result
+            self._dtt_action = self.run_dtt_action
+            worker = DTTRunWorker(service=self.dtt_service, tree=tree, matrix=matrix,
+                config=deepcopy(config), reconstruction=deepcopy(source), run_name=project_run_id or None)
+            view.dtt_panel.set_busy(True, "Running DTT | %s | %s" % (config.scope_name, source["model"]))
+            self._start_analysis_worker(worker_attr_name="dtt_worker", worker=worker, action=self._dtt_action,
+                busy_text="Running DTT", on_success=self._on_dtt_finished, on_failed=self._on_dtt_failed,
+                on_finished=self._on_dtt_worker_finished, on_progress=self._on_result_tree_dtt_progress)
+        except Exception as exc:
+            view.dtt_panel.set_busy(False, "Cannot start DTT: %s" % exc)
+            if self._pending_trait_project_run_id:
+                self._fail_pending_project_trait_run(str(exc))
+
+    def _on_dtt_progress(self, done, total, message):
+        if total > 0:
+            self.progress_panel.set_progress(max(0, min(99, int(100 * done / total))), message)
+        else:
+            self.progress_panel.set_busy_indeterminate(message, keep_cancel=True)
+            self.append_run_log(message)
+        self._set_status_message(message)
+
+    def _on_result_tree_dtt_progress(self, done, total, message):
+        self._on_dtt_progress(done, total, message)
+        view = getattr(self, "_dtt_origin_window", None)
+        if view is self.current_result_window and view.current_result is self._dtt_origin_result:
+            view.dtt_panel.update_progress(done, total, message)
+
+    def _cancel_result_tree_dtt(self):
+        worker = self.dtt_worker
+        if worker is not None:
+            self._request_analysis_cancel(worker)
+
+    def _on_dtt_finished(self, result):
+        try:
+            directory = Path(result.run_directory)
+            item = None
+            if self.current_project is not None:
+                run_id = self._pending_trait_project_run_id
+                run = self.current_project.run_by_id(run_id)
+                if run is None:
+                    raise ValueError("The DTT result has no pending project run.")
+                expected = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+                if expected.resolve() != directory.resolve():
+                    raise ValueError("The DTT output does not belong to this project run.")
+                effective = dict(result.config.to_preset_dict(), result_kind="dtt", method=run.method,
+                                 input_tree_count=result.input_tree_count, scientific_method=result.method)
+                if result.method.get("reconstruction"):
+                    effective.update(source_result_object_id=result.method["reconstruction"]["source_result_object_id"])
+                item = self.project_service.register_result_object(
+                    self.current_project, run_id, object_type="dtt_result",
+                    name="%s | %s | %s%s" % (run.method, result.config.trait_column,
+                        result.config.scope_name.split(" | ")[0], " | Variance groups" if result.has_groups else ""),
+                    result_path=directory / "dtt_result.json", metadata=effective,
+                )
+                _, logs = self._project_series_run_artifacts(directory)
+                engine = {}
+                for name, path in (("rscript_executable", self.dtt_service.runner.resolve_rscript_path()),
+                                   ("dtt_runner_script", directory / "per_tree/tree_0001/dtt_runner.R"),
+                                   ("dtt_plot_script", directory / "dtt_plot.R")):
+                    engine[name] = {"path": str(path), "sha256": self.project_service.sha256(path)}
+                self.project_service.complete_analysis_run(
+                    self.current_project, run_id, effective_parameters=effective,
+                    generated_config_path=directory / "dtt_request.json", log_paths=logs, engine=engine,
+                )
+                self._pending_trait_project_run_id = ""
+                self._refresh_project_explorer(select_object_id=item.object_id)
+                self.workspace.show_run(run_id)
+            self.progress_panel.set_done("DTT completed")
+            self.append_run_log("DTT completed: %s tree(s), %s time slices. Total = within + between.\n%s" % (
+                result.input_tree_count, len(result.rows), result.method["note"]))
+            origin = getattr(self, "_dtt_origin_window", None)
+            if origin is not None:
+                if origin is self.current_result_window and origin.current_result is self._dtt_origin_result:
+                    origin.show_dtt_result(result)
+            else:
+                self._show_dtt_result(result, item.object_id if item else result.run_directory)
+        except Exception as exc:
+            self._on_dtt_failed("Cannot register or open the DTT result: %s" % exc)
+
+    def _on_dtt_failed(self, message):
+        self._fail_pending_project_trait_run(message)
+        self.progress_panel.set_error("DTT failed")
+        origin = getattr(self, "_dtt_origin_window", None)
+        if origin is not None and origin is self.current_result_window:
+            origin.dtt_panel.set_busy(False, "DTT failed: %s" % message)
+        QMessageBox.critical(self, "DTT Failed", message)
+
+    def _on_dtt_worker_finished(self):
+        worker = self.dtt_worker
+        origin = getattr(self, "_dtt_origin_window", None)
+        if origin is not None and origin is self.current_result_window:
+            origin.dtt_panel.set_busy(False, "DTT cancelled; no completed result was imported"
+                if worker is not None and worker._rasp_cancel_requested else "")
+        self._finish_analysis_worker("dtt_worker", self._dtt_action)
+        self._dtt_origin_window = None
+
+    def _open_project_dtt_result(self, item):
+        path = self.project_service.verify_object_path(self.current_project, item)
+        result = self.dtt_service.read(path)
+        source = result.method.get("reconstruction")
+        if source:
+            source_item = self.current_project.object_by_id(source["source_result_object_id"])
+            if source_item is not None and source_item.sha256 == source["source_result_sha256"]:
+                try:
+                    if not self._restore_project_reconstruction_result(source_item):
+                        return
+                except (OSError, ValueError, RuntimeError, KeyError) as exc:
+                    result.warnings.append("The source reconstruction could not be restored: %s" % exc)
+                else:
+                    self.open_result_window()
+                    self.current_result_window.show_dtt_result(result, restore_config=True)
+                    return
+            else:
+                result.warnings.append("The source reconstruction is unavailable or has changed.")
+            self.statusBar().showMessage("Source tree unavailable; opened the saved DTT independently.", 8000)
+        self._show_dtt_result(result, item.object_id)
+
+    def _show_dtt_result(self, result, identity):
+        window = self._dtt_windows.get(identity)
+        if window is None:
+            window = DTTResultDialog(result, self)
+            window.setAttribute(Qt.WA_DeleteOnClose)
+            window.setProperty("dttIdentity", identity)
+            self._dtt_windows[identity] = window
+            window.finished.connect(self._forget_dtt_window)
+        window.show()
+        window.raise_()
+        window.activateWindow()
+
+    def _forget_dtt_window(self, _result):
+        window = self.sender()
+        identity = window.property("dttIdentity")
+        if self._dtt_windows.get(identity) is window:
+            self._dtt_windows.pop(identity, None)
+
+    def _close_dtt_windows(self):
+        self.analysis_links.close_all()
+        self.trait_histories.close_all()
+        self.corhmm_histories.close_all()
+        for window in list(self._dtt_windows.values()):
+            window.close()
+        self._dtt_windows.clear()
+
+    def run_phytools(self, *, prepared_config=None):
         if self.current_project is not None and self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -8366,7 +9269,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", str(exc))
             return
 
-        config = self._open_phytools_config_dialog(
+        config = prepared_config if prepared_config is not None else self._open_phytools_config_dialog(
             current_config=self.current_phytools_config,
             method_keys=list(PHYTOOLS_CONTINUOUS_METHODS.keys()),
             title="phytools",
@@ -8415,7 +9318,7 @@ class MainWindow(QMainWindow):
             action=self.run_phytools_action,
         )
 
-    def run_ape(self):
+    def run_ape(self, *, prepared_config=None):
         if self.current_project is not None and self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -8430,7 +9333,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", str(exc))
             return
 
-        config = self._open_phytools_config_dialog(
+        config = prepared_config if prepared_config is not None else self._open_phytools_config_dialog(
             current_config=self.current_ape_config,
             method_keys=list(PHYTOOLS_DISCRETE_METHODS.keys()),
             title="ape",
@@ -8479,7 +9382,7 @@ class MainWindow(QMainWindow):
             action=self.run_ape_action,
         )
 
-    def run_sphytools(self):
+    def run_sphytools(self, *, prepared_config=None):
         if self.current_project is not None and self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -8498,7 +9401,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", str(exc))
             return
 
-        config = self._open_phytools_config_dialog(
+        config = prepared_config if prepared_config is not None else self._open_phytools_config_dialog(
             tree_set=True,
             current_config=self.current_sphytools_config,
             method_keys=list(PHYTOOLS_TREESET_CONTINUOUS_METHODS.keys()),
@@ -8554,7 +9457,7 @@ class MainWindow(QMainWindow):
     def _on_sphytools_progress(self, done, total, message):
         self._on_series_progress("S-phytools", done, total, message)
 
-    def run_sape(self):
+    def run_sape(self, *, prepared_config=None):
         if self.current_project is not None and self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -8573,7 +9476,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot run", str(exc))
             return
 
-        config = self._open_phytools_config_dialog(
+        config = prepared_config if prepared_config is not None else self._open_phytools_config_dialog(
             tree_set=True,
             current_config=self.current_sape_config,
             method_keys=list(PHYTOOLS_DISCRETE_METHODS.keys()),
@@ -8630,7 +9533,7 @@ class MainWindow(QMainWindow):
         self._on_series_progress("S-ape", done, total, message)
 
 
-    def run_sbgb(self):
+    def run_sbgb(self, *, prepared_config=None):
         if self.sbgb_worker is not None or (
             self.current_project is not None and self._project_reconstruction_running()
         ):
@@ -8657,7 +9560,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", str(exc))
             return
 
-        config = self._open_sbgb_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_sbgb_config_dialog()
         if config is None:
             return
         self.current_sbgb_config = config
@@ -8763,7 +9666,7 @@ class MainWindow(QMainWindow):
         )
 
 
-    def run_biogeobears(self, model_name=None):
+    def run_biogeobears(self, model_name=None, *, prepared_config=None):
         if isinstance(model_name, bool):
             model_name = None
 
@@ -8787,7 +9690,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", str(exc))
             return
 
-        config = self._open_biogeobears_config_dialog(model_name)
+        config = prepared_config if prepared_config is not None else self._open_biogeobears_config_dialog(model_name)
         if config is None:
             return
         self.current_biogeobears_config = config
@@ -8890,6 +9793,10 @@ class MainWindow(QMainWindow):
             except Exception as exc:
                 QMessageBox.warning(self, "Cannot Prepare BSM", str(exc))
                 return
+        if source_config is not None and source_config.node_constraints:
+            QMessageBox.information(self, "Stochastic Mapping Unavailable",
+                                    "BioGeoBEARS BSM is not enabled for results with ancestral range constraints.")
+            return
         if self.current_tree is None:
             QMessageBox.warning(self, "Cannot run", "Please import a consensus tree first.")
             return
@@ -8998,7 +9905,7 @@ class MainWindow(QMainWindow):
         self.progress_panel.set_done("BioGeoBEARS BSM events generated")
         self.append_run_log("BioGeoBEARS BSM events generated: %d" % event_count)
         if self.current_project is None:
-            self.append_run_log("Open [Biogeographic Event Analysis -> BSM Event Table Viewer] to inspect events.")
+            self.append_run_log("Select the saved BSM result and choose Open Events to inspect events.")
         elif project_item is not None:
             self._set_status_message("BSM event set added to project. Double-click it to inspect events.")
         self._refresh_result_window_if_open()
@@ -9134,7 +10041,7 @@ class MainWindow(QMainWindow):
             "Existing BioGeoBEARS BSM result loaded: preview_events=%d, raw_event_rows=%d, maps=%s, index=%s, load_seconds=%.3f"
             % (preview_count, total_rows, maps or "unknown", index_status, elapsed)
         )
-        self.append_run_log("Open [Biogeographic Event Analysis -> BSM Event Table Viewer] or [BSM Network Map Editor].")
+        self.append_run_log("Select the saved BSM result and choose Open Events or Open Network.")
         self._refresh_result_window_if_open()
         if self.current_project is None:
             QMessageBox.information(
@@ -9164,7 +10071,7 @@ class MainWindow(QMainWindow):
             percent = int(100.0 * max(0, min(completed, total)) / total)
             self.progress_panel.set_progress(percent, text)
         else:
-            self.progress_panel.set_busy_indeterminate(text)
+            self.progress_panel.set_busy_indeterminate(text, keep_cancel=True)
         self._set_status_message(text)
 
     def _on_existing_biogeobears_bsm_load_failed(self, message):
@@ -9178,7 +10085,7 @@ class MainWindow(QMainWindow):
             action=self.load_existing_bgb_bsm_action,
         )
 
-    def run_biogeobears_model_test(self):
+    def run_biogeobears_model_test(self, *, prepared_config=None):
         if self._analysis_input_change_blocked():
             return
         if self.current_tree is None:
@@ -9189,7 +10096,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Cannot Run", "Import a range matrix first.")
             return
 
-        config = self._open_biogeobears_model_test_config_dialog()
+        config = prepared_config if prepared_config is not None else self._open_biogeobears_model_test_config_dialog()
         if config is None:
             return
         self.current_biogeobears_model_test_config = config
@@ -9226,7 +10133,890 @@ class MainWindow(QMainWindow):
             on_progress=self._on_biogeobears_model_test_progress,
         )
 
+    def run_sbiogeo_rs(self, *, prepared_config=None):
+        if self._analysis_input_change_blocked():
+            return
+        if prepared_config is None:
+            self.new_project_analysis("S-biogeo-rs")
+            return
+        entries = list(self.current_prepared_tree_entries or [])
+        if self.current_project is None or self.current_tree is None or not entries:
+            QMessageBox.warning(self, "Cannot Run", "Select a reference tree, range matrix and tree set first.")
+            return
+        matrix = self._current_range_matrix_view("Cannot run")
+        if matrix is None:
+            return
+        config = prepared_config
+        self.current_sbiogeo_rs_config = config
+        try:
+            config.validate()
+            run_id = self._begin_project_series_run(
+                "S-biogeo-rs", config.to_preset_dict(), "_pending_sbiogeo_rs_run_id")
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+            self.sbiogeo_rs_service.reset_cancel()
+            worker = SBiogeoRSRunWorker(
+                self.sbiogeo_rs_service, reference_tree=self._copy_tree_for_worker(self.current_tree),
+                matrix=deepcopy(matrix), tree_entries=entries, config=deepcopy(config),
+                run_directory=str(directory))
+            self._start_analysis_worker(
+                worker_attr_name="sbiogeo_rs_worker", worker=worker, action=self.run_sbiogeo_rs_action,
+                busy_text="Running S-biogeo-rs " + config.selected_model,
+                on_success=self._on_sbiogeo_rs_finished, on_failed=self._on_sbiogeo_rs_failed,
+                on_finished=self._on_sbiogeo_rs_worker_finished,
+                on_progress=lambda done, total, message: self._on_series_progress(
+                    "S-biogeo-rs", done, total, message))
+        except Exception as exc:
+            self._on_sbiogeo_rs_failed(str(exc))
+
+    def _cancel_sbiogeo_rs(self):
+        if self.sbiogeo_rs_worker is not None:
+            self.sbiogeo_rs_worker.cancel()
+            self.progress_panel.set_busy_indeterminate("Stopping S-biogeo-rs...")
+
+    def _on_sbiogeo_rs_finished(self, result):
+        if self.sbiogeo_rs_service.cancel_requested:
+            self._on_sbiogeo_rs_cancelled("Cancelled before the aggregate was saved.")
+            return
+        try:
+            item = self._register_project_series_result(
+                result, method="S-biogeo-rs", pending_attr="_pending_sbiogeo_rs_run_id",
+                snapshot_name="sbiogeo_rs_result.json",
+                engine_paths=result.engine_paths)
+            if item is None:
+                raise ValueError("The S-biogeo-rs analysis run is missing.")
+            text = "S-biogeo-rs: %s/%s eligible trees; %s failed" % (
+                result.effective_tree_count, result.input_tree_count, result.failed_tree_count)
+            self.progress_panel.set_done(text)
+            self.append_run_log(text)
+            self._biogeo_rs_posterior_open_id = item.object_id
+        except Exception as exc:
+            self._on_sbiogeo_rs_failed(str(exc))
+
+    def _on_sbiogeo_rs_failed(self, message):
+        self._fail_pending_project_series_run(
+            "_pending_sbiogeo_rs_run_id", message,
+            {"biogeo_cli": str(self.sbiogeo_rs_service.cli.executable)})
+        self.progress_panel.set_error("S-biogeo-rs failed")
+        QMessageBox.critical(self, "S-biogeo-rs Failed", message)
+
+    def _on_sbiogeo_rs_cancelled(self, message):
+        run_id = self._pending_sbiogeo_rs_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            if run is not None and run.status == "running":
+                directory = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+                configs, logs = self._project_series_run_artifacts(directory)
+                self.project_service.cancel_analysis_run(
+                    self.current_project, run_id, message,
+                    generated_config_path=configs[0] if configs else "", log_paths=logs,
+                    engine={"biogeo_cli": {"path": str(self.sbiogeo_rs_service.cli.executable)}})
+        self._pending_sbiogeo_rs_run_id = ""
+        self.progress_panel.set_idle("S-biogeo-rs cancelled")
+
+    def _on_sbiogeo_rs_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(worker_attr_name="sbiogeo_rs_worker", action=self.run_sbiogeo_rs_action)
+        object_id = self._biogeo_rs_posterior_open_id
+        self._biogeo_rs_posterior_open_id = ""
+        if object_id:
+            self._activate_project_object(object_id)
+
+    def run_biogeo_rs_single(self, *, prepared_config=None):
+        if self._analysis_input_change_blocked():
+            return
+        if self.current_project is None or self.current_tree is None or self.current_matrix is None:
+            QMessageBox.warning(self, "Cannot Run", "Select a project tree and range matrix first.")
+            return
+        if prepared_config is None:
+            self.new_project_analysis("biogeo-rs")
+            return
+        matrix = self._current_range_matrix_view("Cannot run")
+        if matrix is None:
+            return
+        config = prepared_config
+        self.current_biogeo_rs_single_config = config
+        try:
+            run_id = self._begin_project_range_run(
+                "biogeo-rs", config.to_preset_dict(), "_pending_biogeo_rs_single_run_id")
+            run = self.current_project.run_by_id(run_id)
+            source = self.current_project.object_by_id(run.input_object_ids[0])
+            tree_path = self.project_service.verify_object_path(self.current_project, source)
+            run_path = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start biogeo-rs", str(exc))
+            return
+        self.biogeo_rs_single_service.cli.reset_cancel()
+        worker = BiogeoRSPosteriorWorker(
+            self.biogeo_rs_single_service,
+            tree=self._copy_tree_for_worker(self.current_tree), matrix=deepcopy(matrix),
+            source_tree_path=str(tree_path), config=deepcopy(config), run_directory=str(run_path))
+        self._start_analysis_worker(
+            worker_attr_name="biogeo_rs_single_worker", worker=worker,
+            action=self.run_biogeo_rs_single_action,
+            busy_text="Running biogeo-rs %s" % config.selected_model,
+            on_success=self._on_biogeo_rs_single_finished,
+            on_failed=self._on_biogeo_rs_single_failed,
+            on_finished=self._on_biogeo_rs_single_worker_finished)
+
+    def _on_biogeo_rs_single_finished(self, result):
+        if self.biogeo_rs_single_service.cli.cancel_requested:
+            self._on_biogeo_rs_single_cancelled("Cancelled before the result was saved.")
+            return
+        run_id = self._pending_biogeo_rs_single_run_id
+        try:
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+            snapshot = directory / "result.json"
+            self.biogeographic_result_snapshot_service.write(result, snapshot, self.current_project.root_path)
+            item = self.project_service.register_result_object(
+                self.current_project, run_id, object_type="reconstruction_result",
+                name="biogeo-rs %s result" % result.model_name, result_path=snapshot,
+                metadata={"method": "biogeo-rs", "model_name": result.model_name,
+                          "source_model": run.requested_config["selected_model"],
+                          "area_names": result.area_order, "node_count": len(result.node_results),
+                          "snapshot_format": self.biogeographic_result_snapshot_service.FORMAT})
+            self.project_service.complete_analysis_run(
+                self.current_project, run_id, effective_parameters=result.effective_parameters,
+                generated_config_path=result.generated_config_path, log_paths=result.log_paths,
+                engine={"biogeo_cli": {"path": str(self.biogeo_rs_single_service.cli.executable),
+                                        "version": result.effective_parameters["engine_version"],
+                                        "sha256": result.effective_parameters["exe_sha256"]}})
+            self._pending_biogeo_rs_single_run_id = ""
+            self.progress_panel.set_done("biogeo-rs %s completed" % result.model_name)
+            self._biogeo_rs_posterior_open_id = item.object_id
+        except Exception as exc:
+            self._on_biogeo_rs_single_failed(str(exc))
+
+    def _on_biogeo_rs_single_failed(self, message):
+        run_id = self._pending_biogeo_rs_single_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            if run is not None and run.status == "running":
+                directory = self.project_service.resolve_relative_path(
+                    self.current_project, run.run_directory) / "biogeo-rs-single"
+                self.project_service.fail_analysis_run(
+                    self.current_project, run_id, message,
+                    generated_config_path=str(directory / "analysis.tsv")
+                    if (directory / "analysis.tsv").is_file() else "",
+                    log_paths=[str(path) for path in directory.glob("*.log")])
+            self._pending_biogeo_rs_single_run_id = ""
+        self.progress_panel.set_error("biogeo-rs single-model analysis failed")
+        QMessageBox.critical(self, "biogeo-rs Single Model Failed", message)
+
+    def _on_biogeo_rs_single_cancelled(self, message):
+        run_id = self._pending_biogeo_rs_single_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            if run is not None and run.status == "running":
+                self.project_service.cancel_analysis_run(self.current_project, run_id, message)
+            self._pending_biogeo_rs_single_run_id = ""
+        self.progress_panel.set_idle("biogeo-rs cancelled")
+
+    def _on_biogeo_rs_single_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(
+            worker_attr_name="biogeo_rs_single_worker", action=self.run_biogeo_rs_single_action)
+        object_id = self._biogeo_rs_posterior_open_id
+        self._biogeo_rs_posterior_open_id = ""
+        if object_id:
+            self._activate_project_object(object_id)
+
+    def run_biogeo_rs_model_test(self, *, prepared_config=None):
+        if self._analysis_input_change_blocked():
+            return
+        if self.current_project is None or self.current_tree is None or self.current_matrix is None:
+            QMessageBox.warning(self, "Cannot Run", "Select a project tree and range matrix first.")
+            return
+        config = prepared_config
+        if config is None:
+            self.new_project_analysis("biogeo-rs Model Test")
+            return
+        matrix = self._current_range_matrix_view("Cannot run")
+        if matrix is None:
+            return
+        self.current_biogeo_rs_model_config = config
+        try:
+            run_id = self._begin_project_range_run(
+                "biogeo-rs Model Test", config.to_preset_dict(),
+                "_pending_model_comparison_project_run_id")
+            run = self.current_project.run_by_id(run_id)
+            source = self.current_project.object_by_id(run.input_object_ids[0])
+            source_path = self.project_service.verify_object_path(self.current_project, source)
+            run_path = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Start biogeo-rs", str(exc))
+            return
+        self.biogeo_rs_service.cli.reset_cancel()
+        worker = BiogeoRSModelWorker(
+            service=self.biogeo_rs_service, tree=self._copy_tree_for_worker(self.current_tree),
+            matrix=deepcopy(matrix), source_tree_path=str(source_path), config=deepcopy(config),
+            run_directory=str(run_path))
+        self._start_analysis_worker(
+            worker_attr_name="biogeo_rs_model_worker", worker=worker,
+            action=self.run_biogeo_rs_model_action,
+            busy_text="Running biogeo-rs six-model comparison",
+            on_success=self._on_biogeobears_model_test_finished,
+            on_failed=self._on_biogeo_rs_model_failed,
+            on_finished=self._on_biogeo_rs_model_worker_finished,
+            on_progress=self._on_biogeo_rs_model_progress)
+
+    def _cancel_biogeo_rs_model(self):
+        worker = self.biogeo_rs_model_worker
+        if worker is not None:
+            worker.cancel()
+            self.progress_panel.set_busy_indeterminate("Stopping biogeo-rs...")
+
+    def _on_biogeo_rs_model_cancelled(self, message):
+        run_id = self._pending_model_comparison_project_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            run_dir = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+            rust = run_dir / "biogeo-rs"
+            self.project_service.cancel_analysis_run(
+                self.current_project, run_id, message,
+                generated_config_path=str(rust / "workflow.tsv") if (rust / "workflow.tsv").is_file() else "",
+                log_paths=[str(path) for path in rust.glob("*.log")],
+                engine={"biogeo_cli": {"path": str(self.biogeo_rs_service.cli.executable)}})
+            self._pending_model_comparison_project_run_id = ""
+        self.progress_panel.set_idle("biogeo-rs cancelled")
+        self.append_run_log(message)
+
+    def _on_biogeo_rs_model_failed(self, message):
+        self._fail_pending_project_model_comparison(message)
+        self.progress_panel.set_error("biogeo-rs model comparison failed")
+        QMessageBox.critical(self, "biogeo-rs Model Comparison Failed", message)
+
+    def _on_biogeo_rs_model_progress(self, completed, total, message):
+        if not total:
+            text = "biogeo-rs: %s" % message
+            self.progress_panel.set_busy_indeterminate(text, keep_cancel=True)
+            self._set_status_message(text)
+            return
+        total = max(1, int(total or 1))
+        completed = max(0, int(completed or 0))
+        text = "biogeo-rs: %s/%s models finished | %s" % (completed, total, message)
+        self.progress_panel.set_progress(int(100.0 * completed / total), text)
+        self._set_status_message(text)
+
+    def _on_biogeo_rs_model_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(
+            worker_attr_name="biogeo_rs_model_worker", action=self.run_biogeo_rs_model_action)
+        self._refresh_project_explorer()
+
+    def _open_or_generate_biogeo_rs_tree(self, comparison_id, model_name):
+        if self.current_project is None or self._analysis_input_change_blocked():
+            return
+        for candidate in self.current_project.objects:
+            metadata = dict(candidate.metadata or {})
+            if (candidate.object_type == "reconstruction_result" and
+                    metadata.get("method") == "biogeo-rs" and
+                    metadata.get("source_comparison_object_id") == comparison_id and
+                    metadata.get("source_model") == model_name):
+                self._activate_project_object(candidate.object_id)
+                return
+        item = self.current_project.object_by_id(comparison_id)
+        if item is None or item.object_type != "model_comparison":
+            QMessageBox.warning(self, "Cannot Generate Tree", "Select a saved biogeo-rs comparison.")
+            return
+        comparison = self.model_comparison_snapshot_service.read(
+            self.project_service.verify_object_path(self.current_project, item),
+            self.current_project.root_path)
+        selected = next((row for row in comparison.rows if row.model_name == model_name), None)
+        if (comparison.backend != "biogeo-rs" or selected is None or
+                not selected.success or not selected.converged or not selected.artifact_path):
+            QMessageBox.warning(self, "Cannot Generate Tree", "Select a converged biogeo-rs fitted model.")
+            return
+        source_run = self.current_project.run_by_id(item.generated_by_run_id)
+        if source_run is None:
+            QMessageBox.warning(self, "Cannot Generate Tree", "The source comparison run is missing.")
+            return
+        try:
+            run = self.project_service.begin_analysis_run(
+                self.current_project, "biogeo-rs Single Model Tree",
+                [comparison_id] + list(source_run.input_object_ids),
+                requested_config={"backend": "biogeo-rs", "source_model": model_name,
+                                  "source_comparison_object_id": comparison_id,
+                                  "evaluation": "fixed_saved_parameters",
+                                  "ancestral_probabilities": True, "split_probabilities": True})
+            self._pending_biogeo_rs_posterior_run_id = run.run_id
+            self.biogeo_rs_posterior_service.cli.reset_cancel()
+            worker = BiogeoRSPosteriorWorker(
+                self.biogeo_rs_posterior_service,
+                comparison_directory=str(self.project_service.resolve_relative_path(
+                    self.current_project, source_run.run_directory)),
+                fitted_result=selected.artifact_path, model_name=model_name,
+                run_directory=str(self.project_service.resolve_relative_path(
+                    self.current_project, run.run_directory)))
+            self._start_analysis_worker(
+                worker_attr_name="biogeo_rs_posterior_worker", worker=worker,
+                action=self.run_biogeo_rs_model_action,
+                busy_text="Evaluating saved biogeo-rs model posteriors",
+                on_success=self._on_biogeo_rs_posterior_finished,
+                on_failed=self._on_biogeo_rs_posterior_failed,
+                on_finished=self._on_biogeo_rs_posterior_worker_finished)
+        except Exception as exc:
+            if self._pending_biogeo_rs_posterior_run_id:
+                self._on_biogeo_rs_posterior_failed(str(exc))
+            else:
+                QMessageBox.critical(self, "Cannot Generate Tree", str(exc))
+
+    def _on_biogeo_rs_posterior_finished(self, result):
+        if self.biogeo_rs_posterior_service.cli.cancel_requested:
+            self._on_biogeo_rs_posterior_cancelled("Cancelled before the result tree was saved.")
+            return
+        run_id = self._pending_biogeo_rs_posterior_run_id
+        try:
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(self.current_project, run.run_directory)
+            snapshot = directory / "result.json"
+            self.biogeographic_result_snapshot_service.write(
+                result, snapshot, self.current_project.root_path)
+            metadata = {"method": "biogeo-rs", "model_name": result.model_name,
+                        "source_model": run.requested_config["source_model"],
+                        "source_comparison_object_id": run.requested_config["source_comparison_object_id"],
+                        "area_names": result.area_order,
+                        "node_count": len(result.node_results),
+                        "snapshot_format": self.biogeographic_result_snapshot_service.FORMAT}
+            item = self.project_service.register_result_object(
+                self.current_project, run_id, object_type="reconstruction_result",
+                name="%s result tree" % result.model_name,
+                result_path=snapshot, metadata=metadata)
+            self.project_service.complete_analysis_run(
+                self.current_project, run_id,
+                effective_parameters=result.effective_parameters,
+                generated_config_path=result.generated_config_path,
+                log_paths=result.log_paths,
+                engine={"biogeo_cli": {"path": self.biogeo_rs_posterior_service.cli.executable.as_posix(),
+                                        "version": result.effective_parameters["engine_version"],
+                                        "sha256": result.effective_parameters["exe_sha256"]}})
+            self._pending_biogeo_rs_posterior_run_id = ""
+            self.progress_panel.set_done("Single-model result tree completed")
+            self._biogeo_rs_posterior_open_id = item.object_id
+        except Exception as exc:
+            self._on_biogeo_rs_posterior_failed(str(exc))
+
+    def _on_biogeo_rs_posterior_failed(self, message):
+        run_id = self._pending_biogeo_rs_posterior_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            if run is not None and run.status == "running":
+                directory = self.project_service.resolve_relative_path(
+                    self.current_project, run.run_directory) / "biogeo-rs-posterior"
+                self.project_service.fail_analysis_run(
+                    self.current_project, run_id, message,
+                    generated_config_path=str(directory / "analysis.tsv")
+                    if (directory / "analysis.tsv").is_file() else "",
+                    log_paths=[str(path) for path in directory.glob("*.log")])
+            self._pending_biogeo_rs_posterior_run_id = ""
+        self.progress_panel.set_error("Single-model result tree failed")
+        QMessageBox.critical(self, "biogeo-rs Result Tree Failed", message)
+
+    def _on_biogeo_rs_posterior_cancelled(self, message):
+        run_id = self._pending_biogeo_rs_posterior_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            if run is not None and run.status == "running":
+                self.project_service.cancel_analysis_run(self.current_project, run_id, message)
+            self._pending_biogeo_rs_posterior_run_id = ""
+        self.progress_panel.set_idle("Single-model result tree cancelled")
+
+    def _on_biogeo_rs_posterior_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(
+            worker_attr_name="biogeo_rs_posterior_worker", action=self.run_biogeo_rs_model_action)
+        object_id = self._biogeo_rs_posterior_open_id
+        self._biogeo_rs_posterior_open_id = ""
+        if object_id:
+            self._activate_project_object(object_id)
+
+    def _start_biogeo_rs_bsm(self, comparison_id, model_name=None):
+        from PyQt5.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QSpinBox, QVBoxLayout
+
+        if self._analysis_input_change_blocked() or self.current_project is None:
+            return
+        item = self.current_project.object_by_id(comparison_id)
+        if item is None or item.object_type not in ("model_comparison", "reconstruction_result"):
+            QMessageBox.warning(self, "Cannot Run", "Select a saved biogeo-rs fit or comparison.")
+            return
+        if item.object_type == "model_comparison":
+            snapshot = self.project_service.verify_object_path(self.current_project, item)
+            comparison = self.model_comparison_snapshot_service.read(snapshot, self.current_project.root_path)
+            if comparison.backend != "biogeo-rs":
+                QMessageBox.warning(self, "Cannot Run", "This comparison did not use biogeo-rs.")
+                return
+            selected = next((row for row in comparison.rows if row.model_name == model_name), None)
+            if selected is None or not selected.success or not selected.converged or not selected.artifact_path:
+                QMessageBox.warning(self, "Cannot Run", "Select an eligible, converged fitted model.")
+                return
+            fitted_result = selected.artifact_path
+        else:
+            if dict(item.metadata or {}).get("method") != "biogeo-rs":
+                QMessageBox.warning(self, "Cannot Run", "Select a biogeo-rs reconstruction result.")
+                return
+            snapshot = self.project_service.verify_object_path(self.current_project, item)
+            source_result = self.biogeographic_result_snapshot_service.read(
+                snapshot, reference_tree=self.current_tree, project_root=self.current_project.root_path)
+            fitted_result = str(source_result.model_statistics.get("artifact_path", ""))
+            model_name = str(dict(item.metadata or {}).get("source_model") or source_result.model_name)
+        try:
+            self.biogeo_rs_bsm_service.select_cli(fitted_result)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Run", str(exc))
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Biogeographic Stochastic Histories")
+        dialog.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
+        layout = QVBoxLayout(dialog)
+        form = QFormLayout()
+        samples = QSpinBox(dialog)
+        samples.setRange(1, 1000000)
+        samples.setValue(100)
+        seed = QSpinBox(dialog)
+        seed.setRange(0, 2147483647)
+        seed.setValue(1)
+        threads = QSpinBox(dialog)
+        threads.setRange(0, 256)
+        threads.setValue(0)
+        form.addRow("Histories", samples)
+        form.addRow("Seed", seed)
+        form.addRow("Threads (0 = auto)", threads)
+        layout.addLayout(form)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dialog)
+        buttons.button(QDialogButtonBox.Ok).setText("Run")
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        options = {
+            "fitted_result": fitted_result,
+            "samples": samples.value(), "seed": seed.value(),
+            "threads": "auto" if threads.value() == 0 else str(threads.value()),
+        }
+        run = self.project_service.begin_analysis_run(
+            self.current_project, "biogeo-rs Stochastic Histories", [item.object_id],
+            requested_config={"backend": "biogeo-rs", "source_model": model_name,
+                              "source_object_id": item.object_id,
+                              "samples": options["samples"], "seed": options["seed"],
+                              "threads": options["threads"], "output_level": "compact"})
+        self._pending_biogeo_rs_bsm_run_id = run.run_id
+        self.biogeo_rs_bsm_service.cli.reset_cancel()
+        options["run_directory"] = str(self.project_service.resolve_relative_path(
+            self.current_project, run.run_directory))
+        worker = BiogeoRSBSMWorker(self.biogeo_rs_bsm_service, **options)
+        self._start_analysis_worker(
+            worker_attr_name="biogeo_rs_bsm_worker", worker=worker,
+            action=self.run_biogeo_rs_model_action,
+            busy_text="Sampling biogeographic stochastic histories",
+            on_success=self._on_biogeo_rs_bsm_finished,
+            on_failed=self._on_biogeo_rs_bsm_failed,
+            on_finished=self._on_biogeo_rs_bsm_worker_finished)
+
+    def _on_biogeo_rs_bsm_finished(self, result):
+        if self.biogeo_rs_bsm_service.cli.cancel_requested:
+            self._on_biogeo_rs_bsm_cancelled("Cancelled before the BSM result was registered.")
+            return
+        run_id = self._pending_biogeo_rs_bsm_run_id
+        try:
+            run = self.current_project.run_by_id(run_id)
+            source_id = run.input_object_ids[0]
+            item = self.project_service.register_result_object(
+                self.current_project, run_id, object_type="biogeo_rs_bsm",
+                name="Stochastic histories | %s" % run.requested_config["source_model"],
+                result_path=result["metadata_path"],
+                metadata={"backend": "biogeo-rs",
+                          "source_object_id": source_id,
+                          "source_model": run.requested_config["source_model"],
+                          "completed_samples": result["completed_samples"],
+                          "result_format": result["result_format"],
+                          "completed_anagenetic_events": result["completed_anagenetic_events"]})
+            self.project_service.complete_analysis_run(
+                self.current_project, run_id,
+                effective_parameters={"backend": "biogeo-rs", "source_model": run.requested_config["source_model"],
+                                      "samples": result["completed_samples"], "seed": run.requested_config["seed"],
+                                      "threads": run.requested_config["threads"], "output_level": "compact",
+                                      "engine_version": result["engine_version"],
+                                      "exe_sha256": result["exe_sha256"]},
+                generated_config_path=result["request_path"], log_paths=result["log_paths"],
+                engine={"biogeo_cli": {"path": str(self.biogeo_rs_bsm_service.cli.executable),
+                                        "version": result["engine_version"],
+                                        "sha256": result["exe_sha256"]}})
+            self._pending_biogeo_rs_bsm_run_id = ""
+            self.progress_panel.set_done("Stochastic histories completed")
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception as exc:
+            self._on_biogeo_rs_bsm_failed(str(exc))
+
+    def _on_biogeo_rs_bsm_failed(self, message):
+        run_id = self._pending_biogeo_rs_bsm_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(
+                self.current_project, run.run_directory) / "biogeo-rs-bsm"
+            self.project_service.fail_analysis_run(
+                self.current_project, run_id, message,
+                generated_config_path=str(directory / "request.json")
+                if (directory / "request.json").is_file() else "",
+                log_paths=[str(path) for path in directory.glob("*.log")])
+            self._pending_biogeo_rs_bsm_run_id = ""
+        self.progress_panel.set_error("Stochastic histories failed")
+        QMessageBox.critical(self, "biogeo-rs Stochastic Histories Failed", message)
+
+    def _on_biogeo_rs_bsm_cancelled(self, message):
+        run_id = self._pending_biogeo_rs_bsm_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(
+                self.current_project, run.run_directory) / "biogeo-rs-bsm"
+            self.project_service.cancel_analysis_run(
+                self.current_project, run_id, message,
+                generated_config_path=str(directory / "request.json")
+                if (directory / "request.json").is_file() else "",
+                log_paths=[str(path) for path in directory.glob("*.log")])
+            self._pending_biogeo_rs_bsm_run_id = ""
+        self.progress_panel.set_idle("Stochastic histories cancelled")
+
+    def _on_biogeo_rs_bsm_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(
+            worker_attr_name="biogeo_rs_bsm_worker", action=self.run_biogeo_rs_model_action)
+
+    def _biogeo_rs_sources_options(self, item):
+        if item.object_type == "biogeo_rs_sources":
+            run = self.current_project.run_by_id(item.generated_by_run_id)
+            request_path = self.project_service.resolve_relative_path(
+                self.current_project, run.run_directory) / "biogeo-rs-sources" / "request.json"
+            request = json.loads(request_path.read_text(encoding="utf-8"))
+            if request.get("format") not in ("rasp5_biogeo_rs_sources_request_v1",
+                                             "rasp5_biogeo_rs_sources_request_v2"):
+                raise ValueError("Unknown source attribution request format.")
+            source_item = self.current_project.object_by_id(item.metadata.get("source_bsm_object_id"))
+            if source_item is None or source_item.object_type != "biogeo_rs_bsm":
+                raise ValueError("The source stochastic histories are missing.")
+            original = self._biogeo_rs_sources_options(source_item)
+            if (request["source_fit"] != original["fitted_result"] or
+                    request["source_bsm"] != original["bsm_result"]):
+                raise ValueError("Source attribution inputs disagree with the saved histories.")
+            path = self.project_service.verify_object_path(self.current_project, item)
+            original["source_result"] = str(path.parent)
+            original["allocation_mode"] = request.get("allocation_mode", "sample")
+            return original
+        if item.object_type != "biogeo_rs_bsm":
+            raise ValueError("Select saved biogeo-rs stochastic histories.")
+        run = self.current_project.run_by_id(item.generated_by_run_id)
+        request_path = self.project_service.resolve_relative_path(
+            self.current_project, run.run_directory) / "biogeo-rs-bsm" / "request.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        if request.get("format") != "rasp5_biogeo_rs_bsm_request_v1":
+            raise ValueError("Unknown stochastic-history request format.")
+        bsm = self.project_service.verify_object_path(self.current_project, item).parent
+        return {"fitted_result": request["source_fit"],
+                "bsm_result": bsm.relative_to(Path(self.current_project.root_path)).as_posix(),
+                "project_root": self.current_project.root_path}
+
+    def _start_biogeo_rs_sources(self, item):
+        from PyQt5.QtWidgets import (
+            QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QSpinBox, QVBoxLayout,
+        )
+        if self._analysis_input_change_blocked() or self.current_project is None:
+            return
+        try:
+            options = self._biogeo_rs_sources_options(item)
+        except Exception as exc:
+            QMessageBox.warning(self, "Cannot Assign Sources", str(exc))
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("BSM Source Allocation")
+        dialog.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
+        layout = QVBoxLayout(dialog)
+        parent_run = self.current_project.run_by_id(item.generated_by_run_id)
+        bsm_seed = parent_run.effective_parameters.get("seed", parent_run.requested_config.get("seed"))
+        note = QLabel("%s  |  BSM seed: %s" % (item.name, bsm_seed if bsm_seed is not None else "not recorded"), dialog)
+        note.setTextFormat(Qt.PlainText)
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        form = QFormLayout()
+        mode = QComboBox(dialog)
+        mode.addItem("Sample one source per event", "sample")
+        mode.addItem("Conditional route probabilities", "probabilities")
+        mode.setToolTip("Probabilities retains all positive source-target routes, including multi-area founder events; no source seed is used.")
+        seed = QLineEdit("29", dialog)
+        seed.setToolTip("Used only when sampling one source per event.")
+        threads = QSpinBox(dialog)
+        threads.setRange(0, 4096)
+        threads.setSpecialValueText("Auto")
+        form.addRow("Allocation", mode)
+        form.addRow("Source seed", seed)
+        form.addRow("Threads", threads)
+        layout.addLayout(form)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, dialog)
+        def update_mode():
+            probability = mode.currentData() == "probabilities"
+            seed.setEnabled(not probability)
+            buttons.button(QDialogButtonBox.Ok).setText(
+                "Calculate Route Probabilities" if probability else "Assign Sources")
+        mode.currentIndexChanged.connect(update_mode)
+        update_mode()
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        if dialog.exec_() != QDialog.Accepted:
+            return
+        try:
+            allocation_mode = mode.currentData()
+            source_seed = None
+            if allocation_mode == "sample":
+                value = seed.text().strip()
+                if not value.isdecimal() or not 0 <= int(value) < 2 ** 64:
+                    raise ValueError("Source seed must be an unsigned 64-bit integer.")
+                source_seed = int(value)
+            options.update(seed=source_seed, allocation_mode=allocation_mode,
+                           threads="auto" if threads.value() == 0 else str(threads.value()))
+            run = self.project_service.begin_analysis_run(
+                self.current_project, "biogeo-rs Source Attribution", [item.object_id],
+                requested_config={"source_bsm_object_id": item.object_id, "bsm_seed": bsm_seed,
+                                  "source_seed": source_seed, "allocation_mode": allocation_mode,
+                                  "threads": options["threads"],
+                                  "backend": "biogeo-rs"})
+            self._pending_biogeo_rs_sources_run_id = run.run_id
+            options["run_directory"] = str(self.project_service.resolve_relative_path(
+                self.current_project, run.run_directory))
+            self._launch_biogeo_rs_sources(options)
+        except Exception as exc:
+            self._on_biogeo_rs_sources_failed(str(exc))
+
+    def _inspect_project_biogeo_rs_sources(self, item, target, **view_options):
+        if self._analysis_input_change_blocked() or self.current_project is None:
+            return
+        try:
+            options = self._biogeo_rs_sources_options(item)
+            self._biogeo_rs_source_open_request = (item.object_id, target, view_options)
+            self._launch_biogeo_rs_sources(options)
+        except Exception as exc:
+            self._on_biogeo_rs_sources_failed(str(exc))
+
+    def _launch_biogeo_rs_sources(self, options):
+        self.biogeo_rs_source_service.cli.reset_cancel()
+        worker = BiogeoRSBSMWorker(self.biogeo_rs_source_service, **options)
+        self._start_analysis_worker(
+            worker_attr_name="biogeo_rs_sources_worker", worker=worker,
+            action=self.run_biogeo_rs_model_action,
+            busy_text=("Checking saved source attribution" if options.get("source_result")
+                       else ("Calculating and checking route probabilities" if
+                             options.get("allocation_mode") == "probabilities" else
+                             "Assigning and checking BSM sources")),
+            on_success=self._on_biogeo_rs_sources_finished,
+            on_failed=self._on_biogeo_rs_sources_failed,
+            on_finished=self._on_biogeo_rs_sources_worker_finished)
+
+    def _on_biogeo_rs_sources_finished(self, result):
+        if self.biogeo_rs_source_service.cli.cancel_requested:
+            self._on_biogeo_rs_sources_cancelled("Cancelled before opening or registering sources.")
+            return
+        try:
+            if self._biogeo_rs_source_open_request:
+                object_id, target, options = self._biogeo_rs_source_open_request
+                self._biogeo_rs_source_open_request = None
+                item = self.current_project.object_by_id(object_id)
+                self.progress_panel.set_done("Source attribution verified")
+                if target == "network":
+                    self._open_project_biogeo_rs_bsm_network(item, source_reader=result["reader"], **options)
+                elif target == "events":
+                    self._open_project_biogeo_rs_bsm_events(item, source_reader=result["reader"], **options)
+                return
+            run_id = self._pending_biogeo_rs_sources_run_id
+            run = self.current_project.run_by_id(run_id)
+            probability = result["allocation_mode"] == "probabilities"
+            item = self.project_service.register_result_object(
+                self.current_project, run_id, object_type="biogeo_rs_sources",
+                name=("Conditional route probabilities" if probability else
+                      "Source attribution | seed %s" % result["source_seed"]),
+                result_path=result["metadata_path"],
+                metadata={"backend": "biogeo-rs", "source_bsm_object_id": run.input_object_ids[0],
+                          "source_seed": result["source_seed"], "events": result["events"],
+                          "allocation_mode": result["allocation_mode"], "route_rows": result["route_rows"],
+                          "completed_samples": result["completed_samples"],
+                          "undetermined_events": result["undetermined_events"],
+                          "engine_version": result["engine_version"], "exe_sha256": result["exe_sha256"]})
+            effective = dict(result["reader"].metadata)
+            effective.update(threads=run.requested_config["threads"], actual_workers=result["actual_workers"],
+                             engine_version=result["engine_version"], exe_sha256=result["exe_sha256"])
+            self.project_service.complete_analysis_run(
+                self.current_project, run_id, effective_parameters=effective,
+                generated_config_path=result["request_path"], log_paths=result["log_paths"],
+                engine={"biogeo_cli": {"path": str(self.biogeo_rs_source_service.cli.executable),
+                                      "version": result["engine_version"], "sha256": result["exe_sha256"]}})
+            self._pending_biogeo_rs_sources_run_id = ""
+            self.progress_panel.set_done(
+                ("Route probabilities saved; %d undetermined events" if probability else
+                 "Sources assigned; %d undetermined events") % result["undetermined_events"])
+            self._refresh_project_explorer(select_object_id=item.object_id)
+        except Exception as exc:
+            self._on_biogeo_rs_sources_failed(str(exc))
+
+    def _end_biogeo_rs_sources(self, message, cancelled):
+        self._biogeo_rs_source_open_request = None
+        run_id = self._pending_biogeo_rs_sources_run_id
+        if self.current_project is not None and run_id:
+            run = self.current_project.run_by_id(run_id)
+            directory = self.project_service.resolve_relative_path(
+                self.current_project, run.run_directory) / "biogeo-rs-sources"
+            end = (self.project_service.cancel_analysis_run if cancelled
+                   else self.project_service.fail_analysis_run)
+            end(self.current_project, run_id, message,
+                generated_config_path=str(directory / "request.json")
+                if (directory / "request.json").is_file() else "",
+                log_paths=[str(path) for path in directory.glob("*") if path.suffix in (".log", ".tsv")])
+        self._pending_biogeo_rs_sources_run_id = ""
+
+    def _on_biogeo_rs_sources_failed(self, message):
+        self._end_biogeo_rs_sources(message, False)
+        self.progress_panel.set_error("Source attribution failed")
+        QMessageBox.critical(self, "biogeo-rs Source Attribution Failed", message)
+
+    def _on_biogeo_rs_sources_cancelled(self, message):
+        self._end_biogeo_rs_sources(message, True)
+        self.progress_panel.set_idle("Source attribution cancelled")
+
+    def _on_biogeo_rs_sources_worker_finished(self):
+        self.progress_panel.clear_cancel_handler()
+        self._finish_analysis_worker(
+            worker_attr_name="biogeo_rs_sources_worker", action=self.run_biogeo_rs_model_action)
+
+
+    def _show_counts_if_no_history_events(self, reader, item):
+        if not reader.supports_events:
+            self.workspace.show_run(item.generated_by_run_id)
+            self.statusBar().showMessage("This result contains counts only. No individual events or routes are available.", 8000)
+            return True
+        return False
+
+    def _open_project_biogeo_rs_bsm_events(self, item, source_reader=None, initial_reason="", initial_sample="", initial_status=""):
+        from gui.dialogs.biogeo_rs_bsm_events_dialog import BiogeoRSBSMEventsDialog
+        from infrastructure.biogeo_rs.bsm import BiogeoRSBSMReader
+
+        if item.object_type == "biogeo_rs_sources" and source_reader is None:
+            self._inspect_project_biogeo_rs_sources(item, "events", initial_reason=initial_reason, initial_status=initial_status, initial_sample=initial_sample)
+            return
+        try:
+            path = self.project_service.verify_object_path(self.current_project, item)
+            from infrastructure.biogeo_rs.cli import BiogeoCLI
+            schemas = BiogeoCLI.current().executable.parent / "schemas"
+            reader = source_reader or BiogeoRSBSMReader(path.parent, schemas)
+            if source_reader is None and self._show_counts_if_no_history_events(reader, item):
+                return
+            dialog = BiogeoRSBSMEventsDialog(
+                reader, parent=self,
+                initial_reason=initial_reason, initial_sample=initial_sample, initial_status=initial_status)
+            dialog.setWindowTitle(dialog.windowTitle() + " | " + self.project_explorer.run_label(self.current_project.run_by_id(item.generated_by_run_id)))
+            dialog.setAttribute(Qt.WA_DeleteOnClose)
+            dialog.setProperty("rustHistoryWindow", True)
+        except Exception as exc:
+            QMessageBox.critical(self, "Open biogeo-rs Events Failed", str(exc))
+            return
+        self._biogeo_rs_bsm_events_dialog = dialog
+        self.analysis_links.attach(dialog, item.object_id)
+        dialog.show()
+
+    def _project_biogeo_rs_bsm_visualization_objects(
+            self, item, range_object_id=None, area_object_id=None):
+        if item.object_type == "biogeo_rs_sources":
+            item = self.current_project.object_by_id(item.metadata.get("source_bsm_object_id"))
+            if item is None or item.object_type != "biogeo_rs_bsm":
+                raise ValueError("The source allocation's stochastic histories are missing.")
+        source_id = str(dict(item.metadata or {}).get("source_object_id", ""))
+        source = self.current_project.object_by_id(source_id) if source_id else None
+        source_run = self.current_project.run_by_id(source.generated_by_run_id) if source else None
+        if source_run is None:
+            raise ValueError("The biogeo-rs BSM source run is missing.")
+        ranges = [self.current_project.object_by_id(object_id)
+                  for object_id in source_run.input_object_ids]
+        range_item = next((candidate for candidate in ranges
+                           if candidate is not None and candidate.object_type == "range_matrix"), None)
+        if range_item is None:
+            raise ValueError("The biogeo-rs BSM source has no range matrix input.")
+        if range_object_id is not None and str(range_object_id) != range_item.object_id:
+            raise ValueError("The saved layout's range matrix is not the source input.")
+        metadata = dict(range_item.metadata or {})
+        source_area_id = str(metadata.get("generated_from_area_definition_object_id") or
+                             metadata.get("attached_area_definition_object_id") or "")
+        if area_object_id is not None and str(area_object_id) != source_area_id:
+            raise ValueError("The saved layout's area definition is no longer attached.")
+        area_item = self.current_project.object_by_id(source_area_id) if source_area_id else None
+        if source_area_id and (area_item is None or area_item.object_type != "area_definition"):
+            raise ValueError("The biogeo-rs BSM area definition is missing.")
+        return source_run, range_item, area_item
+
+    def _open_project_biogeo_rs_bsm_network(
+            self, item, initial_layout_path="", range_object_id=None, area_object_id=None,
+            source_reader=None):
+        from PyQt5.QtWidgets import QApplication, QProgressDialog
+        from infrastructure.biogeo_rs.bsm import BiogeoRSBSMReader
+
+        if item.object_type == "biogeo_rs_sources" and source_reader is None:
+            self._inspect_project_biogeo_rs_sources(
+                item, "network", initial_layout_path=initial_layout_path,
+                range_object_id=range_object_id, area_object_id=area_object_id)
+            return
+        progress = QProgressDialog("Aggregating BSM network events...", "Cancel", 0, 0, self)
+        progress.setWindowModality(Qt.WindowModal)
+        progress.setMinimumDuration(500)
+        def update_progress(count):
+            progress.setLabelText("Aggregated %d sampled events..." % count)
+            QApplication.processEvents()
+            if progress.wasCanceled():
+                raise InterruptedError("Network aggregation cancelled")
+        try:
+            metadata_path = self.project_service.verify_object_path(self.current_project, item)
+            from infrastructure.biogeo_rs.cli import BiogeoCLI
+            schemas = BiogeoCLI.current().executable.parent / "schemas"
+            project = self.current_project
+            reader = source_reader or BiogeoRSBSMReader(metadata_path.parent, schemas)
+            if source_reader is None and self._show_counts_if_no_history_events(reader, item):
+                return
+            result = reader.network_result(progress_callback=update_progress)
+            if project is not self.current_project:
+                return
+            _source_run, range_item, area_item = self._project_biogeo_rs_bsm_visualization_objects(
+                item, range_object_id, area_object_id)
+            areas, range_matrix = self._bsm_visualization_context(
+                bsm_item=item, range_object_id=range_item.object_id,
+                area_object_id=area_item.object_id if area_item else "")
+            progress.close()
+            dialog = BSMNetworkMapEditorDialog(
+                result, area_records=areas, range_matrix=range_matrix, parent=self,
+                initial_layout_path=initial_layout_path, project_save_enabled=True)
+            dialog.setAttribute(Qt.WA_DeleteOnClose)
+            dialog.setProperty("rustHistoryWindow", True)
+            dialog.setWindowTitle(dialog.windowTitle() + " | " + self.project_explorer.run_label(self.current_project.run_by_id(item.generated_by_run_id)))
+            dialog.save_to_project_requested.connect(
+                lambda payload: self._register_project_bsm_network_layout(
+                    payload, item.object_id,
+                    source_range_object_id=range_item.object_id,
+                    source_area_object_id=area_item.object_id if area_item else "",
+                    preview_widget=dialog) if project is self.current_project else None)
+            if item.object_type == "biogeo_rs_sources":
+                dialog.source_reason_requested.connect(
+                    lambda reason: self._open_project_biogeo_rs_bsm_events(
+                        item, source_reader=source_reader, initial_reason=reason))
+        except InterruptedError:
+            return
+        except Exception as exc:
+            QMessageBox.critical(self, "Open biogeo-rs Network Failed", str(exc))
+            return
+        finally:
+            progress.close()
+        self._biogeo_rs_bsm_network_dialog = dialog
+        dialog.show()
+
     def _on_biogeobears_model_test_finished(self, result):
+        if (getattr(result, "backend", "") == "biogeo-rs" and
+                self.biogeo_rs_service.cli.cancel_requested):
+            self._on_biogeo_rs_model_cancelled(
+                "Cancelled before the model comparison was registered.")
+            return
         if self.current_project is not None:
             try:
                 item = self._register_project_model_comparison(result)
@@ -9239,10 +11029,16 @@ class MainWindow(QMainWindow):
             if result.effective_model_count:
                 self.progress_panel.set_done("Model comparison completed")
             else:
-                self.progress_panel.set_error("All candidate models failed; comparison report saved")
-            self.append_run_log("Model comparison saved: %s successful, %s failed models" % (
-                result.effective_model_count, result.failed_model_count,
-            ))
+                self.progress_panel.set_error(
+                    "No eligible models; diagnostic comparison report saved"
+                    if getattr(result, "backend", "") == "biogeo-rs"
+                    else "All candidate models failed; comparison report saved")
+            if getattr(result, "backend", "") == "biogeo-rs":
+                self.append_run_log("Model comparison saved: %s eligible, %s not eligible" % (
+                    result.effective_model_count, result.failed_model_count))
+            else:
+                self.append_run_log("Model comparison saved: %s successful, %s failed models" % (
+                    result.effective_model_count, result.failed_model_count))
             return
         self.current_biogeobears_model_test_result = result
         self.progress_panel.set_done("BioGeoBEARS model comparison completed")
@@ -9294,7 +11090,9 @@ class MainWindow(QMainWindow):
         dialog = QDialog(self)
         dialog.result = result
         dialog.project_object_id = project_item.object_id if project_item is not None else ""
-        dialog.setWindowTitle("Compare Models Using BioGeoBEARS")
+        rust_backend = getattr(result, "backend", "") == "biogeo-rs"
+        dialog.setWindowTitle("biogeo-rs Model Comparison" if rust_backend
+                              else "Compare Models Using BioGeoBEARS")
         dialog.resize(1120, 700)
         configure_resizable_window(dialog)
 
@@ -9312,6 +11110,10 @@ class MainWindow(QMainWindow):
                 border-radius: 8px;
             }
 
+            QTabBar {
+                font-size: 10.5pt;
+            }
+
             QTabBar::tab {
                 background: #e9edf2;
                 color: #333333;
@@ -9319,13 +11121,11 @@ class MainWindow(QMainWindow):
                 margin-right: 3px;
                 border-top-left-radius: 6px;
                 border-top-right-radius: 6px;
-                font-size: 10.5pt;
             }
 
             QTabBar::tab:selected {
                 background: #ffffff;
                 color: #111111;
-                font-weight: 600;
                 border: 1px solid #d9dde3;
                 border-bottom: 1px solid #ffffff;
             }
@@ -9367,12 +11167,28 @@ class MainWindow(QMainWindow):
         tabs = QTabWidget(dialog)
         tabs.addTab(self._build_bgb_model_test_lrt_tab(result), "LRT")
         tabs.addTab(self._build_bgb_model_test_overview_tab(result), "Overview")
-        tabs.addTab(self._build_bgb_model_test_table_tab(result), "Model Comparison")
+        comparison_index = tabs.addTab(self._build_bgb_model_test_table_tab(result), "Model Comparison")
+        if rust_backend and result.model_average_path:
+            from gui.widgets.analysis_result_summary import AnalysisResultSummary
+
+            ancestral = AnalysisResultSummary(tabs)
+            ancestral.setObjectName("comparisonAncestralRanges")
+            ancestral_index = tabs.addTab(ancestral, "Ancestral Ranges")
+            request = {"type": "biogeo_rs_ancestral_ranges", "path": str(result.model_average_path),
+                       "criterion": result.criterion_used}
+
+            def load_ancestral(index):
+                if index == ancestral_index:
+                    ancestral.load_request("comparison-ancestral-ranges", request)
+
+            tabs.currentChanged.connect(load_ancestral)
+        if rust_backend:
+            tabs.setCurrentIndex(comparison_index)
         tabs.addTab(self._build_bgb_model_test_explain_tab(result), "Model Guide")
         tabs.addTab(self._build_bgb_model_test_diagnostics_tab(result), "Diagnostics")
         main_layout.addWidget(tabs)
 
-        if project_item is not None:
+        if project_item is not None and result.model_result_object_ids:
             model_actions = QHBoxLayout()
             model_combo = QComboBox(dialog)
             model_combo.setObjectName("comparisonModel")
@@ -9391,6 +11207,43 @@ class MainWindow(QMainWindow):
             bsm_button.clicked.connect(lambda: self._generate_project_bsm_for_result(str(model_combo.currentData() or "")))
             model_actions.addWidget(model_combo, 1)
             model_actions.addWidget(view_button)
+            model_actions.addWidget(bsm_button)
+            main_layout.addLayout(model_actions)
+
+        if rust_backend and project_item is not None:
+            model_actions = QHBoxLayout()
+            model_combo = QComboBox(dialog)
+            model_combo.setObjectName("rustFittedModel")
+            for row in result.rows:
+                if row.success and row.converged and row.artifact_path:
+                    model_combo.addItem(row.display_name, row.model_name)
+                    if row.model_name == result.best_model_name:
+                        model_combo.setCurrentIndex(model_combo.count() - 1)
+            tree_button = QPushButton("Generate Result Tree...", dialog)
+            tree_button.setObjectName("rustSingleModelTree")
+            tree_button.setEnabled(model_combo.count() > 0)
+            def update_tree_button():
+                model = str(model_combo.currentData() or "")
+                saved = any(
+                    candidate.object_type == "reconstruction_result" and
+                    dict(candidate.metadata or {}).get("method") == "biogeo-rs" and
+                    dict(candidate.metadata or {}).get("source_comparison_object_id") == project_item.object_id and
+                    dict(candidate.metadata or {}).get("source_model") == model
+                    for candidate in self.current_project.objects
+                )
+                tree_button.setText("Open Result Tree" if saved else "Generate Result Tree...")
+            model_combo.currentIndexChanged.connect(update_tree_button)
+            update_tree_button()
+            tree_button.clicked.connect(
+                lambda: self._open_or_generate_biogeo_rs_tree(
+                    project_item.object_id, str(model_combo.currentData() or "")))
+            bsm_button = QPushButton("Generate Stochastic Histories...", dialog)
+            bsm_button.setEnabled(model_combo.count() > 0)
+            bsm_button.clicked.connect(
+                lambda: self._start_biogeo_rs_bsm(project_item.object_id,
+                                                   str(model_combo.currentData() or "")))
+            model_actions.addWidget(model_combo, 1)
+            model_actions.addWidget(tree_button)
             model_actions.addWidget(bsm_button)
             main_layout.addLayout(model_actions)
 
@@ -9496,6 +11349,7 @@ class MainWindow(QMainWindow):
             'Model',
             "lnL",
             "Parameters (k)",
+            "Converged",
             "AIC",
             "AICc",
             "ΔAIC",
@@ -9531,6 +11385,9 @@ class MainWindow(QMainWindow):
 
 
         criterion = str(getattr(result, "criterion_used", "") or "AICc")
+        rust_comparison = getattr(result, "backend", "") == "biogeo-rs"
+        def criterion_value(value):
+            return "Unavailable" if rust_comparison and value is None else self._fmt_float(value)
 
         for r, row in enumerate(result.rows):
             delta_for_support = self._get_bgb_model_test_delta(row, criterion)
@@ -9540,13 +11397,15 @@ class MainWindow(QMainWindow):
                 row.display_name,
                 self._fmt_float(row.log_likelihood),
                 "" if row.num_params is None else str(row.num_params),
+                "" if row.converged is None else ("Yes" if row.converged else "No"),
                 self._fmt_float(row.aic),
-                self._fmt_float(row.aicc),
+                criterion_value(row.aicc),
                 self._fmt_float(row.delta_aic),
-                self._fmt_float(row.delta_aicc),
-                self._fmt_float(row.weight),
+                criterion_value(row.delta_aicc),
+                criterion_value(row.weight),
                 support_label,
-                'Succeeded' if row.success else 'Failed',
+                ('Eligible' if row.success else 'Not eligible') if getattr(result, "backend", "") == "biogeo-rs"
+                else ('Succeeded' if row.success else 'Failed'),
             ]
 
             for c, value in enumerate(values):
@@ -9574,7 +11433,8 @@ class MainWindow(QMainWindow):
 
         path = str(getattr(result, "teststable_path", "") or "")
         if path:
-            note = QLabel("teststable.txt: %s" % path, widget)
+            note = QLabel(("Engine comparison: " if getattr(result, "backend", "") == "biogeo-rs"
+                           else "teststable.txt: ") + path, widget)
             note.setTextInteractionFlags(Qt.TextSelectableByMouse)
             layout.addWidget(note)
 
@@ -9589,6 +11449,7 @@ class MainWindow(QMainWindow):
             "LRT",
             "p-value",
             "Status",
+            "Note",
         ]
 
         entries = list(getattr(result, "lrt_entries", []) or [])
@@ -9614,6 +11475,7 @@ class MainWindow(QMainWindow):
                 self._fmt_float(entry.lrt_statistic),
                 self._fmt_float(entry.p_value),
                 "Success" if entry.success else ("Failed: %s" % entry.error_message),
+                entry.error_message if entry.success else "",
             ]
             for c, value in enumerate(values):
                 table.setItem(r, c, QTableWidgetItem(value))
@@ -9687,10 +11549,15 @@ class MainWindow(QMainWindow):
         lines = []
         lines.append("BioGeoBEARS Model Comparison Diagnostics")
         lines.append("")
-        lines.append(f"Successful models: {getattr(result, 'effective_model_count', 0)}")
-        lines.append(f"Failed models: {getattr(result, 'failed_model_count', 0)}")
+        rust = getattr(result, "backend", "") == "biogeo-rs"
+        lines.append(f"{'Eligible' if rust else 'Successful'} models: {getattr(result, 'effective_model_count', 0)}")
+        lines.append(f"{'Not eligible' if rust else 'Failed'} models: {getattr(result, 'failed_model_count', 0)}")
         lines.append(f"Comparison criterion: {getattr(result, 'criterion_used', '')}")
         lines.append(f"Best model: {getattr(result, 'best_display_name', '') or 'None'}")
+        lines.append(f"Backend: {getattr(result, 'backend', 'BioGeoBEARS R')}")
+        if getattr(result, "engine_version", ""):
+            lines.append(f"Engine version: {result.engine_version}")
+            lines.append(f"Executable SHA256: {result.engine_sha256}")
         lines.append("")
 
         for row in result.rows:
@@ -9699,7 +11566,13 @@ class MainWindow(QMainWindow):
             lines.append(f"Internal name: {row.model_name}")
             lines.append(f"Status: {'Succeeded' if row.success else 'Failed'}")
             lines.append(f"workdir: {row.workdir}")
-            lines.append(f"output_json: {row.output_json_path}")
+            if row.artifact_path:
+                lines.append(f"Fitted result: {row.artifact_path}")
+                lines.append(f"Optimization converged: {row.converged}")
+                lines.append(f"Converged starts: {row.converged_starts}")
+                lines.append("Resolved parameters: " + json.dumps(row.parameters, sort_keys=True))
+            else:
+                lines.append(f"output_json: {row.output_json_path}")
             if row.error_message:
                 lines.append("Error:")
                 lines.append(row.error_message)

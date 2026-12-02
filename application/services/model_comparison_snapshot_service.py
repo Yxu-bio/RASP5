@@ -33,7 +33,11 @@ class ModelComparisonSnapshotService:
         if payload.get("format") != self.FORMAT or payload.get("version") != self.VERSION:
             raise ValueError("Unsupported RASP5 model comparison snapshot.")
         root = Path(project_root).resolve()
-        data = {name: self.paths._restore_value(payload[name], root) for name in self.FIELDS}
+        defaults = BioGeoBEARSModelTestResult()
+        data = {
+            name: self.paths._restore_value(payload.get(name, getattr(defaults, name)), root)
+            for name in self.FIELDS
+        }
         data["rows"] = [BioGeoBEARSModelTestRow(**row) for row in data["rows"]]
         data["lrt_entries"] = [BioGeoBEARSModelTestLRTEntry(**row) for row in data["lrt_entries"]]
         return BioGeoBEARSModelTestResult(**data)

@@ -1,0 +1,13 @@
+﻿source_area,target_area,source_name,target_name,anagenetic_count,founder_count,total_count,mean_per_map,source_lon,source_lat,target_lon,target_lat,source_assignment_method,source_richness,target_richness,mean_per_map_per_source_richness,mean_per_map_per_target_richness
+A,B,A,B,401.0,0.0,401.0,4.01,,,,,rust_effective_dmat_joint_conditional_probabilities,8.0,5.0,0.50125,0.8019999999999999
+A,C,A,C,343.0,0.0,343.0,3.43,,,,,rust_effective_dmat_joint_conditional_probabilities,8.0,5.0,0.42875,0.686
+A,D,A,D,289.6666666666667,0.0,289.6666666666667,2.896666666666667,,,,,rust_effective_dmat_joint_conditional_probabilities,8.0,1.0,0.36208333333333337,2.896666666666667
+C,B,C,B,248.5,0.0,248.5,2.485,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,5.0,0.497,0.497
+B,A,B,A,159.33333333333331,0.0,159.33333333333331,1.593333333333333,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,8.0,0.3186666666666666,0.19916666666666663
+C,A,C,A,150.83333333333331,0.0,150.83333333333331,1.508333333333333,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,8.0,0.30166666666666664,0.18854166666666664
+B,C,B,C,115.0,0.0,115.0,1.15,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,5.0,0.22999999999999998,0.22999999999999998
+C,D,C,D,109.66666666666667,0.0,109.66666666666667,1.0966666666666667,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,1.0,0.21933333333333332,1.0966666666666667
+B,D,B,D,85.66666666666667,0.0,85.66666666666667,0.8566666666666667,,,,,rust_effective_dmat_joint_conditional_probabilities,5.0,1.0,0.17133333333333334,0.8566666666666667
+D,A,D,A,77.83333333333334,0.0,77.83333333333334,0.7783333333333334,,,,,rust_effective_dmat_joint_conditional_probabilities,1.0,8.0,0.7783333333333334,0.09729166666666668
+D,B,D,B,69.5,0.0,69.5,0.695,,,,,rust_effective_dmat_joint_conditional_probabilities,1.0,5.0,0.695,0.13899999999999998
+D,C,D,C,59.0,0.0,59.0,0.59,,,,,rust_effective_dmat_joint_conditional_probabilities,1.0,5.0,0.59,0.118

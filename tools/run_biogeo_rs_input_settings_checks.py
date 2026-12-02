@@ -1,0 +1,237 @@
+"""Real-engine root scaling/range constraint checks; generated files stay on D:."""
+import csv
+import json
+import math
+import os
+import sys
+from copy import deepcopy
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "infrastructure/tree/backend/ete3_vendor"))
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from ete3 import Tree
+from PyQt5.QtCore import Qt
+from PyQt5.QtWidgets import QApplication, QTabWidget
+from PyQt5.QtGui import QFontDatabase
+from application.services.biogeo_rs_model_service import BiogeoRSModelService
+from application.services.biogeo_rs_single_model_service import BiogeoRSSingleModelService
+from application.services.biogeo_rs_posterior_service import BiogeoRSPosteriorService
+from application.services.sbiogeo_rs_analysis_service import SBiogeoRSAnalysisService
+from application.services.biogeographic_result_snapshot_service import BiogeographicResultSnapshotService
+from domain.models.biogeo_rs_config import BiogeoRSConfig
+from domain.models.tree_collection import TreeCollectionEntry
+from gui.dialogs.biogeo_rs_config_dialog import BiogeoRSConfigDialog
+from infrastructure.biogeo_rs.cli import read_key_values
+from infrastructure.biogeo_rs.input_settings import (
+    RANGE_FORMAT, stage_tree, _read_allowed, validate_range_constraints,
+    parse_engine_tree, write_engine_tree,
+)
+from infrastructure.biogeo_rs.visual_strata import FORMAT, write_visual_strata
+from infrastructure.io.csv_matrix_reader import CsvMatrixReader
+from gui.presentation import apply_interface_style, interface_font
+
+
+def reject(action, fragment):
+    try:
+        action()
+    except (ValueError, RuntimeError) as exc:
+        assert fragment.lower() in str(exc).lower(), str(exc)
+    else:
+        raise AssertionError("Expected rejection: " + fragment)
+
+
+def main():
+    out = Path("D:/RASP5_Rust_Settings_20260930") / datetime.now().strftime("%H%M%S_%f")
+    out.mkdir(parents=True)
+    print("OUTPUT", out, flush=True)
+    source = out / "\u6811 with spaces.nwk"
+    text = "(((a:1,b:1):1,(c:1,d:1):1):1,((e:1,f:1):1,(g:1,h:1):1):1);"
+    source.write_text(text, encoding="utf-8")
+    matrix_path = out / "ranges.csv"
+    matrix_path.write_text("Name,A,B,C\na,1,0,0\nb,1,0,0\nc,0,1,0\nd,0,0,1\n"
+                           "e,0,1,0\nf,0,0,1\ng,1,0,0\nh,0,1,0\n")
+    matrix = CsvMatrixReader().read(str(matrix_path))
+    tree = Tree(text, format=1)
+    service = BiogeoRSModelService()
+    single = BiogeoRSSingleModelService()
+    base = service.default_config(3)
+    base.root_age = "10"
+    base.optimization_max_iterations = 1000
+    base.range_constraints = {"format": RANGE_FORMAT, "areas": ["A", "B", "C"],
+                              "mode": "exclude", "ranges": [["A", "B", "C"]]}
+    assert BiogeoRSConfig.from_preset_dict(base.to_preset_dict()).to_preset_dict() == base.to_preset_dict()
+    for bad_age in ("nan", "inf", "-1", "0", "bad"):
+        bad = deepcopy(base)
+        bad.root_age = bad_age
+        reject(bad.validate, "" if bad_age == "bad" else "root age")
+    reject(lambda: validate_range_constraints(dict(base.range_constraints, ranges=[["F"]]), 3), "known")
+    reject(lambda: validate_range_constraints(dict(base.range_constraints, ranges=[["A"], ["A"]]), 3), "duplicate")
+    reject(lambda: validate_range_constraints(dict(base.range_constraints, ranges=[[]]), 3), "null")
+    reject(lambda: validate_range_constraints(base.range_constraints, 2), "maximum")
+    missing = out / "missing.nwk"
+    missing.write_text("((a,b:0):1,(c:1,d:1):1);")
+    bad_inputs = out / "missing-inputs"
+    bad_inputs.mkdir()
+    reject(lambda: stage_tree(missing, bad_inputs, base), "missing")
+    filled = deepcopy(base)
+    filled.min_branch_length = .2
+    filled.missing_branch_length_fill = ".5"
+    fill_inputs = out / "filled-inputs"
+    fill_inputs.mkdir()
+    filled_path = stage_tree(missing, fill_inputs, filled)
+    filled_tree = Tree(filled_path.read_text(), format=1, quoted_node_names=True)
+    assert math.isclose(filled_tree.get_farthest_leaf()[1], 10)
+    assert math.isclose((filled_tree & "b").dist, 1)
+    preparation = json.loads((fill_inputs / "tree-preparation.json").read_text())
+    assert preparation["filled_branches"] == 1 and preparation["minimum_adjusted_branches"] == 1
+
+    app = QApplication.instance() or QApplication([])
+    QFontDatabase.addApplicationFont("C:/Windows/Fonts/segoeui.ttf")
+    app.setFont(interface_font())
+    apply_interface_style(app)
+    editor = BiogeoRSConfigDialog(service, 3, config=base, area_names=["A", "B", "C"])
+    editor.show()
+    app.processEvents()
+    editor.grab().save(str(out / "root-settings.png"))
+    editor.findChild(QTabWidget).setCurrentIndex(3)
+    app.processEvents()
+    editor.grab().save(str(out / "range-settings.png"))
+    assert editor._collect_config().range_constraints == base.range_constraints
+    editor.ranges_editor.add_range(["A", "B"])
+    assert len(editor.ranges_editor.constraints(3)["ranges"]) == 2
+    editor.ranges_editor._remove_selected()
+    assert len(editor.ranges_editor.constraints(3)["ranges"]) == 1
+    editor.resize(720, 500)
+    app.processEvents()
+    editor.grab().save(str(out / "range-settings-small.png"))
+    editor.close()
+    print("PASS configuration, branch handling and GUI controls", flush=True)
+
+    for include in (False, True):
+        config = deepcopy(base)
+        config.include_null_range = include
+        directory = out / ("six_" + str(include))
+        result = service.analyze(tree=tree, matrix=matrix, source_tree_path=source,
+                                 config=config, run_directory=directory)
+        request = directory / "biogeo-rs/workflow.tsv"
+        assert source.read_text() == text
+        allowed_path = directory / "biogeo-rs/inputs/range-constraints/rasp-range-constraints-0000.tsv"
+        states = _read_allowed(allowed_path, ["A", "B", "C"])
+        assert (frozenset() in states) == include and frozenset(["A", "B", "C"]) not in states
+        direct = out / ("direct_" + str(include))
+        service.cli.run(["model-workflow", "--request", str(request), "--output-dir", str(direct)])
+        artifacts = list((directory / "biogeo-rs/workflow-result").rglob("metadata.tsv"))
+        fits = [p.parent for p in artifacts if
+                read_key_values(p.read_text(encoding="utf-8-sig")).get("format") == "biogeo-analysis-result-v3"]
+        assert len(fits) == 6
+        for fitted in fits:
+            relative = fitted.relative_to(directory / "biogeo-rs/workflow-result")
+            a = read_key_values((fitted / "metadata.tsv").read_text())
+            b = read_key_values((direct / relative / "metadata.tsv").read_text())
+            assert a["lnL"] == b["lnL"] and a["optimization_converged"] == b["optimization_converged"]
+        converged = next(p for p in fits if
+                         read_key_values((p / "metadata.tsv").read_text())["optimization_converged"] == "true")
+        posterior = BiogeoRSPosteriorService().analyze(
+            comparison_directory=directory, fitted_result=converged,
+            model_name="DEC", run_directory=out / ("posterior_" + str(include)))
+        assert math.isclose(posterior.reference_tree.get_farthest_leaf()[1], 10)
+        assert all("ABC" not in n.state_supports or n.state_supports["ABC"] < 1e-8
+                   for n in posterior.node_results.values())
+        print("PASS six models, direct CLI equality and posterior replay; null =", include, flush=True)
+
+    config = deepcopy(base)
+    config.visual_strata = {"format": FORMAT, "areas": ["A", "B", "C"],
+                            "periods": [{"oldest_age": 5, "matrix": [[1]*3 for _ in range(3)]},
+                                        {"oldest_age": 10, "matrix": [[1]*3 for _ in range(3)]}]}
+    result = single.analyze(tree=tree, matrix=matrix, source_tree_path=source,
+                            config=config, run_directory=out / "single")
+    assert math.isclose(result.reference_tree.get_farthest_leaf()[1], 10)
+    saved = BiogeographicResultSnapshotService().write(result, out / "single/result.json", out)
+    restored = BiogeographicResultSnapshotService().read(saved, reference_tree=tree, project_root=out)
+    assert restored.requested_config["root_age"] == "10"
+    assert restored.requested_config["range_constraints"] == config.range_constraints
+    assert math.isclose(restored.reference_tree.get_farthest_leaf()[1], 10)
+    reject(lambda: BiogeographicResultSnapshotService().read(
+        saved, reference_tree=Tree("(wrong:1,taxa:1);", format=1), project_root=out), "topology")
+    from application.services.biogeo_rs_bsm_service import BiogeoRSBSMService
+    (out / "bsm").mkdir()
+    bsm = BiogeoRSBSMService().analyze(
+        fitted_result=str(out / "single/biogeo-rs-single/result"), samples=8, seed=7,
+        threads="auto", run_directory=out / "bsm")
+    assert bsm["completed_samples"] == 8
+    print("PASS single-model visual strata and snapshot reopen", flush=True)
+
+    entries = [TreeCollectionEntry("first", "", "", tree, True),
+               TreeCollectionEntry("second", text.replace(":1", ":2"), text.replace(":1", ":2"),
+                                   Tree(text.replace(":1", ":2"), format=1), True)]
+    series = SBiogeoRSAnalysisService().analyze(
+        reference_tree=tree, matrix=matrix, tree_entries=entries,
+        config=config, run_directory=out / "series")
+    assert series.effective_tree_count == 2, series.tree_failure_reasons
+    assert math.isclose(series.reference_tree.get_farthest_leaf()[1], 10)
+    for preparation in (out / "series").rglob("tree-preparation.json"):
+        assert json.loads(preparation.read_text())["requested_root_age"] == 10
+    print("PASS tree-set independent scaling and range restrictions", flush=True)
+
+    ext = write_visual_strata(config.visual_strata, ["A", "B", "C"], out / "external")
+    # Intersect a user-supplied existing state list, preserving the original dependencies.
+    statefile = ext.parent / "allowed.tsv"
+    statefile.write_text("# format\tbiogeo-allowed-ranges-v1\nrange\tA\tB\tC\n"
+                         "A\t1\t0\t0\nB\t0\t1\t0\nC\t0\t0\t1\nA+B\t1\t1\t0\n")
+    lines = ext.read_text().splitlines()
+    ext.write_text(lines[0] + "\tallowed_ranges\n" +
+                   "\n".join(line + "\tallowed.tsv" for line in lines[1:]) + "\n")
+    original = ext.read_bytes()
+    external = deepcopy(base)
+    external.modifier_paths["dispersal_strata"] = str(ext)
+    staged = out / "external-run"
+    staged.mkdir()
+    req, _ = single._prepare_request(tree, matrix, source, external, staged)
+    plan, _ = service.cli.run(["analysis-plan", "--request", str(req)])
+    assert read_key_values(plan)["status"] == "valid" and ext.read_bytes() == original
+    staged_states = _read_allowed(staged / "inputs/dispersal_strata/rasp-range-constraints-0000.tsv",
+                                  ["A", "B", "C"])
+    assert len(staged_states) == 4
+    allowed = deepcopy(base)
+    allowed.range_constraints = dict(base.range_constraints, mode="allow",
+                                     ranges=[["A"], ["B"], ["C"], ["A", "B"]])
+    allow_root = out / "allow"
+    allow_root.mkdir()
+    req, _ = single._prepare_request(tree, matrix, source, allowed, allow_root)
+    plan, _ = service.cli.run(["analysis-plan", "--request", str(req)])
+    assert read_key_values(plan)["status"] == "valid"
+    conflict = deepcopy(base)
+    conflict.range_constraints["ranges"] = [["A"]]
+    conflict_root = out / "tip-conflict"
+    conflict_root.mkdir()
+    reject(lambda: single._prepare_request(tree, matrix, source, conflict, conflict_root), "taxon a")
+    print("PASS external intersection, allow-list and observed-tip rejection", flush=True)
+    quoted_source = out / "apostrophe.nwk"
+    quoted_text = text.replace("a:", "'O''Brien':")
+    quoted_source.write_text(quoted_text)
+    quoted_tree = parse_engine_tree(quoted_text)
+    assert "O'Brien" in parse_engine_tree(write_engine_tree(quoted_tree)).get_leaf_names()
+    quoted_matrix_path = out / "apostrophe.csv"
+    quoted_matrix_path.write_text(matrix_path.read_text().replace("\na,", "\nO'Brien,"))
+    quoted_result = single.analyze(
+        tree=quoted_tree, matrix=CsvMatrixReader().read(str(quoted_matrix_path)),
+        source_tree_path=quoted_source, config=base, run_directory=out / "quoted-run")
+    quoted_snapshot = BiogeographicResultSnapshotService().write(
+        quoted_result, out / "quoted-run/snapshot.json", out)
+    quoted_restored = BiogeographicResultSnapshotService().read(
+        quoted_snapshot, reference_tree=quoted_tree, project_root=out)
+    assert "O'Brien" in quoted_restored.reference_tree.get_leaf_names()
+    assert math.isclose(quoted_restored.reference_tree.get_farthest_leaf()[1], 10)
+    special = parse_engine_tree("""("O'Brien":1,'tip[1]':1)'root''label';""")
+    assert parse_engine_tree(write_engine_tree(special)).name == "root'label"
+    assert "tip[1]" in parse_engine_tree(write_engine_tree(special)).get_leaf_names()
+    print("PASS apostrophe labels: scaling, real CLI, result parsing and snapshot reopen", flush=True)
+    (out / "summary.json").write_text(json.dumps({"status": "passed", "output": str(out)}, indent=2))
+    print("ALL INPUT SETTINGS CHECKS PASSED", flush=True)
+
+
+if __name__ == "__main__":
+    main()

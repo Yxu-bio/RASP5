@@ -1,0 +1,162 @@
+[
+  {
+    "region": "THH",
+    "metric": "in_situ",
+    "quantiles": {
+      "low": 1022.9,
+      "median": 1045.5,
+      "high": 1066.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "THH",
+    "metric": "immigration",
+    "quantiles": {
+      "low": 352.95,
+      "median": 385.0,
+      "high": 415.15,
+      "available": 100
+    }
+  },
+  {
+    "region": "THH",
+    "metric": "emigration",
+    "quantiles": {
+      "low": 273.0,
+      "median": 294.5,
+      "high": 316.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "THH",
+    "metric": "unresolved",
+    "quantiles": {
+      "low": 0.0,
+      "median": 0.0,
+      "high": 0.0,
+      "available": 100
+    }
+  },
+  {
+    "region": "Hengduan",
+    "metric": "in_situ",
+    "quantiles": {
+      "low": 738.95,
+      "median": 763.0,
+      "high": 785.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "Hengduan",
+    "metric": "immigration",
+    "quantiles": {
+      "low": 319.0,
+      "median": 344.5,
+      "high": 369.1,
+      "available": 100
+    }
+  },
+  {
+    "region": "Hengduan",
+    "metric": "emigration",
+    "quantiles": {
+      "low": 551.1583333333333,
+      "median": 584.5,
+      "high": 613.5583333333333,
+      "available": 100
+    }
+  },
+  {
+    "region": "Hengduan",
+    "metric": "unresolved",
+    "quantiles": {
+      "low": 0.0,
+      "median": 0.0,
+      "high": 0.0,
+      "available": 100
+    }
+  },
+  {
+    "region": "Himalaya",
+    "metric": "in_situ",
+    "quantiles": {
+      "low": 155.0,
+      "median": 169.0,
+      "high": 187.2,
+      "available": 100
+    }
+  },
+  {
+    "region": "Himalaya",
+    "metric": "immigration",
+    "quantiles": {
+      "low": 408.95,
+      "median": 435.0,
+      "high": 452.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "Himalaya",
+    "metric": "emigration",
+    "quantiles": {
+      "low": 208.55,
+      "median": 234.33333333333334,
+      "high": 260.85833333333335,
+      "available": 100
+    }
+  },
+  {
+    "region": "Himalaya",
+    "metric": "unresolved",
+    "quantiles": {
+      "low": 0.0,
+      "median": 0.0,
+      "high": 0.0,
+      "available": 100
+    }
+  },
+  {
+    "region": "Tibetan Plateau",
+    "metric": "in_situ",
+    "quantiles": {
+      "low": 43.95,
+      "median": 53.5,
+      "high": 65.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "Tibetan Plateau",
+    "metric": "immigration",
+    "quantiles": {
+      "low": 387.95,
+      "median": 407.0,
+      "high": 424.05,
+      "available": 100
+    }
+  },
+  {
+    "region": "Tibetan Plateau",
+    "metric": "emigration",
+    "quantiles": {
+      "low": 151.9,
+      "median": 174.08333333333331,
+      "high": 199.79166666666663,
+      "available": 100
+    }
+  },
+  {
+    "region": "Tibetan Plateau",
+    "metric": "unresolved",
+    "quantiles": {
+      "low": 0.0,
+      "median": 0.0,
+      "high": 0.0,
+      "available": 100
+    }
+  }
+]

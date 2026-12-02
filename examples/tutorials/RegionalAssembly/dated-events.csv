@@ -1,0 +1,9 @@
+event_id,clade,group,event_kind,region,age_ma,lower_ma,upper_ma
+plant-1,Plant clade,Plants,in_situ,Mountain,10,8,12
+plant-2,Plant clade,Plants,immigration,Mountain,7,6,9
+plant-3,Plant clade,Plants,emigration,Mountain,4,3,5
+plant-3,Plant clade,Plants,immigration,Lowland,4,3,5
+animal-1,Animal clade,Animals,in_situ,Mountain,8,6,10
+animal-2,Animal clade,Animals,emigration,Lowland,5,4,7
+animal-2,Animal clade,Animals,immigration,Mountain,5,4,7
+animal-3,Animal clade,Animals,in_situ,Lowland,2,1,3

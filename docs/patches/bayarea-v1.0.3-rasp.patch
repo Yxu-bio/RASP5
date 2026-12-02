@@ -22,7 +22,7 @@ index e54bda4..903ec91 100644
          else
              it++;
 diff --git a/code/Model.cpp b/code/Model.cpp
-index 5e2f9c9..c5df263 100644
+index 5e2f9c9..1660112 100644
 --- a/code/Model.cpp
 +++ b/code/Model.cpp
 @@ -10,6 +10,7 @@
@@ -90,6 +90,46 @@ index 5e2f9c9..c5df263 100644
      distancePower = fabs(ranPtr->normalRv(0.0, distancePowerParm)) / 10.0;
      //distancePower = 0.0;
      //distancePower = settingsPtr->getGeoDistancePower();
+@@ -720,16 +740,32 @@ void Model::initializeParameters(void) {
+     //std::cout << "v:\t" << v << "\n";
+     //std::cout << "r:\t" << r << "\n";
+ 
+-    pathRates[1] = f * 2 * r;
+-    areaRates[1] = f * 2 * r;
+-    pathRates[0] = (1 - f) * 2 * r;
+-    areaRates[0] = (1 - f) * 2 * r;
++    const double guessedGain = f * 2 * r;
++    const double guessedLoss = (1 - f) * 2 * r;
++    // Identical sampled tip contrasts do not imply zero rates over the whole tree.
++    // Keep the already sampled starting values if this heuristic is unusable.
++    if (std::isfinite(guessedGain) && std::isfinite(guessedLoss) &&
++        guessedGain > 0.0 && guessedLoss > 0.0 &&
++        guessedGain <= 1000.0 && guessedLoss <= 1000.0)
++    {
++        pathRates[1] = areaRates[1] = guessedGain;
++        pathRates[0] = areaRates[0] = guessedLoss;
++    }
++    else
++    {
++        std::cout << "WARNING: BayArea initialization: heuristic rates are non-positive, non-finite "
++                  << "or outside the sampler support (gain=" << guessedGain << ", loss=" << guessedLoss
++                  << "); retaining initial rates sampled from the configured priors. "
++                  << "Inspect convergence before interpreting the result." << std::endl;
++    }
+     distancePower = fabs(ranPtr->normalRv(0.0, distancePowerParm));
+     
+     std::cout << "Heuristic parameter initialization\n";
+-    std::cout << "\tArea gain rate = " << pathRates[1] << "\n";
+-    std::cout << "\tArea loss rate = " << pathRates[0] << "\n";
+-    std::cout << "\tDistance power = " << distancePower << "\n";
++    std::cout << "\tArea gain rate = " << areaRates[1] << "\n";
++    std::cout << "\tArea loss rate = " << areaRates[0] << "\n";
++    std::cout << "\tHistory proposal gain rate = " << pathRates[1] << "\n";
++    std::cout << "\tHistory proposal loss rate = " << pathRates[0] << "\n";
++    std::cout << "\tDistance power = " << distancePower << std::endl;
+     
+ }
+ 
 diff --git a/code/Util.cpp b/code/Util.cpp
 index 9973bda..4df1ffa 100644
 --- a/code/Util.cpp

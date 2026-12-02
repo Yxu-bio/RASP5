@@ -1,0 +1,50 @@
+#NEXUS
+[R-package APE, Thu Jul 11 13:54:59 2019]
+
+BEGIN TAXA;
+	DIMENSIONS NTAX = 39;
+	TAXLABELS
+		Aulacospermum_anomalum
+		Aulacospermum_popovii
+		Aulacospermum_simplex
+		Aulacospermum_turkestanicum
+		Eleutherospermum_cicutarium
+		Eremodaucus_lehmannii
+		Hymenidium_apiolens
+		Hymenidium_brunonis
+		Hymenidium_chloroleucum
+		Hymenidium_delavayi
+		Hymenidium_heterosciadium
+		Hymenidium_wrightianum
+		Hymenolaena_badachschanica
+		Hymenolaena_candollei
+		Hymenolaena_pimpinellifolia
+		Keraymonia_cortiformis
+		Korshinskya_kopetdaghensis
+		Physospermopsis_delavayi
+		Physospermopsis_muktinathensis
+		Physospermopsis_nana
+		Physospermum_cornubiense
+		Pleurospermum_austriacum
+		Pleurospermum_benthamii
+		Pleurospermum_cristatum
+		Pleurospermum_decurrens
+		Pleurospermum_foetens
+		Pleurospermum_franchetianum
+		Pleurospermum_linearilobum
+		Pleurospermum_uralense
+		Pleurospermum_wrightianum
+		Pseudotrachydium_dichotomum
+		Pseudotrachydium_kotschyi
+		Pseudotrachydium_pauciradiatum
+		Pseudotrachydium_vesiculosoalatum
+		Sinodielsia_thibetica
+		Trachydium_involucellatum
+		Trachydium_simplicifolium
+		Trachydium_souliei
+		Trachydium_variabile
+	;
+END;
+BEGIN TREES;
+	TREE * UNTITLED = [&R] ((((((((((Aulacospermum_anomalum:1.944286515,Aulacospermum_turkestanicum:1.944286515):0.9051375404,Aulacospermum_popovii:2.849424056):1.699022442,Aulacospermum_simplex:4.548446497):2.300091027,((Pseudotrachydium_dichotomum:0.4500695221,Pseudotrachydium_pauciradiatum:0.4500695221):2.709062271,(Pseudotrachydium_kotschyi:1.938789014,Pseudotrachydium_vesiculosoalatum:1.938789014):1.220342779):3.689405731):6.465303491,((Physospermopsis_delavayi:6.032822555,Physospermopsis_nana:6.032822555):5.48156997,Physospermopsis_muktinathensis:11.51439252):1.79944849):0.986278013,Korshinskya_kopetdaghensis:14.30011903):1.626109115,((Pleurospermum_austriacum:1.900115178,Pleurospermum_uralense:1.900115178):8.970613535,((((Pleurospermum_benthamii:3.581322326,Pleurospermum_decurrens:3.581322326):1.456068285,Pleurospermum_foetens:5.03739061):0.9350627537,(Pleurospermum_cristatum:4.97181,Pleurospermum_franchetianum:4.97181):1.000643364):1.415441588,(Pleurospermum_linearilobum:5.667505158,Pleurospermum_wrightianum:5.667505158):1.720389794):3.482833761):5.05549943):3.333639777,Eremodaucus_lehmannii:19.25986792):6.48650751,(Eleutherospermum_cicutarium:16.06832796,Physospermum_cornubiense:16.06832796):9.67804747):15.09494471,(((((Hymenidium_apiolens:7.011885346,Hymenidium_wrightianum:7.011885346):2.107005703,Hymenidium_brunonis:9.118891049):3.396268719,Sinodielsia_thibetica:12.51515977):13.90957159,((Hymenidium_chloroleucum:3.920563984,Hymenidium_heterosciadium:3.920563984):2.467875027,Hymenidium_delavayi:6.388439011):20.03629235):7.468926013,((Hymenolaena_badachschanica:6.75234011,(Hymenolaena_candollei:4.638675815,Hymenolaena_pimpinellifolia:4.638675815):2.113664295):7.217001383,(Keraymonia_cortiformis:12.73995235,((Trachydium_involucellatum:6.949742712,Trachydium_variabile:6.949742712):2.917464595,(Trachydium_simplicifolium:5.464310294,Trachydium_souliei:5.464310294):4.402897013):2.872745043):1.229389142):19.92431588):6.947662762);
+END;

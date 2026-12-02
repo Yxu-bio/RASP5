@@ -18,6 +18,19 @@ from domain.models.continuous_trait_result import ContinuousTraitNodeResult, Con
 from domain.models.trait_model_result import TraitModelResult
 
 
+def valid_state_probabilities(values):
+    return (all(math.isfinite(v) and 0 <= v <= 1 for v in values)
+            and abs(sum(values) - 1.0) <= 1e-4)
+
+
+def validate_iterations(steps, config, path):
+    interval = config.sample_frequency
+    if (not steps or steps[0] != ((config.burnin + interval - 1) // interval) * interval
+            or steps[-1] != (config.iterations // interval) * interval
+            or any(b - a != interval for a, b in zip(steps, steps[1:]))):
+        raise ValueError("Retained MCMC iterations do not match the sampling settings in " + str(path))
+
+
 class BayesTraitsOutputParser:
     PALETTE = [
         "#e41a1c",
@@ -57,6 +70,8 @@ class BayesTraitsOutputParser:
 
         header, data_rows = self._read_probability_table(output_log)
         if not header or not data_rows:
+            if self._model_key(run_files) == "MULTISTATE":
+                raise ValueError("BayesTraits MultiState log did not contain a selected-node probability table.")
             return self._parse_statistical_table(
                 reference_tree=reference_tree,
                 run_files=run_files,
@@ -65,6 +80,24 @@ class BayesTraitsOutputParser:
             )
 
         states_from_header = self._states_from_header(header)
+        if set(states_from_header) != set(run_files.state_symbols) or len(set(header)) != len(header):
+            raise ValueError("Ambiguous or missing BayesTraits state columns: %s" % output_log)
+        if any(len(row) != len(header) for row in data_rows):
+            raise ValueError("Incomplete BayesTraits probability table row: %s" % output_log)
+        tree_column = header.index("Tree No") if "Tree No" in header else None
+        if tree_column is None or any(not row[tree_column].isdigit() or
+                not 1 <= int(row[tree_column]) <= run_files.tree_count for row in data_rows):
+            raise ValueError("Invalid BayesTraits Tree No in %s" % output_log)
+        lh_column = header.index("Lh") if "Lh" in header else None
+        if lh_column is None or any(not math.isfinite(float(row[lh_column])) for row in data_rows):
+            raise ValueError("Missing or nonfinite BayesTraits likelihood in %s" % output_log)
+        if run_files.config.analysis_method == "MCMC":
+            if header[0] != "Iteration":
+                raise ValueError("Expected a BayesTraits MCMC iteration table: %s" % output_log)
+            validate_iterations([int(row[0]) for row in data_rows], run_files.config, output_log)
+        elif (header[0] != "Tree No" or len(data_rows) != run_files.tree_count or
+              len({int(row[0]) for row in data_rows}) != run_files.tree_count):
+            raise ValueError("Expected one BayesTraits ML result per input tree: %s" % output_log)
         display_labels = dict(run_files.state_display_labels or {})
         if not display_labels:
             display_labels = {state: state for state in states_from_header}
@@ -78,6 +111,25 @@ class BayesTraitsOutputParser:
         result.input_tree_count = int(run_files.tree_count)
         result.effective_tree_count = self._logged_tree_count(header, data_rows, run_files.tree_count)
         result.config = run_files.config
+        constant_rate_likelihood = (
+            run_files.config.analysis_method == "MCMC"
+            and self._constant_rates_and_likelihood(header, data_rows, lh_column)
+        )
+        if constant_rate_likelihood and run_files.config.independent_chains == 1:
+            result.parse_warnings.append(
+                "Transition rates and likelihood did not change across retained MCMC samples "
+                "at the precision of the BayesTraits log. Do not treat this as evidence of convergence."
+            )
+        if bool(getattr(run_files.config, "use_tree_collection", False)):
+            result.result_note += (
+                " Only complete, finite probability rows for each exact reference clade are used. "
+                "Supporting trees counts distinct trees with usable node rows, not MCMC draws; "
+                "MCMC means are conditional on those logged rows."
+            )
+            if run_files.config.analysis_method == "MCMC":
+                result.parse_warnings.append("This tree set was sampled in one MCMC chain. "
+                                             "Different sampled trees are not independent chains; "
+                                             "between-chain agreement was not assessed.")
 
         global_states = []
         rows_for_log = []
@@ -86,16 +138,26 @@ class BayesTraitsOutputParser:
             display_id = str(record.get("display_node_id", "") or "")
             if display_id not in selected:
                 continue
+            presence = run_files.selected_clades_by_tree
+            valid_rows = self._valid_node_probability_rows(
+                header, data_rows, display_id, states_from_header,
+                strict=True, tree_column=tree_column, present_trees=None if presence is None else
+                {i for i, ids in enumerate(presence, 1) if display_id in ids}
+            )
             probabilities = self._node_probabilities(
                 header=header,
-                rows=data_rows,
+                rows=valid_rows,
                 node_id=display_id,
                 states=states_from_header,
                 display_labels=display_labels,
             )
             rows_for_log.append((record, probabilities))
             if not probabilities:
+                result.parse_warnings.append(
+                    "Node %s has no complete, finite state probabilities; no estimate is displayed." % display_id
+                )
                 continue
+            supporting_trees = self._logged_tree_count(header, valid_rows, run_files.tree_count)
 
             for state in probabilities.keys():
                 if state not in global_states:
@@ -110,14 +172,16 @@ class BayesTraitsOutputParser:
                 pie_labels=list(probabilities.keys()),
                 pie_percents=[probabilities[state] for state in probabilities.keys()],
                 pie_colors=[],
-                supporting_tree_count=result.effective_tree_count,
+                supporting_tree_count=supporting_trees,
                 total_tree_count=int(run_files.tree_count),
                 event_summary="BayesTraits MultiState node probabilities",
                 raw_method_payload={
                     "terminal_span": str(record.get("terminal_span", "")),
                     "source_log": str(output_log),
                     "tree_count": int(run_files.tree_count),
-                    "sample_count": len(data_rows),
+                    "sample_count": len(valid_rows),
+                    "unavailable_sample_count": len(data_rows) - len(valid_rows),
+                    "supporting_tree_count": supporting_trees,
                 },
             )
             result.node_results[clade_key] = node_result
@@ -148,6 +212,7 @@ class BayesTraitsOutputParser:
             "analysis_log_path": str(run_files.analysis_log_path),
             "commands_path": str(run_files.commands_path),
             "marginal_likelihood": marginal_likelihood,
+            "bayestraits_constant_rates_and_likelihood": constant_rate_likelihood,
         }
         result.metadata = {
             "analysis_domain": "trait",
@@ -159,6 +224,7 @@ class BayesTraitsOutputParser:
             "uncertainty_kind": "ancestral_state_probability",
             "trait_column": str(run_files.config.trait_column),
             "experimental": False,
+            "tree_set": bool(run_files.config.use_tree_collection),
         }
         result.model_statistics.update(result.metadata)
         if not result.node_results:
@@ -236,12 +302,13 @@ class BayesTraitsOutputParser:
         for record, column_name, sample_rows, col_idx, sample_log, sample_stage in node_columns:
             samples = []
             for row in sample_rows:
-                if col_idx >= len(row):
-                    continue
                 try:
-                    samples.append(float(row[col_idx]))
-                except Exception:
-                    pass
+                    value = float(row[col_idx])
+                except (IndexError, ValueError):
+                    raise ValueError("BayesTraits node column %s contains an incomplete or non-numeric sample." % column_name)
+                if not math.isfinite(value):
+                    raise ValueError("BayesTraits node column %s contains a non-finite sample." % column_name)
+                samples.append(value)
             if sample_stage == "model_build" and (len(samples) != len(sample_rows) or
                     not all(math.isfinite(value) for value in samples)):
                 raise ValueError("BayesTraits model-building Alpha samples for the root are incomplete or non-finite.")
@@ -508,6 +575,7 @@ class BayesTraitsOutputParser:
             "trait_kind": str(BAYESTRAITS_MODELS.get(self._model_key(run_files), {}).get("trait_kind", "")),
             "node_estimates": False,
             "estimator": "BayesTraits V5",
+            "tree_set": bool(run_files.config.use_tree_collection),
         }
         result.model_statistics = {
             "model_name": "BayesTraits",
@@ -525,19 +593,24 @@ class BayesTraitsOutputParser:
             "numeric_summaries": summaries,
         }
         result.model_statistics.update(result.metadata)
-        result.parse_warnings.append(
-            "%s completed without internal-node ancestral-state estimates."
-            % self._display_model_name(run_files)
-        )
         return result
 
     @staticmethod
     def _logged_tree_count(header, rows, input_tree_count):
         # Repeated MCMC draws from one tree are not additional trees.
+        if not rows:
+            return 0
         if int(input_tree_count) == 1:
             return 1
-        column = [str(name).strip() for name in header].index("Tree No")
-        return len({int(row[column]) for row in rows})
+        try:
+            column = [str(name).strip() for name in header].index("Tree No")
+            tree_ids = [float(row[column]) for row in rows]
+        except (ValueError, IndexError) as exc:
+            raise ValueError("BayesTraits tree-set log requires a valid 'Tree No' for every result row.") from exc
+        if any(not math.isfinite(value) or not value.is_integer() or
+               not 1 <= value <= int(input_tree_count) for value in tree_ids):
+            raise ValueError("BayesTraits log contains a 'Tree No' outside the selected tree set.")
+        return len(set(tree_ids))
 
     def _read_probability_table(self, path: Path):
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -559,10 +632,8 @@ class BayesTraitsOutputParser:
             parts = line.rstrip("\t").split("\t")
             if not parts:
                 continue
-            try:
-                float(parts[0])
-            except Exception:
-                continue
+            if not parts[0].isdigit():
+                raise ValueError("Invalid BayesTraits probability table row in %s: %s" % (path, parts[0][:48]))
             rows.append(parts)
         return header, rows
 
@@ -628,7 +699,53 @@ class BayesTraitsOutputParser:
                 states.append(state)
         return states
 
+    @staticmethod
+    def _constant_rates_and_likelihood(header, rows, lh_column):
+        rate_columns = [i for i, name in enumerate(header) if name.startswith("q")]
+        if len(rows) < 2 or not rate_columns:
+            return False
+        first_likelihood = float(rows[0][lh_column])
+        if any(float(row[lh_column]) != first_likelihood for row in rows):
+            return False
+        try:
+            for i in rate_columns:
+                first = float(rows[0][i])
+                if not math.isfinite(first) or any(float(row[i]) != first for row in rows):
+                    return False
+        except ValueError:
+            return False
+        return True
+
+    @staticmethod
+    def _valid_node_probability_rows(header, rows, node_id, states, strict=False, tree_column=None, present_trees=None):
+        if not states:
+            return []
+        try:
+            columns = [header.index("Node%s P(%s)" % (node_id, state)) for state in states]
+        except ValueError:
+            if strict:
+                raise ValueError("Missing BayesTraits state columns at node %s" % node_id)
+            return []
+        valid = []
+        for row in rows:
+            if present_trees is not None and int(row[tree_column]) not in present_trees:
+                if not all(row[column] == "--" for column in columns):
+                    raise ValueError("Unexpected probabilities for absent node %s in tree %s" % (node_id, row[tree_column]))
+                continue
+            try:
+                values = [float(row[column]) for column in columns]
+            except (ValueError, IndexError):
+                if strict:
+                    raise ValueError("Invalid BayesTraits probabilities at node %s, row %s" % (node_id, row[0]))
+                continue
+            if valid_state_probabilities(values):
+                valid.append(row)
+            elif strict:
+                raise ValueError("Invalid BayesTraits probabilities at node %s, row %s" % (node_id, row[0]))
+        return valid
+
     def _node_probabilities(self, *, header, rows, node_id, states, display_labels):
+        rows = self._valid_node_probability_rows(header, rows, node_id, states)
         raw = OrderedDict()
         for state in states:
             column_name = "Node%s P(%s)" % (node_id, state)
@@ -832,4 +949,5 @@ class BayesTraitsOutputParser:
     def _display_model_name(self, run_files):
         model = self._model_key(run_files)
         label = BAYESTRAITS_MODELS.get(model, BAYESTRAITS_MODELS["MULTISTATE"]).get("label", model)
-        return "BayesTraits %s" % label
+        prefix = "S-BayesTraits" if bool(getattr(run_files.config, "use_tree_collection", False)) else "BayesTraits"
+        return "%s %s" % (prefix, label)

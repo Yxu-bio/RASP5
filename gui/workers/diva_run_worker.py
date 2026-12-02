@@ -1,9 +1,7 @@
-from PyQt5.QtCore import QThread, pyqtSignal
+from gui.workers.cancellable_analysis_worker import CancellableAnalysisWorker
 
 
-class DivaRunWorker(QThread):
-    succeeded = pyqtSignal(object)
-    failed = pyqtSignal(str)
+class DivaRunWorker(CancellableAnalysisWorker):
 
     def __init__(
         self,
@@ -24,18 +22,13 @@ class DivaRunWorker(QThread):
         self.config = config
         self.run_name = run_name
 
-    def run(self):
-        try:
-            result = self.service.run(
-                tree=self.tree,
-                matrix=self.matrix,
-                tree_name=self.tree_name,
-                distribution_name=self.distribution_name,
-                config=self.config,
-                run_name=self.run_name,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc))
-            return
-
-        self.succeeded.emit(result)
+    def _analyze(self):
+        result = self.service.run(
+            tree=self.tree,
+            matrix=self.matrix,
+            tree_name=self.tree_name,
+            distribution_name=self.distribution_name,
+            config=self.config,
+            run_name=self.run_name,
+        )
+        return result

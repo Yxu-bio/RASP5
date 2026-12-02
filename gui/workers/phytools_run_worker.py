@@ -1,9 +1,7 @@
-from PyQt5.QtCore import QThread, pyqtSignal
+from gui.workers.cancellable_analysis_worker import CancellableAnalysisWorker
 
 
-class PhytoolsRunWorker(QThread):
-    succeeded = pyqtSignal(object)
-    failed = pyqtSignal(str)
+class PhytoolsRunWorker(CancellableAnalysisWorker):
 
     def __init__(self, *, service, tree, matrix, config, run_name=None):
         super().__init__()
@@ -13,15 +11,11 @@ class PhytoolsRunWorker(QThread):
         self.config = config
         self.run_name = run_name
 
-    def run(self):
-        try:
-            result = self.service.analyze(
-                tree=self.tree,
-                matrix=self.matrix,
-                config=self.config,
-                run_name=self.run_name,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc))
-            return
-        self.succeeded.emit(result)
+    def _analyze(self):
+        result = self.service.analyze(
+            tree=self.tree,
+            matrix=self.matrix,
+            config=self.config,
+            run_name=self.run_name,
+        )
+        return result

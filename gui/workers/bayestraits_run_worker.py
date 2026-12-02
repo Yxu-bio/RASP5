@@ -1,9 +1,9 @@
-from PyQt5.QtCore import QThread, pyqtSignal
+from gui.workers.cancellable_analysis_worker import CancellableAnalysisWorker
+from PyQt5.QtCore import pyqtSignal
 
 
-class BayesTraitsRunWorker(QThread):
-    succeeded = pyqtSignal(object)
-    failed = pyqtSignal(str)
+class BayesTraitsRunWorker(CancellableAnalysisWorker):
+    progress = pyqtSignal(int, int, str)
 
     def __init__(
         self,
@@ -23,17 +23,13 @@ class BayesTraitsRunWorker(QThread):
         self.tree_entries = list(tree_entries or [])
         self.run_name = run_name
 
-    def run(self):
-        try:
-            result = self.service.analyze(
-                reference_tree=self.reference_tree,
-                matrix=self.matrix,
-                tree_entries=self.tree_entries,
-                config=self.config,
-                run_name=self.run_name,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc))
-            return
-
-        self.succeeded.emit(result)
+    def _analyze(self):
+        result = self.service.analyze(
+            reference_tree=self.reference_tree,
+            matrix=self.matrix,
+            tree_entries=self.tree_entries,
+            config=self.config,
+            run_name=self.run_name,
+            progress_callback=self.report_progress,
+        )
+        return result

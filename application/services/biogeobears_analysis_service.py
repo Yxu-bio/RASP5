@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+from infrastructure.task_cancellation import cancellable_run
 import textwrap
 import time
 
@@ -12,6 +13,7 @@ from application.services.biogeobears_dataset_builder import BioGeoBEARSDatasetB
 from infrastructure.biogeobears.biogeobears_bsm_event_parser import BioGeoBEARSBSMEventParser
 from infrastructure.biogeobears.biogeobears_output_parser import BioGeoBEARSOutputParser
 from infrastructure.biogeobears.biogeobears_runner import BioGeoBEARSRunner
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -85,6 +87,7 @@ class BioGeoBEARSAnalysisService:
             period_matrices=period_matrices,
             root_age=root_age,
             scale_tree_to_root_age=scale_tree_to_root_age,
+            node_constraints=config_kwargs["node_constraints"],
         )
 
         bsm_dir = run_files.workdir / "bsm"
@@ -177,6 +180,8 @@ class BioGeoBEARSAnalysisService:
             raise ValueError("BioGeoBEARS config is required.")
 
         config_kwargs = config.engine_kwargs()
+        if config_kwargs["node_constraints"]:
+            raise ValueError("BioGeoBEARS stochastic mapping is not enabled for node-constrained fits.")
         model_name = config_kwargs["model_name"]
         max_range_size = config_kwargs["max_range_size"]
         include_null_range = config_kwargs["include_null_range"]
@@ -512,7 +517,7 @@ class BioGeoBEARSAnalysisService:
             cat(sprintf("clado_maps=%d clado_rows=%d\n", length(clado), nrow(all_clado)))
         """).strip() + "\n", encoding="utf-8")
 
-        completed = subprocess.run(
+        completed = cancellable_run(
             [str(rscript), str(script_path), str(bsm_dir)],
             cwd=str(bsm_dir),
             stdout=subprocess.PIPE,
@@ -520,6 +525,7 @@ class BioGeoBEARSAnalysisService:
             text=True,
             encoding="utf-8",
             errors="replace",
+            creationflags=no_console_creationflags(),
         )
         (bsm_dir / "rasp_export_existing_bsm_events.stdout.log").write_text(completed.stdout or "", encoding="utf-8")
         (bsm_dir / "rasp_export_existing_bsm_events.stderr.log").write_text(completed.stderr or "", encoding="utf-8")
@@ -1535,6 +1541,7 @@ class BioGeoBEARSAnalysisService:
         period_matrices,
         root_age,
         scale_tree_to_root_age=False,
+        node_constraints=(),
     ):
         self.work_root.mkdir(parents=True, exist_ok=True)
         return self.dataset_builder.build(
@@ -1554,6 +1561,7 @@ class BioGeoBEARSAnalysisService:
             period_matrices=period_matrices,
             root_age=root_age,
             scale_tree_to_root_age=scale_tree_to_root_age,
+            node_constraints=node_constraints,
         )
 
     def run_batch(

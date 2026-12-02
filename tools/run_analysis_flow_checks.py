@@ -1,4 +1,4 @@
-"""Shown Windows GUI checks for the first unified analysis configuration slice."""
+"""Shown Windows GUI checks for the unified analysis configuration flow."""
 import argparse
 from copy import deepcopy
 import csv
@@ -28,10 +28,18 @@ def main():
     boot.inject_conda_dll_paths()
     boot.inject_vendor_packages()
     app = boot.build_qt_application()
+    sys.excepthook = sys.__excepthook__
     app.setQuitOnLastWindowClosed(False)
-    from PyQt5.QtCore import QPoint, QTimer, Qt
+    from PyQt5.QtCore import QPoint, QTimer, Qt, QObject, QEvent
     from PyQt5.QtTest import QTest
-    from PyQt5.QtWidgets import QDialog, QDialogButtonBox, QMessageBox
+    from PyQt5.QtWidgets import QAction, QDialog, QDialogButtonBox, QMessageBox, QPushButton, QWidget
+    class Hidden(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Polish and isinstance(obj, QWidget) and obj.isWindow():
+                obj.setAttribute(Qt.WA_DontShowOnScreen)
+            return False
+    hidden = Hidden(app)
+    app.installEventFilter(hidden)
     from gui.main_window import MainWindow
     from gui.dialogs.project_analysis_dialog import ProjectAnalysisDialog
     from gui.dialogs.dec_config_dialog import DECConfigDialog
@@ -131,7 +139,8 @@ def main():
         d = make_dialog()
         assert not d.error_label.text(), "An untouched input draft is not an error"
         assert not d.match_button.isEnabled()
-        assert d.matrix_label.text() == "Range matrix" and d.column_label.text() == "Range representation"
+        assert d.matrix_label.text() == "Range matrix" and d.column_label.text() == "Range column"
+        assert not d.column_combo.isVisible()
         screenshot(d, "empty_inputs")
         click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.pages.currentIndex() == 0 and "tree" in d.error_label.text().lower()
@@ -172,7 +181,7 @@ def main():
         editor.max_areas_spin.setValue(3)
         click(d.back_button)
         d.method_combo.setCurrentText("DIVA")
-        assert d.pages.count() == 1
+        assert d.pages.count() == 2
         d.method_combo.setCurrentText("DEC")
         assert parameters(d) is editor and editor.thread_spin.value() == 2
         screenshot(d, "parameters")
@@ -180,14 +189,17 @@ def main():
         screenshot(d, "parameters_small")
         assert d.width() == 900 and d.height() == 650, (d.width(), d.height())
         assert d.parameter_scroll.horizontalScrollBar().maximum() == 0
-        assert d.parameter_scroll.verticalScrollBar().maximum() == 0
+        assert d.parameter_scroll.verticalScrollBar().maximum() == 0, (
+            d.parameter_scroll.viewport().size(), editor.minimumSizeHint(),
+            editor.node_editor.minimumSizeHint(), editor.time_editor.minimumSizeHint())
         assert d.buttons.geometry().bottom() <= d.height()
         for control in (editor.max_areas_spin, editor.root_age_edit, editor.thread_spin, editor.reset_button):
             in_dialog(control, d)
+        editor.tabs.setCurrentIndex(1)
         editor.constraint_pages.setCurrentIndex(1)
         screenshot(d, "time_strata_small")
-        for control in (editor.period_table, editor.period_area_rules_table,
-                        editor.add_period_button, editor.export_period_button):
+        for control in (editor.time_editor.periods, editor.time_editor.include_area,
+                        editor.time_editor.split_button, editor.time_editor.matrix):
             in_dialog(control, d)
         editor.constraint_pages.setCurrentIndex(0)
         d.showMaximized()
@@ -196,6 +208,8 @@ def main():
         click(d.back_button)
         import_file(d, d.import_matrix_button, "alternate.csv")
         alternate_id = d.matrix_combo.currentData()
+        assert not d.column_combo.currentData()
+        d.column_combo.setCurrentIndex(d.column_combo.findData("First"))
         with patch.object(QMessageBox, "question", return_value=QMessageBox.No):
             click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.pages.currentIndex() == 0 and d.dec_editor is editor
@@ -206,10 +220,10 @@ def main():
         with patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
             editor = parameters(d)
         assert editor.thread_spin.value() == 1 and editor.max_areas_spin.value() == 2
-        editor.period_table.item(0, 0).setText("not-a-number")
+        editor.time_editor.matrix.item(0, 0).setText("not-a-number")
         click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.isVisible() and "Invalid DEC parameters" in d.error_label.text()
-        editor.period_table.item(0, 0).setText("0")
+        editor.time_editor.matrix.item(0, 0).setText("1")
         with patch.object(window.dec_service.runner, "resolve_engine_path", return_value=str(work / "missing.exe")):
             click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.isVisible() and "lagrange-ng.exe" in d.error_label.text()
@@ -272,22 +286,35 @@ def main():
         with patch.object(window, "_choose_save_file", return_value=str(package)), \
              patch.object(QMessageBox, "information"), patch.object(QMessageBox, "critical") as errors:
             window._export_project_run_package(run.run_id)
+            assert window._last_task_run_id == run.run_id
+            assert run.started_at in window.progress_panel.label.text()
+            window.project_explorer.select_run(project.runs[-1].run_id)
+            window.task_details_button.click()
+            assert window.workspace.identity == ("run", run.run_id)
             deadline = time.monotonic() + 30
             while window.project_run_package_worker is not None and time.monotonic() < deadline:
                 settle(100)
             assert window.project_run_package_worker is None and not errors.called
         assert package.is_file()
-        assert window._last_task_run_id == run.run_id
-        assert run.started_at in window.progress_panel.label.text()
+        assert not window.progress_dock.isVisible()
+        window._set_task_run(run)
+        window.progress_panel.set_error("DEC failed")
         window.project_explorer.select_run(project.runs[-1].run_id)
         click(window.task_details_button)
         assert window.workspace.identity == ("run", run.run_id)
-        screenshot(window, "export_task_matches_source")
+        assert window.workspace.run_tabs.currentWidget() is window.workspace.run_record_page
+        window.workspace.show_run_record("metadata")
+        click(window.task_details_button)
+        assert window.workspace.record_content.currentWidget() is window.workspace.log_text
+        assert window.progress_dock.isVisible()
+        screenshot(window, "failed_task_log")
+        click(window.dismiss_task_button)
+        assert not window.progress_dock.isVisible()
         window._run_ui_task(progress_text="Checking view", done_text="View checked",
                             error_progress_text="View failed", error_title="View failed", task=lambda: None)
         assert not window.task_details_button.isVisible() and not window._last_task_run_id
         assert window.progress_panel.label.text() == "View checked"
-        passed("Export task stays bound to its source analysis; non-analysis operations clear the analysis shortcut")
+        passed("Running export opens its source; failed analysis opens its log; completed tasks release the dock")
 
         # Loaded settings must retain fields not exposed in the existing form.
         config = SDECConfig.default_for_areas(["A", "B"])
@@ -316,6 +343,8 @@ def main():
         import_file(d, d.import_tree_set_button, "dataset.trees")
         assert d.tree_set_combo.currentData()
         click(d.buttons.button(QDialogButtonBox.Ok))
+        assert d.pages.currentIndex() == 1 and d.isVisible()
+        click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.result() == QDialog.Accepted and d.configured_dec is None
         assert d.selection()["tree_set"]
         d = make_dialog(defaults)
@@ -323,8 +352,11 @@ def main():
         assert d.matrix_label.text() == "Trait dataset" and d.column_label.text() == "Trait column"
         import_file(d, d.import_matrix_button, "alternate.csv")
         click(d.buttons.button(QDialogButtonBox.Ok))
+        assert d.pages.currentIndex() == 1 and d.isVisible()
+        click(d.buttons.button(QDialogButtonBox.Ok))
         assert d.result() == QDialog.Accepted and d.selection()["trait_dataset"]
-        passed("Other method inputs keep their existing handoff; tree-set and trait inline imports retain the correct object type")
+        trait_id = d.selection()["trait_dataset"]
+        passed("Tree-set and trait methods also use two pages and preserve inline-import object types")
 
         large_dir = root / "data/benchmarks/dore_ponerinae"
         shutil.copy2(str(large_dir / "final_inputs/Ponerinae_phylogeny_MCC_1534t.tree"), str(work / "large.tree"))
@@ -346,6 +378,157 @@ def main():
         click(d.buttons.button(QDialogButtonBox.Cancel))
         assert project.active_object_ids == active_before and len(project.runs) == 2
         passed("1534-taxa input/parameter navigation without running a large analysis or changing the active data")
+
+        from dataclasses import asdict
+        from domain.models.sbgb_config import SBGBConfig
+        from gui.dialogs.analysis_parameter_editor import CONFIG_TYPES
+        from gui.widgets.project_explorer import ProjectExplorerWidget
+        tree_set_id = project.objects_of_type("tree_set")[0].object_id
+        all_defaults = dict(defaults, tree_set=tree_set_id, trait_dataset=trait_id)
+        active_before = deepcopy(project.active_object_ids)
+        for method in ProjectExplorerWidget.RANGE_METHODS + ProjectExplorerWidget.TRAIT_METHODS:
+            d = ProjectAnalysisDialog(window, method=method, defaults=all_defaults)
+            dialogs.append(d)
+            d.show()
+            settle()
+            assert d.pages.count() == 2
+            assert d.buttons.button(QDialogButtonBox.Ok).text() == "Parameters"
+            click(d.buttons.button(QDialogButtonBox.Ok))
+            assert d.pages.currentIndex() == 1, (method, d.error_label.text())
+            editor = d.parameter_editor
+            assert not editor.isWindow()
+            assert not [button for button in editor.findChildren(QPushButton)
+                        if button.isVisible() and button.text() in ("OK", "Cancel")], method
+            assert isinstance(editor._collect_config(), CONFIG_TYPES[method])
+            if isinstance(editor._collect_config(), SBGBConfig):
+                assert editor.null_range_combo.isVisible()
+                assert editor.null_range_combo.currentData() == "exclude"
+                editor.null_range_combo.setCurrentIndex(editor.null_range_combo.findData("include"))
+                editor.cores_spin.setValue(2)
+            if method == "BayArea":
+                click(d.buttons.button(QDialogButtonBox.Ok))
+                assert d.isVisible() and "coordinates" in d.error_label.text()
+                editor.geo_table.item(0, 1).setText("10")
+                editor.geo_table.item(1, 2).setText("20")
+            if method in ("BayesTraits", "S-BayesTraits"):
+                from PyQt5.QtWidgets import QScrollArea
+                for scroll in editor.findChildren(QScrollArea):
+                    assert scroll.widget().width() <= scroll.viewport().width() or scroll.horizontalScrollBar().isVisible()
+            before = asdict(editor._collect_config())
+            click(d.back_button)
+            assert d.pages.currentIndex() == 0
+            click(d.buttons.button(QDialogButtonBox.Ok))
+            assert d.parameter_editor is editor and asdict(editor._collect_config()) == before
+            screenshot(d, "unified_" + method.replace(" ", "_").replace("-", "_"))
+            if method == "BioGeoBEARS":
+                for size in ((900, 650), (1180, 800)):
+                    d.resize(*size)
+                    settle()
+                    in_dialog(editor.null_range_combo, d)
+                    in_dialog(d.back_button, d)
+                    in_dialog(d.buttons.button(QDialogButtonBox.Ok), d)
+                screenshot(d, "bgb_parameters")
+                click(editor.reset_button)
+                assert editor.null_range_combo.currentData() == "exclude"
+                screenshot(d, "bgb_default_exclude")
+            click(d.buttons.button(QDialogButtonBox.Cancel))
+            assert project.active_object_ids == active_before and len(project.runs) == 2
+            passed(method + ": two pages, backtracking, retained edits, cancellation without active-input changes")
+
+        cfg = SBGBConfig.default_for_areas(["A", "B"])
+        assert cfg.engine_kwargs()["null_range_mode"] == "exclude"
+        assert not cfg.engine_kwargs()["include_null_range"]
+        assert "_" not in cfg.runtime_include_ranges()
+        for payload, expected in (({"include_null_range": True}, True),
+                                  ({"include_null_range": False}, False),
+                                  ({"null_range_mode": "include"}, True),
+                                  ({"null_range_mode": "exclude"}, False), ({}, True)):
+            restored = SBGBConfig.from_preset_json_text(json.dumps(payload), area_names=["A", "B"])
+            assert restored.include_null_range == expected, payload
+        restored = SBGBConfig.from_preset_json_text('{"include_null_range": true}',
+                                                   area_names=["A", "B"], base_config=cfg)
+        assert restored.include_null_range
+        legacy = SBGBConfig.from_preset_json_text('{}', area_names=["A", "B"], base_config=cfg)
+        assert legacy.include_null_range
+        passed("New BGB defaults exclude null range; explicit and legacy saved settings retain their original semantics")
+
+        def configure_bgb(dialog):
+            dialog.tree_combo.setCurrentIndex(dialog.tree_combo.findData(tree_id))
+            dialog.matrix_combo.setCurrentIndex(dialog.matrix_combo.findData(matrix_id))
+            click(dialog.buttons.button(QDialogButtonBox.Ok))
+            assert dialog.pages.currentIndex() == 1, dialog.error_label.text()
+            editor = dialog.parameter_editor
+            assert editor.null_range_combo.currentData() == "exclude"
+            editor.max_areas_spin.setValue(2)
+            click(dialog.back_button)
+            click(dialog.buttons.button(QDialogButtonBox.Ok))
+            click(dialog.buttons.button(QDialogButtonBox.Ok))
+            assert dialog.result() == QDialog.Accepted, dialog.error_label.text()
+
+        with patch.object(QMessageBox, "critical") as errors, patch.object(QMessageBox, "warning") as warnings, \
+             patch.object(window, "_open_biogeobears_config_dialog", side_effect=AssertionError("A second BGB window must not open")):
+            drive_entry(lambda: window.new_project_analysis(method="BioGeoBEARS"), configure_bgb)
+            assert window.biogeobears_worker is not None, (errors.call_args_list, warnings.call_args_list)
+            wait_run()
+            assert not errors.called and not warnings.called, (errors.call_args_list, warnings.call_args_list)
+        bgb_run = project.runs[-1]
+        assert bgb_run.requested_config["include_null_range"] is False
+        assert bgb_run.requested_config["null_range_mode"] == "exclude"
+        passed("Real BGB-DEC run from Inputs/Parameters completes with Exclude, with no second parameter window")
+
+        source = deepcopy(bgb_run)
+        source.requested_config["include_null_range"] = True
+        source.requested_config["null_range_mode"] = "include"
+        d = ProjectAnalysisDialog(window, method="BioGeoBEARS", defaults=defaults, source_run=source)
+        dialogs.append(d)
+        d.show()
+        settle()
+        click(d.buttons.button(QDialogButtonBox.Ok))
+        assert d.parameter_editor.null_range_combo.currentData() == "include"
+        assert source.requested_config["include_null_range"]
+        d.reject()
+        passed("New Analysis with These Settings keeps the source run's Include choice")
+
+        with patch.object(QMessageBox, "critical") as errors, patch.object(QMessageBox, "warning") as warnings, \
+             patch.object(window, "_open_biogeobears_model_test_config_dialog", side_effect=AssertionError("No second comparison window")):
+            drive_entry(lambda: window.new_project_analysis(method="BioGeoBEARS Model Test"), configure_bgb)
+            assert window.biogeobears_model_test_worker is not None, (errors.call_args_list, warnings.call_args_list)
+            wait_run()
+            assert not errors.called and not warnings.called, (errors.call_args_list, warnings.call_args_list)
+        comparison = project.runs[-1]
+        assert comparison.requested_config["include_null_range"] is False
+        assert comparison.requested_config["null_range_mode"] == "exclude"
+        assert comparison.effective_parameters["effective_model_count"] == 6
+        assert comparison.effective_parameters["failed_model_count"] == 0
+        passed("Real six-model BioGeoBEARS comparison from the two-page dialog uses Exclude")
+
+        openers = {
+            "DIVA": "_open_diva_config_dialog", "S-DIVA": "_open_sdiva_config_dialog",
+            "DEC": "_open_dec_config_dialog", "S-DEC": "_open_sdec_config_dialog",
+            "BioGeoBEARS": "_open_biogeobears_config_dialog", "S-BioGeoBEARS": "_open_sbgb_config_dialog",
+            "BioGeoBEARS Model Test": "_open_biogeobears_model_test_config_dialog",
+            "BayArea": "_open_bayarea_config_dialog", "BBM": "_open_bbm_config_dialog",
+            "BayesTraits": "_open_bayestraits_config_dialog",
+            "S-BayesTraits": "_open_bayestraits_config_dialog",
+            **{method: "_open_phytools_config_dialog" for method in ("ape", "phytools", "S-ape", "S-phytools")},
+        }
+        saved_entries = window.current_prepared_tree_entries
+        window.current_prepared_tree_entries = [object()]
+        try:
+            for method, opener in openers.items():
+                action = QAction(method, window)
+                action.triggered.connect(window._analysis_handler(method))
+                with patch.object(window, opener, return_value=None) as configure, \
+                     patch.object(window, "_start_analysis_worker") as start, \
+                     patch.object(QMessageBox, "warning") as warning:
+                    action.trigger()
+                    settle()
+                    assert configure.call_count == 1, (method, warning.call_args_list)
+                    assert not start.called
+                action.deleteLater()
+        finally:
+            window.current_prepared_tree_entries = saved_entries
+        passed("All %s legacy QAction signals reach configuration; clicked(bool) cannot become a prepared config" % len(openers))
         (work / "report.json").write_text(json.dumps({"status": "passed", "checks": checks, "timings": timings}, indent=2), encoding="utf-8")
     finally:
         for dialog in dialogs:

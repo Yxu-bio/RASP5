@@ -23,9 +23,11 @@ def main():
     boot = ApplicationBootstrap()
     boot.inject_conda_dll_paths()
     boot.inject_vendor_packages()
+    from PyQt5.QtCore import QCoreApplication, QSettings, QTimer, Qt
+    # QTest can operate the Qt picker, but not the OS-owned window used in production.
+    QCoreApplication.setAttribute(Qt.AA_DontUseNativeDialogs)
     app = boot.build_qt_application()
     app.setQuitOnLastWindowClosed(False)
-    from PyQt5.QtCore import QSettings, QTimer, Qt
     from PyQt5.QtTest import QTest
     from PyQt5.QtWidgets import QDialog, QDialogButtonBox, QFileDialog, QLineEdit, QMessageBox
     from gui import file_dialog_paths
@@ -119,12 +121,13 @@ def main():
             drive(getattr(window, method), [(NewProjectDialog, action)])
             assert picker.call_count == 1
 
-    with patch.object(file_dialog_paths, "_settings", return_value=settings):
+    with patch.object(file_dialog_paths, "_settings", return_value=settings), \
+         patch.object(file_dialog_paths, "default_project_location", return_value=parent):
         window = host()
         shot(window, "empty_state")
-        for name in ("Import Tree...", "Import Range Matrix..."):
-            assert window.workspace.project_buttons[name].isVisible()
-            assert window.workspace.project_buttons[name].isEnabled()
+        assert set(window.workspace.project_buttons) == {"New Project...", "Open Project..."}
+        assert not window.project_dock.isVisible() and not window.progress_dock.isVisible()
+        assert not window.import_menu.isEnabled()
         with patch.object(window, "_create_project_for_import") as prompt:
             drive(window.open_tree_file, [(QFileDialog, lambda d: d.reject())])
             assert not prompt.called and not list(parent.iterdir())
@@ -134,7 +137,7 @@ def main():
                     getattr(window, method)()
                 assert error.called and not prompt.called
         assert window.current_project is None and window.current_tree is None
-        passed("Empty-state import buttons, actual file-picker cancellation, invalid tree and empty matrix do not create projects")
+        passed("Project-only start screen; direct/drop import cancellation and invalid files do not create projects")
 
         def cancel_first(dialog):
             assert dialog.name_edit.text() == "Psychotria"
@@ -156,20 +159,21 @@ def main():
         passed("Cancelling project creation leaves no input/project and reports cancellation, not success")
 
         def choose_tree(dialog):
-            assert dialog.testOption(QFileDialog.DontUseNativeDialog)
+            assert dialog.fileMode() == QFileDialog.ExistingFile
             edit = dialog.findChild(QLineEdit, "fileNameEdit")
+            assert edit is not None
             edit.setText(str(source / "Psychotria.tree"))
             shot(dialog, "choose_tree")
             QTest.keyClick(edit, Qt.Key_Return)
 
-        drive(window.workspace.project_buttons["Import Tree..."].click,
+        drive(window.open_tree_file,
               [(QFileDialog, choose_tree), (NewProjectDialog, create)])
         project = window.current_project
         assert project.name == "Psychotria" and len(project.objects) == 1
-        assert len(window.current_tree.get_leaf_names()) == 19
-        tree_id = project.active_object_ids["tree"]
+        assert window.current_tree is None and not project.active_object_ids
+        tree_id = project.objects_of_type("tree")[0].object_id
         assert window.workspace.identity == ("object", tree_id)
-        assert Path(window.current_tree_path).is_file()
+        assert window.project_service.verify_object_path(project, project.object_by_id(tree_id)).is_file()
         shot(window, "tree_imported")
         with patch.object(window, "_create_project_for_import") as prompt, \
              patch.object(window, "_choose_file", return_value=str(source / "distribution.csv")):
@@ -177,7 +181,7 @@ def main():
             window.open_matrix_file()
             assert not prompt.called
         assert window.current_project is project and len(project.objects) == 2
-        assert window.current_matrix.row_count() == 19
+        assert window.current_matrix is None and not project.active_object_ids
         shot(window, "matrix_imported")
         reopened = window.project_service.open(project.root_path)
         assert reopened.active_object_ids == project.active_object_ids
@@ -186,7 +190,7 @@ def main():
 
         def configure(dialog):
             assert dialog.tree_combo.currentData() == tree_id
-            assert dialog.matrix_combo.currentData() == project.active_object_ids["range_matrix"]
+            assert dialog.matrix_combo.currentData() == project.objects_of_type("range_matrix")[0].object_id
             QTest.mouseClick(dialog.buttons.button(QDialogButtonBox.Ok), Qt.LeftButton)
             assert dialog.pages.currentIndex() == 1, dialog.error_label.text()
             shot(dialog, "analysis_parameters")
@@ -201,6 +205,20 @@ def main():
         shot(window, "analysis_completed")
         passed("Real DEC completes from inputs imported before any project existed")
 
+        from copy import deepcopy
+        active_before = deepcopy(project.active_object_ids)
+        run_before = deepcopy(project.runs[-1])
+        result_before = window.current_dec_result
+        config_before = window.current_dec_config
+        window._import_and_load_matrix(str(source / "distribution.csv"), object_type="trait_dataset")
+        assert project.active_object_ids == active_before and project.runs[-1] == run_before
+        assert window.current_dec_result is result_before and window.current_dec_config is config_before
+        saved = window.project_service.open(project.root_path)
+        assert saved.active_object_ids == active_before and saved.runs[-1] == run_before
+        assert all(window.project_service.verify_object_path(saved, saved.object_by_id(identity)).is_file()
+                   for identity in saved.runs[-1].output_object_ids)
+        passed("Importing a trait dataset after real DEC preserves its fitted result, configuration, saved run and output files")
+
         for role, method, filename, attribute in (
             ("range_matrix", "open_matrix_file", "distribution.csv", "current_matrix"),
             ("trait_dataset", "open_trait_matrix_file", "distribution.csv", "current_matrix"),
@@ -208,10 +226,11 @@ def main():
         ):
             window = host()
             import_file(window, method, filename)
-            assert getattr(window, attribute) is not None
+            assert getattr(window, attribute) is None
+            assert not window.current_project.active_object_ids
             assert len(window.current_project.objects) == 1
             assert window.current_project.objects[0].object_type == role
-        passed("Matrix-first, trait-first and tree-set-first imports create correctly typed active project objects")
+        passed("Matrix-first, trait-first and tree-set-first imports add correctly typed objects without selecting analysis inputs")
 
         window = host()
         selected = [str(source / "Psychotria.tree"), str(source / "dataset.trees"), str(source / "distribution.csv")]
@@ -219,7 +238,8 @@ def main():
         assert window.current_project is None and window.current_tree is None
         drive(lambda: window._load_project_from_paths(*selected), [(NewProjectDialog, create)])
         assert len(window.current_project.objects) == 3
-        assert window.current_tree_collection is not None and window.current_matrix is not None
+        assert window.current_tree_collection is None and window.current_matrix is None
+        assert not window.current_project.active_object_ids
         passed("Multi-file folder import creates/confirms once; cancellation stops the entire import")
 
         window = host()
@@ -262,7 +282,7 @@ def main():
         start = time.monotonic()
         import_file(window, "open_tree_file", large_name)
         elapsed = time.monotonic() - start
-        assert len(window.current_tree.get_leaf_names()) == 1534
+        assert window.current_tree is None
         assert len(window.current_project.objects) == 1
         assert window.current_project.objects[0].metadata["tip_count"] == 1534
         shot(window, "large_tree_imported")

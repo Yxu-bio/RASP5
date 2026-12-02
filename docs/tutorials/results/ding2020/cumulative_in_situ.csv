@@ -1,0 +1,369 @@
+﻿group,region,younger_ma,older_ma,metric,median,low,high,available
+All clades,Hengduan,0.0,1.0,cumulative_in_situ,763.0,738.95,785.05,100
+All clades,Hengduan,1.0,2.0,cumulative_in_situ,667.5,642.85,688.0,100
+All clades,Hengduan,2.0,3.0,cumulative_in_situ,575.0,550.85,596.0,100
+All clades,Hengduan,3.0,4.0,cumulative_in_situ,508.5,484.85,530.05,100
+All clades,Hengduan,4.0,5.0,cumulative_in_situ,445.0,422.75,466.1,100
+All clades,Hengduan,5.0,6.0,cumulative_in_situ,399.0,377.95,415.15,100
+All clades,Hengduan,6.0,7.0,cumulative_in_situ,353.0,334.0,370.1,100
+All clades,Hengduan,7.0,8.0,cumulative_in_situ,319.0,302.9,332.0,100
+All clades,Hengduan,8.0,9.0,cumulative_in_situ,271.0,258.0,285.05,100
+All clades,Hengduan,9.0,10.0,cumulative_in_situ,230.5,217.0,244.05,100
+All clades,Hengduan,10.0,11.0,cumulative_in_situ,198.0,183.95,209.05,100
+All clades,Hengduan,11.0,12.0,cumulative_in_situ,179.0,166.95,191.0,100
+All clades,Hengduan,12.0,13.0,cumulative_in_situ,152.0,141.95,162.0,100
+All clades,Hengduan,13.0,14.0,cumulative_in_situ,132.0,121.0,141.05,100
+All clades,Hengduan,14.0,15.0,cumulative_in_situ,109.0,98.95,117.0,100
+All clades,Hengduan,15.0,16.0,cumulative_in_situ,97.0,87.0,104.0,100
+All clades,Hengduan,16.0,17.0,cumulative_in_situ,85.0,75.95,92.05,100
+All clades,Hengduan,17.0,18.0,cumulative_in_situ,73.0,63.95,80.05,100
+All clades,Hengduan,18.0,19.0,cumulative_in_situ,66.0,57.0,73.0,100
+All clades,Hengduan,19.0,20.0,cumulative_in_situ,59.0,51.0,66.0,100
+All clades,Hengduan,20.0,21.0,cumulative_in_situ,55.0,47.0,61.0,100
+All clades,Hengduan,21.0,22.0,cumulative_in_situ,48.5,41.0,54.05,100
+All clades,Hengduan,22.0,23.0,cumulative_in_situ,46.0,38.0,50.05,100
+All clades,Hengduan,23.0,24.0,cumulative_in_situ,43.0,35.0,48.0,100
+All clades,Hengduan,24.0,25.0,cumulative_in_situ,36.0,29.95,41.0,100
+All clades,Hengduan,25.0,26.0,cumulative_in_situ,30.5,24.0,35.0,100
+All clades,Hengduan,26.0,27.0,cumulative_in_situ,25.0,19.0,29.0,100
+All clades,Hengduan,27.0,28.0,cumulative_in_situ,23.0,17.0,27.0,100
+All clades,Hengduan,28.0,29.0,cumulative_in_situ,20.0,15.95,24.0,100
+All clades,Hengduan,29.0,30.0,cumulative_in_situ,17.0,13.0,21.0,100
+All clades,Hengduan,30.0,31.0,cumulative_in_situ,15.0,11.0,18.0,100
+All clades,Hengduan,31.0,32.0,cumulative_in_situ,13.0,10.0,17.0,100
+All clades,Hengduan,32.0,33.0,cumulative_in_situ,12.0,8.0,15.0,100
+All clades,Hengduan,33.0,34.0,cumulative_in_situ,10.0,6.95,13.0,100
+All clades,Hengduan,34.0,35.0,cumulative_in_situ,8.0,5.95,11.0,100
+All clades,Hengduan,35.0,36.0,cumulative_in_situ,7.0,5.0,10.0,100
+All clades,Hengduan,36.0,37.0,cumulative_in_situ,3.0,1.0,7.0,100
+All clades,Hengduan,37.0,38.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Hengduan,38.0,39.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Hengduan,39.0,40.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Hengduan,40.0,41.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Hengduan,41.0,42.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,42.0,43.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,43.0,44.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,44.0,45.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,45.0,46.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,46.0,47.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,47.0,48.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Hengduan,48.0,49.0,cumulative_in_situ,0.0,0.0,3.049999999999997,100
+All clades,Hengduan,49.0,50.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,50.0,51.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,51.0,52.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,52.0,53.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,53.0,54.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,54.0,55.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,55.0,56.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Hengduan,56.0,57.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,57.0,58.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,58.0,59.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,59.0,60.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,60.0,61.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,61.0,62.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,62.0,63.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,63.0,64.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,64.0,65.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,65.0,66.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,66.0,67.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,67.0,68.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,68.0,69.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,69.0,70.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Hengduan,70.0,71.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Hengduan,71.0,72.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Hengduan,72.0,73.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Hengduan,73.0,74.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,74.0,75.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,75.0,76.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,76.0,77.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,77.0,78.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,78.0,79.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,79.0,80.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,80.0,81.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,81.0,82.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,82.0,83.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,83.0,84.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,84.0,85.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,85.0,86.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,86.0,87.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,87.0,88.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,88.0,89.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,89.0,90.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,90.0,91.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Hengduan,91.0,92.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,0.0,1.0,cumulative_in_situ,169.0,155.0,187.2,100
+All clades,Himalaya,1.0,2.0,cumulative_in_situ,133.0,119.0,149.0,100
+All clades,Himalaya,2.0,3.0,cumulative_in_situ,107.0,95.0,123.05,100
+All clades,Himalaya,3.0,4.0,cumulative_in_situ,86.0,74.95,98.1,100
+All clades,Himalaya,4.0,5.0,cumulative_in_situ,69.0,57.0,80.05,100
+All clades,Himalaya,5.0,6.0,cumulative_in_situ,51.0,41.0,62.05,100
+All clades,Himalaya,6.0,7.0,cumulative_in_situ,43.0,34.95,52.0,100
+All clades,Himalaya,7.0,8.0,cumulative_in_situ,35.0,30.0,43.0,100
+All clades,Himalaya,8.0,9.0,cumulative_in_situ,30.0,24.95,38.05,100
+All clades,Himalaya,9.0,10.0,cumulative_in_situ,29.5,24.0,37.05,100
+All clades,Himalaya,10.0,11.0,cumulative_in_situ,23.0,18.95,30.049999999999997,100
+All clades,Himalaya,11.0,12.0,cumulative_in_situ,19.0,14.95,26.049999999999997,100
+All clades,Himalaya,12.0,13.0,cumulative_in_situ,17.0,13.0,23.0,100
+All clades,Himalaya,13.0,14.0,cumulative_in_situ,14.0,11.0,20.0,100
+All clades,Himalaya,14.0,15.0,cumulative_in_situ,9.5,7.0,15.0,100
+All clades,Himalaya,15.0,16.0,cumulative_in_situ,8.0,5.0,14.0,100
+All clades,Himalaya,16.0,17.0,cumulative_in_situ,6.0,3.0,11.049999999999997,100
+All clades,Himalaya,17.0,18.0,cumulative_in_situ,4.0,2.0,10.0,100
+All clades,Himalaya,18.0,19.0,cumulative_in_situ,3.0,1.0,8.049999999999997,100
+All clades,Himalaya,19.0,20.0,cumulative_in_situ,2.0,1.0,8.0,100
+All clades,Himalaya,20.0,21.0,cumulative_in_situ,2.0,0.0,7.0,100
+All clades,Himalaya,21.0,22.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,Himalaya,22.0,23.0,cumulative_in_situ,1.0,0.0,6.0,100
+All clades,Himalaya,23.0,24.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Himalaya,24.0,25.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Himalaya,25.0,26.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Himalaya,26.0,27.0,cumulative_in_situ,1.0,0.0,4.049999999999997,100
+All clades,Himalaya,27.0,28.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,Himalaya,28.0,29.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,Himalaya,29.0,30.0,cumulative_in_situ,0.0,0.0,2.049999999999997,100
+All clades,Himalaya,30.0,31.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Himalaya,31.0,32.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Himalaya,32.0,33.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Himalaya,33.0,34.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Himalaya,34.0,35.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,35.0,36.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,36.0,37.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,37.0,38.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,38.0,39.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,39.0,40.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,40.0,41.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Himalaya,41.0,42.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,42.0,43.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,43.0,44.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,44.0,45.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,45.0,46.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,46.0,47.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,47.0,48.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,48.0,49.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,49.0,50.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,50.0,51.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,51.0,52.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,52.0,53.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,53.0,54.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,54.0,55.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,55.0,56.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,56.0,57.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,57.0,58.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,58.0,59.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,59.0,60.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,60.0,61.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,61.0,62.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,62.0,63.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,63.0,64.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,64.0,65.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,65.0,66.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,66.0,67.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,67.0,68.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,68.0,69.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,69.0,70.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Himalaya,70.0,71.0,cumulative_in_situ,0.0,0.0,0.04999999999999716,100
+All clades,Himalaya,71.0,72.0,cumulative_in_situ,0.0,0.0,0.04999999999999716,100
+All clades,Himalaya,72.0,73.0,cumulative_in_situ,0.0,0.0,0.04999999999999716,100
+All clades,Himalaya,73.0,74.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,74.0,75.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,75.0,76.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,76.0,77.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,77.0,78.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,78.0,79.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,79.0,80.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,80.0,81.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,81.0,82.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,82.0,83.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,83.0,84.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,84.0,85.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,85.0,86.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,86.0,87.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,87.0,88.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,88.0,89.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,89.0,90.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,90.0,91.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Himalaya,91.0,92.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,THH,0.0,1.0,cumulative_in_situ,1045.5,1022.9,1066.05,100
+All clades,THH,1.0,2.0,cumulative_in_situ,882.0,859.85,903.05,100
+All clades,THH,2.0,3.0,cumulative_in_situ,743.0,719.95,758.05,100
+All clades,THH,3.0,4.0,cumulative_in_situ,642.0,623.9,659.0,100
+All clades,THH,4.0,5.0,cumulative_in_situ,549.0,532.95,567.0,100
+All clades,THH,5.0,6.0,cumulative_in_situ,479.0,462.95,494.05,100
+All clades,THH,6.0,7.0,cumulative_in_situ,421.0,406.95,434.15,100
+All clades,THH,7.0,8.0,cumulative_in_situ,375.0,359.95,388.0,100
+All clades,THH,8.0,9.0,cumulative_in_situ,319.5,304.95,331.05,100
+All clades,THH,9.0,10.0,cumulative_in_situ,276.0,263.0,287.05,100
+All clades,THH,10.0,11.0,cumulative_in_situ,234.0,221.0,245.0,100
+All clades,THH,11.0,12.0,cumulative_in_situ,210.5,199.0,221.0,100
+All clades,THH,12.0,13.0,cumulative_in_situ,180.0,168.95,188.0,100
+All clades,THH,13.0,14.0,cumulative_in_situ,155.0,144.0,163.05,100
+All clades,THH,14.0,15.0,cumulative_in_situ,126.0,114.95,133.0,100
+All clades,THH,15.0,16.0,cumulative_in_situ,112.0,102.0,118.05,100
+All clades,THH,16.0,17.0,cumulative_in_situ,97.0,87.0,103.05,100
+All clades,THH,17.0,18.0,cumulative_in_situ,83.0,74.9,88.05,100
+All clades,THH,18.0,19.0,cumulative_in_situ,74.5,66.9,79.05,100
+All clades,THH,19.0,20.0,cumulative_in_situ,66.0,58.95,71.05,100
+All clades,THH,20.0,21.0,cumulative_in_situ,60.0,53.0,66.0,100
+All clades,THH,21.0,22.0,cumulative_in_situ,54.0,47.0,60.0,100
+All clades,THH,22.0,23.0,cumulative_in_situ,50.0,43.95,55.0,100
+All clades,THH,23.0,24.0,cumulative_in_situ,47.0,40.95,52.0,100
+All clades,THH,24.0,25.0,cumulative_in_situ,41.0,34.95,45.0,100
+All clades,THH,25.0,26.0,cumulative_in_situ,34.0,28.95,39.0,100
+All clades,THH,26.0,27.0,cumulative_in_situ,28.0,22.95,33.0,100
+All clades,THH,27.0,28.0,cumulative_in_situ,25.5,20.95,30.0,100
+All clades,THH,28.0,29.0,cumulative_in_situ,23.0,18.0,27.0,100
+All clades,THH,29.0,30.0,cumulative_in_situ,19.0,15.0,23.0,100
+All clades,THH,30.0,31.0,cumulative_in_situ,16.0,12.95,20.0,100
+All clades,THH,31.0,32.0,cumulative_in_situ,15.0,11.95,19.0,100
+All clades,THH,32.0,33.0,cumulative_in_situ,13.0,9.95,17.0,100
+All clades,THH,33.0,34.0,cumulative_in_situ,11.0,8.0,15.0,100
+All clades,THH,34.0,35.0,cumulative_in_situ,9.0,7.0,13.0,100
+All clades,THH,35.0,36.0,cumulative_in_situ,8.0,6.0,12.0,100
+All clades,THH,36.0,37.0,cumulative_in_situ,4.0,2.0,8.0,100
+All clades,THH,37.0,38.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,THH,38.0,39.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,THH,39.0,40.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,THH,40.0,41.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,THH,41.0,42.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,42.0,43.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,43.0,44.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,44.0,45.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,45.0,46.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,46.0,47.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,47.0,48.0,cumulative_in_situ,2.0,0.0,5.0,100
+All clades,THH,48.0,49.0,cumulative_in_situ,1.0,0.0,4.0,100
+All clades,THH,49.0,50.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,50.0,51.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,51.0,52.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,52.0,53.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,53.0,54.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,54.0,55.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,55.0,56.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,56.0,57.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,57.0,58.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,58.0,59.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,59.0,60.0,cumulative_in_situ,1.0,0.0,3.0,100
+All clades,THH,60.0,61.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,61.0,62.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,62.0,63.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,63.0,64.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,64.0,65.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,65.0,66.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,66.0,67.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,67.0,68.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,68.0,69.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,69.0,70.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,THH,70.0,71.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,71.0,72.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,72.0,73.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,73.0,74.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,74.0,75.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,75.0,76.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,76.0,77.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,77.0,78.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,78.0,79.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,79.0,80.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,80.0,81.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,81.0,82.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,82.0,83.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,83.0,84.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,84.0,85.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,85.0,86.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,86.0,87.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,87.0,88.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,88.0,89.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,89.0,90.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,90.0,91.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,THH,91.0,92.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,0.0,1.0,cumulative_in_situ,53.5,43.95,65.05,100
+All clades,Tibetan Plateau,1.0,2.0,cumulative_in_situ,35.5,25.95,45.0,100
+All clades,Tibetan Plateau,2.0,3.0,cumulative_in_situ,23.0,14.95,31.049999999999997,100
+All clades,Tibetan Plateau,3.0,4.0,cumulative_in_situ,18.0,11.0,27.0,100
+All clades,Tibetan Plateau,4.0,5.0,cumulative_in_situ,14.0,7.0,24.0,100
+All clades,Tibetan Plateau,5.0,6.0,cumulative_in_situ,11.0,5.0,20.0,100
+All clades,Tibetan Plateau,6.0,7.0,cumulative_in_situ,10.0,4.95,16.049999999999997,100
+All clades,Tibetan Plateau,7.0,8.0,cumulative_in_situ,8.0,3.95,14.049999999999997,100
+All clades,Tibetan Plateau,8.0,9.0,cumulative_in_situ,7.0,2.0,13.0,100
+All clades,Tibetan Plateau,9.0,10.0,cumulative_in_situ,7.0,2.0,11.049999999999997,100
+All clades,Tibetan Plateau,10.0,11.0,cumulative_in_situ,5.0,2.0,9.049999999999997,100
+All clades,Tibetan Plateau,11.0,12.0,cumulative_in_situ,5.0,2.0,9.049999999999997,100
+All clades,Tibetan Plateau,12.0,13.0,cumulative_in_situ,4.0,1.0,8.049999999999997,100
+All clades,Tibetan Plateau,13.0,14.0,cumulative_in_situ,3.0,1.0,7.049999999999997,100
+All clades,Tibetan Plateau,14.0,15.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,Tibetan Plateau,15.0,16.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,Tibetan Plateau,16.0,17.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,Tibetan Plateau,17.0,18.0,cumulative_in_situ,2.0,0.0,6.0,100
+All clades,Tibetan Plateau,18.0,19.0,cumulative_in_situ,1.0,0.0,6.0,100
+All clades,Tibetan Plateau,19.0,20.0,cumulative_in_situ,1.0,0.0,5.049999999999997,100
+All clades,Tibetan Plateau,20.0,21.0,cumulative_in_situ,1.0,0.0,5.049999999999997,100
+All clades,Tibetan Plateau,21.0,22.0,cumulative_in_situ,1.0,0.0,5.049999999999997,100
+All clades,Tibetan Plateau,22.0,23.0,cumulative_in_situ,1.0,0.0,5.049999999999997,100
+All clades,Tibetan Plateau,23.0,24.0,cumulative_in_situ,1.0,0.0,5.049999999999997,100
+All clades,Tibetan Plateau,24.0,25.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Tibetan Plateau,25.0,26.0,cumulative_in_situ,1.0,0.0,5.0,100
+All clades,Tibetan Plateau,26.0,27.0,cumulative_in_situ,0.0,0.0,4.0,100
+All clades,Tibetan Plateau,27.0,28.0,cumulative_in_situ,0.0,0.0,3.0,100
+All clades,Tibetan Plateau,28.0,29.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Tibetan Plateau,29.0,30.0,cumulative_in_situ,0.0,0.0,2.0,100
+All clades,Tibetan Plateau,30.0,31.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Tibetan Plateau,31.0,32.0,cumulative_in_situ,0.0,0.0,1.0499999999999972,100
+All clades,Tibetan Plateau,32.0,33.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,33.0,34.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,34.0,35.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,35.0,36.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,36.0,37.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,37.0,38.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,38.0,39.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,39.0,40.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,40.0,41.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,41.0,42.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,42.0,43.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,43.0,44.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,44.0,45.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,45.0,46.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,46.0,47.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,47.0,48.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,48.0,49.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,49.0,50.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,50.0,51.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,51.0,52.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,52.0,53.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,53.0,54.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,54.0,55.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,55.0,56.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,56.0,57.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,57.0,58.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,58.0,59.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,59.0,60.0,cumulative_in_situ,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,60.0,61.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,61.0,62.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,62.0,63.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,63.0,64.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,64.0,65.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,65.0,66.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,66.0,67.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,67.0,68.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,68.0,69.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,69.0,70.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,70.0,71.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,71.0,72.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,72.0,73.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,73.0,74.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,74.0,75.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,75.0,76.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,76.0,77.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,77.0,78.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,78.0,79.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,79.0,80.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,80.0,81.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,81.0,82.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,82.0,83.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,83.0,84.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,84.0,85.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,85.0,86.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,86.0,87.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,87.0,88.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,88.0,89.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,89.0,90.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,90.0,91.0,cumulative_in_situ,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,91.0,92.0,cumulative_in_situ,0.0,0.0,0.0,100

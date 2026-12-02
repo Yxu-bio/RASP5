@@ -42,6 +42,7 @@ class DECDatasetBuilder:
 
     TRUE_SET = {"1", "true", "t", "yes", "y", "present"}
     FALSE_SET = {"0", "", "false", "f", "no", "n", "absent", "nan", "none", "-", "?"}
+    ENCODED_EMPTY_SET = FALSE_SET - {"f", "n"}
 
     def _remove_stale_outputs(self, paths: Sequence[Path]) -> None:
         for path in paths:
@@ -126,6 +127,7 @@ class DECDatasetBuilder:
         mrca_lines = self._build_mrca_constraint_lines(
             mrca_constraints=mrca_constraints,
             area_names=area_names,
+            tree=written_tree,
         )
         self._write_config(
             config_path=config_path,
@@ -175,11 +177,11 @@ class DECDatasetBuilder:
         columns = list(getattr(matrix, "state_columns", []) or [])
         columns = [str(c).strip() for c in columns if str(c).strip() and c not in ("ID", "Name")]
         if not columns:
-            raise ValueError("No usable state columns were found in the DEC matrix. Include a Name column and at least one state column.")
+            raise ValueError("No usable state columns were found in the range matrix. Include a Name column and at least one state column.")
 
         raw_rows = list(getattr(matrix, "rows", []) or [])
         if not raw_rows:
-            raise ValueError("The DEC matrix is empty.")
+            raise ValueError("The range matrix is empty.")
 
         mode = self._detect_matrix_mode(raw_rows, columns)
 
@@ -198,6 +200,11 @@ class DECDatasetBuilder:
         """
         只要任意状态列出现非 0/1 风格值，就切到 encoded 模式。
         """
+        if len(columns) == 1 and columns[0].strip().lower() in {
+            "range", "ranges", "distribution", "distributions", "state", "states", "state columns",
+        } and any(str(row.get(columns[0], "")).strip() in {"F", "N"} for row in raw_rows):
+            return "encoded"
+
         saw_nonbinary = False
 
         for row in raw_rows:
@@ -235,7 +242,7 @@ class DECDatasetBuilder:
             if not taxon:
                 continue
             if taxon in seen:
-                raise ValueError(f"Duplicate taxon in the DEC matrix: {taxon}")
+                raise ValueError(f"Duplicate taxon in the range matrix: {taxon}")
             if any(ch.isspace() for ch in taxon):
                 raise ValueError(f"Taxon name '{taxon}' contains spaces. Use taxon names without spaces for this input.")
 
@@ -243,16 +250,16 @@ class DECDatasetBuilder:
 
             if "1" not in bit_string:
                 raise ValueError(
-                    f"DEC taxon '{taxon}' has an empty range. "
+                    f"Taxon '{taxon}' has an empty range. "
                     f"Exported row: {bit_string}. "
-                    "Lagrange-NG does not accept an all-zero tip range. Check the area encoding for this taxon."
+                    "Check the area encoding for this taxon."
                 )
 
             rows.append((taxon, bit_string))
             seen.add(taxon)
 
         if not rows:
-            raise ValueError("The DEC matrix has no valid rows to export.")
+            raise ValueError("The range matrix has no valid rows to export.")
         return rows
 
     def _collect_encoded_rows(
@@ -268,7 +275,7 @@ class DECDatasetBuilder:
             if not taxon:
                 continue
             if taxon in seen:
-                raise ValueError(f"Duplicate taxon in the DEC matrix: {taxon}")
+                raise ValueError(f"Duplicate taxon in the range matrix: {taxon}")
             if any(ch.isspace() for ch in taxon):
                 raise ValueError(f"Taxon name '{taxon}' contains spaces. Use taxon names without spaces for this input.")
 
@@ -283,15 +290,15 @@ class DECDatasetBuilder:
 
             if not tokens:
                 raise ValueError(
-                    f"DEC taxon '{taxon}' has empty or invalid range encoding: {state_text!r}. "
-                    "Lagrange-NG does not accept an empty tip range."
+                    f"Taxon '{taxon}' has empty or invalid range encoding: {state_text!r}. "
+                    "Check the selected range column and area codes."
                 )
 
             encoded_rows.append((taxon, state_text, tokens))
             seen.add(taxon)
 
         if not encoded_rows:
-            raise ValueError("The DEC matrix has no valid rows to export.")
+            raise ValueError("The range matrix has no valid rows to export.")
 
         area_names = self._infer_area_names_from_encoded_rows(encoded_rows)
         rows = []
@@ -302,7 +309,7 @@ class DECDatasetBuilder:
 
             if "1" not in bit_string:
                 raise ValueError(
-                    f"DEC taxon '{taxon}' with encoding {state_text!r} produces an empty range: {bit_string}."
+                    f"Taxon '{taxon}' with encoding {state_text!r} produces an empty range: {bit_string}."
                 )
 
             rows.append((taxon, bit_string))
@@ -311,7 +318,7 @@ class DECDatasetBuilder:
 
     def _parse_encoded_state_tokens(self, state_text: str) -> List[str]:
         text = str(state_text).strip()
-        if text.lower() in self.FALSE_SET:
+        if text.lower() in self.ENCODED_EMPTY_SET:
             return []
 
         text = text.strip()
@@ -335,7 +342,7 @@ class DECDatasetBuilder:
             return [ch.upper() for ch in text]
 
         raise ValueError(
-            f"Cannot parse DEC range encoding: {state_text!r}. "
+            f"Cannot parse range encoding: {state_text!r}. "
             "Supported formats include A/B/AB/ABC and A,B / A+B / A|B."
         )
 
@@ -351,7 +358,7 @@ class DECDatasetBuilder:
                     areas.append(token)
 
         if not areas:
-            raise ValueError("No areas could be parsed from the encoded DEC matrix.")
+            raise ValueError("No areas could be parsed from the encoded range matrix.")
 
         areas.sort(key=lambda x: (len(x), x))
         return areas
@@ -370,14 +377,14 @@ class DECDatasetBuilder:
         except Exception:
             pass
 
-        raise ValueError(f"Non-binary value in the DEC matrix: {value!r}. This input requires a presence/absence matrix.")
+        raise ValueError(f"Non-binary value in the range matrix: {value!r}. This input requires a presence/absence matrix.")
 
     def _validate_tree_and_matrix(self, tree, rows: Sequence[Tuple[str, str]]) -> None:
         if tree is None:
-            raise ValueError("No tree was provided for DEC.")
+            raise ValueError("No tree was provided for the range analysis.")
 
         if not hasattr(tree, "get_leaf_names"):
-            raise ValueError("The tree object does not support get_leaf_names(); DEC input cannot be exported.")
+            raise ValueError("The tree object does not support get_leaf_names(); analysis input cannot be exported.")
 
         tree_taxa = list(tree.get_leaf_names())
         matrix_taxa = [name for name, _ in rows]
@@ -396,7 +403,7 @@ class DECDatasetBuilder:
             if missing_in_tree:
                 preview = ", ".join(missing_in_tree[:10])
                 parts.append(f"Present in the matrix but missing from the tree: {preview}")
-            raise ValueError("Tree and matrix taxa do not match for DEC.  " + '; '.join(parts))
+            raise ValueError("Tree and range-matrix taxa do not match. " + '; '.join(parts))
 
     def _choose_max_areas(
             self,
@@ -423,14 +430,14 @@ class DECDatasetBuilder:
 
         if hasattr(tree, "write"):
             try:
-                tree.write(outfile=str(tree_path), format=1)
+                tree.write(outfile=str(tree_path), format=1, dist_formatter="%.17g")
                 return
             except TypeError:
-                newick = tree.write(format=1)
+                newick = tree.write(format=1, dist_formatter="%.17g")
                 tree_path.write_text(newick + ("\n" if not newick.endswith("\n") else ""), encoding="utf-8")
                 return
 
-        raise ValueError("The tree object does not support write(); the DEC treefile cannot be exported.")
+        raise ValueError("The tree object does not support write(); the analysis treefile cannot be exported.")
 
     def _normalize_root_age(self, root_age) -> Optional[float]:
         try:
@@ -669,14 +676,27 @@ class DECDatasetBuilder:
         *,
         mrca_constraints: Optional[Sequence[object]],
         area_names: Sequence[str],
+        tree=None,
     ) -> List[str]:
         lines = []
+        constrained_clades = set()
         for idx, constraint in enumerate(list(mrca_constraints or [])):
             taxon1 = str(getattr(constraint, "taxon1", "")).strip()
             taxon2 = str(getattr(constraint, "taxon2", "")).strip()
             range_name = str(getattr(constraint, "range_name", "")).strip()
             if not taxon1 or not taxon2 or not range_name:
                 continue
+            mode = getattr(constraint, "mode", "fixed")
+            if mode not in ("fixed", "include"):
+                raise ValueError("Unsupported ancestor range constraint: %s" % mode)
+            if tree is not None and hasattr(constraint, "resolve"):
+                node = constraint.resolve(tree)
+                clade = frozenset(node.get_leaf_names())
+                if clade in constrained_clades:
+                    raise ValueError("Several range constraints target the same Lagrange node.")
+                constrained_clades.add(clade)
+                if constraint.clade_tips:
+                    taxon1, taxon2 = constraint.representative_pair(node)
             label = "mrca_%s" % idx
             bits = self._range_name_to_bits(range_name, area_names)
             lines.append(
@@ -686,7 +706,7 @@ class DECDatasetBuilder:
                     self._quote_if_needed(taxon2),
                 )
             )
-            lines.append("fossil fixed %s = %s" % (label, bits))
+            lines.append("fossil %s %s = %s" % (mode, label, bits))
         return lines
 
     def _range_name_to_bits(self, range_name: str, area_names: Sequence[str]) -> str:

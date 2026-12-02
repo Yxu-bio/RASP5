@@ -115,8 +115,8 @@ def main():
     choose(dialog.matrix_combo, alternate.object_id)
     choose(dialog.column_combo, "Second")
     for method in ("S-DEC", "BioGeoBEARS", "BayArea", "DEC"):
-        assert dialog.method_combo.findText(method) >= 0
         dialog.method_combo.setCurrentText(method)
+        assert dialog.method_combo.findText(method) >= 0
         assert dialog.matrix_combo.currentData() == alternate.object_id, method
         assert dialog.column_combo.currentData() == "Second", method
     choose(dialog.column_combo, "__binary__")

@@ -92,6 +92,7 @@ class BioGeoBEARSModelTestService:
                 period_matrices=period_matrices,
                 root_age=root_age,
                 scale_tree_to_root_age=True,
+                node_constraints=config_kwargs["node_constraints"],
             )
             output_path = run_files_by_model[model_name].output_json_path
             if output_path.exists():

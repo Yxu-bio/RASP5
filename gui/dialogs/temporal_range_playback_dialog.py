@@ -15,7 +15,6 @@ from PyQt5.QtWidgets import (
     QSlider,
     QSizePolicy,
     QSplitter,
-    QStyle,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
@@ -29,6 +28,7 @@ from application.services.bsm_branch_history_service import BSMBranchHistoryServ
 from gui.widgets.temporal_range_map_view import TemporalRangeMapView
 from gui.widgets.temporal_range_tree_view import TemporalRangeTreeView
 from gui.window_behavior import configure_resizable_window
+from gui.icons import icon
 
 
 class TemporalRangePlaybackDialog(QDialog):
@@ -113,7 +113,7 @@ class TemporalRangePlaybackDialog(QDialog):
         self.time_spin.valueChanged.connect(self._on_spin_changed)
 
         self.play_button = QToolButton(self)
-        self.play_button.setIcon(self.style().standardIcon(QStyle.SP_MediaPlay))
+        self.play_button.setIcon(icon("Play"))
         self.play_button.setToolTip("Play from root toward the present")
         self.play_button.clicked.connect(self._toggle_playback)
         self.speed_combo = QComboBox(self)
@@ -624,12 +624,12 @@ class TemporalRangePlaybackDialog(QDialog):
     def _toggle_playback(self):
         if self.timer.isActive():
             self.timer.stop()
-            self.play_button.setIcon(self.style().standardIcon(QStyle.SP_MediaPlay))
+            self.play_button.setIcon(icon("Play"))
             return
         if self.time_slider.value() >= self.SLIDER_STEPS:
             self.time_slider.setValue(0)
         self.timer.start()
-        self.play_button.setIcon(self.style().standardIcon(QStyle.SP_MediaPause))
+        self.play_button.setIcon(icon("Pause"))
 
     def _advance_playback(self):
         speed = float(self.speed_combo.currentData() or 1.0)
@@ -638,7 +638,7 @@ class TemporalRangePlaybackDialog(QDialog):
         if next_value >= self.SLIDER_STEPS:
             self.time_slider.setValue(self.SLIDER_STEPS)
             self.timer.stop()
-            self.play_button.setIcon(self.style().standardIcon(QStyle.SP_MediaPlay))
+            self.play_button.setIcon(icon("Play"))
             return
         self.time_slider.setValue(next_value)
 

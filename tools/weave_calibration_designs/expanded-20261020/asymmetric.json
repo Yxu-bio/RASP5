@@ -1,0 +1,17 @@
+{
+  "format": "rasp5_weave_calibration_design_v1",
+  "seed": 2026102001,
+  "outer_replicates": 30,
+  "outer_max_attempts": 10000,
+  "inner_replicates": 19,
+  "inner_max_attempts": 1000,
+  "pairs": 8,
+  "threads": 4,
+  "tail": "upper",
+  "alpha": 0.05,
+  "simulation_root": "equal",
+  "reconstruction_root": "equal",
+  "scenarios": [
+    {"name": "asymmetric", "q01": 1.0, "q10": 0.1, "fit_model": "ARD"}
+  ]
+}

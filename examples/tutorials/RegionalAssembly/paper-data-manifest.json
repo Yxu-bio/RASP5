@@ -1,0 +1,62 @@
+[
+  {
+    "file": "Jiang2026/jiang-regional-events.csv",
+    "bytes": 52838,
+    "sha256": "9e4038281090ec3b6034104cba3fe30463c9a23525b6facf1cae90e27ec7cdc4"
+  },
+  {
+    "file": "Jiang2026/reference-S18.csv",
+    "bytes": 3820,
+    "sha256": "f0cadbd3b75b289c616f7245c8a2529130a9cb48dd98e51addaa307874bb2b78"
+  },
+  {
+    "file": "Jiang2026/source-issues.csv",
+    "bytes": 182,
+    "sha256": "c8a09f5498ca9c3f9fddef8da30eb9e453fd5e606c0a4e21e311d0d5fadfb382"
+  },
+  {
+    "file": "Jiang2026/source-S16.csv",
+    "bytes": 12930,
+    "sha256": "7944be821d99031bb9663aec9c46132762299242800ca7a3cf2e0455b747dd30"
+  },
+  {
+    "file": "Jiang2026/source-S17.csv",
+    "bytes": 7655,
+    "sha256": "cb17831e3c86082dd9df15cd9720da3de73a396bffd8aa91fe6bd45ff5281c72"
+  },
+  {
+    "file": "Jiang2026/source-tables.json",
+    "bytes": 111018,
+    "sha256": "8d3a089f615f77ed6bf644046ec85daa0e1d1ff3e45b73af64766752f96f62eb"
+  },
+  {
+    "file": "templates/candidate-nodes.csv",
+    "bytes": 43,
+    "sha256": "5029b4c843d189c82ae5fd99996083ae26b9504c6f4fff8c781d7c8463b647f7"
+  },
+  {
+    "file": "templates/dated-events.csv",
+    "bytes": 68,
+    "sha256": "fcfa4661a076d1f6b0ecf41aac44cc8ac9f6510764d0f6e92051ae8a6b2f1ea3"
+  },
+  {
+    "file": "templates/geographic-predictors.csv",
+    "bytes": 91,
+    "sha256": "f826b2209842622116b6cf8aa8e5d944114218660e1c730b9e5d666d170e86ac"
+  },
+  {
+    "file": "templates/node-mapped-events.csv",
+    "bytes": 76,
+    "sha256": "651d6d7be4aa0d51fa771ecef5fe507bcd4ca0260bf683950c3a3cd7637c884c"
+  },
+  {
+    "file": "Xing2017/provenance.json",
+    "bytes": 479,
+    "sha256": "dd070b2f9f43c2139225e745d29ce63dfbf79bb12198f4d5bdeeecb07c90d09a"
+  },
+  {
+    "file": "Xing2017/published-benchmarks.csv",
+    "bytes": 135,
+    "sha256": "ddfde680417f5db1db08845302aa52213c1aaf36bc10f7db962fee06e2ebc338"
+  }
+]

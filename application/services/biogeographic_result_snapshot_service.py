@@ -1,3 +1,4 @@
+import csv
 import json
 from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
@@ -64,6 +65,10 @@ class BiogeographicResultSnapshotService:
             "version": self.VERSION,
             "result_type": self._result_type(result),
         }
+        if (dict(getattr(result, "model_statistics", {}) or {}).get("backend") == "biogeo-rs"
+                and getattr(result, "reference_tree", None) is not None):
+            from infrastructure.biogeo_rs.input_settings import write_engine_tree
+            payload["biogeo_rs_reference_newick"] = write_engine_tree(result.reference_tree)
         if hasattr(result, "node_results"):
             payload["node_results"] = {
                 str(key): self._portable_value(
@@ -84,7 +89,7 @@ class BiogeographicResultSnapshotService:
         )
         return path
 
-    def read(self, file_path, reference_tree, project_root):
+    def read(self, file_path, reference_tree, project_root, *, reference_tree_path=None):
         path = Path(file_path)
         payload = json.loads(path.read_text(encoding="utf-8-sig"))
         if payload.get("format") != self.FORMAT:
@@ -95,6 +100,18 @@ class BiogeographicResultSnapshotService:
         root = Path(project_root).resolve()
         result_type = str(payload.get("result_type", "biogeobears") or "biogeobears")
         result_class, node_class = self._result_classes(result_type)
+        statistics = payload.get("model_statistics") or {}
+        rust_posterior = statistics.get("backend") == "biogeo-rs" and "artifact_path" in statistics
+        if "biogeo_rs_reference_newick" in payload:
+            from infrastructure.biogeo_rs.input_settings import parse_engine_tree
+            saved_tree = parse_engine_tree(payload["biogeo_rs_reference_newick"])
+            if reference_tree is not None and (
+                    saved_tree.get_topology_id() != reference_tree.get_topology_id() or
+                    sorted(saved_tree.get_leaf_names()) != sorted(reference_tree.get_leaf_names())):
+                raise ValueError("The saved biogeo-rs result tree does not match its reference topology.")
+            reference_tree = saved_tree
+        elif rust_posterior and reference_tree is None:
+            reference_tree = self._recover_rust_reference(statistics, root, reference_tree_path)
         if result_class is SDivaResult:
             result = result_class(
                 reference_tree=reference_tree,
@@ -116,6 +133,21 @@ class BiogeographicResultSnapshotService:
         for name in self.RESULT_FIELDS:
             if name in payload:
                 setattr(result, name, self._restore_value(payload[name], root))
+        if getattr(result, "model_name", "") == "BBM" and "bbm_state_frequencies" not in statistics:
+            note = ("Legacy BBM result: the old Fixed (JC) option did not fix state frequencies. "
+                    "Saved probabilities are unchanged; rerun if fixed equal frequencies are required.")
+            if note not in result.parse_warnings:
+                result.parse_warnings.append(note)
+        if rust_posterior:
+            if result.reference_tree is None:
+                result.reference_node_ids = {}
+                for key, node in result.node_results.items():
+                    node.display_node_id = "Clade: " + key.replace("|", ", ")
+                result.parse_warnings.append(
+                    "Reference tree unavailable. Rows show descendant tips instead of reference node numbers.")
+            else:
+                from infrastructure.biogeo_rs.posteriors import apply_reference_node_ids
+                apply_reference_node_ids(result)
         analysis_log_path = str(
             dict(getattr(result, "model_statistics", {}) or {}).get(
                 "analysis_log_path",
@@ -127,6 +159,27 @@ class BiogeographicResultSnapshotService:
             result.analysis_log_path = analysis_log_path
         result.results_json_path = str(path)
         return result
+
+    def _recover_rust_reference(self, statistics, root, reference_tree_path):
+        from infrastructure.biogeo_rs.input_settings import parse_engine_tree
+        from infrastructure.biogeo_rs.posteriors import read_archived_reference_tree
+        from infrastructure.tree.backend.ete3_vendor.ete3.parser.newick import NewickError
+        from infrastructure.tree.tree_reader import TreeReader
+
+        artifact = self._restore_value(statistics["artifact_path"], root)
+        if isinstance(artifact, str) and artifact:
+            path = Path(artifact).resolve()
+            if root in path.parents:
+                try:
+                    return read_archived_reference_tree(path)
+                except (OSError, ValueError, KeyError, TypeError, csv.Error, NewickError):
+                    pass
+        if reference_tree_path:
+            try:
+                return parse_engine_tree(TreeReader().read_tree(str(reference_tree_path)))
+            except (OSError, ValueError, NewickError):
+                pass
+        return None
 
     def _result_type(self, result):
         if isinstance(result, SDivaResult):

@@ -13,7 +13,7 @@ class ProjectImportDialog(QDialog):
     def __init__(self, plan, parent=None):
         super().__init__(parent)
         self._plan = plan
-        self.setWindowTitle("Quick Import Data Folder")
+        self.setWindowTitle("Import Data Folder")
         self.resize(620, 220)
         configure_resizable_window(self)
 

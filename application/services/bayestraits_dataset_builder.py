@@ -41,7 +41,9 @@ class BayesTraitsRunFiles:
     estimate_commands_path: Optional[Path] = None
     model_save_path: Optional[Path] = None
     continuous_asr: bool = False
+    selected_clades_by_tree: Optional[List[set]] = None
     extra_metadata: Dict[str, object] = field(default_factory=dict)
+    executable_sha256: str = ""
 
 
 class BayesTraitsDatasetBuilder:
@@ -88,7 +90,7 @@ class BayesTraitsDatasetBuilder:
         if bool(model_spec.get("supports_nodes", False)) and not selected_node_ids:
             raise ValueError("Select one node at least.")
 
-        selected_entries = [reference_tree] if continuous_asr else self._select_tree_entries(reference_tree, tree_entries, config)
+        selected_entries = self._select_tree_entries(reference_tree, tree_entries, config)
         for idx, tree in enumerate(selected_entries, start=1):
             missing = sorted(set(taxon_names) ^ set(self._leaf_names(tree)))
             if missing:
@@ -100,6 +102,10 @@ class BayesTraitsDatasetBuilder:
             taxon_id_map=taxon_id_map,
             config=config,
         )
+        if config.rate_sampler == "mixed_binary":
+            reason = config.mixed_sampler_limitation(len(state_symbols))
+            if reason:
+                raise ValueError(reason + " Choose the standard sampler for this trait.")
 
         trees_path = workdir / "trait.trees"
         data_path = workdir / "trait.dat"
@@ -119,15 +125,20 @@ class BayesTraitsDatasetBuilder:
         self._write_trait_data(data_path, trait_rows)
         if continuous_asr:
             self._validate_continuous_asr_trait_rows(trait_rows)
-            self._write_continuous_asr_commands(
-                model_save_commands_path=model_save_commands_path,
-                estimate_commands_path=estimate_commands_path,
-                model_save_path=model_save_path,
-                config=config,
-                node_records=node_records,
-                root_clade_key="|".join(sorted(taxon_names)),
-            )
-            commands_path = estimate_commands_path
+            if config.use_tree_collection:
+                # This directory describes orchestration, not a native multi-tree ASR call.
+                commands_path = manifest_path
+                model_save_commands_path = estimate_commands_path = model_save_path = None
+            else:
+                self._write_continuous_asr_commands(
+                    model_save_commands_path=model_save_commands_path,
+                    estimate_commands_path=estimate_commands_path,
+                    model_save_path=model_save_path,
+                    config=config,
+                    node_records=node_records,
+                    root_clade_key="|".join(sorted(taxon_names)),
+                )
+                commands_path = estimate_commands_path
         else:
             self._write_commands(
                 commands_path=commands_path,
@@ -170,6 +181,13 @@ class BayesTraitsDatasetBuilder:
                 ) if continuous_asr else {},
             },
         )
+        if model == "MULTISTATE" and config.use_tree_collection:
+            selected_ids = set(selected_node_ids)
+            by_key = {r["clade_key"]: r["display_node_id"] for r in node_records if r["display_node_id"] in selected_ids}
+            run_files.selected_clades_by_tree = []
+            for tree in selected_entries:
+                keys = ("|".join(sorted(self._leaf_names(node))) for node in tree.traverse() if not self._is_leaf(node))
+                run_files.selected_clades_by_tree.append({by_key[k] for k in keys if k in by_key})
         if continuous_asr:
             run_files.extra_metadata.update({
                 "continuous_asr_root_source": "model_build_alpha",
@@ -214,8 +232,9 @@ class BayesTraitsDatasetBuilder:
                 for entry in list(tree_entries or [])
                 if getattr(entry, "parsed_tree", None) is not None
             ]
-            if entries:
-                return entries
+            if not entries:
+                raise ValueError("S-BayesTraits requires a prepared tree set; no usable trees were selected.")
+            return entries
         return [reference_tree]
 
     def _collect_taxon_ids(self, matrix, taxon_names: List[str]) -> Dict[str, str]:
@@ -291,7 +310,7 @@ class BayesTraitsDatasetBuilder:
             raise ValueError(
                 "BayesTraits MultiState requires categorical states, but trait column '%s' "
                 "looks like continuous numeric data. Select a categorical trait column, or "
-                "use a future Continuous BayesTraits model. Decimal values such as '%s' "
+                "select Continuous Model A / Model B. Decimal values such as '%s' "
                 "would otherwise be interpreted as multiple character states by BayesTraits."
                 % (column, raw_values[0])
             )

@@ -1,0 +1,469 @@
+#NEXUS
+[R-package APE, Fri Mar 22 14:51:09 2019]
+
+BEGIN TAXA;
+	DIMENSIONS NTAX = 228;
+	TAXLABELS
+		Draba_acaulis
+		Draba_affghanica
+		Draba_aizoides
+		Draba_alberti
+		Draba_albertina
+		Draba_alpina
+		Draba_altaica
+		Draba_alyssoides
+		Draba_amoena
+		Draba_amplexicaulis
+		Draba_aprica
+		Draba_arabisans
+		Draba_araratica
+		Draba_arctica
+		Draba_aretioides
+		Draba_arseniewii
+		Draba_asprella_var._stelligera
+		Draba_athoa
+		Draba_aubrietioides
+		Draba_aucheri
+		Draba_aurea
+		Draba_aureola
+		Draba_barbata
+		Draba_barclayana
+		Draba_bellardii
+		Draba_beltranii
+		Draba_bhutanica
+		Draba_bifurcata
+		Draba_borealis
+		Draba_boyacana
+		Draba_brachycarpa
+		Draba_brachystylis
+		Draba_bruniifolia
+		Draba_cachemirica
+		Draba_cana
+		Draba_cappadocica
+		Draba_chionophila
+		Draba_cinerea
+		Draba_confertifolia
+		Draba_corrugata
+		Draba_corymbosa
+		Draba_crassa
+		Draba_crassifolia
+		Draba_cretica
+		Draba_cruciata
+		Draba_cryophila
+		Draba_cryptantha
+		Draba_cuatrecasana
+		Draba_cuneifolia_var._integrifolia
+		Draba_cuzcoensis
+		Draba_dedeana
+		Draba_demareei
+		Draba_densifolia
+		Draba_depressa
+		Draba_discoidea
+		Draba_dubia
+		Draba_elata
+		Draba_elegans
+		Draba_ellipsoidea
+		Draba_eriopoda
+		Draba_eschscholtzii
+		Draba_extensa
+		Draba_exunguiculata
+		Draba_farsetioides
+		Draba_fladnizensis
+		Draba_fuhaiensis
+		Draba_funckeana
+		Draba_funiculosa
+		Draba_gilliesii
+		Draba_glabella
+		Draba_glacialis
+		Draba_glomerata
+		Draba_gracillima
+		Draba_grandis
+		Draba_hallii
+		Draba_hammenii
+		Draba_heilii
+		Draba_helleriana
+		Draba_hemsleyana
+		Draba_heterocoma
+		Draba_hidalgensis
+		Draba_himalayensis
+		Draba_hirta
+		Draba_hispanica
+		Draba_hispida
+		Draba_hitchcockii
+		Draba_hookeri
+		Draba_huetii
+		Draba_hyperborea
+		Draba_incana
+		Draba_incerta
+		Draba_incompta
+		Draba_inquisiviana
+		Draba_involucrata
+		Draba_jaegeri
+		Draba_jorullensis
+		Draba_jucunda
+		Draba_juvenilis
+		Draba_kamtschatica
+		Draba_kananaskia
+		Draba_kassii
+		Draba_koeiei
+		Draba_kongboiana
+		Draba_korshinskyi
+		Draba_kotschyi
+		Draba_lacaitae
+		Draba_lactea
+		Draba_ladina
+		Draba_ladyginii
+		Draba_lanceolata
+		Draba_lapaziana
+		Draba_lasiocarpa
+		Draba_lasiophylla
+		Draba_laurentiana
+		Draba_lemmonii
+		Draba_lichiangensis
+		Draba_lindenii
+		Draba_litamo
+		Draba_lonchocarpa
+		Draba_longisiliqua
+		Draba_lutea
+		Draba_luteola
+		Draba_lutescens
+		Draba_macbeathiana
+		Draba_macleanii
+		Draba_magellanica
+		Draba_maguirei
+		Draba_matangensis
+		Draba_matthioloides
+		Draba_melanopus
+		Draba_mexicana
+		Draba_micropetala
+		Draba_mogollonica
+		Draba_mongolica
+		Draba_murrayi
+		Draba_nemorosa
+		Draba_nivalis
+		Draba_nivicola
+		Draba_norvegica
+		Draba_nuda
+		Draba_nylamensis
+		Draba_oblongata
+		Draba_obovata
+		Draba_ochroleuca
+		Draba_odudiana
+		Draba_ogilviensis
+		Draba_olgae
+		Draba_oligosperma
+		Draba_oreades
+		Draba_oreadum
+		Draba_ossetica
+		Draba_oxycarpa
+		Draba_palanderiana
+		Draba_parnassica
+		Draba_pauciflora
+		Draba_paysonii
+		Draba_pectinipila
+		Draba_pennell_hazenii
+		Draba_peruviana
+		Draba_pickeringii
+		Draba_pilosa
+		Draba_pohlei
+		Draba_polyphylla
+		Draba_porsildii
+		Draba_praealta
+		Draba_primuloides
+		Draba_prozorovskii
+		Draba_pulchella
+		Draba_pulvinata
+		Draba_pusilla
+		Draba_pycnophylla
+		Draba_pycnosperma
+		Draba_pygmaea
+		Draba_radicans
+		Draba_ramosissima
+		Draba_rectifructa
+		Draba_reptans
+		Draba_rigida
+		Draba_ritacuvana
+		Draba_rositae
+		Draba_rosularis
+		Draba_ruaxes
+		Draba_sachalinensis
+		Draba_sauteri
+		Draba_schusteri
+		Draba_scopulorum
+		Draba_sericea
+		Draba_setosa
+		Draba_sherriffii
+		Draba_sibirica
+		Draba_sikkimensis
+		Draba_siliquosa
+		Draba_solitaria
+		Draba_soratensis
+		Draba_spectabilis
+		Draba_sphaerocarpa
+		Draba_sphaeroides
+		Draba_splendens
+		Draba_staintonii
+		Draba_standleyi
+		Draba_stenobotrys
+		Draba_stenocarpa
+		Draba_stenoloba
+		Draba_stenopetala
+		Draba_streptobrachia
+		Draba_streptocarpa
+		Draba_stylaris
+		Draba_stylosa
+		Draba_subalpina
+		Draba_subamplexicaulis
+		Draba_subcapitata
+		Draba_subumbellata
+		Draba_supranivalis
+		Draba_surculosa
+		Draba_tibetica
+		Draba_tomentosa
+		Draba_trinervis
+		Draba_tucumanensis
+		Draba_turczaninovii
+		Draba_ussuriensis
+		Draba_ventosa
+		Draba_verna
+		Draba_violacea
+		Draba_winterbottomii
+		Draba_wurdackii
+		Draba_yunnanensis
+		Draba_zangbeiensis
+		Drabella_muralis
+	;
+END;
+BEGIN TREES;
+	TRANSLATE
+		1	Draba_acaulis,
+		2	Draba_affghanica,
+		3	Draba_aizoides,
+		4	Draba_alberti,
+		5	Draba_albertina,
+		6	Draba_alpina,
+		7	Draba_altaica,
+		8	Draba_alyssoides,
+		9	Draba_amoena,
+		10	Draba_amplexicaulis,
+		11	Draba_aprica,
+		12	Draba_arabisans,
+		13	Draba_araratica,
+		14	Draba_arctica,
+		15	Draba_aretioides,
+		16	Draba_arseniewii,
+		17	Draba_asprella_var._stelligera,
+		18	Draba_athoa,
+		19	Draba_aubrietioides,
+		20	Draba_aucheri,
+		21	Draba_aurea,
+		22	Draba_aureola,
+		23	Draba_barbata,
+		24	Draba_barclayana,
+		25	Draba_bellardii,
+		26	Draba_beltranii,
+		27	Draba_bhutanica,
+		28	Draba_bifurcata,
+		29	Draba_borealis,
+		30	Draba_boyacana,
+		31	Draba_brachycarpa,
+		32	Draba_brachystylis,
+		33	Draba_bruniifolia,
+		34	Draba_cachemirica,
+		35	Draba_cana,
+		36	Draba_cappadocica,
+		37	Draba_chionophila,
+		38	Draba_cinerea,
+		39	Draba_confertifolia,
+		40	Draba_corrugata,
+		41	Draba_corymbosa,
+		42	Draba_crassa,
+		43	Draba_crassifolia,
+		44	Draba_cretica,
+		45	Draba_cruciata,
+		46	Draba_cryophila,
+		47	Draba_cryptantha,
+		48	Draba_cuatrecasana,
+		49	Draba_cuneifolia_var._integrifolia,
+		50	Draba_cuzcoensis,
+		51	Draba_dedeana,
+		52	Draba_demareei,
+		53	Draba_densifolia,
+		54	Draba_depressa,
+		55	Draba_discoidea,
+		56	Draba_dubia,
+		57	Draba_elata,
+		58	Draba_elegans,
+		59	Draba_ellipsoidea,
+		60	Draba_eriopoda,
+		61	Draba_eschscholtzii,
+		62	Draba_extensa,
+		63	Draba_exunguiculata,
+		64	Draba_farsetioides,
+		65	Draba_fladnizensis,
+		66	Draba_fuhaiensis,
+		67	Draba_funckeana,
+		68	Draba_funiculosa,
+		69	Draba_gilliesii,
+		70	Draba_glabella,
+		71	Draba_glacialis,
+		72	Draba_glomerata,
+		73	Draba_gracillima,
+		74	Draba_grandis,
+		75	Draba_hallii,
+		76	Draba_hammenii,
+		77	Draba_heilii,
+		78	Draba_helleriana,
+		79	Draba_hemsleyana,
+		80	Draba_heterocoma,
+		81	Draba_hidalgensis,
+		82	Draba_himalayensis,
+		83	Draba_hirta,
+		84	Draba_hispanica,
+		85	Draba_hispida,
+		86	Draba_hitchcockii,
+		87	Draba_hookeri,
+		88	Draba_huetii,
+		89	Draba_hyperborea,
+		90	Draba_incana,
+		91	Draba_incerta,
+		92	Draba_incompta,
+		93	Draba_inquisiviana,
+		94	Draba_involucrata,
+		95	Draba_jaegeri,
+		96	Draba_jorullensis,
+		97	Draba_jucunda,
+		98	Draba_juvenilis,
+		99	Draba_kamtschatica,
+		100	Draba_kananaskia,
+		101	Draba_kassii,
+		102	Draba_koeiei,
+		103	Draba_kongboiana,
+		104	Draba_korshinskyi,
+		105	Draba_kotschyi,
+		106	Draba_lacaitae,
+		107	Draba_lactea,
+		108	Draba_ladina,
+		109	Draba_ladyginii,
+		110	Draba_lanceolata,
+		111	Draba_lapaziana,
+		112	Draba_lasiocarpa,
+		113	Draba_lasiophylla,
+		114	Draba_laurentiana,
+		115	Draba_lemmonii,
+		116	Draba_lichiangensis,
+		117	Draba_lindenii,
+		118	Draba_litamo,
+		119	Draba_lonchocarpa,
+		120	Draba_longisiliqua,
+		121	Draba_lutea,
+		122	Draba_luteola,
+		123	Draba_lutescens,
+		124	Draba_macbeathiana,
+		125	Draba_macleanii,
+		126	Draba_magellanica,
+		127	Draba_maguirei,
+		128	Draba_matangensis,
+		129	Draba_matthioloides,
+		130	Draba_melanopus,
+		131	Draba_mexicana,
+		132	Draba_micropetala,
+		133	Draba_mogollonica,
+		134	Draba_mongolica,
+		135	Draba_murrayi,
+		136	Draba_nemorosa,
+		137	Draba_nivalis,
+		138	Draba_nivicola,
+		139	Draba_norvegica,
+		140	Draba_nuda,
+		141	Draba_nylamensis,
+		142	Draba_oblongata,
+		143	Draba_obovata,
+		144	Draba_ochroleuca,
+		145	Draba_odudiana,
+		146	Draba_ogilviensis,
+		147	Draba_olgae,
+		148	Draba_oligosperma,
+		149	Draba_oreades,
+		150	Draba_oreadum,
+		151	Draba_ossetica,
+		152	Draba_oxycarpa,
+		153	Draba_palanderiana,
+		154	Draba_parnassica,
+		155	Draba_pauciflora,
+		156	Draba_paysonii,
+		157	Draba_pectinipila,
+		158	Draba_pennell_hazenii,
+		159	Draba_peruviana,
+		160	Draba_pickeringii,
+		161	Draba_pilosa,
+		162	Draba_pohlei,
+		163	Draba_polyphylla,
+		164	Draba_porsildii,
+		165	Draba_praealta,
+		166	Draba_primuloides,
+		167	Draba_prozorovskii,
+		168	Draba_pulchella,
+		169	Draba_pulvinata,
+		170	Draba_pusilla,
+		171	Draba_pycnophylla,
+		172	Draba_pycnosperma,
+		173	Draba_pygmaea,
+		174	Draba_radicans,
+		175	Draba_ramosissima,
+		176	Draba_rectifructa,
+		177	Draba_reptans,
+		178	Draba_rigida,
+		179	Draba_ritacuvana,
+		180	Draba_rositae,
+		181	Draba_rosularis,
+		182	Draba_ruaxes,
+		183	Draba_sachalinensis,
+		184	Draba_sauteri,
+		185	Draba_schusteri,
+		186	Draba_scopulorum,
+		187	Draba_sericea,
+		188	Draba_setosa,
+		189	Draba_sherriffii,
+		190	Draba_sibirica,
+		191	Draba_sikkimensis,
+		192	Draba_siliquosa,
+		193	Draba_solitaria,
+		194	Draba_soratensis,
+		195	Draba_spectabilis,
+		196	Draba_sphaerocarpa,
+		197	Draba_sphaeroides,
+		198	Draba_splendens,
+		199	Draba_staintonii,
+		200	Draba_standleyi,
+		201	Draba_stenobotrys,
+		202	Draba_stenocarpa,
+		203	Draba_stenoloba,
+		204	Draba_stenopetala,
+		205	Draba_streptobrachia,
+		206	Draba_streptocarpa,
+		207	Draba_stylaris,
+		208	Draba_stylosa,
+		209	Draba_subalpina,
+		210	Draba_subamplexicaulis,
+		211	Draba_subcapitata,
+		212	Draba_subumbellata,
+		213	Draba_supranivalis,
+		214	Draba_surculosa,
+		215	Draba_tibetica,
+		216	Draba_tomentosa,
+		217	Draba_trinervis,
+		218	Draba_tucumanensis,
+		219	Draba_turczaninovii,
+		220	Draba_ussuriensis,
+		221	Draba_ventosa,
+		222	Draba_verna,
+		223	Draba_violacea,
+		224	Draba_winterbottomii,
+		225	Draba_wurdackii,
+		226	Draba_yunnanensis,
+		227	Draba_zangbeiensis,
+		228	Drabella_muralis
+	;
+	TREE * UNTITLED = [&R] (((((((((1:3.255070132,(((18:0.9615318965,112:0.9615318965):0.9353597134,154:1.89689161):0.8737618561,((44:2.338162213,(84:1.844913631,150:1.844913631):0.4932485821):0.375706279,106:2.713868492):0.05678497435):0.4844166665):0.3380428877,152:3.59311302):1.426370065,51:5.019483085):0.9276201544,(((3:0.8544201473,48:0.8544201473):1.12310034,46:1.977520487):1.12045121,25:3.097971698):2.849131542):1.442813164,((((13:2.271506582,33:2.271506582):0.3170148204,178:2.588521403):2.798221058,(36:2.84042026,181:2.84042026):2.546322201):1.728850998,((20:1.980099196,(92:1.024472164,168:1.024472164):0.9556270317):3.428663841,85:5.408763037):1.706830423):0.2743229443):2.002523768,(((59:3.792534453,73:3.792534453):0.9797456323,(88:1.389007735,123:1.389007735):3.38327235):4.28575997,(((121:0.3303047996,136:0.3303047996):5.590320368,140:5.920625167):0.6232880872,190:6.543913254):2.514126801):0.3344001161):1.540748901,((((((((((((((((2:1.232415783,215:1.232415783):1.894367036,(71:2.947099101,110:2.947099101):0.1796837186):1.217976822,(((65:1.045369518,(166:0.965294026,219:0.965294026):0.08007549196):1.682872437,161:2.728241955):1.101840807,153:3.830082762):0.5146768797):0.4446812848,((((((7:1.347846189,201:1.347846189):0.07924749755,113:1.427093686):1.167174416,189:2.594268102):0.009603463698,149:2.603871566):1.766539732,((((109:0.7595194535,227:0.7595194535):1.795442053,141:2.554961507):0.1641216398,116:2.719083147):0.09816178009,(192:0.474426901,213:0.474426901):2.342818026):1.553166371):0.2184735093,(((41:1.168762277,107:1.168762277):0.3079827174,162:1.476744995):0.02566378507,211:1.50240878):3.086476027):0.2005561194):0.01906775688,((23:2.726536957,119:2.726536957):1.054629311,(108:0.99915044,216:0.99915044):2.782015828):1.027342415):0.007309173229,(99:1.016938087,(137:0.9225306115,220:0.9225306115):0.0944074757):3.798879769):0.01638562228,(6:2.217139698,(82:2.098799228,(105:0.5819845602,139:0.5819845602):1.516814667):0.1183404703):2.615063781):0.1133927222,((9:2.496819867,199:2.496819867):2.189505522,((((((((((((12:1.401465722,66:1.401465722):0.2866270958,(100:0.3963630906,167:0.3963630906):1.291729728):0.07678455795,172:1.764877376):0.07498005627,(29:1.448941324,70:1.448941324):0.3909161082):0.03548985943,165:1.875347292):0.107567325,91:1.982914617):0.3665486241,(98:1.508719429,114:1.508719429):0.8407438115):0.3695487904,(183:1.819268942,210:1.819268942):0.8997430894):0.3927418062,(72:1.233053366,224:1.233053366):1.878700471):0.5335916453,35:3.645345483):0.5169674968,((156:0.6681804746,218:0.6681804746):1.155456301,212:1.823636775):2.338676204):0.3560287193,((56:1.971969409,(144:1.292617223,173:1.292617223):0.6793521857):0.8721197522,(126:2.328444894,186:2.328444894):0.5156442674):1.674252538):0.1679836899):0.2592708121):0.0147502648,((((58:1.538437813,80:1.538437813):1.385379793,(74:1.865138563,(89:1.645851042,203:1.645851042):0.2192875217):1.058679042):1.205291385,148:4.129108991):0.4294558242,((142:4.067869807,182:4.067869807):0.2594711174,164:4.327340925):0.2312238902):0.4017816507):0.5390767059,(16:2.409369571,69:2.409369571):3.090053601):0.04695921049,191:5.546382382):0.02408559199,134:5.570467974):0.913940754,((38:2.46752885,(135:2.343115095,207:2.343115095):0.1244137554):2.065624967,(86:3.318469335,(95:1.828991231,175:1.828991231):1.489478104):1.214684483):1.95125491):0.7631526345,((((((4:1.66862175,174:1.66862175):0.2970179644,(94:1.697409667,124:1.697409667):0.2682300474):1.323649199,((34:0.5711074219,188:0.5711074219):0.8148917473,104:1.385999169):1.903289744):1.525039837,((10:3.666311341,103:3.666311341):0.3377640785,128:4.00407542):0.8102533304):1.219343589,(((((((((5:1.656643676,197:1.656643676):0.829949437,(32:2.346764484,((43:1.043453816,45:1.043453816):0.6099879205,170:1.653441736):0.6933227479):0.1398286291):1.635470325,((((((8:2.086641338,81:2.086641338):0.4641216757,(((62:1.675813944,138:1.675813944):0.4140285341,96:2.089842478):0.2543678029,75:2.344210281):0.2065527325):0.2593673375,(((24:1.014228865,30:1.014228865):1.427875925,((76:1.416274585,193:1.416274585):0.3209790728,(179:1.57494551,194:1.57494551):0.1623081486):0.7048511312):0.2672778444,(67:1.343861111,(125:0.7829993287,133:0.7829993287):0.5608617825):1.365521523):0.1007477174):0.09242494551,(((22:1.606273213,(37:1.337494378,117:1.337494378):0.268778835):0.6596472586,((((39:1.099590638,111:1.099590638):0.2758566816,(((79:0.6045662509,225:0.6045662509):0.1344559732,171:0.7390222241):0.5294023034,169:1.268424527):0.1070227917):0.05705373759,118:1.432501057):0.02853673879,200:1.461037796):0.8048826757):0.500608894,185:2.766529365):0.1360259315):0.5418760714,(((54:1.054427619,(208:0.4831153972,223:0.4831153972):0.5713122222):0.6942890864,(187:0.696980885,198:0.696980885):1.051735821):1.296056748,((64:2.457968289,158:2.457968289):0.5540704065,(159:0.5806088948,160:0.5806088948):2.431429801):0.03273475776):0.3996579146):0.395936067,(((15:2.068438202,50:2.068438202):0.7573887361,(26:2.543551938,(87:1.324739231,143:1.324739231):1.218812707):0.2822750003):0.5859533487,((55:1.574832302,93:1.574832302):1.354735231,129:2.929567534):0.4822127534):0.4285871479):0.2816960036):0.06575291656,(((17:1.482306458,115:1.482306458):1.931823904,(47:1.684821956,127:1.684821956):1.729308407):0.4011619723,(((((((19:1.274570946,202:1.274570946):0.8168784274,(27:1.731458996,130:1.731458996):0.3599903774):0.8815598773,(((60:1.701435933,97:1.701435933):0.799239613,217:2.500675546):0.1004430887,((102:0.7619908126,147:0.7619908126):0.8648712872,145:1.6268621):0.9742565347):0.3718906161):0.3680767466,((132:0.7294117452,155:0.7294117452):1.054580628,204:1.783992373):1.557093624):0.3547078467,40:3.695793844):0.03222636866,52:3.728020213):0.0394784668,(((101:1.325337533,157:1.325337533):0.8526670873,209:2.178004621):0.9560489496,(131:1.179612881,176:1.179612881):1.954440689):0.6334451092):0.04779365511):0.3725240208):0.2166996663,(53:1.596687568,146:1.596687568):2.807828454):0.5917548549,221:4.996270877):0.3162063743,((21:3.10406223,(195:2.876807796,196:2.876807796):0.2272544335):0.2104918602,(((42:0.8582623764,205:0.8582623764):0.2942598123,122:1.152522189):1.013857347,63:2.166379536):1.148174554):1.997923161):0.0334925563,(28:3.042995552,(((77:0.8698085376,206:0.8698085376):0.6174190424,180:1.48722758):0.7050876683,78:2.192315248):0.8506803032):2.302974256):0.3511085605,61:5.697078368):0.3365939711):0.4922234481,((57:2.713639301,163:2.713639301):2.700614574,(214:1.956310828,226:1.956310828):3.457943048):1.111641911):0.7216655758):1.076607078,(120:5.35721848,151:5.35721848):2.966949961):2.001372934,((((14:2.766276525,184:2.766276525):2.680437735,68:5.44671426):1.376380902,(83:0.3577576356,228:0.3577576356):6.465337526):1.938260289,90:8.761355451):1.564185925):0.6076476968):1.264905197,222:12.19809427):1.819705262,((11:4.454795301,31:4.454795301):3.109100136,(49:3.84797345,177:3.84797345):3.715921987):6.453904095);
+END;

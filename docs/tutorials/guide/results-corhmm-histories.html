@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>corhmm-histories · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>教程与配套记录</span><a class="source-link" href="../results/corhmm-histories.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="corhmm-histories">corhmm-histories</h1>
+<p class="chapter-links"><a href="results-README.html">结果总览</a> · <a href="index.html">教程目录</a></p>
+<p>本页数值来自本次真实运行。显示小数适度缩短；完整精度见CSV/JSON。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：实际界面" title="放大图片"><img src="../assets/corhmm-histories.png" alt="实际界面" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<h2 id="corhmm-history-summary">corHMM history summary</h2>
+<p>共19行，<a href="../results/corhmm-histories--corhmm-history-summary.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Trait</td><td>T1</td></tr><tr><td>Model</td><td>ER</td></tr><tr><td>Hidden rate categories</td><td>2</td></tr><tr><td>Root prior</td><td>yang</td></tr><tr><td>Histories</td><td>100</td></tr><tr><td>Observed-state transitions</td><td>2375</td></tr><tr><td>Joint-state transitions</td><td>4632</td></tr><tr><td>Backend</td><td>corHMM::makeSimmap</td></tr><tr><td>Backend version</td><td>2.10.5</td></tr><tr><td>R version</td><td>R version 4.5.3 (2026-03-11 ucrt)</td></tr></tbody></table></div>
+<h2 id="fitted-joint-rate-matrix-q">Fitted joint rate matrix Q</h2>
+<p>共4行，<a href="../results/corhmm-histories--fitted-joint-rate-matrix-q.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">From / To</th><th scope="col">0 [R1]</th><th scope="col">1 [R1]</th><th scope="col">0 [R2]</th><th scope="col">1 [R2]</th></tr></thead><tbody><tr><td>0 [R1]</td><td>-0.33849094</td><td>0.22462931</td><td>0.11386163</td><td>0</td></tr><tr><td>1 [R1]</td><td>0.22462931</td><td>-0.33849094</td><td>0</td><td>0.11386163</td></tr><tr><td>0 [R2]</td><td>0.014690919</td><td>0</td><td>-0.01469092</td><td>1e-09</td></tr><tr><td>1 [R2]</td><td>0</td><td>0.014690919</td><td>1e-09</td><td>-0.01469092</td></tr></tbody></table></div>
+<h2 id="joint-state-dictionary">Joint state dictionary</h2>
+<p>共4行，<a href="../results/corhmm-histories--joint-state-dictionary.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Joint state</th><th scope="col">Observed state</th><th scope="col">Hidden category</th></tr></thead><tbody><tr><td>0 [R1]</td><td>0</td><td>1</td></tr><tr><td>1 [R1]</td><td>1</td><td>1</td></tr><tr><td>0 [R2]</td><td>0</td><td>2</td></tr><tr><td>1 [R2]</td><td>1</td><td>2</td></tr></tbody></table></div>
+<h2 id="joint-state-occupancy">Joint state occupancy</h2>
+<p>共4行，<a href="../results/corhmm-histories--joint-state-occupancy.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">State</th><th scope="col">Mean lineage duration per history</th></tr></thead><tbody><tr><td>0 [R1]</td><td>55.082821</td></tr><tr><td>1 [R1]</td><td>51.081045</td></tr><tr><td>0 [R2]</td><td>551.33802</td></tr><tr><td>1 [R2]</td><td>185.23559</td></tr></tbody></table></div>
+<h2 id="实际设置与后端">实际设置与后端</h2>
+<p>主机绝对路径在公开记录中替换为<code>&lt;local&gt;</code>；原完整项目与日志保留在验证目录。</p>
+<pre><code class="language-json">{
+  &quot;label&quot;: &quot;corhmm-histories&quot;,
+  &quot;method&quot;: &quot;corHMM Histories&quot;,
+  &quot;requested&quot;: {
+    &quot;histories&quot;: 100,
+    &quot;seed&quot;: 29,
+    &quot;threads&quot;: 4,
+    &quot;max_attempt&quot;: 100000,
+    &quot;source_result_object_id&quot;: &quot;trait_result_6a38d77313d0&quot;
+  },
+  &quot;effective&quot;: {
+    &quot;format&quot;: &quot;rasp5-corhmm-histories&quot;,
+    &quot;version&quot;: 1,
+    &quot;status&quot;: &quot;complete&quot;,
+    &quot;config&quot;: {
+      &quot;histories&quot;: 100,
+      &quot;seed&quot;: 29,
+      &quot;threads&quot;: 4,
+      &quot;max_attempt&quot;: 100000
+    },
+    &quot;fit_config&quot;: {
+      &quot;trait_columns&quot;: [
+        &quot;T1&quot;,
+        &quot;T2&quot;
+      ],
+      &quot;trait_column&quot;: &quot;T1&quot;,
+      &quot;model&quot;: &quot;ER&quot;,
+      &quot;rate_categories&quot;: 2,
+      &quot;root_prior&quot;: &quot;yang&quot;,
+      &quot;starts&quot;: 4,
+      &quot;threads&quot;: 4,
+      &quot;seed&quot;: 29,
+      &quot;lower_bound&quot;: 1e-09,
+      &quot;upper_bound&quot;: 100,
+      &quot;max_evaluations&quot;: 1000000,
+      &quot;relative_tolerance&quot;: 1.49011611938477e-08,
+      &quot;lewis_ascertainment&quot;: false,
+      &quot;selected_traits&quot;: [],
+      &quot;collapse&quot;: true,
+      &quot;dependence&quot;: &quot;dependent&quot;,
+      &quot;rate_matrix&quot;: [],
+      &quot;fixed_rates&quot;: [],
+      &quot;initial_rates&quot;: [],
+      &quot;root_weights&quot;: [],
+      &quot;node_method&quot;: &quot;marginal&quot;,
+      &quot;fixed_nodes&quot;: []
+    },
+    &quot;time_basis&quot;: &quot;tree_units_before_most_distant_tip&quot;,
+    &quot;height&quot;: 50.00000001,
+    &quot;root_node&quot;: 61,
+    &quot;backend&quot;: &quot;corHMM::makeSimmap&quot;,
+    &quot;backend_version&quot;: &quot;2.10.5&quot;,
+    &quot;r_version&quot;: &quot;R version 4.5.3 (2026-03-11 ucrt)&quot;,
+    &quot;uncertainty&quot;: &quot;histories_conditional_on_fitted_Q&quot;,
+    &quot;fallback_policy&quot;: &quot;fail_without_substitution&quot;,
+    &quot;actual_threads&quot;: 4,
+    &quot;interval_count&quot;: 16332,
+    &quot;event_count&quot;: 4632,
+    &quot;observed_event_count&quot;: 2375,
+    &quot;mean_state_durations&quot;: {
+      &quot;1&quot;: 55.08282061841743,
+      &quot;2&quot;: 51.08104546076956,
+      &quot;3&quot;: 551.338015195422,
+      &quot;4&quot;: 185.23559317538596
+    },
+    &quot;Q&quot;: [
+      [
+        -0.338490943807645,
+        0.224629313808975,
+        0.11386162999867,
+        0
+      ],
+      [
+        0.224629313808975,
+        -0.338490943807645,
+        0,
+        0.11386162999867
+      ],
+      [
+        0.014690919206248,
+        0,
+        -0.014690920206248,
+        1e-09
+      ],
+      [
+        0,
+        0.014690919206248,
+        1e-09,
+        -0.014690920206248
+      ]
+    ]
+  },
+  &quot;engine&quot;: {
+    &quot;backend&quot;: &quot;corHMM::makeSimmap&quot;,
+    &quot;backend_version&quot;: &quot;2.10.5&quot;,
+    &quot;rscript_executable&quot;: {
+      &quot;path&quot;: &quot;&lt;local&gt;/Rscript.exe&quot;,
+      &quot;sha256&quot;: &quot;d9134a5beec18cd74a55af84d9099993594d4063208f14be050e78ebbf85c759&quot;
+    }
+  },
+  &quot;evidence_report_sha256&quot;: &quot;dbdff367d02a81611bcc5a26adfe6e1531221e4b662c7eddb77ca8658380937b&quot;,
+  &quot;input_case&quot;: &quot;histories01&quot;,
+  &quot;diagnostic_warnings&quot;: [],
+  &quot;tables&quot;: &quot;corhmm-histories.json&quot;
+}
+</code></pre>
+</article><nav class="page-nav" aria-label="章节翻页"><span></span><a href="index.html">返回总目录</a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#corhmm-history-summary">corHMM history summary</a><a href="#fitted-joint-rate-matrix-q">Fitted joint rate matrix Q</a><a href="#joint-state-dictionary">Joint state dictionary</a><a href="#joint-state-occupancy">Joint state occupancy</a><a href="#实际设置与后端">实际设置与后端</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

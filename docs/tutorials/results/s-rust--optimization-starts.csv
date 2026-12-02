@@ -1,0 +1,6 @@
+﻿Model / tree,Stage,Start,Selected,Stop reason,Log likelihood,Iterations,Evaluations,Rejected evaluations
+Tree 1,Target model,1,Yes,converged,-35.022008692440956,13,27,0
+Tree 2,Target model,1,Yes,converged,-31.09286296185059,13,27,0
+Tree 3,Target model,1,Yes,converged,-33.751214968644945,12,25,0
+Tree 4,Target model,1,Yes,converged,-33.07372639094292,13,27,0
+Tree 5,Target model,1,Yes,converged,-36.90694339173328,12,25,0

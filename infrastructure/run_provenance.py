@@ -20,11 +20,10 @@ def _project_root():
     return Path(__file__).resolve().parents[1]
 
 
-@lru_cache(maxsize=64)
-def _sha256_cached(path_text, size, modified_ns):
-    del size, modified_ns
+def engine_sha256(path):
+    """Hash the current bytes for checks that pin an executable at launch."""
     digest = hashlib.sha256()
-    with Path(path_text).open("rb") as handle:
+    with Path(path).open("rb") as handle:
         while True:
             chunk = handle.read(1024 * 1024)
             if not chunk:
@@ -33,10 +32,9 @@ def _sha256_cached(path_text, size, modified_ns):
     return digest.hexdigest().upper()
 
 
-def _sha256(path):
-    stat = path.stat()
-    modified_ns = getattr(stat, "st_mtime_ns", int(stat.st_mtime * 1000000000))
-    return _sha256_cached(str(path.resolve()), int(stat.st_size), int(modified_ns))
+@lru_cache(maxsize=64)
+def _sha256_cached(path_text, size, modified_ns):
+    return engine_sha256(path_text)
 
 
 def _release_manifest(root):
@@ -82,7 +80,7 @@ def _expected_fingerprint(relative_path, manifest):
     return {}
 
 
-def _engine_record(role, path, root, manifest):
+def _engine_record(role, path, root, manifest, launch_hash=None):
     candidate = Path(path).resolve()
     record = {
         "role": str(role),
@@ -94,11 +92,12 @@ def _engine_record(role, path, root, manifest):
     relative = _relative_path(candidate, root)
     component = _component_for_path(relative, manifest)
     expected = _expected_fingerprint(relative, manifest)
-    actual_hash = _sha256(candidate)
+    stat = candidate.stat()
+    actual_hash = launch_hash or _sha256_cached(str(candidate), stat.st_size, stat.st_mtime_ns)
     record.update(
         {
             "relative_path": relative,
-            "size": int(candidate.stat().st_size),
+            "size": int(stat.st_size),
             "sha256": actual_hash,
             "component_id": str(component.get("id", "") or ""),
             "component_version": str(component.get("version", "") or ""),
@@ -121,6 +120,7 @@ def write_run_provenance(
     engine_paths=None,
     extra=None,
     filename=PROVENANCE_FILE,
+    launch_hashes=None,
 ):
     root = _project_root()
     run_path = Path(run_dir)
@@ -130,7 +130,7 @@ def write_run_provenance(
     for role, path in dict(engine_paths or {}).items():
         if path is None:
             continue
-        engines.append(_engine_record(role, path, root, release_manifest))
+        engines.append(_engine_record(role, path, root, release_manifest, (launch_hashes or {}).get(role)))
     payload = {
         "format": "rasp5_run_provenance",
         "version": 1,

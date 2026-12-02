@@ -1,9 +1,8 @@
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtCore import pyqtSignal
+from gui.workers.cancellable_analysis_worker import CancellableAnalysisWorker
 
 
-class SPhytoolsRunWorker(QThread):
-    succeeded = pyqtSignal(object)
-    failed = pyqtSignal(str)
+class SPhytoolsRunWorker(CancellableAnalysisWorker):
     progress = pyqtSignal(int, int, str)
 
     def __init__(
@@ -26,18 +25,14 @@ class SPhytoolsRunWorker(QThread):
         self.run_name_prefix = run_name_prefix
         self.run_directory_name = run_directory_name
 
-    def run(self):
-        try:
-            result = self.service.analyze(
-                reference_tree=self.reference_tree,
-                matrix=self.matrix,
-                tree_entries=self.tree_entries,
-                config=self.config,
-                run_name_prefix=self.run_name_prefix,
-                progress_callback=self.progress.emit,
-                run_directory_name=self.run_directory_name,
-            )
-        except Exception as exc:
-            self.failed.emit(str(exc))
-            return
-        self.succeeded.emit(result)
+    def _analyze(self):
+        result = self.service.analyze(
+            reference_tree=self.reference_tree,
+            matrix=self.matrix,
+            tree_entries=self.tree_entries,
+            config=self.config,
+            run_name_prefix=self.run_name_prefix,
+            progress_callback=self.report_progress,
+            run_directory_name=self.run_directory_name,
+        )
+        return result

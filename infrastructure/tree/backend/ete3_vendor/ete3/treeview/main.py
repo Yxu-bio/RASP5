@@ -546,6 +546,9 @@ class TreeStyle(object):
         self._scale = None
         # Optional RASP annotation pass, after branch geometry is complete.
         self.rasp_annotation_layout = None
+        self.rasp_metric_rectangular = False
+        self.rasp_rectangular_spacing = None
+        self.rasp_cladogram_lengths = {}
 
         self.__closed__ = 1
 

@@ -1,0 +1,1119 @@
+{
+  "files": [
+    {
+      "path": "assets/analysis-inputs.png",
+      "sha256": "ec23353c65cb3f04d5b1ca2ac4364260871f95d667d013c5290dfbf5e23a65ee",
+      "bytes": 36954
+    },
+    {
+      "path": "assets/analysis-parameters.png",
+      "sha256": "5604a70f5c3bd921a572d03b6ae13af88557996e4a61f9ac6412fa16729a693c",
+      "bytes": 40450
+    },
+    {
+      "path": "assets/bayarea.png",
+      "sha256": "903d37ff71c7259eef4f61956b2ababe6bf33ee929a1bb32dd1400c8355afe7f",
+      "bytes": 101633
+    },
+    {
+      "path": "assets/bayestraits-discrete.png",
+      "sha256": "721aa069c2476f4678e2f478fec01abbe78a7389fc7e8cdccf5d7984d38ce32d",
+      "bytes": 85664
+    },
+    {
+      "path": "assets/bayestraits-model-a-mcmc.png",
+      "sha256": "436e4f2276d96672e97feb84815aa269ab1c799b8e156c8ab8d88d708e9c0fe2",
+      "bytes": 124227
+    },
+    {
+      "path": "assets/bayestraits-model-a-ml.png",
+      "sha256": "ce563a097f9959eac1d5476cf06c65fa1da6eccc55badf38f665153f50baa17b",
+      "bytes": 100217
+    },
+    {
+      "path": "assets/bbm.png",
+      "sha256": "151d3187673b40a7a40ef6bd5dc7d6d2bf8f8955f95aecfbea8f2dc020521855",
+      "bytes": 107803
+    },
+    {
+      "path": "assets/bsm-network.pdf",
+      "sha256": "980b42446358d6d0ae6e3a49ac24acc4004e9c5a15b7a766815dab0493291f6a",
+      "bytes": 51029
+    },
+    {
+      "path": "assets/bsm-network.png",
+      "sha256": "fedcf9ee7b385d91cb04afe0432aa997d92e1914abf77955c3502aa6ee7c9ef6",
+      "bytes": 81939
+    },
+    {
+      "path": "assets/bsm-network.svg",
+      "sha256": "60098ef9586e3cc3082934a5b933810e08b06414dded1071c2938cf38588ccb3",
+      "bytes": 48691
+    },
+    {
+      "path": "assets/corhmm-dependent.png",
+      "sha256": "65acc70a537ddff00a323a4d19ffe5814816cd4050f754266b2cf64c4bf659e0",
+      "bytes": 96503
+    },
+    {
+      "path": "assets/corhmm-hidden.png",
+      "sha256": "2f13545b14be6d09f8b3f84476acdead71bea345af76b7be7e092821cef3f72e",
+      "bytes": 86299
+    },
+    {
+      "path": "assets/corhmm-histories.pdf",
+      "sha256": "b823fc94f1d90fdd137278d6ccfa5cd51b790a4b5aa6caf97d0864991c3bc9c8",
+      "bytes": 20722
+    },
+    {
+      "path": "assets/corhmm-histories.png",
+      "sha256": "3d3f896d2bdd5ce5a0f5aee67147d1fc6bef6bfef409f2ce5faa808d02901c73",
+      "bytes": 70191
+    },
+    {
+      "path": "assets/corhmm-histories.svg",
+      "sha256": "8a3cbc7fc4bd344c9e9225b7b98a094d586c9d3cf714b6b2694cf4b75f08d9ef",
+      "bytes": 453768
+    },
+    {
+      "path": "assets/corhmm-independent.png",
+      "sha256": "6ef34a07d4f5f6e127ffaf865d4d7305c185bb970b71e0e84c4038fa3543e35c",
+      "bytes": 96531
+    },
+    {
+      "path": "assets/corhmm-single.png",
+      "sha256": "8299e0fa9b5fdff5d84e9338e74fa19f6f90eaf0268cb8ae88ae8fac9ca239e4",
+      "bytes": 85696
+    },
+    {
+      "path": "assets/dec.png",
+      "sha256": "c261a253b8361d230546837c5edb65a27e2d0728307ba67d378f3fe122d4a639",
+      "bytes": 106097
+    },
+    {
+      "path": "assets/diva.png",
+      "sha256": "03ecef0b93f8e4a485a2475a9767e298d7b81e528d15041350ba1c42a4df2303",
+      "bytes": 94158
+    },
+    {
+      "path": "assets/dtt-groups.pdf",
+      "sha256": "19b2bae7f66f4ed65ad2acc3be1cc5331ab85dcccd459f3b6a7b18e8b0d3efe1",
+      "bytes": 125196
+    },
+    {
+      "path": "assets/dtt-groups.png",
+      "sha256": "ff118a5fb3c3a92b0c7bf628ddfd624fcee2eed6cd631074c57f2b6945015202",
+      "bytes": 141166
+    },
+    {
+      "path": "assets/dtt-groups.svg",
+      "sha256": "7f9516eae210c9c6889ff4ff69d2d50325d10151291af6903ab728d17a20063d",
+      "bytes": 160580
+    },
+    {
+      "path": "assets/dtt-linked.png",
+      "sha256": "67f7cf1767666d8061bee6af60d3954c8afd5a1080f24763c1c1c74269917260",
+      "bytes": 140860
+    },
+    {
+      "path": "assets/dtt.png",
+      "sha256": "545d368ca7e8967520f03ea8607fd0a154bcee09902c6c8964048642d87a4536",
+      "bytes": 124651
+    },
+    {
+      "path": "assets/fastanc.png",
+      "sha256": "e02b7cd946da2e58ab4d0034ba39646166c5cc014a510709e498ee5566e4a9c0",
+      "bytes": 123364
+    },
+    {
+      "path": "assets/guide-bayarea-trace.png",
+      "sha256": "c8bb1e4af5708f4402039c31df8e90c55f20269c42b51b30cda17d0eaa645976",
+      "bytes": 134206
+    },
+    {
+      "path": "assets/guide-coexistence.png",
+      "sha256": "b89929438694dee5d42bcf7db1207da23d870e748e57fe5bcec99dbeea2837d4",
+      "bytes": 24337
+    },
+    {
+      "path": "assets/guide-geography.png",
+      "sha256": "15935e8cc19cf2c9bd048c220b69d7daa051bb4e55121cf543134bcdfaffe40c",
+      "bytes": 31846
+    },
+    {
+      "path": "assets/guide-parameter-table.png",
+      "sha256": "839b1d286658349e87ab0d28b8fe5f4110e97dc52d3b38f1f012815c292baf99",
+      "bytes": 53909
+    },
+    {
+      "path": "assets/guide-project-results.png",
+      "sha256": "6609049a705add8ae9153a32b4b2568f95b23b23c8b95d2ef2f1de787a7b5da3",
+      "bytes": 112077
+    },
+    {
+      "path": "assets/guide-r-comparison.png",
+      "sha256": "92c6299dbafc31b1a75972a16e94f8e61fdd02b77255f05085eb1bd9dcc05dd7",
+      "bytes": 57414
+    },
+    {
+      "path": "assets/guide-range-matrix.png",
+      "sha256": "5a8baee20a2ec85a41a3bb22952f011d7a0a077100e78ca206862e0dfe9e0c4e",
+      "bytes": 114116
+    },
+    {
+      "path": "assets/guide-run-settings.png",
+      "sha256": "81e9dac44eb830f0c7a911f5d52472094f4c464a5bd695d21e80bc6285bd8649",
+      "bytes": 130322
+    },
+    {
+      "path": "assets/guide-rust-comparison.png",
+      "sha256": "f40b3f809921ae5e9038d7f0e8256ed1a96b8dbe5ed142b98bd36ec2e6ad278a",
+      "bytes": 52041
+    },
+    {
+      "path": "assets/guide-spatial-map.png",
+      "sha256": "14d8fe0cf2d2e8047cbf73e9c50d36fda46cc7e5f893ad2c6b75277b948f2a00",
+      "bytes": 136165
+    },
+    {
+      "path": "assets/guide-tree-appearance.png",
+      "sha256": "65de4405964ab8634f7db00eb7ca3199d729c70ca600eff024ee72aff41c26bb",
+      "bytes": 110474
+    },
+    {
+      "path": "assets/phytools-discrete.png",
+      "sha256": "08141f6ae027811bb0db1ce254433d90d8920c61e5ecac6162cc22993ed07f6a",
+      "bytes": 98509
+    },
+    {
+      "path": "assets/phytools-histories.pdf",
+      "sha256": "7334e80a3dcaa8b4b4ac1388e11132a6fe77b2b5b484aac51874ef291edd4779",
+      "bytes": 16366
+    },
+    {
+      "path": "assets/phytools-histories.png",
+      "sha256": "99f735d86daf01af0b21db5286e9e317782ba5d0a77d5f969b07eac52c9daba2",
+      "bytes": 67109
+    },
+    {
+      "path": "assets/phytools-histories.svg",
+      "sha256": "d017601f87f822cdd2e34df25c02e6dc234688b540b42923bb7359e0a4999191",
+      "bytes": 315454
+    },
+    {
+      "path": "assets/r-bgb-dec.png",
+      "sha256": "a1d0fed3cd92c710b607c632401642251ee2e4abc8106a2bbe5fbc78ea0cc0f9",
+      "bytes": 111466
+    },
+    {
+      "path": "assets/r-six-models.png",
+      "sha256": "763d9243c8c03eaa0b315436376d595e14f069080ec1fa991c1c48c2a6f05717",
+      "bytes": 126082
+    },
+    {
+      "path": "assets/region-builder.png",
+      "sha256": "0f2dabe72bc01c49d716357d28520fe624d9b088f226a742473ce185c38713e6",
+      "bytes": 133804
+    },
+    {
+      "path": "assets/rust-dec.png",
+      "sha256": "8ddf7ad6ea1dd0bc8fe2a9198ed3718b7691b570622053b5fd8b4c87016ebe74",
+      "bytes": 108609
+    },
+    {
+      "path": "assets/rust-six-models.png",
+      "sha256": "56798fe38eecb2d404b3dcd43f444037b9d6053672b06f3e0c65156aacee4b4d",
+      "bytes": 115950
+    },
+    {
+      "path": "assets/s-bayestraits-continuous.png",
+      "sha256": "fc8281542f938c35f62fe867b1ebd8ff62534161b4dcbffdb87abaacc6c708f5",
+      "bytes": 122864
+    },
+    {
+      "path": "assets/s-bayestraits-discrete.png",
+      "sha256": "6d7983d4dc27765242ee18978c271396277bbd9999620bea3c96714b7ce8e9c7",
+      "bytes": 87720
+    },
+    {
+      "path": "assets/s-dec.png",
+      "sha256": "bd6a72d287c6b25e7b651cea5d06b1626f372fe67555b3a3c7588bc9b8f176fa",
+      "bytes": 97647
+    },
+    {
+      "path": "assets/s-diva-tree.pdf",
+      "sha256": "a8000cea3ebb70430043eaeba3bfdb337da316935bbf97c88820273ea2ae09df",
+      "bytes": 15702
+    },
+    {
+      "path": "assets/s-diva-tree.png",
+      "sha256": "2c774592fb47406c3d676ea0a29f9cfb6a3f4c28a0e514c9a8a71fafd7e0f8b9",
+      "bytes": 193583
+    },
+    {
+      "path": "assets/s-diva-tree.svg",
+      "sha256": "eca1a517b5ad9314a849665e27688bad4d6f416faf35913ba9b75d8aea14df51",
+      "bytes": 108899
+    },
+    {
+      "path": "assets/s-diva.png",
+      "sha256": "9d8e10468a3eea15c9eee805b68e9f92ffb3c0a165d0e671d7794a9d170bd7f7",
+      "bytes": 111914
+    },
+    {
+      "path": "assets/s-dtt.png",
+      "sha256": "bed74813ee3383f3c11160862741d85ff715fe105330c99191a5bc63a5d68c64",
+      "bytes": 127274
+    },
+    {
+      "path": "assets/s-fastanc.png",
+      "sha256": "83dccae7f87c549c1bc191e400db761486dc64884173af3057008752c53f59dc",
+      "bytes": 123895
+    },
+    {
+      "path": "assets/s-phytools-discrete.png",
+      "sha256": "2d4b79a73a736ccc6856c5869f01f91e8a9514c45254de9d7256c0e25c5d8147",
+      "bytes": 98905
+    },
+    {
+      "path": "assets/s-r-bgb.png",
+      "sha256": "71cc1187b08253a4779984dac065fd60fde1dbbe04acbfd7ae165a1310b9dfe2",
+      "bytes": 107777
+    },
+    {
+      "path": "assets/s-rust.png",
+      "sha256": "292c43b8bd0b6f2ceaecbd7744ef76ff1e4d880b1e22b78864f1d63279b6e40c",
+      "bytes": 106769
+    },
+    {
+      "path": "assets/spatial-anolis.png",
+      "sha256": "2bebed4497684c00ec81f4cb52f796a2701f2f2ee0bbebebbf5930f10235cae4",
+      "bytes": 90603
+    },
+    {
+      "path": "results/bayarea--all-range-probabilities.csv",
+      "sha256": "7a615771e9477cc499fe18f2af44d73d46e863b5687f91301ba98abfd2b9c7b1",
+      "bytes": 2322
+    },
+    {
+      "path": "results/bayarea--distance-effect.csv",
+      "sha256": "05e04033c33f1e9c453cc24e431bb3e22331141081bae36e87d8efbd26309ec5",
+      "bytes": 170
+    },
+    {
+      "path": "results/bayarea--node-ranges.csv",
+      "sha256": "c8ae0396bb01bd9d2667b081615d32ff884874289c03e7a6dcdf6d9784586cb9",
+      "bytes": 468
+    },
+    {
+      "path": "results/bayarea.json",
+      "sha256": "84a9e4d4788c2f1d5fff1fc7c72a5249a9a8f797655df1e3fa408a670dde0c75",
+      "bytes": 72583
+    },
+    {
+      "path": "results/bayarea.md",
+      "sha256": "2f33c161f9ec4f03599760a197c07823aeadfba287a7172d40961077e7b73c5d",
+      "bytes": 22265
+    },
+    {
+      "path": "results/bayestraits-discrete--all-state-probabilities.csv",
+      "sha256": "98b5232068d775214003784e051a76aad3a876f8fba16a3d68fab4e6065fff93",
+      "bytes": 2329
+    },
+    {
+      "path": "results/bayestraits-discrete--node-states.csv",
+      "sha256": "7bc0d142d842a71c748659f5d1104b824f0b827ef1b0bc02c285b54c4e354613",
+      "bytes": 1073
+    },
+    {
+      "path": "results/bayestraits-discrete.json",
+      "sha256": "3ff893ba505e4ddf0c5918bf99d03a9ddfb1231db56d3381d0f5f2710e6003d1",
+      "bytes": 18468
+    },
+    {
+      "path": "results/bayestraits-discrete.md",
+      "sha256": "fecfa30e4491e39576b0fb464798c3d3c26879130226ca20b10f1a62a575107d",
+      "bytes": 3960
+    },
+    {
+      "path": "results/bayestraits-model-a-mcmc--node-estimates.csv",
+      "sha256": "1894542a04642b618ea7d54b3a203bedee0cdab9087de9897df13c4ea2c613df",
+      "bytes": 2511
+    },
+    {
+      "path": "results/bayestraits-model-a-mcmc.json",
+      "sha256": "5acadd83917ce64aea719841bbbf4a1575b268581402474f339c87bb5ed933ee",
+      "bytes": 8130
+    },
+    {
+      "path": "results/bayestraits-model-a-mcmc.md",
+      "sha256": "4e8e5f5fc49a03879a6b9171f52da0f6e2e32f341f8038c24086dcf28da347af",
+      "bytes": 3674
+    },
+    {
+      "path": "results/bayestraits-model-a-ml--model-estimates.csv",
+      "sha256": "1116ba05dea6675923276ce646edc1bef6553c715fcf73a277d64f32e36277e1",
+      "bytes": 200
+    },
+    {
+      "path": "results/bayestraits-model-a-ml.json",
+      "sha256": "77d8bee925e49285b1e1dbc84faec38f6ed0281484d1773110bc84ffca553fdc",
+      "bytes": 977
+    },
+    {
+      "path": "results/bayestraits-model-a-ml.md",
+      "sha256": "db0c265a961ebd218bddb7555fa11dba7c0631101f96ee4c44287ae268a35d24",
+      "bytes": 3155
+    },
+    {
+      "path": "results/bbm--all-range-probabilities.csv",
+      "sha256": "55db43bc3bee82381165d41b405568bdeee6ab644f6aa52c77f3bbd52439d03b",
+      "bytes": 7341
+    },
+    {
+      "path": "results/bbm--node-ranges.csv",
+      "sha256": "448ba0fd3ada840f1f40a738cd09584e47206dfcb75de73e7ab658b9e759b9f9",
+      "bytes": 470
+    },
+    {
+      "path": "results/bbm.json",
+      "sha256": "d5c98a96c8af5cb0a7de234bdc66b6d4794eb2e6cc26334a93c1dd76ea43a664",
+      "bytes": 26249
+    },
+    {
+      "path": "results/bbm.md",
+      "sha256": "e243966a5b0849d4aa6d80858e245310d30de65684954ff7dc5bd1b0d8867549",
+      "bytes": 4006
+    },
+    {
+      "path": "results/corhmm-dependent--all-state-probabilities.csv",
+      "sha256": "2f76637ecc663471f4c3fde41eb33b4587bc1991cee6c36137d66547cae35414",
+      "bytes": 10395
+    },
+    {
+      "path": "results/corhmm-dependent--effective-rate-indices.csv",
+      "sha256": "839e186886586ba1bc9dcff256931da9c5b2cd562214b8974dd5a9f16f59cfeb",
+      "bytes": 287
+    },
+    {
+      "path": "results/corhmm-dependent--fitted-rate-matrix-q.csv",
+      "sha256": "51abf7b020a1e2be6e378961312b86a9090059f7a12659ed05e1516ac9a0db69",
+      "bytes": 407
+    },
+    {
+      "path": "results/corhmm-dependent--hidden-state-probabilities.csv",
+      "sha256": "7c2d5b0a63bb6eb15905e04a6ccf81ad83887940f98f058fd512067a0cb7d9c3",
+      "bytes": 10779
+    },
+    {
+      "path": "results/corhmm-dependent--model-fit.csv",
+      "sha256": "5430a433198ac55da59499bcbc692ea4c71fb9f9f2cd4485a771cba3df47d74e",
+      "bytes": 406
+    },
+    {
+      "path": "results/corhmm-dependent--node-states.csv",
+      "sha256": "19115bc8e769a206b47c95c78fdd3beb197e88e483468f7fa3b864592ae9fc54",
+      "bytes": 3433
+    },
+    {
+      "path": "results/corhmm-dependent--optimization-starts.csv",
+      "sha256": "3095fde55148608580e0298be921332d1bd0d860db379f314ac7766f44f9a7bf",
+      "bytes": 202
+    },
+    {
+      "path": "results/corhmm-dependent--tip-state-reconstruction.csv",
+      "sha256": "e6afe68fd0412457afbfe03ec20898ef415ad41e469fba8f91db5e19ad0e8554",
+      "bytes": 1666
+    },
+    {
+      "path": "results/corhmm-dependent.json",
+      "sha256": "7d935418bb2098a53e29c7c1a863cba9f8ef92e211bc2ff139dae0dc9a647ea9",
+      "bytes": 80663
+    },
+    {
+      "path": "results/corhmm-dependent.md",
+      "sha256": "6709d6780defe7e5b033cd61d72eaea801665b54553d1c420af3816f4d6b4c28",
+      "bytes": 7618
+    },
+    {
+      "path": "results/corhmm-hidden--all-state-probabilities.csv",
+      "sha256": "e6d5043fdded5b3c1aa2f0e9d54611f31ca588699492f5af104ce6cebef692b1",
+      "bytes": 2903
+    },
+    {
+      "path": "results/corhmm-hidden--effective-rate-indices.csv",
+      "sha256": "c16929a10eb97f738c9e2ad35027e1155ba882b955c83cccdd438529b935fd4e",
+      "bytes": 106
+    },
+    {
+      "path": "results/corhmm-hidden--fitted-rate-matrix-q.csv",
+      "sha256": "28a94fb370dbfc2e981cb535dc3d11dc319ad591bc53058a85dfd763cb1aa3aa",
+      "bytes": 276
+    },
+    {
+      "path": "results/corhmm-hidden--hidden-state-probabilities.csv",
+      "sha256": "0a11f9b79a40fa36d6bacee061976360cea83d073bdcb2193817a9c76c2a1032",
+      "bytes": 6218
+    },
+    {
+      "path": "results/corhmm-hidden--model-fit.csv",
+      "sha256": "84c589c4ed86b362a720c3bf1c78a9c56780d7d355577435f844af0e0031cf25",
+      "bytes": 393
+    },
+    {
+      "path": "results/corhmm-hidden--node-states.csv",
+      "sha256": "ca630badca8185ded6b197d802661cfb1c2e743783916a291d1b57442799bfdf",
+      "bytes": 1440
+    },
+    {
+      "path": "results/corhmm-hidden--optimization-starts.csv",
+      "sha256": "2ccd718182c1b17bbe9d1b078d607d6bd59d8290f5d2a2edceede2679d94cca9",
+      "bytes": 202
+    },
+    {
+      "path": "results/corhmm-hidden--tip-state-reconstruction.csv",
+      "sha256": "d66dafe3fb04e3cebe766568efcca50060804d76e0bbfdaf483ff2a259e16d10",
+      "bytes": 3646
+    },
+    {
+      "path": "results/corhmm-hidden.json",
+      "sha256": "89de816a452b3246aca6633d93893aab3da26a9c5bebd7676b270e2dbf27df98",
+      "bytes": 72651
+    },
+    {
+      "path": "results/corhmm-hidden.md",
+      "sha256": "26a6149d315f460cd9d3880997a5021ee27925d12633422d6d985a0fc0f708c3",
+      "bytes": 6766
+    },
+    {
+      "path": "results/corhmm-histories--corhmm-history-summary.csv",
+      "sha256": "d9ca9a7595458287760d43768c9646b4d46939beddb1ed8201f3a2b6eabd67f3",
+      "bytes": 583
+    },
+    {
+      "path": "results/corhmm-histories--fitted-joint-rate-matrix-q.csv",
+      "sha256": "d613af8aab0eeebc8f5c505da8df75bee26ec5349cfa102be916c2fa86d810c6",
+      "bytes": 276
+    },
+    {
+      "path": "results/corhmm-histories--joint-state-dictionary.csv",
+      "sha256": "61e93fef4cf6bad41ea230f6540ff48cd095860c9350b7d1d552110e7d9e4074",
+      "bytes": 95
+    },
+    {
+      "path": "results/corhmm-histories--joint-state-occupancy.csv",
+      "sha256": "d6a4b51bdf0c85fcefa18257a4944b88ef53740032837112cbb64d464d0296e3",
+      "bytes": 148
+    },
+    {
+      "path": "results/corhmm-histories.json",
+      "sha256": "e0b36a71e11c97b806a0f58f5fa93cfb3b7f07b84b2fd4f0a3c99fed52a2a3fa",
+      "bytes": 3527
+    },
+    {
+      "path": "results/corhmm-histories.md",
+      "sha256": "7fc0b8708b4a77eb9ba5185a4a03bdb1146bc8e6489e0c6022b7d5bfa594eb6e",
+      "bytes": 4472
+    },
+    {
+      "path": "results/corhmm-independent--all-state-probabilities.csv",
+      "sha256": "ba691dcb7e874236eaf8af52fcb55625df6f8adae3bd848c5ce5f5b06e58a5f8",
+      "bytes": 10407
+    },
+    {
+      "path": "results/corhmm-independent--effective-rate-indices.csv",
+      "sha256": "43e697e875242a0fe905f30aa75d158e2c27e1616c2b2744ad848c003907ce22",
+      "bytes": 287
+    },
+    {
+      "path": "results/corhmm-independent--fitted-rate-matrix-q.csv",
+      "sha256": "082a3ff6579c61b4074bfa60db55246657a1ac7f4800e860faa0344d04791fb5",
+      "bytes": 407
+    },
+    {
+      "path": "results/corhmm-independent--hidden-state-probabilities.csv",
+      "sha256": "75712345a9345ca3ca2986e6e76bded31d4d826680a1077d5c04aec870088035",
+      "bytes": 10791
+    },
+    {
+      "path": "results/corhmm-independent--model-fit.csv",
+      "sha256": "655b711c55303b49bc8fd2333c193aad2e976c34eccf2075c4e46c427137f46a",
+      "bytes": 452
+    },
+    {
+      "path": "results/corhmm-independent--node-states.csv",
+      "sha256": "3a547dae6eabc9d3f0e7df16dc2b28fa1c2bfaff6eee9be5fda0fb42e3caaff3",
+      "bytes": 3425
+    },
+    {
+      "path": "results/corhmm-independent--optimization-starts.csv",
+      "sha256": "6869803ca2842ccf61a9791a0a5df66649f53a82d1dc972190d789d85f815209",
+      "bytes": 202
+    },
+    {
+      "path": "results/corhmm-independent--tip-state-reconstruction.csv",
+      "sha256": "e6afe68fd0412457afbfe03ec20898ef415ad41e469fba8f91db5e19ad0e8554",
+      "bytes": 1666
+    },
+    {
+      "path": "results/corhmm-independent.json",
+      "sha256": "c57a919677e3585ebf59dc24afb97ebeadd79ddf8336ece781e57205805c587b",
+      "bytes": 80876
+    },
+    {
+      "path": "results/corhmm-independent.md",
+      "sha256": "7516d328188dc3ac60e5e8a7a90282a828a6db62650f45411f6ac7a512c52c7b",
+      "bytes": 7640
+    },
+    {
+      "path": "results/corhmm-single--all-state-probabilities.csv",
+      "sha256": "30428fecf7312b3d1bde344306b868e7e1aa02ccc3968e84deead64008b358b8",
+      "bytes": 2888
+    },
+    {
+      "path": "results/corhmm-single--effective-rate-indices.csv",
+      "sha256": "b908b936dc6b6b6b228e672a61711a2dc0a2b6df6e9852c7d0b6f3d6b186b493",
+      "bytes": 52
+    },
+    {
+      "path": "results/corhmm-single--fitted-rate-matrix-q.csv",
+      "sha256": "4a85036a2271e8a878041af9ca4a55b14f23e99d56ded0af4713a1926fb531b9",
+      "bytes": 126
+    },
+    {
+      "path": "results/corhmm-single--hidden-state-probabilities.csv",
+      "sha256": "26e59087b25a5cd105a552edee7b527c445066e05755a5b5ea4b252a2ba5f9b9",
+      "bytes": 3156
+    },
+    {
+      "path": "results/corhmm-single--model-fit.csv",
+      "sha256": "a0475629e29bcf142a54e12f197d8533b16cd0ffbe6582bd983a15065303ba6a",
+      "bytes": 394
+    },
+    {
+      "path": "results/corhmm-single--node-states.csv",
+      "sha256": "c9aeed6e0e6f5161165ad28d710a7f3f92a4fe5f5ac34c6dc926aecffdff0dbd",
+      "bytes": 1402
+    },
+    {
+      "path": "results/corhmm-single--optimization-starts.csv",
+      "sha256": "3702fe366a39e9af5c1a0d709b9e7a958d8f75439d5e7d9ecd791e848f7f7747",
+      "bytes": 202
+    },
+    {
+      "path": "results/corhmm-single--tip-state-reconstruction.csv",
+      "sha256": "7d57d54dd809f43d6ae74e0c393e44fd237daf63f1df400dac8f1d7eff3afff5",
+      "bytes": 1434
+    },
+    {
+      "path": "results/corhmm-single.json",
+      "sha256": "45fa7a6bff32f947b6abdd52c1e07472fa333134546b661012d8d30babfb6696",
+      "bytes": 52625
+    },
+    {
+      "path": "results/corhmm-single.md",
+      "sha256": "4b71c8ede092065735dc2a7d33aca79b192f364e720f4904469e360738cb48c7",
+      "bytes": 6228
+    },
+    {
+      "path": "results/dec--all-range-probabilities.csv",
+      "sha256": "d24699f4f33b5e5e05fb8bca54557b3d0651115b9464483385b4fb083444daf2",
+      "bytes": 5414
+    },
+    {
+      "path": "results/dec--node-ranges.csv",
+      "sha256": "8091d46a15e9309bfafdc23f6e1ff3a1775be3fd8843687d911daadcab59d6bf",
+      "bytes": 480
+    },
+    {
+      "path": "results/dec.json",
+      "sha256": "96767441a1ad77044e35d7aa03a32a85b198b6f7151b5ae286839d93b72235ef",
+      "bytes": 19094
+    },
+    {
+      "path": "results/dec.md",
+      "sha256": "e8797ecf243992689d76a94888273f301aedb2e3ff180ee6f0e36c4fc13ba856",
+      "bytes": 4853
+    },
+    {
+      "path": "results/diva--optimal-ranges.csv",
+      "sha256": "a62f03d379f49ee8e3003c3619b2e415553f55c47a2f88decfabbcd37300c1f8",
+      "bytes": 217
+    },
+    {
+      "path": "results/diva.json",
+      "sha256": "eafd369a611d7b33e12a38b7d94bd97a175214d7d75099219d8410708c45e99e",
+      "bytes": 1336
+    },
+    {
+      "path": "results/diva.md",
+      "sha256": "ca60ac5020555ac3e1b27e283877afb5a5d8ae5b1f6fa852a8be1b30fb3fc1fb",
+      "bytes": 2903
+    },
+    {
+      "path": "results/dtt--dtt-time-slices.csv",
+      "sha256": "44afe2f718b7e96bce94841596d4223eee9cec230faa6bd16f32ac4a774745e6",
+      "bytes": 3817
+    },
+    {
+      "path": "results/dtt-groups--dtt-time-slices.csv",
+      "sha256": "499eefc5f8f7b64bccf0cc4fd0c11b214e188b6c9b488efcd1d0d9e5b4bab13c",
+      "bytes": 6130
+    },
+    {
+      "path": "results/dtt-groups.json",
+      "sha256": "cbd0593a01e21195fd71b0e48e19a27f3cf36e0267ef7c79264df84332fada98",
+      "bytes": 14211
+    },
+    {
+      "path": "results/dtt-groups.md",
+      "sha256": "d65bdba51fe22817608d998bab1e52129d761a4610b1b8594d4e1ab56d397b74",
+      "bytes": 11156
+    },
+    {
+      "path": "results/dtt-lineage--dtt-time-slices.csv",
+      "sha256": "81044183fd650d4f740e89dad7ac01a2bbe29c87167c15ad9c432bb894192d3e",
+      "bytes": 1173
+    },
+    {
+      "path": "results/dtt-lineage.json",
+      "sha256": "be25b17c0e52ce69b590ab557bc6d4f16998150a5cfff5ca761c28a33516c791",
+      "bytes": 3235
+    },
+    {
+      "path": "results/dtt-lineage.md",
+      "sha256": "624eeb5cdbfafb13a52716c282a2c18c3488908c9bb1eb05259083ba0bcaa7e0",
+      "bytes": 8510
+    },
+    {
+      "path": "results/dtt.json",
+      "sha256": "06e2a7ea5780fd6b16972ed25f6cfbfcc9f594f1beb071202ee0ae453ea6929d",
+      "bytes": 9239
+    },
+    {
+      "path": "results/dtt.md",
+      "sha256": "a9e7ad0ef21af905244ba85fd154627230bf1771428d11d54bc4bf0e8a81d867",
+      "bytes": 7757
+    },
+    {
+      "path": "results/fastanc--node-estimates.csv",
+      "sha256": "99ad54807eb5bc3fa8d5fe2ae0c741cb9a1e6d79e2543680b7d73a04e0401490",
+      "bytes": 2495
+    },
+    {
+      "path": "results/fastanc.json",
+      "sha256": "23b94f20650f7601b68665fc41aebcef30b56cfff45e9d2daa884c9faa7a9c0d",
+      "bytes": 6835
+    },
+    {
+      "path": "results/fastanc.md",
+      "sha256": "0147f25adcf12568c7e9ab7e36f3d5863dd2d4851d30d699c5fbe0a75fc33e8b",
+      "bytes": 2949
+    },
+    {
+      "path": "results/network-edges.csv",
+      "sha256": "8fb0fd42542878655029cf4b36c399759a5409cbc4c249f3f06a3c9ef98d4ad6",
+      "bytes": 1996
+    },
+    {
+      "path": "results/phytools-discrete--all-state-probabilities.csv",
+      "sha256": "b271c6c41d6baee879c0c470b9ac54944278be953623f93d143988fcdb73bee4",
+      "bytes": 5343
+    },
+    {
+      "path": "results/phytools-discrete--node-states.csv",
+      "sha256": "21ef39282d1e2bb5e4842041bb5d053bf8df2a9298f8842fa37899d1ecee499d",
+      "bytes": 914
+    },
+    {
+      "path": "results/phytools-discrete.json",
+      "sha256": "8dceab8d2f78b83210b1311b271587c0b6cf52399f14de54789f53984d75310e",
+      "bytes": 21697
+    },
+    {
+      "path": "results/phytools-discrete.md",
+      "sha256": "ba57e80ee28ee116e8d28b5723a46810e4729d439541fb239a463042fcda37d7",
+      "bytes": 2797
+    },
+    {
+      "path": "results/phytools-histories--fitted-rate-matrix-q.csv",
+      "sha256": "b66c7f3569aefe95bb060839e3dad9792f710348129dc0864287396d6a2fa0ad",
+      "bytes": 774
+    },
+    {
+      "path": "results/phytools-histories--history-summary.csv",
+      "sha256": "dcbc7f7f3bb5e5b51313691f75abffb4871b45628cb27565b5ba289cd4441d35",
+      "bytes": 447
+    },
+    {
+      "path": "results/phytools-histories--state-occupancy.csv",
+      "sha256": "2ab741fa60aa53df11e0badd39c3d0d93dc5f439e36c7aec85ac1cdebf1742ec",
+      "bytes": 178
+    },
+    {
+      "path": "results/phytools-histories.json",
+      "sha256": "75555f9c6bc863045fdf6eda60b8d40dd3cb332458d07ace352bf48c8620ccfd",
+      "bytes": 3658
+    },
+    {
+      "path": "results/phytools-histories.md",
+      "sha256": "6362b4900cfa5dd79f7217fe30554620ae3411af0bb732f81454bd821405743e",
+      "bytes": 5198
+    },
+    {
+      "path": "results/r-bgb-dec--all-range-probabilities.csv",
+      "sha256": "3a57a9321a2507e1bdf68ab3b176998fb3da5067fb8fa401dd78014f61a3d342",
+      "bytes": 6736
+    },
+    {
+      "path": "results/r-bgb-dec--node-ranges.csv",
+      "sha256": "c0b58da9562735ab48c4ba5553ae37ffa8ef6f97b62be48c934693ec7b949c1a",
+      "bytes": 447
+    },
+    {
+      "path": "results/r-bgb-dec.json",
+      "sha256": "047c62decb647722cd4efcabcb2bded3bc6ea6cafdbebb8750cdd0811112b1ce",
+      "bytes": 25445
+    },
+    {
+      "path": "results/r-bgb-dec.md",
+      "sha256": "15666c5932cb9df6dae5ff85eb20feac7f4bc1363e03858cefb28bdc3deb99ae",
+      "bytes": 5379
+    },
+    {
+      "path": "results/r-bsm--dispersal-routes.csv",
+      "sha256": "ca3a72fd689da3b01b135a51c4d7001c87b6675ebd3e5bf8cb3791cef1df3e38",
+      "bytes": 338
+    },
+    {
+      "path": "results/r-bsm--event-counts.csv",
+      "sha256": "efed14e71fb219b86d0afbd52bbf94d3f6da5d4113eafbb7af02fb6c27f992e0",
+      "bytes": 174
+    },
+    {
+      "path": "results/r-bsm.json",
+      "sha256": "848855ff360a116e22ac45feaf2242563c1a32a2b8b364ff3f161d3564651fd2",
+      "bytes": 2541
+    },
+    {
+      "path": "results/r-bsm.md",
+      "sha256": "95ae98e39026cb91eaa4630d499633400777a25cae0efcc25a0c74b764b5cf97",
+      "bytes": 5794
+    },
+    {
+      "path": "results/r-six-models--likelihood-ratio-tests.csv",
+      "sha256": "736769cd3bed6d427a321bb83047da78fff8fbf24f3f00b81781f7c0b3ba8a17",
+      "bytes": 391
+    },
+    {
+      "path": "results/r-six-models--model-comparison.csv",
+      "sha256": "3cb308e0f6e61fed21e720cf60aa2b1d15bd7c42e2bfb36a3c29a39798e5a789",
+      "bytes": 1065
+    },
+    {
+      "path": "results/r-six-models.json",
+      "sha256": "ef9125473a2871b60d8eb66ace11b2a549a4cb9bf95ebac08df03e7fc064aa8e",
+      "bytes": 3354
+    },
+    {
+      "path": "results/r-six-models.md",
+      "sha256": "072173e69bf82074daa3b01acdb0ef812903fb08ebb0fa2c0a5540f04ee985c5",
+      "bytes": 5951
+    },
+    {
+      "path": "results/README.md",
+      "sha256": "a9b67581c7c353aff177c22f5f6bb955cc2e45eefb5dd366ce2a3c638841ff1e",
+      "bytes": 8720
+    },
+    {
+      "path": "results/runs.csv",
+      "sha256": "bd1c935a1d0b2ba64d8c10e07a5a30038b0f863a86664c6dcdb8cf2a848fd3b9",
+      "bytes": 2485
+    },
+    {
+      "path": "results/runs.json",
+      "sha256": "a2954e79a8dfe6fe3819ba64306407d9fbc0ec286daeb52ac86e004405988930",
+      "bytes": 168544
+    },
+    {
+      "path": "results/rust-bsm--events-per-stochastic-history.csv",
+      "sha256": "2725bea1e73940086e9dd6931f0e689ca95c026c1b3751839a7efe606a082cfd",
+      "bytes": 2812
+    },
+    {
+      "path": "results/rust-bsm.json",
+      "sha256": "36e763ce6604ede2ad1d0dbdfe3736ebedd8654091cb52d480c6a305521a3669",
+      "bytes": 17334
+    },
+    {
+      "path": "results/rust-bsm.md",
+      "sha256": "607ad4705c81fac936f61a0af6e99282c78875d73ee8f927438b93cc218cb4c6",
+      "bytes": 2207
+    },
+    {
+      "path": "results/rust-dec--all-range-probabilities.csv",
+      "sha256": "5a60a924538790caf74781f1bcf2ac02e1afcc480c4d9d7f4baae40d6f12bd56",
+      "bytes": 7448
+    },
+    {
+      "path": "results/rust-dec--node-ranges.csv",
+      "sha256": "7d9132e18c3187c27a0cb05cb3cad65214c0f84ce033ecb79e5e6291112d4f7a",
+      "bytes": 468
+    },
+    {
+      "path": "results/rust-dec--optimization-parameters.csv",
+      "sha256": "b8a2198676e24a0f16231be9b822b4794d63136489f090a70e4b43e210acbc44",
+      "bytes": 215
+    },
+    {
+      "path": "results/rust-dec--optimization-starts.csv",
+      "sha256": "57f0720dd29427aec78356af1236f8315f893808f95e29470ccd2583ef0b27c8",
+      "bytes": 181
+    },
+    {
+      "path": "results/rust-dec.json",
+      "sha256": "c89416b123188adbd63ca0ea7cfe061c87ff2831644cb1457dc121aead7bfd2b",
+      "bytes": 31594
+    },
+    {
+      "path": "results/rust-dec.md",
+      "sha256": "15f1ae647a34aa7363ddce525c030244c5ecb69c3a3e552e13fe789d7f3a0ec9",
+      "bytes": 10763
+    },
+    {
+      "path": "results/rust-six-models--likelihood-ratio-tests.csv",
+      "sha256": "cadf8af95a7d2f9a77e4fbc81bf11fd37d0499a4ec73d23293407c54dee47e96",
+      "bytes": 565
+    },
+    {
+      "path": "results/rust-six-models--model-averaged-ancestral-ranges.csv",
+      "sha256": "3f3afcecf8a4e4c68190ea4f6ebb4ffd35a35c3bd78372690cb48a22a7a4f917",
+      "bytes": 9850
+    },
+    {
+      "path": "results/rust-six-models--model-comparison.csv",
+      "sha256": "a6694e3883f282cb1ad89a7c4008b93861c896a0e2dc399c25f77ef672b37a1c",
+      "bytes": 985
+    },
+    {
+      "path": "results/rust-six-models--optimization-parameters.csv",
+      "sha256": "ff8d40ed3d286cdcf465a7c5abc40f677f92bab1c1c91add918a656b46df959d",
+      "bytes": 2384
+    },
+    {
+      "path": "results/rust-six-models--optimization-starts.csv",
+      "sha256": "ab9516b5325e6c447b22517ce7c4fe3a2f1a5b7f6e59a001f3440209409fc1cd",
+      "bytes": 941
+    },
+    {
+      "path": "results/rust-six-models.json",
+      "sha256": "5b0a04920ad5a3f9525801979bc5356901c17951140a73c1077d660980d3c001",
+      "bytes": 42688
+    },
+    {
+      "path": "results/rust-six-models.md",
+      "sha256": "0d1028004d3e8c171d33eff786a9b07351c2871e3412af71ef2d9933c41c371a",
+      "bytes": 13522
+    },
+    {
+      "path": "results/rust-sources--source-assignment-counts.csv",
+      "sha256": "0643f72e83eb58634ba3b8a6bdb7193c9a58b35c6f9910db5d7afd78244df776",
+      "bytes": 126
+    },
+    {
+      "path": "results/rust-sources.json",
+      "sha256": "53ea6a277bc32edb2b55ff169d9265a4c6e1e7db84208688e0b79f849147d345",
+      "bytes": 745
+    },
+    {
+      "path": "results/rust-sources.md",
+      "sha256": "4e72fc9bbb296498a4e234a8643c0a50848e17a166fc2ed65132db22847e009f",
+      "bytes": 2780
+    },
+    {
+      "path": "results/s-bayestraits-continuous--node-estimates.csv",
+      "sha256": "51a8ce34b2406111065242500f3605ef7c58703450ec52012b03ae968afa6257",
+      "bytes": 2892
+    },
+    {
+      "path": "results/s-bayestraits-continuous.json",
+      "sha256": "bb9db35b020a12aa0ac964b5e3b3a1f6e22f686f25f05f693212f93d2251b34c",
+      "bytes": 11368
+    },
+    {
+      "path": "results/s-bayestraits-continuous.md",
+      "sha256": "df9773a02889532a3f420b6328bc4ea83fd9e1c35bdc56f8b7b1a434439be5c0",
+      "bytes": 4383
+    },
+    {
+      "path": "results/s-bayestraits-discrete--all-state-probabilities.csv",
+      "sha256": "53200eb458340b738e4c1366ccc7f1b27382d893892f19052a7f0d17e6e79a8b",
+      "bytes": 5063
+    },
+    {
+      "path": "results/s-bayestraits-discrete--node-states.csv",
+      "sha256": "5e71ff4dd3eaeb8c8aa1f69f000bb2ced6489bea886d35f363496158afb2998b",
+      "bytes": 1307
+    },
+    {
+      "path": "results/s-bayestraits-discrete.json",
+      "sha256": "af7f19d20dbe7218d614e555323c1ee6d438f014b3cf0b9223ed27e50012fd16",
+      "bytes": 27207
+    },
+    {
+      "path": "results/s-bayestraits-discrete.md",
+      "sha256": "df62cb7fcdb7068fd7765dffaa9306a984bf6d8143f1272f5d28d243d98c35f3",
+      "bytes": 4556
+    },
+    {
+      "path": "results/s-dec--all-range-probabilities.csv",
+      "sha256": "8b34eaadf8f326bdf5fd6d24aa823f2ea20d4468a1e6d7146e7767129163d10b",
+      "bytes": 2151
+    },
+    {
+      "path": "results/s-dec--node-ranges.csv",
+      "sha256": "0d20e99ee9c571b48a209a2137e038f330bc3b0e62ea34979cd084a54532cba3",
+      "bytes": 480
+    },
+    {
+      "path": "results/s-dec.json",
+      "sha256": "6480d20930c1273ff206d06d14901c9ae413ce2b6ac6dff22d478f88d5b7001f",
+      "bytes": 10712
+    },
+    {
+      "path": "results/s-dec.md",
+      "sha256": "7b9c8b39d6490169e597191de9d89536b55b0d83895788783da35183561aa5eb",
+      "bytes": 4358
+    },
+    {
+      "path": "results/s-diva--all-range-supports.csv",
+      "sha256": "eb45d1dbf777fe6d9a38ab4e071e276394c1a881b85b75a52c2e0531984aa7d9",
+      "bytes": 4366
+    },
+    {
+      "path": "results/s-diva--node-ranges.csv",
+      "sha256": "b523a88072de9b5f09910e438b699e1ee609699529cf83178e3b8d73a06a698b",
+      "bytes": 436
+    },
+    {
+      "path": "results/s-diva.json",
+      "sha256": "4617532968eb098f43c19717584e9f2dcfbf81df4daf0e5a2897959a2c5d1537",
+      "bytes": 29138
+    },
+    {
+      "path": "results/s-diva.md",
+      "sha256": "33fd2f2201606de97239de9032fe31f4e4f5fd7115442f87faadfbd361990ff9",
+      "bytes": 3859
+    },
+    {
+      "path": "results/s-dtt--dtt-time-slices.csv",
+      "sha256": "86421e51ab095d18d6a6d85000ae2931d5d535d11ba0c54a36f78896860e817d",
+      "bytes": 3659
+    },
+    {
+      "path": "results/s-dtt.json",
+      "sha256": "045f7686e7ce1579a5942f5c44eb038e832986c852057b0c92fca954c2b1a6d6",
+      "bytes": 8948
+    },
+    {
+      "path": "results/s-dtt.md",
+      "sha256": "405a9eec4e4fa89cecc14cf013e0205e0900b3dc486d4b9e62f95c4435cacd05",
+      "bytes": 6867
+    },
+    {
+      "path": "results/s-fastanc--node-estimates.csv",
+      "sha256": "a499c5b3f14c48833652a0bc34b77f4d0eff90272c13b9811061cfe4291a0482",
+      "bytes": 2649
+    },
+    {
+      "path": "results/s-fastanc.json",
+      "sha256": "406dce8ee177c84ca936c3b91f6647c6d5b5b5478646ae0170543341122829a9",
+      "bytes": 7881
+    },
+    {
+      "path": "results/s-fastanc.md",
+      "sha256": "dce9b2d4d990167f4fe9db231fae22e017e5198be8c9cdd59b71d34347c4bfac",
+      "bytes": 3347
+    },
+    {
+      "path": "results/s-phytools-discrete--all-state-probabilities.csv",
+      "sha256": "7eff5cf36628fb58a4482bc1e4760eb24e299e50c213a4633eca89584290e3b6",
+      "bytes": 6225
+    },
+    {
+      "path": "results/s-phytools-discrete--node-states.csv",
+      "sha256": "eaacaa7593c2876d4ca605e8f1f8dc00b45e24745d8666ea0efe148f45be4772",
+      "bytes": 1094
+    },
+    {
+      "path": "results/s-phytools-discrete.json",
+      "sha256": "88e6c0de1288a521614f60bd52fd4419ea133032da3e3b523896d344b1a0fa74",
+      "bytes": 28702
+    },
+    {
+      "path": "results/s-phytools-discrete.md",
+      "sha256": "b426cfb8a54e2388840c6e1933a1a5a9d6c9888ec3b5fb3f6135be883703ebc3",
+      "bytes": 3378
+    },
+    {
+      "path": "results/s-r-bgb--all-range-probabilities.csv",
+      "sha256": "0f56c1fe5f8492bbb60b851675ad228071a34b27a1a883929280ebff72f0a030",
+      "bytes": 8563
+    },
+    {
+      "path": "results/s-r-bgb--node-ranges.csv",
+      "sha256": "fba4f60280ff25d1a97c8fe07214f1a86a3a4fd8bf16968007aec07058420894",
+      "bytes": 585
+    },
+    {
+      "path": "results/s-r-bgb.json",
+      "sha256": "62588c172bb8c4cfcbe65744e3c133012dd7e1ce0048b6ecfc569e3f4c6c0415",
+      "bytes": 34423
+    },
+    {
+      "path": "results/s-r-bgb.md",
+      "sha256": "f7d51a8af07eef217202bb8a52573b2d64db7816ddf25fd6b64998b1aab69c39",
+      "bytes": 5279
+    },
+    {
+      "path": "results/s-rust--all-range-probabilities.csv",
+      "sha256": "d82ec1754955e2f2e693a9eac269c4f47729b1fa813272e0844cd6601b444758",
+      "bytes": 8885
+    },
+    {
+      "path": "results/s-rust--node-ranges.csv",
+      "sha256": "9497cf9afbdce005971bd487000c1d62b1af0d1e1fc35e4bc7055c72820fef30",
+      "bytes": 594
+    },
+    {
+      "path": "results/s-rust--optimization-parameters.csv",
+      "sha256": "6c9a9d97d930833582817d7ec89e04a2ee9fd0ed18d36d38b47e387860d6197f",
+      "bytes": 717
+    },
+    {
+      "path": "results/s-rust--optimization-starts.csv",
+      "sha256": "7bf536284ccefdc741590cacd518505eff1d8a929449d2a1e1a9c50280fda7a0",
+      "bytes": 431
+    },
+    {
+      "path": "results/s-rust--tree-fits.csv",
+      "sha256": "7300915449c2c261c1dfc3da257c66c2ef4e8de1ae1323b8ef683bd0fa4ce7b1",
+      "bytes": 298
+    },
+    {
+      "path": "results/s-rust.json",
+      "sha256": "1beaed748257d431f612e901d142dd070c2a31ea6afee9b532a65cd78d83c0ac",
+      "bytes": 44797
+    },
+    {
+      "path": "results/s-rust.md",
+      "sha256": "fa513b0316707ade8c6684ad95300791fc447b468d09ef430484e9ebd15219f0",
+      "bytes": 18520
+    },
+    {
+      "path": "results/spatial-encoded.csv",
+      "sha256": "2b3a2ca31aedb67c0ae6e0ddd2a09ca1adce75fe97bb31a62e29d5b40ce3665a",
+      "bytes": 1046
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+﻿Model / tree,Stage,Start,Selected,Stop reason,Log likelihood,Iterations,Evaluations,Rejected evaluations
+DEC,Target model,1,Yes,converged,-22.75342802303468,56,106,0
+DEC+J,Target model,1,No,iteration limit,-20.499245578311143,200,368,0
+DEC+J,Target model,2,No,converged,-20.499245574676408,130,234,0
+DEC+J,Target model,3,Yes,converged,-20.4992455746764,107,195,0
+DIVALIKE,Target model,1,Yes,converged,-22.8997636456722,55,108,0
+DIVALIKE+J,Target model,1,No,iteration limit,-20.73267484145127,200,368,0
+DIVALIKE+J,Target model,2,No,converged,-20.732674835776084,138,253,0
+DIVALIKE+J,Target model,3,Yes,converged,-20.73267483577601,140,252,0
+BAYAREALIKE,Target model,1,Yes,converged,-22.683957200807267,48,94,0
+BAYAREALIKE+J,Target model,1,No,converged,-20.459630516689778,118,217,0
+BAYAREALIKE+J,Target model,2,Yes,converged,-20.45963051668974,112,209,0
+BAYAREALIKE+J,Target model,3,No,converged,-20.459630516689835,103,184,0

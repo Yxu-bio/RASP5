@@ -6,16 +6,28 @@ occurrence records, spatial polygons, established analysis engines, normalized
 ancestral-state results, and BioGeoBEARS stochastic-mapping events in one
 auditable workflow.
 
-The repository is under active development toward RASP5 5.0. The current code
-is a feature-complete beta candidate, not a final public release. Scientific
-results should be checked against the recorded engine output and the method's
-own assumptions before publication.
+This is a development snapshot, not a new installer or a final 5.0 release.
+See the [release verification checklist](release/readiness.md) for the
+workflows exercised, remaining scientific checks and distribution limits.
 
 The current application interface is English. Chinese/English switching is
 planned for a later version; user data and existing raw logs retain their
 original text.
 
+## Tutorials
+
+**[完整中文教程与目录](docs/tutorials/zh-CN/README.md)**：从数据导入到分析、结果解读、绘图导出与项目重开。
+
+[离线图文阅读版](docs/tutorials/guide/index.html)：下载仓库后双击打开，无需启动RASP或安装文档工具。
+[配套示例数据](examples/tutorials/README.md) · [真实运行结果与图表](docs/tutorials/results/README.md)。
+教程针对当前收尾代码；较早公开安装包不一定包含全部入口，本次更新不代表重新发布安装包。
+
 ## What is implemented
+
+For PhyloWeave work, start with the
+[overall roadmap and current checkpoint](docs/phyloweave-roadmap.md).
+It distinguishes the research direction, implemented analyses, validation
+evidence, and proposed next steps.
 
 ### Ancestral distribution reconstruction
 
@@ -24,6 +36,8 @@ original text.
 - BioGeoBEARS and S-BioGeoBEARS with DEC, DEC+J, DIVALIKE,
   DIVALIKE+J, BAYAREALIKE, and BAYAREALIKE+J.
 - BioGeoBEARS six-model comparison and BSM event generation/loading.
+- The independent Rust biogeo-rs backend supports single-tree and tree-set fits,
+  six-model comparison, posteriors, BSM and conditional source-route probabilities.
 - BayArea `DISTANCE_NORM` reconstruction; `INDEPENDENCE` is retained only as a
   compatibility mode and is not recommended.
 - BBM through MrBayes.
@@ -31,13 +45,18 @@ original text.
 ### Trait reconstruction
 
 - BayesTraits discrete and continuous model workflows.
-- `ape` and `phytools` single-tree methods.
-- S-phytools and S-ape tree-set reconstruction with explicit clade coverage.
+- `phytools` and corHMM single-tree methods; corHMM also supports hidden-rate
+  categories, multiple discrete traits and saved-fit histories.
+- S-phytools and S-BayesTraits tree-set reconstruction with explicit clade coverage.
+  New ape/S-ape buttons are retired; saved results remain readable.
 - Model statistics and ancestral-node estimates are separate outputs.
   BayesTraits continuous-node root sampling is corrected; older affected results
   require a new run. See the [root-sampling fix](docs/BayesTraits_Root_Sampling_Fix_20260914.md).
-- Continuous ancestral-state rendering and optional experimental presentation
-  exports. DTT and publication-style A/B/C exports remain experimental.
+- Continuous ancestral-state rendering, linked DTT with lineage comparisons and
+  variance decomposition, and S-DTT. Publication-style A/B/C exports remain experimental.
+- Discrete stochastic histories from phytools/corHMM. PhyloWeave is in closeout:
+  only descriptive State x State remains available for new analyses; event
+  association and research-null entries are hidden, with old results readable.
 
 ### Spatial and event workflow
 

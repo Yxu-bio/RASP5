@@ -1,0 +1,1972 @@
+{
+  "tables": [
+    {
+      "title": "Node ranges",
+      "headers": [
+        "Node",
+        "Top range(s)",
+        "Probability (%)"
+      ],
+      "rows": [
+        [
+          20,
+          "C",
+          98.47066167290886
+        ],
+        [
+          21,
+          "B",
+          72.34706616729089
+        ],
+        [
+          22,
+          "C",
+          81.2421972534332
+        ],
+        [
+          23,
+          "C",
+          84.45692883895131
+        ],
+        [
+          24,
+          "C",
+          83.42696629213484
+        ],
+        [
+          25,
+          "C",
+          37.578027465667915
+        ],
+        [
+          26,
+          "A",
+          97.97128589263421
+        ],
+        [
+          27,
+          "A",
+          60.892634207240945
+        ],
+        [
+          28,
+          "A",
+          51.15480649188515
+        ],
+        [
+          29,
+          "A",
+          74.65667915106117
+        ],
+        [
+          30,
+          "A",
+          83.5518102372035
+        ],
+        [
+          31,
+          "A",
+          86.5792759051186
+        ],
+        [
+          32,
+          "A",
+          87.20349563046192
+        ],
+        [
+          33,
+          "A",
+          98.7203495630462
+        ],
+        [
+          34,
+          "A",
+          89.01373283395755
+        ],
+        [
+          35,
+          "A",
+          91.94756554307116
+        ],
+        [
+          36,
+          "A",
+          78.27715355805243
+        ],
+        [
+          37,
+          "A",
+          88.01498127340824
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "title": "All range probabilities",
+      "headers": [
+        "Node",
+        "Range",
+        "Probability (%)"
+      ],
+      "rows": [
+        [
+          20,
+          "C",
+          98.47066167290886
+        ],
+        [
+          20,
+          "BC",
+          1.529338327091136
+        ],
+        [
+          21,
+          "B",
+          72.34706616729089
+        ],
+        [
+          21,
+          "BC",
+          27.43445692883895
+        ],
+        [
+          21,
+          "C",
+          0.2184769038701623
+        ],
+        [
+          22,
+          "C",
+          81.2421972534332
+        ],
+        [
+          22,
+          "BC",
+          18.695380774032458
+        ],
+        [
+          22,
+          "B",
+          0.062421972534332085
+        ],
+        [
+          23,
+          "C",
+          84.45692883895131
+        ],
+        [
+          23,
+          "BC",
+          15.543071161048688
+        ],
+        [
+          24,
+          "C",
+          83.42696629213484
+        ],
+        [
+          24,
+          "BC",
+          16.573033707865168
+        ],
+        [
+          25,
+          "C",
+          37.578027465667915
+        ],
+        [
+          25,
+          "A",
+          31.55430711610487
+        ],
+        [
+          25,
+          "B",
+          13.732833957553058
+        ],
+        [
+          25,
+          "AC",
+          12.952559300873908
+        ],
+        [
+          25,
+          "BC",
+          1.9350811485642947
+        ],
+        [
+          25,
+          "AB",
+          1.8102372034956304
+        ],
+        [
+          25,
+          "ABC",
+          0.4369538077403246
+        ],
+        [
+          26,
+          "A",
+          97.97128589263421
+        ],
+        [
+          26,
+          "AC",
+          1.373283395755306
+        ],
+        [
+          26,
+          "AB",
+          0.6554307116104869
+        ],
+        [
+          27,
+          "A",
+          60.892634207240945
+        ],
+        [
+          27,
+          "AC",
+          24.001248439450688
+        ],
+        [
+          27,
+          "AB",
+          14.169787765293384
+        ],
+        [
+          27,
+          "B",
+          0.4369538077403246
+        ],
+        [
+          27,
+          "ABC",
+          0.24968789013732834
+        ],
+        [
+          27,
+          "C",
+          0.24968789013732834
+        ],
+        [
+          28,
+          "A",
+          51.15480649188515
+        ],
+        [
+          28,
+          "C",
+          9.769038701622971
+        ],
+        [
+          28,
+          "D",
+          9.737827715355806
+        ],
+        [
+          28,
+          "AC",
+          8.770287141073657
+        ],
+        [
+          28,
+          "AD",
+          7.0536828963795255
+        ],
+        [
+          28,
+          "B",
+          6.616729088639201
+        ],
+        [
+          28,
+          "CD",
+          2.6841448189762795
+        ],
+        [
+          28,
+          "AB",
+          1.3108614232209739
+        ],
+        [
+          28,
+          "ACD",
+          1.0611735330836454
+        ],
+        [
+          28,
+          "BC",
+          0.8114856429463171
+        ],
+        [
+          28,
+          "BD",
+          0.8114856429463171
+        ],
+        [
+          28,
+          "ABC",
+          0.12484394506866417
+        ],
+        [
+          28,
+          "ABD",
+          0.062421972534332085
+        ],
+        [
+          28,
+          "BCD",
+          0.031210986267166042
+        ],
+        [
+          29,
+          "A",
+          74.65667915106117
+        ],
+        [
+          29,
+          "AB",
+          8.83270911360799
+        ],
+        [
+          29,
+          "B",
+          6.616729088639201
+        ],
+        [
+          29,
+          "AD",
+          3.058676654182272
+        ],
+        [
+          29,
+          "AC",
+          2.4656679151061174
+        ],
+        [
+          29,
+          "C",
+          1.8726591760299625
+        ],
+        [
+          29,
+          "D",
+          1.8726591760299625
+        ],
+        [
+          29,
+          "BD",
+          0.2808988764044944
+        ],
+        [
+          29,
+          "ABC",
+          0.12484394506866417
+        ],
+        [
+          29,
+          "BC",
+          0.09363295880149813
+        ],
+        [
+          29,
+          "ACD",
+          0.062421972534332085
+        ],
+        [
+          29,
+          "ABD",
+          0.031210986267166042
+        ],
+        [
+          29,
+          "CD",
+          0.031210986267166042
+        ],
+        [
+          30,
+          "A",
+          83.5518102372035
+        ],
+        [
+          30,
+          "AB",
+          12.640449438202246
+        ],
+        [
+          30,
+          "AD",
+          2.215980024968789
+        ],
+        [
+          30,
+          "AC",
+          1.2796504369538078
+        ],
+        [
+          30,
+          "B",
+          0.1560549313358302
+        ],
+        [
+          30,
+          "BD",
+          0.062421972534332085
+        ],
+        [
+          30,
+          "ABD",
+          0.031210986267166042
+        ],
+        [
+          30,
+          "C",
+          0.031210986267166042
+        ],
+        [
+          30,
+          "D",
+          0.031210986267166042
+        ],
+        [
+          31,
+          "A",
+          86.5792759051186
+        ],
+        [
+          31,
+          "AB",
+          12.265917602996256
+        ],
+        [
+          31,
+          "AD",
+          0.7490636704119851
+        ],
+        [
+          31,
+          "AC",
+          0.3121098626716604
+        ],
+        [
+          31,
+          "ABD",
+          0.031210986267166042
+        ],
+        [
+          31,
+          "B",
+          0.031210986267166042
+        ],
+        [
+          31,
+          "BD",
+          0.031210986267166042
+        ],
+        [
+          32,
+          "A",
+          87.20349563046192
+        ],
+        [
+          32,
+          "AB",
+          12.109862671660425
+        ],
+        [
+          32,
+          "AC",
+          0.686641697877653
+        ],
+        [
+          33,
+          "A",
+          98.7203495630462
+        ],
+        [
+          33,
+          "AB",
+          1.1860174781523096
+        ],
+        [
+          33,
+          "AC",
+          0.09363295880149813
+        ],
+        [
+          34,
+          "A",
+          89.01373283395755
+        ],
+        [
+          34,
+          "AB",
+          10.861423220973784
+        ],
+        [
+          34,
+          "AD",
+          0.12484394506866417
+        ],
+        [
+          35,
+          "A",
+          91.94756554307116
+        ],
+        [
+          35,
+          "AB",
+          8.05243445692884
+        ],
+        [
+          36,
+          "A",
+          78.27715355805243
+        ],
+        [
+          36,
+          "AB",
+          21.660424469413233
+        ],
+        [
+          36,
+          "B",
+          0.062421972534332085
+        ],
+        [
+          37,
+          "A",
+          88.01498127340824
+        ],
+        [
+          37,
+          "AB",
+          11.82896379525593
+        ],
+        [
+          37,
+          "AD",
+          0.12484394506866417
+        ],
+        [
+          37,
+          "AC",
+          0.031210986267166042
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "title": "Distance effect",
+      "headers": [
+        "Alternative",
+        "Null",
+        "BF distance / no distance",
+        "ln BF",
+        "Status"
+      ],
+      "rows": [
+        [
+          "Distance penalty (beta > 0)",
+          "No distance effect (beta = 0)",
+          1.1479506784141797,
+          0.13797833392058578,
+          "provisional"
+        ]
+      ],
+      "note": "BF distance / no distance; values above 1 favor the distance model. Chain 1 has fewer than 20 approximate effective kernel contributions near zero. Chain 2 has fewer than 20 approximate effective kernel contributions near zero. Chain 3 has fewer than 20 approximate effective kernel contributions near zero. Chain 4 has fewer than 20 approximate effective kernel contributions near zero. Individual-chain BF estimates differ by more than 2-fold. lnL: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. lnL: independent-chain convergence is not established (split-Rhat). gain: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. gain: independent-chain convergence is not established (split-Rhat). loss: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. loss: independent-chain convergence is not established (split-Rhat). distP: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. distP: independent-chain convergence is not established (split-Rhat)."
+    }
+  ],
+  "caption": "",
+  "statistics": {
+    "analysis_log_path": "<local>/analysis_result.log",
+    "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_probs.txt",
+    "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_states.txt",
+    "bayarea_chain_count": 4,
+    "bayarea_chain_parameters_paths": [
+      "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.parameters.txt",
+      "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.parameters.txt",
+      "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.parameters.txt",
+      "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.parameters.txt"
+    ],
+    "bayarea_chain_runs": [
+      {
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_states.txt",
+        "manifest_path": "<local>/bayarea_manifest.json",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.parameters.txt",
+        "seed": 29,
+        "workdir": "<local>/bayarea_chain_01"
+      },
+      {
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.area_states.txt",
+        "manifest_path": "<local>/bayarea_manifest.json",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.parameters.txt",
+        "seed": 1000032,
+        "workdir": "<local>/bayarea_chain_02"
+      },
+      {
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.area_states.txt",
+        "manifest_path": "<local>/bayarea_manifest.json",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.parameters.txt",
+        "seed": 2000035,
+        "workdir": "<local>/bayarea_chain_03"
+      },
+      {
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.area_states.txt",
+        "manifest_path": "<local>/bayarea_manifest.json",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.parameters.txt",
+        "seed": 3000038,
+        "workdir": "<local>/bayarea_chain_04"
+      }
+    ],
+    "bayarea_chain_seeds": [
+      29,
+      1000032,
+      2000035,
+      3000038
+    ],
+    "bayarea_chain_statistics": [
+      {
+        "analysis_log_path": "<local>/analysis_result.log",
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.area_states.txt",
+        "bayarea_last_gain": 0.17983,
+        "bayarea_last_loss": 1.06161,
+        "bayarea_last_num_gain": 23.0,
+        "bayarea_last_num_loss": 25.0,
+        "bayarea_max_num_gain": 45.0,
+        "bayarea_max_num_loss": 47.0,
+        "bayarea_model_type": "DISTANCE_NORM",
+        "bayarea_trace_diagnostics": {
+          "distP": {
+            "ess_approx": 13.698455637365928,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.26740474727500013,
+            "maximum": 2.13087,
+            "mean": 0.1897012592634205,
+            "minimum": 0.00118647,
+            "relative_half_shift": 1.3834661158920796,
+            "sample_count": 801,
+            "second_half_mean": 0.11219154553615977,
+            "standard_deviation": 0.29963201976563625,
+            "standardized_half_shift": 0.5180127339536134
+          },
+          "gain": {
+            "ess_approx": 52.74256146416653,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.13010197900000017,
+            "maximum": 0.32256,
+            "mean": 0.12504801598002505,
+            "minimum": 0.0376199,
+            "relative_half_shift": 0.084123022398767,
+            "sample_count": 801,
+            "second_half_mean": 0.12000665635910228,
+            "standard_deviation": 0.04547354084823661,
+            "standardized_half_shift": 0.2220043227904777
+          },
+          "gain-p": {
+            "ess_approx": 52.74256146416653,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.13010197900000017,
+            "maximum": 0.32256,
+            "mean": 0.12504801598002505,
+            "minimum": 0.0376199,
+            "relative_half_shift": 0.084123022398767,
+            "sample_count": 801,
+            "second_half_mean": 0.12000665635910228,
+            "standard_deviation": 0.04547354084823661,
+            "standardized_half_shift": 0.2220043227904777
+          },
+          "lnL": {
+            "ess_approx": 56.362367390894725,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": -72.97833025000001,
+            "maximum": -35.8006,
+            "mean": -72.92562746566794,
+            "minimum": -128.786,
+            "relative_half_shift": 0.0014446236495950248,
+            "sample_count": 801,
+            "second_half_mean": -72.87305610972564,
+            "standard_deviation": 15.927997174926597,
+            "standardized_half_shift": 0.006609377131237469
+          },
+          "loss": {
+            "ess_approx": 45.659476514454376,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.0019971875,
+            "maximum": 2.6142,
+            "mean": 1.0566580511860177,
+            "minimum": 0.294566,
+            "relative_half_shift": 0.0982605519994806,
+            "sample_count": 801,
+            "second_half_mean": 1.1111826034912724,
+            "standard_deviation": 0.41789685005554184,
+            "standardized_half_shift": 0.261273603705701
+          },
+          "loss-p": {
+            "ess_approx": 45.659476514454376,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.0019971875,
+            "maximum": 2.6142,
+            "mean": 1.0566580511860177,
+            "minimum": 0.294566,
+            "relative_half_shift": 0.0982605519994806,
+            "sample_count": 801,
+            "second_half_mean": 1.1111826034912724,
+            "standard_deviation": 0.41789685005554184,
+            "standardized_half_shift": 0.261273603705701
+          },
+          "numGain": {
+            "ess_approx": 45.11308029541133,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 17.985,
+            "maximum": 45.0,
+            "mean": 17.96629213483146,
+            "minimum": 7.0,
+            "relative_half_shift": 0.0020821175489786573,
+            "sample_count": 801,
+            "second_half_mean": 17.947630922693268,
+            "standard_deviation": 5.956518476387909,
+            "standardized_half_shift": 0.006273644152178077
+          },
+          "numLoss": {
+            "ess_approx": 44.80587939629154,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 19.2375,
+            "maximum": 47.0,
+            "mean": 19.37952559300874,
+            "minimum": 7.0,
+            "relative_half_shift": 0.014532766990291296,
+            "sample_count": 801,
+            "second_half_mean": 19.521197007481298,
+            "standard_deviation": 6.250462404867074,
+            "standardized_half_shift": 0.04538816316379887
+          }
+        },
+        "burnin": 20000,
+        "chain_length": 100000,
+        "last_lnL": -90.6763,
+        "model_name": "BayArea",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.parameters.txt",
+        "sample_frequency": 100,
+        "sampled_lnL_count": 801,
+        "seed": 29
+      },
+      {
+        "analysis_log_path": "<local>/analysis_result.log",
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.area_states.txt",
+        "bayarea_last_gain": 0.093644,
+        "bayarea_last_loss": 0.614374,
+        "bayarea_last_num_gain": 15.0,
+        "bayarea_last_num_loss": 15.0,
+        "bayarea_max_num_gain": 44.0,
+        "bayarea_max_num_loss": 47.0,
+        "bayarea_model_type": "DISTANCE_NORM",
+        "bayarea_trace_diagnostics": {
+          "distP": {
+            "ess_approx": 11.83927712680004,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.20607502394999996,
+            "maximum": 1.96596,
+            "mean": 0.27358378936329586,
+            "minimum": 0.00639946,
+            "relative_half_shift": 0.3955400593770466,
+            "sample_count": 801,
+            "second_half_mean": 0.34092420374064836,
+            "standard_deviation": 0.30930721657566856,
+            "standardized_half_shift": 0.4359716571878272
+          },
+          "gain": {
+            "ess_approx": 37.204401370894864,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.1268230195,
+            "maximum": 0.324468,
+            "mean": 0.1194254599250938,
+            "minimum": 0.0337999,
+            "relative_half_shift": 0.13187999088754385,
+            "sample_count": 801,
+            "second_half_mean": 0.11204634812967579,
+            "standard_deviation": 0.05051407454145457,
+            "standardized_half_shift": 0.29252582581113457
+          },
+          "gain-p": {
+            "ess_approx": 37.204401370894864,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.1268230195,
+            "maximum": 0.324468,
+            "mean": 0.1194254599250938,
+            "minimum": 0.0337999,
+            "relative_half_shift": 0.13187999088754385,
+            "sample_count": 801,
+            "second_half_mean": 0.11204634812967579,
+            "standard_deviation": 0.05051407454145457,
+            "standardized_half_shift": 0.29252582581113457
+          },
+          "lnL": {
+            "ess_approx": 39.733987796322346,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": -74.08587025000001,
+            "maximum": -35.8679,
+            "mean": -70.94098039950067,
+            "minimum": -135.135,
+            "relative_half_shift": 0.09264856461110872,
+            "sample_count": 801,
+            "second_half_mean": -67.80393316708229,
+            "standard_deviation": 17.313728763376712,
+            "standardized_half_shift": 0.36282981954792676
+          },
+          "loss": {
+            "ess_approx": 44.851916965872675,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.091925975,
+            "maximum": 2.7602,
+            "mean": 1.0758481136079896,
+            "minimum": 0.320704,
+            "relative_half_shift": 0.03030318440332373,
+            "sample_count": 801,
+            "second_half_mean": 1.0598103466334172,
+            "standard_deviation": 0.40751990401564553,
+            "standardized_half_shift": 0.0788075086642882
+          },
+          "loss-p": {
+            "ess_approx": 44.851916965872675,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.091925975,
+            "maximum": 2.7602,
+            "mean": 1.0758481136079896,
+            "minimum": 0.320704,
+            "relative_half_shift": 0.03030318440332373,
+            "sample_count": 801,
+            "second_half_mean": 1.0598103466334172,
+            "standard_deviation": 0.40751990401564553,
+            "standardized_half_shift": 0.0788075086642882
+          },
+          "numGain": {
+            "ess_approx": 45.47136779056297,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 18.2825,
+            "maximum": 44.0,
+            "mean": 17.249687890137327,
+            "minimum": 7.0,
+            "relative_half_shift": 0.1271959563345633,
+            "sample_count": 801,
+            "second_half_mean": 16.219451371571072,
+            "standard_deviation": 6.132705604173879,
+            "standardized_half_shift": 0.3364010538879984
+          },
+          "numLoss": {
+            "ess_approx": 50.85234294622015,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 19.7625,
+            "maximum": 47.0,
+            "mean": 18.715355805243444,
+            "minimum": 8.0,
+            "relative_half_shift": 0.11836896697713806,
+            "sample_count": 801,
+            "second_half_mean": 17.67082294264339,
+            "standard_deviation": 6.324071189075463,
+            "standardized_half_shift": 0.33074849963262326
+          }
+        },
+        "burnin": 20000,
+        "chain_length": 100000,
+        "last_lnL": -67.3349,
+        "model_name": "BayArea",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.parameters.txt",
+        "sample_frequency": 100,
+        "sampled_lnL_count": 801,
+        "seed": 1000032
+      },
+      {
+        "analysis_log_path": "<local>/analysis_result.log",
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.area_states.txt",
+        "bayarea_last_gain": 0.0801113,
+        "bayarea_last_loss": 0.296049,
+        "bayarea_last_num_gain": 10.0,
+        "bayarea_last_num_loss": 14.0,
+        "bayarea_max_num_gain": 41.0,
+        "bayarea_max_num_loss": 46.0,
+        "bayarea_model_type": "DISTANCE_NORM",
+        "bayarea_trace_diagnostics": {
+          "distP": {
+            "ess_approx": 39.91022362436829,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.23685831625000017,
+            "maximum": 2.67849,
+            "mean": 0.25827173445692886,
+            "minimum": 0.0186064,
+            "relative_half_shift": 0.15296344555983313,
+            "sample_count": 801,
+            "second_half_mean": 0.27963175261845374,
+            "standard_deviation": 0.34550893067035104,
+            "standardized_half_shift": 0.12379835243466852
+          },
+          "gain": {
+            "ess_approx": 4.9682857096129975,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.12859820575000003,
+            "maximum": 0.373036,
+            "mean": 0.0915099982521848,
+            "minimum": 0.0147906,
+            "relative_half_shift": 1.3589820067759364,
+            "sample_count": 801,
+            "second_half_mean": 0.05451428004987521,
+            "standard_deviation": 0.05642079875255352,
+            "standardized_half_shift": 1.3130605616740207
+          },
+          "gain-p": {
+            "ess_approx": 4.9682857096129975,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.12859820575000003,
+            "maximum": 0.373036,
+            "mean": 0.0915099982521848,
+            "minimum": 0.0147906,
+            "relative_half_shift": 1.3589820067759364,
+            "sample_count": 801,
+            "second_half_mean": 0.05451428004987521,
+            "standard_deviation": 0.05642079875255352,
+            "standardized_half_shift": 1.3130605616740207
+          },
+          "lnL": {
+            "ess_approx": 7.415477633945065,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": -75.20315100000005,
+            "maximum": -37.014,
+            "mean": -66.7520997503122,
+            "minimum": -132.292,
+            "relative_half_shift": 0.2894446663205948,
+            "sample_count": 801,
+            "second_half_mean": -58.3221234413965,
+            "standard_deviation": 15.89269182579134,
+            "standardized_half_shift": 1.0621880637745895
+          },
+          "loss": {
+            "ess_approx": 4.7717532441076855,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.9926035199999999,
+            "maximum": 2.37799,
+            "mean": 0.7274499550561809,
+            "minimum": 0.222008,
+            "relative_half_shift": 1.144048342844501,
+            "sample_count": 801,
+            "second_half_mean": 0.46295762094763054,
+            "standard_deviation": 0.3644302246618794,
+            "standardized_half_shift": 1.4533533807295431
+          },
+          "loss-p": {
+            "ess_approx": 4.7717532441076855,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.9926035199999999,
+            "maximum": 2.37799,
+            "mean": 0.7274499550561809,
+            "minimum": 0.222008,
+            "relative_half_shift": 1.144048342844501,
+            "sample_count": 801,
+            "second_half_mean": 0.46295762094763054,
+            "standard_deviation": 0.3644302246618794,
+            "standardized_half_shift": 1.4533533807295431
+          },
+          "numGain": {
+            "ess_approx": 3.992474232762428,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 18.3475,
+            "maximum": 41.0,
+            "mean": 12.534332084893883,
+            "minimum": 3.0,
+            "relative_half_shift": 1.7239346538319138,
+            "sample_count": 801,
+            "second_half_mean": 6.7356608478802995,
+            "standard_deviation": 7.665776694802821,
+            "standardized_half_shift": 1.514763554225653
+          },
+          "numLoss": {
+            "ess_approx": 45.32509120727622,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 20.805,
+            "maximum": 46.0,
+            "mean": 19.611735330836453,
+            "minimum": 9.0,
+            "relative_half_shift": 0.12939014484905917,
+            "sample_count": 801,
+            "second_half_mean": 18.4214463840399,
+            "standard_deviation": 5.133011991985117,
+            "standardized_half_shift": 0.46435769479632477
+          }
+        },
+        "burnin": 20000,
+        "chain_length": 100000,
+        "last_lnL": -60.497,
+        "model_name": "BayArea",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.parameters.txt",
+        "sample_frequency": 100,
+        "sampled_lnL_count": 801,
+        "seed": 2000035
+      },
+      {
+        "analysis_log_path": "<local>/analysis_result.log",
+        "area_probs_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.area_probs.txt",
+        "area_states_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.area_states.txt",
+        "bayarea_last_gain": 0.145773,
+        "bayarea_last_loss": 0.816465,
+        "bayarea_last_num_gain": 21.0,
+        "bayarea_last_num_loss": 22.0,
+        "bayarea_max_num_gain": 42.0,
+        "bayarea_max_num_loss": 42.0,
+        "bayarea_model_type": "DISTANCE_NORM",
+        "bayarea_trace_diagnostics": {
+          "distP": {
+            "ess_approx": 7.032449801284284,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.1269725150725,
+            "maximum": 2.81504,
+            "mean": 0.3586491615842693,
+            "minimum": 0.000926803,
+            "relative_half_shift": 0.784700411070531,
+            "sample_count": 801,
+            "second_half_mean": 0.5897480608478798,
+            "standard_deviation": 0.5579946314606038,
+            "standardized_half_shift": 0.8293548354829526
+          },
+          "gain": {
+            "ess_approx": 16.464633629917202,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.12069777475000011,
+            "maximum": 0.348987,
+            "mean": 0.13159962409488155,
+            "minimum": 0.0289573,
+            "relative_half_shift": 0.15284520824591527,
+            "sample_count": 801,
+            "second_half_mean": 0.1424742867830425,
+            "standard_deviation": 0.05932767454866117,
+            "standardized_half_shift": 0.3670548727673637
+          },
+          "gain-p": {
+            "ess_approx": 16.464633629917202,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 0.12069777475000011,
+            "maximum": 0.348987,
+            "mean": 0.13159962409488155,
+            "minimum": 0.0289573,
+            "relative_half_shift": 0.15284520824591527,
+            "sample_count": 801,
+            "second_half_mean": 0.1424742867830425,
+            "standard_deviation": 0.05932767454866117,
+            "standardized_half_shift": 0.3670548727673637
+          },
+          "lnL": {
+            "ess_approx": 20.28964793279009,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": -71.34012650000007,
+            "maximum": -35.7984,
+            "mean": -74.4037243445693,
+            "minimum": -128.647,
+            "relative_half_shift": 0.0790031099148648,
+            "sample_count": 801,
+            "second_half_mean": -77.45968229426434,
+            "standard_deviation": 18.48962681659622,
+            "standardized_half_shift": 0.33097238007915775
+          },
+          "loss": {
+            "ess_approx": 44.381920566760655,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.0467723825,
+            "maximum": 2.17179,
+            "mean": 1.0597190162297132,
+            "minimum": 0.307116,
+            "relative_half_shift": 0.024109805321709882,
+            "sample_count": 801,
+            "second_half_mean": 1.0726333640897752,
+            "standard_deviation": 0.331939117440188,
+            "standardized_half_shift": 0.07790880987214505
+          },
+          "loss-p": {
+            "ess_approx": 44.381920566760655,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 1.0467723825,
+            "maximum": 2.17179,
+            "mean": 1.0597190162297132,
+            "minimum": 0.307116,
+            "relative_half_shift": 0.024109805321709882,
+            "sample_count": 801,
+            "second_half_mean": 1.0726333640897752,
+            "standard_deviation": 0.331939117440188,
+            "standardized_half_shift": 0.07790880987214505
+          },
+          "numGain": {
+            "ess_approx": 17.929333135965212,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 17.405,
+            "maximum": 42.0,
+            "mean": 18.81398252184769,
+            "minimum": 7.0,
+            "relative_half_shift": 0.13919523926985686,
+            "sample_count": 801,
+            "second_half_mean": 20.219451371571072,
+            "standard_deviation": 6.952093515243754,
+            "standardized_half_shift": 0.4048350853451359
+          },
+          "numLoss": {
+            "ess_approx": 18.2993192844337,
+            "ess_diagnostic_sample_count": 801,
+            "first_half_mean": 18.9775,
+            "maximum": 42.0,
+            "mean": 20.284644194756556,
+            "minimum": 8.0,
+            "relative_half_shift": 0.12094518886450276,
+            "sample_count": 801,
+            "second_half_mean": 21.58852867830424,
+            "standard_deviation": 7.2468183642543655,
+            "standardized_half_shift": 0.36030000298936604
+          }
+        },
+        "burnin": 20000,
+        "chain_length": 100000,
+        "last_lnL": -80.9562,
+        "model_name": "BayArea",
+        "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.nhx",
+        "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.parameters.txt",
+        "sample_frequency": 100,
+        "sampled_lnL_count": 801,
+        "seed": 3000038
+      }
+    ],
+    "bayarea_combined_workdir": "<local>/bayarea_combined",
+    "bayarea_distance_comparison": {
+      "alternative_model": "Distance penalty (beta > 0)",
+      "bandwidth": 0.03490541909686035,
+      "bandwidth_sensitivity": [
+        {
+          "bandwidth": 0.017452709548430177,
+          "factor": 0.5,
+          "log_bf_distance_null": 0.03419393001409077
+        },
+        {
+          "bandwidth": 0.03490541909686035,
+          "factor": 1.0,
+          "log_bf_distance_null": 0.13797833392058578
+        },
+        {
+          "bandwidth": 0.0698108381937207,
+          "factor": 2.0,
+          "log_bf_distance_null": 0.3317403417814955
+        }
+      ],
+      "bf_distance_null": 1.1479506784141797,
+      "boundary": "Reflection at zero; right-hand density",
+      "burnin": 20000,
+      "burnin_rule": "Retain logged cycle >= burn-in (RASP BayArea convention)",
+      "chains": [
+        {
+          "bandwidth": 0.027531206214938472,
+          "chain": 1,
+          "effective_kernel_contributions": 5.733664731303599,
+          "log_bf_distance_null": -0.010506360287829697,
+          "near_zero_count": 140,
+          "samples": 801
+        },
+        {
+          "bandwidth": 0.06047098300458047,
+          "chain": 2,
+          "effective_kernel_contributions": 6.921484661696413,
+          "log_bf_distance_null": 0.47844969257259873,
+          "near_zero_count": 201,
+          "samples": 801
+        },
+        {
+          "bandwidth": 0.034695097532326614,
+          "chain": 3,
+          "effective_kernel_contributions": 10.755978455437546,
+          "log_bf_distance_null": 1.0686442081260497,
+          "near_zero_count": 37,
+          "samples": 801
+        },
+        {
+          "bandwidth": 0.08758055457403865,
+          "chain": 4,
+          "effective_kernel_contributions": 1.712588412610309,
+          "log_bf_distance_null": 0.2409049276524291,
+          "near_zero_count": 449,
+          "samples": 801
+        }
+      ],
+      "diagnostics": {
+        "parameters": {
+          "distP": {
+            "chains": [
+              {
+                "ess_approx": 13.698455637365928,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.26740474727500013,
+                "maximum": 2.13087,
+                "mean": 0.1897012592634205,
+                "minimum": 0.00118647,
+                "relative_half_shift": 1.3834661158920796,
+                "sample_count": 801,
+                "second_half_mean": 0.11219154553615977,
+                "standard_deviation": 0.29963201976563625,
+                "standardized_half_shift": 0.5180127339536134
+              },
+              {
+                "ess_approx": 11.83927712680004,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.20607502394999996,
+                "maximum": 1.96596,
+                "mean": 0.27358378936329586,
+                "minimum": 0.00639946,
+                "relative_half_shift": 0.3955400593770466,
+                "sample_count": 801,
+                "second_half_mean": 0.34092420374064836,
+                "standard_deviation": 0.30930721657566856,
+                "standardized_half_shift": 0.4359716571878272
+              },
+              {
+                "ess_approx": 39.91022362436829,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.23685831625000017,
+                "maximum": 2.67849,
+                "mean": 0.25827173445692886,
+                "minimum": 0.0186064,
+                "relative_half_shift": 0.15296344555983313,
+                "sample_count": 801,
+                "second_half_mean": 0.27963175261845374,
+                "standard_deviation": 0.34550893067035104,
+                "standardized_half_shift": 0.12379835243466852
+              },
+              {
+                "ess_approx": 7.032449801284284,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.1269725150725,
+                "maximum": 2.81504,
+                "mean": 0.3586491615842693,
+                "minimum": 0.000926803,
+                "relative_half_shift": 0.784700411070531,
+                "sample_count": 801,
+                "second_half_mean": 0.5897480608478798,
+                "standard_deviation": 0.5579946314606038,
+                "standardized_half_shift": 0.8293548354829526
+              }
+            ],
+            "split_rhat": 1.077616173996929
+          },
+          "gain": {
+            "chains": [
+              {
+                "ess_approx": 52.74256146416653,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.13010197900000017,
+                "maximum": 0.32256,
+                "mean": 0.12504801598002505,
+                "minimum": 0.0376199,
+                "relative_half_shift": 0.084123022398767,
+                "sample_count": 801,
+                "second_half_mean": 0.12000665635910228,
+                "standard_deviation": 0.04547354084823661,
+                "standardized_half_shift": 0.2220043227904777
+              },
+              {
+                "ess_approx": 37.204401370894864,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.1268230195,
+                "maximum": 0.324468,
+                "mean": 0.1194254599250938,
+                "minimum": 0.0337999,
+                "relative_half_shift": 0.13187999088754385,
+                "sample_count": 801,
+                "second_half_mean": 0.11204634812967579,
+                "standard_deviation": 0.05051407454145457,
+                "standardized_half_shift": 0.29252582581113457
+              },
+              {
+                "ess_approx": 4.9682857096129975,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.12859820575000003,
+                "maximum": 0.373036,
+                "mean": 0.0915099982521848,
+                "minimum": 0.0147906,
+                "relative_half_shift": 1.3589820067759364,
+                "sample_count": 801,
+                "second_half_mean": 0.05451428004987521,
+                "standard_deviation": 0.05642079875255352,
+                "standardized_half_shift": 1.3130605616740207
+              },
+              {
+                "ess_approx": 16.464633629917202,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.12069777475000011,
+                "maximum": 0.348987,
+                "mean": 0.13159962409488155,
+                "minimum": 0.0289573,
+                "relative_half_shift": 0.15284520824591527,
+                "sample_count": 801,
+                "second_half_mean": 0.1424742867830425,
+                "standard_deviation": 0.05932767454866117,
+                "standardized_half_shift": 0.3670548727673637
+              }
+            ],
+            "split_rhat": 1.1371871154881459
+          },
+          "lnL": {
+            "chains": [
+              {
+                "ess_approx": 56.362367390894725,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": -72.97833025000001,
+                "maximum": -35.8006,
+                "mean": -72.92562746566794,
+                "minimum": -128.786,
+                "relative_half_shift": 0.0014446236495950248,
+                "sample_count": 801,
+                "second_half_mean": -72.87305610972564,
+                "standard_deviation": 15.927997174926597,
+                "standardized_half_shift": 0.006609377131237469
+              },
+              {
+                "ess_approx": 39.733987796322346,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": -74.08587025000001,
+                "maximum": -35.8679,
+                "mean": -70.94098039950067,
+                "minimum": -135.135,
+                "relative_half_shift": 0.09264856461110872,
+                "sample_count": 801,
+                "second_half_mean": -67.80393316708229,
+                "standard_deviation": 17.313728763376712,
+                "standardized_half_shift": 0.36282981954792676
+              },
+              {
+                "ess_approx": 7.415477633945065,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": -75.20315100000005,
+                "maximum": -37.014,
+                "mean": -66.7520997503122,
+                "minimum": -132.292,
+                "relative_half_shift": 0.2894446663205948,
+                "sample_count": 801,
+                "second_half_mean": -58.3221234413965,
+                "standard_deviation": 15.89269182579134,
+                "standardized_half_shift": 1.0621880637745895
+              },
+              {
+                "ess_approx": 20.28964793279009,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": -71.34012650000007,
+                "maximum": -35.7984,
+                "mean": -74.4037243445693,
+                "minimum": -128.647,
+                "relative_half_shift": 0.0790031099148648,
+                "sample_count": 801,
+                "second_half_mean": -77.45968229426434,
+                "standard_deviation": 18.48962681659622,
+                "standardized_half_shift": 0.33097238007915775
+              }
+            ],
+            "split_rhat": 1.0641425321329367
+          },
+          "loss": {
+            "chains": [
+              {
+                "ess_approx": 45.659476514454376,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 1.0019971875,
+                "maximum": 2.6142,
+                "mean": 1.0566580511860177,
+                "minimum": 0.294566,
+                "relative_half_shift": 0.0982605519994806,
+                "sample_count": 801,
+                "second_half_mean": 1.1111826034912724,
+                "standard_deviation": 0.41789685005554184,
+                "standardized_half_shift": 0.261273603705701
+              },
+              {
+                "ess_approx": 44.851916965872675,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 1.091925975,
+                "maximum": 2.7602,
+                "mean": 1.0758481136079896,
+                "minimum": 0.320704,
+                "relative_half_shift": 0.03030318440332373,
+                "sample_count": 801,
+                "second_half_mean": 1.0598103466334172,
+                "standard_deviation": 0.40751990401564553,
+                "standardized_half_shift": 0.0788075086642882
+              },
+              {
+                "ess_approx": 4.7717532441076855,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 0.9926035199999999,
+                "maximum": 2.37799,
+                "mean": 0.7274499550561809,
+                "minimum": 0.222008,
+                "relative_half_shift": 1.144048342844501,
+                "sample_count": 801,
+                "second_half_mean": 0.46295762094763054,
+                "standard_deviation": 0.3644302246618794,
+                "standardized_half_shift": 1.4533533807295431
+              },
+              {
+                "ess_approx": 44.381920566760655,
+                "ess_diagnostic_sample_count": 801,
+                "first_half_mean": 1.0467723825,
+                "maximum": 2.17179,
+                "mean": 1.0597190162297132,
+                "minimum": 0.307116,
+                "relative_half_shift": 0.024109805321709882,
+                "sample_count": 801,
+                "second_half_mean": 1.0726333640897752,
+                "standard_deviation": 0.331939117440188,
+                "standardized_half_shift": 0.07790880987214505
+              }
+            ],
+            "split_rhat": 1.1644191406651239
+          }
+        },
+        "warnings": [
+          "lnL: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+          "lnL: independent-chain convergence is not established (split-Rhat).",
+          "gain: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+          "gain: independent-chain convergence is not established (split-Rhat).",
+          "loss: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+          "loss: independent-chain convergence is not established (split-Rhat).",
+          "distP: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+          "distP: independent-chain convergence is not established (split-Rhat)."
+        ]
+      },
+      "direction": "BF distance / no distance; values above 1 favor the distance model",
+      "gain_prior": 0.1,
+      "log_bf_distance_null": 0.13797833392058578,
+      "loss_prior": 0.1,
+      "method": "Savage-Dickey; Gaussian KDE at zero; R bw.nrd0 bandwidth rule",
+      "near_zero_count": 683,
+      "null_model": "No distance effect (beta = 0)",
+      "positive_only": true,
+      "posterior_density_zero": 5.545706660908384,
+      "prior": "Half-Cauchy(0, scale)",
+      "prior_density_zero": 6.366197723675814,
+      "prior_scale": 0.1,
+      "sample_count": 3204,
+      "sample_counts": [
+        801,
+        801,
+        801,
+        801
+      ],
+      "source_paths": [
+        "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.parameters.txt",
+        "<local>/bayarea.bayarea.areas.txt.model3.seed1000032.dp0.parameters.txt",
+        "<local>/bayarea.bayarea.areas.txt.model3.seed2000035.dp0.parameters.txt",
+        "<local>/bayarea.bayarea.areas.txt.model3.seed3000038.dp0.parameters.txt"
+      ],
+      "status": "provisional",
+      "version": 1,
+      "warnings": [
+        "Chain 1 has fewer than 20 approximate effective kernel contributions near zero.",
+        "Chain 2 has fewer than 20 approximate effective kernel contributions near zero.",
+        "Chain 3 has fewer than 20 approximate effective kernel contributions near zero.",
+        "Chain 4 has fewer than 20 approximate effective kernel contributions near zero.",
+        "Individual-chain BF estimates differ by more than 2-fold.",
+        "lnL: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+        "lnL: independent-chain convergence is not established (split-Rhat).",
+        "gain: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+        "gain: independent-chain convergence is not established (split-Rhat).",
+        "loss: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+        "loss: independent-chain convergence is not established (split-Rhat).",
+        "distP: low ESS, constant samples or within-chain drift; inspect traces and extend sampling.",
+        "distP: independent-chain convergence is not established (split-Rhat)."
+      ]
+    },
+    "bayarea_last_gain": 0.17983,
+    "bayarea_last_lnL_by_chain": [
+      -90.6763,
+      -67.3349,
+      -60.497,
+      -80.9562
+    ],
+    "bayarea_last_loss": 1.06161,
+    "bayarea_last_num_gain": 23.0,
+    "bayarea_last_num_loss": 25.0,
+    "bayarea_max_num_gain": 45.0,
+    "bayarea_max_num_loss": 47.0,
+    "bayarea_model_type": "DISTANCE_NORM",
+    "bayarea_split_rhat": {
+      "distP": 1.077616173996929,
+      "gain": 1.1371871154881459,
+      "lnL": 1.0641425321329367,
+      "loss": 1.1644191406651239
+    },
+    "bayarea_trace_diagnostics_by_chain": [
+      {
+        "distP": {
+          "ess_approx": 13.698455637365928,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.26740474727500013,
+          "maximum": 2.13087,
+          "mean": 0.1897012592634205,
+          "minimum": 0.00118647,
+          "relative_half_shift": 1.3834661158920796,
+          "sample_count": 801,
+          "second_half_mean": 0.11219154553615977,
+          "standard_deviation": 0.29963201976563625,
+          "standardized_half_shift": 0.5180127339536134
+        },
+        "gain": {
+          "ess_approx": 52.74256146416653,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.13010197900000017,
+          "maximum": 0.32256,
+          "mean": 0.12504801598002505,
+          "minimum": 0.0376199,
+          "relative_half_shift": 0.084123022398767,
+          "sample_count": 801,
+          "second_half_mean": 0.12000665635910228,
+          "standard_deviation": 0.04547354084823661,
+          "standardized_half_shift": 0.2220043227904777
+        },
+        "gain-p": {
+          "ess_approx": 52.74256146416653,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.13010197900000017,
+          "maximum": 0.32256,
+          "mean": 0.12504801598002505,
+          "minimum": 0.0376199,
+          "relative_half_shift": 0.084123022398767,
+          "sample_count": 801,
+          "second_half_mean": 0.12000665635910228,
+          "standard_deviation": 0.04547354084823661,
+          "standardized_half_shift": 0.2220043227904777
+        },
+        "lnL": {
+          "ess_approx": 56.362367390894725,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": -72.97833025000001,
+          "maximum": -35.8006,
+          "mean": -72.92562746566794,
+          "minimum": -128.786,
+          "relative_half_shift": 0.0014446236495950248,
+          "sample_count": 801,
+          "second_half_mean": -72.87305610972564,
+          "standard_deviation": 15.927997174926597,
+          "standardized_half_shift": 0.006609377131237469
+        },
+        "loss": {
+          "ess_approx": 45.659476514454376,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.0019971875,
+          "maximum": 2.6142,
+          "mean": 1.0566580511860177,
+          "minimum": 0.294566,
+          "relative_half_shift": 0.0982605519994806,
+          "sample_count": 801,
+          "second_half_mean": 1.1111826034912724,
+          "standard_deviation": 0.41789685005554184,
+          "standardized_half_shift": 0.261273603705701
+        },
+        "loss-p": {
+          "ess_approx": 45.659476514454376,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.0019971875,
+          "maximum": 2.6142,
+          "mean": 1.0566580511860177,
+          "minimum": 0.294566,
+          "relative_half_shift": 0.0982605519994806,
+          "sample_count": 801,
+          "second_half_mean": 1.1111826034912724,
+          "standard_deviation": 0.41789685005554184,
+          "standardized_half_shift": 0.261273603705701
+        },
+        "numGain": {
+          "ess_approx": 45.11308029541133,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 17.985,
+          "maximum": 45.0,
+          "mean": 17.96629213483146,
+          "minimum": 7.0,
+          "relative_half_shift": 0.0020821175489786573,
+          "sample_count": 801,
+          "second_half_mean": 17.947630922693268,
+          "standard_deviation": 5.956518476387909,
+          "standardized_half_shift": 0.006273644152178077
+        },
+        "numLoss": {
+          "ess_approx": 44.80587939629154,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 19.2375,
+          "maximum": 47.0,
+          "mean": 19.37952559300874,
+          "minimum": 7.0,
+          "relative_half_shift": 0.014532766990291296,
+          "sample_count": 801,
+          "second_half_mean": 19.521197007481298,
+          "standard_deviation": 6.250462404867074,
+          "standardized_half_shift": 0.04538816316379887
+        }
+      },
+      {
+        "distP": {
+          "ess_approx": 11.83927712680004,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.20607502394999996,
+          "maximum": 1.96596,
+          "mean": 0.27358378936329586,
+          "minimum": 0.00639946,
+          "relative_half_shift": 0.3955400593770466,
+          "sample_count": 801,
+          "second_half_mean": 0.34092420374064836,
+          "standard_deviation": 0.30930721657566856,
+          "standardized_half_shift": 0.4359716571878272
+        },
+        "gain": {
+          "ess_approx": 37.204401370894864,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.1268230195,
+          "maximum": 0.324468,
+          "mean": 0.1194254599250938,
+          "minimum": 0.0337999,
+          "relative_half_shift": 0.13187999088754385,
+          "sample_count": 801,
+          "second_half_mean": 0.11204634812967579,
+          "standard_deviation": 0.05051407454145457,
+          "standardized_half_shift": 0.29252582581113457
+        },
+        "gain-p": {
+          "ess_approx": 37.204401370894864,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.1268230195,
+          "maximum": 0.324468,
+          "mean": 0.1194254599250938,
+          "minimum": 0.0337999,
+          "relative_half_shift": 0.13187999088754385,
+          "sample_count": 801,
+          "second_half_mean": 0.11204634812967579,
+          "standard_deviation": 0.05051407454145457,
+          "standardized_half_shift": 0.29252582581113457
+        },
+        "lnL": {
+          "ess_approx": 39.733987796322346,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": -74.08587025000001,
+          "maximum": -35.8679,
+          "mean": -70.94098039950067,
+          "minimum": -135.135,
+          "relative_half_shift": 0.09264856461110872,
+          "sample_count": 801,
+          "second_half_mean": -67.80393316708229,
+          "standard_deviation": 17.313728763376712,
+          "standardized_half_shift": 0.36282981954792676
+        },
+        "loss": {
+          "ess_approx": 44.851916965872675,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.091925975,
+          "maximum": 2.7602,
+          "mean": 1.0758481136079896,
+          "minimum": 0.320704,
+          "relative_half_shift": 0.03030318440332373,
+          "sample_count": 801,
+          "second_half_mean": 1.0598103466334172,
+          "standard_deviation": 0.40751990401564553,
+          "standardized_half_shift": 0.0788075086642882
+        },
+        "loss-p": {
+          "ess_approx": 44.851916965872675,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.091925975,
+          "maximum": 2.7602,
+          "mean": 1.0758481136079896,
+          "minimum": 0.320704,
+          "relative_half_shift": 0.03030318440332373,
+          "sample_count": 801,
+          "second_half_mean": 1.0598103466334172,
+          "standard_deviation": 0.40751990401564553,
+          "standardized_half_shift": 0.0788075086642882
+        },
+        "numGain": {
+          "ess_approx": 45.47136779056297,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 18.2825,
+          "maximum": 44.0,
+          "mean": 17.249687890137327,
+          "minimum": 7.0,
+          "relative_half_shift": 0.1271959563345633,
+          "sample_count": 801,
+          "second_half_mean": 16.219451371571072,
+          "standard_deviation": 6.132705604173879,
+          "standardized_half_shift": 0.3364010538879984
+        },
+        "numLoss": {
+          "ess_approx": 50.85234294622015,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 19.7625,
+          "maximum": 47.0,
+          "mean": 18.715355805243444,
+          "minimum": 8.0,
+          "relative_half_shift": 0.11836896697713806,
+          "sample_count": 801,
+          "second_half_mean": 17.67082294264339,
+          "standard_deviation": 6.324071189075463,
+          "standardized_half_shift": 0.33074849963262326
+        }
+      },
+      {
+        "distP": {
+          "ess_approx": 39.91022362436829,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.23685831625000017,
+          "maximum": 2.67849,
+          "mean": 0.25827173445692886,
+          "minimum": 0.0186064,
+          "relative_half_shift": 0.15296344555983313,
+          "sample_count": 801,
+          "second_half_mean": 0.27963175261845374,
+          "standard_deviation": 0.34550893067035104,
+          "standardized_half_shift": 0.12379835243466852
+        },
+        "gain": {
+          "ess_approx": 4.9682857096129975,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.12859820575000003,
+          "maximum": 0.373036,
+          "mean": 0.0915099982521848,
+          "minimum": 0.0147906,
+          "relative_half_shift": 1.3589820067759364,
+          "sample_count": 801,
+          "second_half_mean": 0.05451428004987521,
+          "standard_deviation": 0.05642079875255352,
+          "standardized_half_shift": 1.3130605616740207
+        },
+        "gain-p": {
+          "ess_approx": 4.9682857096129975,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.12859820575000003,
+          "maximum": 0.373036,
+          "mean": 0.0915099982521848,
+          "minimum": 0.0147906,
+          "relative_half_shift": 1.3589820067759364,
+          "sample_count": 801,
+          "second_half_mean": 0.05451428004987521,
+          "standard_deviation": 0.05642079875255352,
+          "standardized_half_shift": 1.3130605616740207
+        },
+        "lnL": {
+          "ess_approx": 7.415477633945065,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": -75.20315100000005,
+          "maximum": -37.014,
+          "mean": -66.7520997503122,
+          "minimum": -132.292,
+          "relative_half_shift": 0.2894446663205948,
+          "sample_count": 801,
+          "second_half_mean": -58.3221234413965,
+          "standard_deviation": 15.89269182579134,
+          "standardized_half_shift": 1.0621880637745895
+        },
+        "loss": {
+          "ess_approx": 4.7717532441076855,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.9926035199999999,
+          "maximum": 2.37799,
+          "mean": 0.7274499550561809,
+          "minimum": 0.222008,
+          "relative_half_shift": 1.144048342844501,
+          "sample_count": 801,
+          "second_half_mean": 0.46295762094763054,
+          "standard_deviation": 0.3644302246618794,
+          "standardized_half_shift": 1.4533533807295431
+        },
+        "loss-p": {
+          "ess_approx": 4.7717532441076855,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.9926035199999999,
+          "maximum": 2.37799,
+          "mean": 0.7274499550561809,
+          "minimum": 0.222008,
+          "relative_half_shift": 1.144048342844501,
+          "sample_count": 801,
+          "second_half_mean": 0.46295762094763054,
+          "standard_deviation": 0.3644302246618794,
+          "standardized_half_shift": 1.4533533807295431
+        },
+        "numGain": {
+          "ess_approx": 3.992474232762428,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 18.3475,
+          "maximum": 41.0,
+          "mean": 12.534332084893883,
+          "minimum": 3.0,
+          "relative_half_shift": 1.7239346538319138,
+          "sample_count": 801,
+          "second_half_mean": 6.7356608478802995,
+          "standard_deviation": 7.665776694802821,
+          "standardized_half_shift": 1.514763554225653
+        },
+        "numLoss": {
+          "ess_approx": 45.32509120727622,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 20.805,
+          "maximum": 46.0,
+          "mean": 19.611735330836453,
+          "minimum": 9.0,
+          "relative_half_shift": 0.12939014484905917,
+          "sample_count": 801,
+          "second_half_mean": 18.4214463840399,
+          "standard_deviation": 5.133011991985117,
+          "standardized_half_shift": 0.46435769479632477
+        }
+      },
+      {
+        "distP": {
+          "ess_approx": 7.032449801284284,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.1269725150725,
+          "maximum": 2.81504,
+          "mean": 0.3586491615842693,
+          "minimum": 0.000926803,
+          "relative_half_shift": 0.784700411070531,
+          "sample_count": 801,
+          "second_half_mean": 0.5897480608478798,
+          "standard_deviation": 0.5579946314606038,
+          "standardized_half_shift": 0.8293548354829526
+        },
+        "gain": {
+          "ess_approx": 16.464633629917202,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.12069777475000011,
+          "maximum": 0.348987,
+          "mean": 0.13159962409488155,
+          "minimum": 0.0289573,
+          "relative_half_shift": 0.15284520824591527,
+          "sample_count": 801,
+          "second_half_mean": 0.1424742867830425,
+          "standard_deviation": 0.05932767454866117,
+          "standardized_half_shift": 0.3670548727673637
+        },
+        "gain-p": {
+          "ess_approx": 16.464633629917202,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 0.12069777475000011,
+          "maximum": 0.348987,
+          "mean": 0.13159962409488155,
+          "minimum": 0.0289573,
+          "relative_half_shift": 0.15284520824591527,
+          "sample_count": 801,
+          "second_half_mean": 0.1424742867830425,
+          "standard_deviation": 0.05932767454866117,
+          "standardized_half_shift": 0.3670548727673637
+        },
+        "lnL": {
+          "ess_approx": 20.28964793279009,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": -71.34012650000007,
+          "maximum": -35.7984,
+          "mean": -74.4037243445693,
+          "minimum": -128.647,
+          "relative_half_shift": 0.0790031099148648,
+          "sample_count": 801,
+          "second_half_mean": -77.45968229426434,
+          "standard_deviation": 18.48962681659622,
+          "standardized_half_shift": 0.33097238007915775
+        },
+        "loss": {
+          "ess_approx": 44.381920566760655,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.0467723825,
+          "maximum": 2.17179,
+          "mean": 1.0597190162297132,
+          "minimum": 0.307116,
+          "relative_half_shift": 0.024109805321709882,
+          "sample_count": 801,
+          "second_half_mean": 1.0726333640897752,
+          "standard_deviation": 0.331939117440188,
+          "standardized_half_shift": 0.07790880987214505
+        },
+        "loss-p": {
+          "ess_approx": 44.381920566760655,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 1.0467723825,
+          "maximum": 2.17179,
+          "mean": 1.0597190162297132,
+          "minimum": 0.307116,
+          "relative_half_shift": 0.024109805321709882,
+          "sample_count": 801,
+          "second_half_mean": 1.0726333640897752,
+          "standard_deviation": 0.331939117440188,
+          "standardized_half_shift": 0.07790880987214505
+        },
+        "numGain": {
+          "ess_approx": 17.929333135965212,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 17.405,
+          "maximum": 42.0,
+          "mean": 18.81398252184769,
+          "minimum": 7.0,
+          "relative_half_shift": 0.13919523926985686,
+          "sample_count": 801,
+          "second_half_mean": 20.219451371571072,
+          "standard_deviation": 6.952093515243754,
+          "standardized_half_shift": 0.4048350853451359
+        },
+        "numLoss": {
+          "ess_approx": 18.2993192844337,
+          "ess_diagnostic_sample_count": 801,
+          "first_half_mean": 18.9775,
+          "maximum": 42.0,
+          "mean": 20.284644194756556,
+          "minimum": 8.0,
+          "relative_half_shift": 0.12094518886450276,
+          "sample_count": 801,
+          "second_half_mean": 21.58852867830424,
+          "standard_deviation": 7.2468183642543655,
+          "standardized_half_shift": 0.36030000298936604
+        }
+      }
+    ],
+    "burnin": 20000,
+    "chain_length": 100000,
+    "last_lnL": -90.6763,
+    "model_name": "BayArea",
+    "nhx_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.nhx",
+    "parameters_path": "<local>/bayarea.bayarea.areas.txt.model3.seed29.dp0.parameters.txt",
+    "sample_frequency": 100,
+    "sampled_lnL_count": 3204,
+    "seed": 29
+  },
+  "warnings": [
+    "Chain 1: BayArea gain trace has low approximate single-chain ESS (52.7 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 1: BayArea loss trace has low approximate single-chain ESS (45.7 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 1: BayArea loss trace differs strongly between its first and second retained halves (half-mean shift 0.261 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 1: BayArea distP trace has low approximate single-chain ESS (13.7 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 1: BayArea distP trace differs strongly between its first and second retained halves (half-mean shift 0.518 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 2: BayArea gain trace has low approximate single-chain ESS (37.2 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 2: BayArea gain trace differs strongly between its first and second retained halves (half-mean shift 0.293 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 2: BayArea loss trace has low approximate single-chain ESS (44.9 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 2: BayArea distP trace has low approximate single-chain ESS (11.8 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 2: BayArea distP trace differs strongly between its first and second retained halves (half-mean shift 0.436 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 3: BayArea gain trace has low approximate single-chain ESS (5.0 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 3: BayArea gain trace differs strongly between its first and second retained halves (half-mean shift 1.313 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 3: BayArea loss trace has low approximate single-chain ESS (4.8 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 3: BayArea loss trace differs strongly between its first and second retained halves (half-mean shift 1.453 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 3: BayArea distP trace has low approximate single-chain ESS (39.9 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 4: BayArea gain trace has low approximate single-chain ESS (16.5 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 4: BayArea gain trace differs strongly between its first and second retained halves (half-mean shift 0.367 posterior SD); burn-in or chain length is likely insufficient.",
+    "Chain 4: BayArea loss trace has low approximate single-chain ESS (44.4 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 4: BayArea distP trace has low approximate single-chain ESS (7.0 from 801 retained samples; minimum 100). Use a longer chain and compare independent seeds before interpreting the posterior.",
+    "Chain 4: BayArea distP trace differs strongly between its first and second retained halves (half-mean shift 0.829 posterior SD); burn-in or chain length is likely insufficient.",
+    "BayArea lnL split-Rhat is 1.064 across 4 chains; the chains have not converged.",
+    "BayArea gain split-Rhat is 1.137 across 4 chains; the chains have not converged.",
+    "BayArea loss split-Rhat is 1.164 across 4 chains; the chains have not converged.",
+    "BayArea distP split-Rhat is 1.078 across 4 chains; the chains have not converged."
+  ]
+}

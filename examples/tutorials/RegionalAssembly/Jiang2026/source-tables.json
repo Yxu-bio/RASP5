@@ -1,0 +1,5466 @@
+{
+  "doi": "10.1073/pnas.2602323123",
+  "source_pdf": "pnas.2602323123.sapp.pdf",
+  "sha256": "17d24a64e76e103675b297be66af476db12a7c86d25940b3bd8d8f80d65c9bf4",
+  "tables": {
+    "16": [
+      {
+        "id": 1,
+        "group": "Invertebrates",
+        "age": 24.38,
+        "lower": 15.78,
+        "upper": 31.76,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 2,
+        "group": "Invertebrates",
+        "age": 14.76,
+        "lower": 7.47,
+        "upper": 22.55,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 3,
+        "group": "Invertebrates",
+        "age": 12.2,
+        "lower": 6.34,
+        "upper": 18.55,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 4,
+        "group": "Invertebrates",
+        "age": 8.21,
+        "lower": 3.14,
+        "upper": 13.73,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 5,
+        "group": "Invertebrates",
+        "age": 11.61,
+        "lower": 5.15,
+        "upper": 18.23,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 6,
+        "group": "Invertebrates",
+        "age": 25.86,
+        "lower": 20.23,
+        "upper": 32.79,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 7,
+        "group": "Invertebrates",
+        "age": 10.15,
+        "lower": 6.56,
+        "upper": 14.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 8,
+        "group": "Invertebrates",
+        "age": 16.88,
+        "lower": 11.38,
+        "upper": 23.24,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 9,
+        "group": "Invertebrates",
+        "age": 18.96,
+        "lower": 14.32,
+        "upper": 24.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 10,
+        "group": "Invertebrates",
+        "age": 15.73,
+        "lower": 10.89,
+        "upper": 21.63,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 11,
+        "group": "Invertebrates",
+        "age": 23.73,
+        "lower": 18.29,
+        "upper": 29.95,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 12,
+        "group": "Invertebrates",
+        "age": 16.13,
+        "lower": 12.08,
+        "upper": 20.86,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 13,
+        "group": "Invertebrates",
+        "age": 5.02,
+        "lower": 2.94,
+        "upper": 7.5,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 14,
+        "group": "Invertebrates",
+        "age": 12.01,
+        "lower": 8.84,
+        "upper": 15.67,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 15,
+        "group": "Invertebrates",
+        "age": 9.52,
+        "lower": 6.61,
+        "upper": 12.65,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 16,
+        "group": "Invertebrates",
+        "age": 6.18,
+        "lower": 3.83,
+        "upper": 8.88,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 17,
+        "group": "Invertebrates",
+        "age": 12.29,
+        "lower": 7.7,
+        "upper": 17.88,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 18,
+        "group": "Invertebrates",
+        "age": 27.34,
+        "lower": 20.86,
+        "upper": 34.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 19,
+        "group": "Invertebrates",
+        "age": 21.6,
+        "lower": 15.47,
+        "upper": 28.47,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 20,
+        "group": "Invertebrates",
+        "age": 6.39,
+        "lower": 3.79,
+        "upper": 9.71,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 21,
+        "group": "Invertebrates",
+        "age": 21.36,
+        "lower": 14.44,
+        "upper": 29.31,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 22,
+        "group": "Invertebrates",
+        "age": 3.0,
+        "lower": 1.46,
+        "upper": 5.18,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 23,
+        "group": "Invertebrates",
+        "age": 23.9,
+        "lower": 18.13,
+        "upper": 30.25,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 24,
+        "group": "Invertebrates",
+        "age": 18.8,
+        "lower": 13.76,
+        "upper": 24.24,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 25,
+        "group": "Invertebrates",
+        "age": 5.37,
+        "lower": 3.3,
+        "upper": 7.98,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 26,
+        "group": "Invertebrates",
+        "age": 6.19,
+        "lower": 4.14,
+        "upper": 8.67,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 27,
+        "group": "Invertebrates",
+        "age": 26.45,
+        "lower": 20.59,
+        "upper": 32.44,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 28,
+        "group": "Invertebrates",
+        "age": 21.42,
+        "lower": 15.47,
+        "upper": 27.68,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 29,
+        "group": "Invertebrates",
+        "age": 17.37,
+        "lower": 12.26,
+        "upper": 22.85,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 30,
+        "group": "Invertebrates",
+        "age": 22.97,
+        "lower": 17.66,
+        "upper": 28.63,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 31,
+        "group": "Invertebrates",
+        "age": 18.31,
+        "lower": 13.04,
+        "upper": 24.24,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 32,
+        "group": "Invertebrates",
+        "age": 24.05,
+        "lower": 18.56,
+        "upper": 30.03,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 33,
+        "group": "Invertebrates",
+        "age": 40.35,
+        "lower": 31.32,
+        "upper": 50.56,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 34,
+        "group": "Invertebrates",
+        "age": 33.17,
+        "lower": 24.12,
+        "upper": 43.83,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 35,
+        "group": "Invertebrates",
+        "age": 56.6,
+        "lower": 47.99,
+        "upper": 65.24,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 36,
+        "group": "Invertebrates",
+        "age": 38.99,
+        "lower": 28.51,
+        "upper": 49.52,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 37,
+        "group": "Invertebrates",
+        "age": 53.63,
+        "lower": 45.29,
+        "upper": 62.26,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 38,
+        "group": "Invertebrates",
+        "age": 9.67,
+        "lower": 6.08,
+        "upper": 13.91,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 39,
+        "group": "Invertebrates",
+        "age": 24.2,
+        "lower": 17.68,
+        "upper": 31.14,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 40,
+        "group": "Invertebrates",
+        "age": 25.2,
+        "lower": 19.4,
+        "upper": 31.76,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 41,
+        "group": "Invertebrates",
+        "age": 15.24,
+        "lower": 10.32,
+        "upper": 20.91,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 42,
+        "group": "Invertebrates",
+        "age": 3.69,
+        "lower": 2.08,
+        "upper": 5.63,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 43,
+        "group": "Invertebrates",
+        "age": 46.2,
+        "lower": 38.84,
+        "upper": 53.74,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 44,
+        "group": "Invertebrates",
+        "age": 33.84,
+        "lower": 26.74,
+        "upper": 41.36,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 45,
+        "group": "Invertebrates",
+        "age": 15.03,
+        "lower": 10.04,
+        "upper": 20.45,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 46,
+        "group": "Invertebrates",
+        "age": 23.56,
+        "lower": 17.52,
+        "upper": 30.13,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 47,
+        "group": "Invertebrates",
+        "age": 80.0,
+        "lower": 60.03,
+        "upper": 101.55,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 48,
+        "group": "Invertebrates",
+        "age": 21.99,
+        "lower": 15.83,
+        "upper": 29.21,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 49,
+        "group": "Invertebrates",
+        "age": 10.83,
+        "lower": 5.91,
+        "upper": 15.96,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 50,
+        "group": "Invertebrates",
+        "age": 14.08,
+        "lower": 10.4,
+        "upper": 18.11,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 51,
+        "group": "Invertebrates",
+        "age": 9.53,
+        "lower": 6.26,
+        "upper": 13.31,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 52,
+        "group": "Invertebrates",
+        "age": 12.06,
+        "lower": 8.39,
+        "upper": 16.54,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 53,
+        "group": "Invertebrates",
+        "age": 10.15,
+        "lower": 6.53,
+        "upper": 15.7,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 54,
+        "group": "Invertebrates",
+        "age": 2.98,
+        "lower": 1.27,
+        "upper": 5.23,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 55,
+        "group": "Invertebrates",
+        "age": 3.04,
+        "lower": 1.55,
+        "upper": 5.09,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 56,
+        "group": "Invertebrates",
+        "age": 8.54,
+        "lower": 5.71,
+        "upper": 11.78,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 57,
+        "group": "Invertebrates",
+        "age": 15.04,
+        "lower": 11.62,
+        "upper": 18.35,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 58,
+        "group": "Invertebrates",
+        "age": 3.69,
+        "lower": 1.99,
+        "upper": 6.04,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 59,
+        "group": "Invertebrates",
+        "age": 11.92,
+        "lower": 8.49,
+        "upper": 15.41,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 60,
+        "group": "Invertebrates",
+        "age": 17.1,
+        "lower": 13.62,
+        "upper": 20.44,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 61,
+        "group": "Invertebrates",
+        "age": 15.82,
+        "lower": 12.46,
+        "upper": 19.21,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 62,
+        "group": "Invertebrates",
+        "age": 6.17,
+        "lower": 4.27,
+        "upper": 8.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 63,
+        "group": "Invertebrates",
+        "age": 13.28,
+        "lower": 9.99,
+        "upper": 16.51,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 64,
+        "group": "Invertebrates",
+        "age": 4.82,
+        "lower": 2.28,
+        "upper": 8.16,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 65,
+        "group": "Invertebrates",
+        "age": 19.19,
+        "lower": 16.08,
+        "upper": 22.54,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 66,
+        "group": "Invertebrates",
+        "age": 6.33,
+        "lower": 3.71,
+        "upper": 9.5,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 67,
+        "group": "Invertebrates",
+        "age": 12.51,
+        "lower": 9.01,
+        "upper": 15.94,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 68,
+        "group": "Invertebrates",
+        "age": 9.27,
+        "lower": 5.98,
+        "upper": 13.03,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 69,
+        "group": "Invertebrates",
+        "age": 17.26,
+        "lower": 13.69,
+        "upper": 21.15,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 70,
+        "group": "Invertebrates",
+        "age": 9.89,
+        "lower": 6.92,
+        "upper": 13.21,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 71,
+        "group": "Invertebrates",
+        "age": 7.87,
+        "lower": 5.18,
+        "upper": 11.16,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 72,
+        "group": "Invertebrates",
+        "age": 5.74,
+        "lower": 3.34,
+        "upper": 9.04,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 73,
+        "group": "Invertebrates",
+        "age": 22.02,
+        "lower": 18.78,
+        "upper": 25.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 74,
+        "group": "Invertebrates",
+        "age": 16.93,
+        "lower": 13.57,
+        "upper": 20.47,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 75,
+        "group": "Invertebrates",
+        "age": 3.32,
+        "lower": 1.72,
+        "upper": 5.42,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 76,
+        "group": "Invertebrates",
+        "age": 9.86,
+        "lower": 5.96,
+        "upper": 13.93,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 77,
+        "group": "Invertebrates",
+        "age": 18.86,
+        "lower": 15.54,
+        "upper": 22.34,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 78,
+        "group": "Invertebrates",
+        "age": 15.41,
+        "lower": 11.19,
+        "upper": 19.46,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 79,
+        "group": "Invertebrates",
+        "age": 10.11,
+        "lower": 6.73,
+        "upper": 13.88,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 80,
+        "group": "Invertebrates",
+        "age": 5.81,
+        "lower": 3.48,
+        "upper": 9.38,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 81,
+        "group": "Invertebrates",
+        "age": 21.56,
+        "lower": 18.51,
+        "upper": 24.8,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 82,
+        "group": "Invertebrates",
+        "age": 27.52,
+        "lower": 23.93,
+        "upper": 30.92,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 83,
+        "group": "Invertebrates",
+        "age": 7.75,
+        "lower": 3.85,
+        "upper": 11.82,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 84,
+        "group": "Invertebrates",
+        "age": 15.87,
+        "lower": 12.1,
+        "upper": 20.25,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 85,
+        "group": "Invertebrates",
+        "age": 20.06,
+        "lower": 16.62,
+        "upper": 23.37,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 86,
+        "group": "Invertebrates",
+        "age": 14.5,
+        "lower": 10.58,
+        "upper": 18.27,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 87,
+        "group": "Invertebrates",
+        "age": 12.57,
+        "lower": 8.39,
+        "upper": 16.61,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 88,
+        "group": "Invertebrates",
+        "age": 17.69,
+        "lower": 14.88,
+        "upper": 21.06,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 89,
+        "group": "Invertebrates",
+        "age": 13.61,
+        "lower": 10.14,
+        "upper": 16.8,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 90,
+        "group": "Invertebrates",
+        "age": 8.02,
+        "lower": 4.81,
+        "upper": 11.77,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 91,
+        "group": "Invertebrates",
+        "age": 15.88,
+        "lower": 12.93,
+        "upper": 18.91,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 92,
+        "group": "Invertebrates",
+        "age": 9.75,
+        "lower": 7.61,
+        "upper": 12.18,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 93,
+        "group": "Invertebrates",
+        "age": 7.68,
+        "lower": 4.48,
+        "upper": 10.87,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 94,
+        "group": "Invertebrates",
+        "age": 5.66,
+        "lower": 2.61,
+        "upper": 8.81,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 95,
+        "group": "Invertebrates",
+        "age": 11.12,
+        "lower": 8.8,
+        "upper": 13.83,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 96,
+        "group": "Invertebrates",
+        "age": 13.63,
+        "lower": 10.89,
+        "upper": 16.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 97,
+        "group": "Invertebrates",
+        "age": 9.84,
+        "lower": 6.73,
+        "upper": 13.33,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 98,
+        "group": "Invertebrates",
+        "age": 7.68,
+        "lower": 4.67,
+        "upper": 10.97,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 99,
+        "group": "Invertebrates",
+        "age": 23.11,
+        "lower": 19.62,
+        "upper": 26.61,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 100,
+        "group": "Invertebrates",
+        "age": 24.38,
+        "lower": 20.41,
+        "upper": 28.32,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 101,
+        "group": "Invertebrates",
+        "age": 9.11,
+        "lower": 3.5,
+        "upper": 14.31,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 102,
+        "group": "Invertebrates",
+        "age": 19.01,
+        "lower": 14.95,
+        "upper": 23.11,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 103,
+        "group": "Invertebrates",
+        "age": 22.77,
+        "lower": 18.75,
+        "upper": 26.8,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 104,
+        "group": "Invertebrates",
+        "age": 18.72,
+        "lower": 15.7,
+        "upper": 21.78,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 105,
+        "group": "Invertebrates",
+        "age": 3.28,
+        "lower": 1.63,
+        "upper": 5.37,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 106,
+        "group": "Invertebrates",
+        "age": 11.47,
+        "lower": 7.45,
+        "upper": 15.35,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 107,
+        "group": "Invertebrates",
+        "age": 17.48,
+        "lower": 14.66,
+        "upper": 20.58,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 108,
+        "group": "Invertebrates",
+        "age": 2.42,
+        "lower": 1.39,
+        "upper": 3.73,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 109,
+        "group": "Invertebrates",
+        "age": 4.22,
+        "lower": 2.32,
+        "upper": 6.14,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 110,
+        "group": "Invertebrates",
+        "age": 3.33,
+        "lower": 1.68,
+        "upper": 5.0,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 111,
+        "group": "Invertebrates",
+        "age": 13.19,
+        "lower": 10.02,
+        "upper": 16.9,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 112,
+        "group": "Invertebrates",
+        "age": 11.2,
+        "lower": 8.33,
+        "upper": 14.2,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 113,
+        "group": "Invertebrates",
+        "age": 6.76,
+        "lower": 4.5,
+        "upper": 9.26,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 114,
+        "group": "Invertebrates",
+        "age": 5.18,
+        "lower": 3.19,
+        "upper": 7.32,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 115,
+        "group": "Invertebrates",
+        "age": 3.82,
+        "lower": 1.93,
+        "upper": 5.89,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 116,
+        "group": "Invertebrates",
+        "age": 17.71,
+        "lower": 14.56,
+        "upper": 21.52,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 117,
+        "group": "Invertebrates",
+        "age": 3.71,
+        "lower": 1.72,
+        "upper": 6.15,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 118,
+        "group": "Invertebrates",
+        "age": 9.35,
+        "lower": 5.53,
+        "upper": 13.19,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 119,
+        "group": "Invertebrates",
+        "age": 13.05,
+        "lower": 10.27,
+        "upper": 15.83,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 120,
+        "group": "Invertebrates",
+        "age": 7.32,
+        "lower": 4.25,
+        "upper": 10.32,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 121,
+        "group": "Invertebrates",
+        "age": 11.68,
+        "lower": 9.21,
+        "upper": 14.39,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 122,
+        "group": "Invertebrates",
+        "age": 3.47,
+        "lower": 1.85,
+        "upper": 5.38,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 123,
+        "group": "Invertebrates",
+        "age": 6.51,
+        "lower": 4.36,
+        "upper": 9.01,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 124,
+        "group": "Invertebrates",
+        "age": 10.95,
+        "lower": 8.63,
+        "upper": 13.62,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 125,
+        "group": "Invertebrates",
+        "age": 6.97,
+        "lower": 4.72,
+        "upper": 9.51,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 126,
+        "group": "Invertebrates",
+        "age": 3.71,
+        "lower": 2.36,
+        "upper": 5.49,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 127,
+        "group": "Invertebrates",
+        "age": 2.1,
+        "lower": 1.06,
+        "upper": 3.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 128,
+        "group": "Invertebrates",
+        "age": 23.77,
+        "lower": 20.5,
+        "upper": 27.27,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 129,
+        "group": "Amphibians",
+        "age": 18.45,
+        "lower": 15.41,
+        "upper": 24.76,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 130,
+        "group": "Amphibians",
+        "age": 12.03,
+        "lower": 9.37,
+        "upper": 15.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 131,
+        "group": "Amphibians",
+        "age": 4.03,
+        "lower": 2.61,
+        "upper": 5.09,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 132,
+        "group": "Amphibians",
+        "age": 1.16,
+        "lower": 0.85,
+        "upper": 1.78,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 133,
+        "group": "Amphibians",
+        "age": 4.75,
+        "lower": 3.54,
+        "upper": 6.29,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 134,
+        "group": "Amphibians",
+        "age": 5.4,
+        "lower": 4.19,
+        "upper": 6.84,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 135,
+        "group": "Amphibians",
+        "age": 4.15,
+        "lower": 3.06,
+        "upper": 5.54,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 136,
+        "group": "Amphibians",
+        "age": 1.76,
+        "lower": 0.46,
+        "upper": 3.91,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 137,
+        "group": "Amphibians",
+        "age": 8.04,
+        "lower": 5.93,
+        "upper": 10.87,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 138,
+        "group": "Amphibians",
+        "age": 10.01,
+        "lower": 7.65,
+        "upper": 15.15,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 139,
+        "group": "Amphibians",
+        "age": 13.76,
+        "lower": 10.73,
+        "upper": 18.88,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 140,
+        "group": "Amphibians",
+        "age": 8.2,
+        "lower": 6.26,
+        "upper": 12.4,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 141,
+        "group": "Amphibians",
+        "age": 9.48,
+        "lower": 7.09,
+        "upper": 11.48,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 142,
+        "group": "Amphibians",
+        "age": 10.56,
+        "lower": 8.3,
+        "upper": 14.91,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 143,
+        "group": "Amphibians",
+        "age": 15.25,
+        "lower": 11.62,
+        "upper": 20.4,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 144,
+        "group": "Amphibians",
+        "age": 10.16,
+        "lower": 8.06,
+        "upper": 12.76,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 145,
+        "group": "Amphibians",
+        "age": 5.56,
+        "lower": 3.9,
+        "upper": 7.66,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 146,
+        "group": "Amphibians",
+        "age": 6.77,
+        "lower": 5.23,
+        "upper": 9.28,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 147,
+        "group": "Amphibians",
+        "age": 10.54,
+        "lower": 8.13,
+        "upper": 17.55,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 148,
+        "group": "Amphibians",
+        "age": 3.11,
+        "lower": 1.52,
+        "upper": 4.96,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 149,
+        "group": "Amphibians",
+        "age": 1.53,
+        "lower": 0.81,
+        "upper": 2.72,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 150,
+        "group": "Amphibians",
+        "age": 9.99,
+        "lower": 7.31,
+        "upper": 13.2,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 151,
+        "group": "Amphibians",
+        "age": 3.6,
+        "lower": 2.44,
+        "upper": 6.5,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 152,
+        "group": "Amphibians",
+        "age": 3.95,
+        "lower": 2.77,
+        "upper": 5.26,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 153,
+        "group": "Amphibians",
+        "age": 7.86,
+        "lower": 6.35,
+        "upper": 12.64,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 154,
+        "group": "Amphibians",
+        "age": 1.78,
+        "lower": 1.01,
+        "upper": 2.63,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 155,
+        "group": "Amphibians",
+        "age": 2.78,
+        "lower": 1.88,
+        "upper": 3.64,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 156,
+        "group": "Amphibians",
+        "age": 5.14,
+        "lower": 3.92,
+        "upper": 6.96,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 157,
+        "group": "Amphibians",
+        "age": 1.83,
+        "lower": 1.02,
+        "upper": 2.97,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 158,
+        "group": "Amphibians",
+        "age": 20.21,
+        "lower": 16.28,
+        "upper": 25.93,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 159,
+        "group": "Amphibians",
+        "age": 10.56,
+        "lower": 8.45,
+        "upper": 14.61,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 160,
+        "group": "Amphibians",
+        "age": 6.2,
+        "lower": 3.77,
+        "upper": 9.12,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 161,
+        "group": "Amphibians",
+        "age": 4.46,
+        "lower": 2.96,
+        "upper": 8.76,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 162,
+        "group": "Amphibians",
+        "age": 0.0,
+        "lower": 0.0,
+        "upper": 0.91,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 163,
+        "group": "Amphibians",
+        "age": 3.72,
+        "lower": 2.26,
+        "upper": 8.76,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 164,
+        "group": "Amphibians",
+        "age": 25.71,
+        "lower": 17.94,
+        "upper": 32.28,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 165,
+        "group": "Amphibians",
+        "age": 22.77,
+        "lower": 18.27,
+        "upper": 28.06,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 166,
+        "group": "Amphibians",
+        "age": 15.68,
+        "lower": 10.91,
+        "upper": 19.42,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 167,
+        "group": "Amphibians",
+        "age": 13.53,
+        "lower": 10.87,
+        "upper": 16.92,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 168,
+        "group": "Amphibians",
+        "age": 12.67,
+        "lower": 9.75,
+        "upper": 15.74,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 169,
+        "group": "Amphibians",
+        "age": 1.54,
+        "lower": 0.0,
+        "upper": 3.06,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 170,
+        "group": "Amphibians",
+        "age": 12.81,
+        "lower": 10.24,
+        "upper": 15.71,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 171,
+        "group": "Amphibians",
+        "age": 12.3,
+        "lower": 9.6,
+        "upper": 15.41,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 172,
+        "group": "Amphibians",
+        "age": 11.38,
+        "lower": 8.48,
+        "upper": 14.57,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 173,
+        "group": "Amphibians",
+        "age": 10.38,
+        "lower": 8.02,
+        "upper": 15.82,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 174,
+        "group": "Amphibians",
+        "age": 6.01,
+        "lower": 4.29,
+        "upper": 7.5,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 175,
+        "group": "Amphibians",
+        "age": 7.2,
+        "lower": 5.74,
+        "upper": 9.22,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 176,
+        "group": "Amphibians",
+        "age": 3.96,
+        "lower": 2.82,
+        "upper": 5.3,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 177,
+        "group": "Amphibians",
+        "age": 5.22,
+        "lower": 4.02,
+        "upper": 6.96,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 178,
+        "group": "Amphibians",
+        "age": 0.5,
+        "lower": 0.16,
+        "upper": 1.03,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 179,
+        "group": "Amphibians",
+        "age": 4.49,
+        "lower": 3.07,
+        "upper": 6.58,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 180,
+        "group": "Amphibians",
+        "age": 9.14,
+        "lower": 7.04,
+        "upper": 12.83,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 181,
+        "group": "Amphibians",
+        "age": 10.86,
+        "lower": 8.65,
+        "upper": 15.93,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 182,
+        "group": "Amphibians",
+        "age": 0.68,
+        "lower": 0.44,
+        "upper": 0.98,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 183,
+        "group": "Amphibians",
+        "age": 7.6,
+        "lower": 5.71,
+        "upper": 9.34,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 184,
+        "group": "Amphibians",
+        "age": 1.92,
+        "lower": 1.06,
+        "upper": 3.3,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 185,
+        "group": "Amphibians",
+        "age": 4.72,
+        "lower": 3.19,
+        "upper": 6.96,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 186,
+        "group": "Amphibians",
+        "age": 9.71,
+        "lower": 7.38,
+        "upper": 12.06,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 187,
+        "group": "Amphibians",
+        "age": 10.48,
+        "lower": 8.32,
+        "upper": 12.76,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 188,
+        "group": "Amphibians",
+        "age": 12.7,
+        "lower": 10.14,
+        "upper": 15.02,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 189,
+        "group": "Amphibians",
+        "age": 14.31,
+        "lower": 11.37,
+        "upper": 16.54,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 190,
+        "group": "Amphibians",
+        "age": 20.68,
+        "lower": 17.14,
+        "upper": 24.1,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 191,
+        "group": "Amphibians",
+        "age": 16.95,
+        "lower": 12.77,
+        "upper": 20.69,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 192,
+        "group": "Amphibians",
+        "age": 4.38,
+        "lower": 3.43,
+        "upper": 5.66,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 193,
+        "group": "Reptiles",
+        "age": 10.86,
+        "lower": 6.02,
+        "upper": 13.95,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 194,
+        "group": "Reptiles",
+        "age": 13.97,
+        "lower": 9.38,
+        "upper": 18.43,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 195,
+        "group": "Reptiles",
+        "age": 11.33,
+        "lower": 7.42,
+        "upper": 16.47,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 196,
+        "group": "Reptiles",
+        "age": 7.68,
+        "lower": 4.86,
+        "upper": 11.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 197,
+        "group": "Reptiles",
+        "age": 9.94,
+        "lower": 6.5,
+        "upper": 14.52,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 198,
+        "group": "Reptiles",
+        "age": 7.56,
+        "lower": 4.77,
+        "upper": 11.21,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 199,
+        "group": "Reptiles",
+        "age": 12.01,
+        "lower": 7.7,
+        "upper": 17.74,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 200,
+        "group": "Reptiles",
+        "age": 3.87,
+        "lower": 2.28,
+        "upper": 5.91,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 201,
+        "group": "Reptiles",
+        "age": 15.8,
+        "lower": 9.79,
+        "upper": 24.05,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 202,
+        "group": "Reptiles",
+        "age": 17.3,
+        "lower": 11.59,
+        "upper": 21.08,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 203,
+        "group": "Reptiles",
+        "age": 16.5,
+        "lower": 10.76,
+        "upper": 24.42,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 204,
+        "group": "Reptiles",
+        "age": 8.71,
+        "lower": 5.66,
+        "upper": 12.7,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 205,
+        "group": "Reptiles",
+        "age": 4.99,
+        "lower": 3.11,
+        "upper": 7.54,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 206,
+        "group": "Reptiles",
+        "age": 4.22,
+        "lower": 2.47,
+        "upper": 6.54,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 207,
+        "group": "Reptiles",
+        "age": 7.45,
+        "lower": 4.82,
+        "upper": 10.67,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 208,
+        "group": "Reptiles",
+        "age": 3.42,
+        "lower": 2.18,
+        "upper": 5.16,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 209,
+        "group": "Reptiles",
+        "age": 3.51,
+        "lower": 1.85,
+        "upper": 4.84,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 210,
+        "group": "Reptiles",
+        "age": 4.23,
+        "lower": 2.74,
+        "upper": 6.2,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 211,
+        "group": "Reptiles",
+        "age": 6.61,
+        "lower": 4.34,
+        "upper": 9.66,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 212,
+        "group": "Reptiles",
+        "age": 6.0,
+        "lower": 3.93,
+        "upper": 8.76,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 213,
+        "group": "Reptiles",
+        "age": 2.38,
+        "lower": 1.41,
+        "upper": 3.67,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 214,
+        "group": "Reptiles",
+        "age": 1.84,
+        "lower": 1.01,
+        "upper": 2.89,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 215,
+        "group": "Reptiles",
+        "age": 4.06,
+        "lower": 2.63,
+        "upper": 6.06,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 216,
+        "group": "Reptiles",
+        "age": 2.9,
+        "lower": 1.77,
+        "upper": 4.44,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 217,
+        "group": "Reptiles",
+        "age": 3.37,
+        "lower": 2.13,
+        "upper": 4.99,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 218,
+        "group": "Reptiles",
+        "age": 3.44,
+        "lower": 2.06,
+        "upper": 5.16,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 219,
+        "group": "Reptiles",
+        "age": 0.82,
+        "lower": 0.38,
+        "upper": 1.43,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 220,
+        "group": "Reptiles",
+        "age": 5.79,
+        "lower": 3.66,
+        "upper": 8.46,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 221,
+        "group": "Reptiles",
+        "age": 18.65,
+        "lower": 12.22,
+        "upper": 25.27,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 222,
+        "group": "Reptiles",
+        "age": 5.72,
+        "lower": 3.02,
+        "upper": 8.79,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 223,
+        "group": "Reptiles",
+        "age": 3.2,
+        "lower": 1.65,
+        "upper": 5.81,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 224,
+        "group": "Reptiles",
+        "age": 3.52,
+        "lower": 1.92,
+        "upper": 5.53,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 225,
+        "group": "Reptiles",
+        "age": 7.36,
+        "lower": 4.56,
+        "upper": 10.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 226,
+        "group": "Reptiles",
+        "age": 6.29,
+        "lower": 3.71,
+        "upper": 9.28,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 227,
+        "group": "Reptiles",
+        "age": 9.2,
+        "lower": 5.93,
+        "upper": 12.93,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 228,
+        "group": "Reptiles",
+        "age": 7.42,
+        "lower": 4.33,
+        "upper": 10.99,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 229,
+        "group": "Reptiles",
+        "age": 29.93,
+        "lower": 20.67,
+        "upper": 40.95,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 230,
+        "group": "Reptiles",
+        "age": 17.45,
+        "lower": 11.57,
+        "upper": 23.33,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 231,
+        "group": "Reptiles",
+        "age": 9.09,
+        "lower": 5.98,
+        "upper": 12.8,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 232,
+        "group": "Reptiles",
+        "age": 8.84,
+        "lower": 5.28,
+        "upper": 13.89,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 233,
+        "group": "Reptiles",
+        "age": 7.98,
+        "lower": 5.16,
+        "upper": 11.48,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 234,
+        "group": "Reptiles",
+        "age": 2.68,
+        "lower": 1.21,
+        "upper": 4.16,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 235,
+        "group": "Reptiles",
+        "age": 4.42,
+        "lower": 3.23,
+        "upper": 6.05,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 236,
+        "group": "Reptiles",
+        "age": 5.79,
+        "lower": 3.66,
+        "upper": 7.96,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 237,
+        "group": "Reptiles",
+        "age": 19.84,
+        "lower": 13.04,
+        "upper": 27.32,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 238,
+        "group": "Reptiles",
+        "age": 4.4,
+        "lower": 1.71,
+        "upper": 8.12,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 239,
+        "group": "Reptiles",
+        "age": 15.19,
+        "lower": 9.51,
+        "upper": 21.71,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 240,
+        "group": "Reptiles",
+        "age": 12.73,
+        "lower": 7.04,
+        "upper": 19.19,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 241,
+        "group": "Reptiles",
+        "age": 6.94,
+        "lower": 2.97,
+        "upper": 11.92,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 242,
+        "group": "Reptiles",
+        "age": 5.3,
+        "lower": 2.04,
+        "upper": 8.89,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 243,
+        "group": "Reptiles",
+        "age": 1.98,
+        "lower": 0.4,
+        "upper": 3.95,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 244,
+        "group": "Reptiles",
+        "age": 1.84,
+        "lower": 0.94,
+        "upper": 2.75,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 245,
+        "group": "Reptiles",
+        "age": 27.4,
+        "lower": 23.54,
+        "upper": 31.44,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 246,
+        "group": "Reptiles",
+        "age": 18.41,
+        "lower": 14.25,
+        "upper": 22.76,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 247,
+        "group": "Reptiles",
+        "age": 15.66,
+        "lower": 11.92,
+        "upper": 19.43,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 248,
+        "group": "Reptiles",
+        "age": 20.9,
+        "lower": 17.03,
+        "upper": 24.78,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 249,
+        "group": "Reptiles",
+        "age": 15.92,
+        "lower": 10.37,
+        "upper": 22.09,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 250,
+        "group": "Reptiles",
+        "age": 8.25,
+        "lower": 4.38,
+        "upper": 12.56,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 251,
+        "group": "Reptiles",
+        "age": 14.02,
+        "lower": 9.58,
+        "upper": 18.5,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 252,
+        "group": "Reptiles",
+        "age": 16.18,
+        "lower": 11.74,
+        "upper": 20.31,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 253,
+        "group": "Birds",
+        "age": 8.31,
+        "lower": 5.58,
+        "upper": 11.34,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 254,
+        "group": "Birds",
+        "age": 7.55,
+        "lower": 4.8,
+        "upper": 10.02,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 255,
+        "group": "Birds",
+        "age": 1.59,
+        "lower": 0.7,
+        "upper": 2.57,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 256,
+        "group": "Birds",
+        "age": 5.18,
+        "lower": 3.14,
+        "upper": 7.58,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 257,
+        "group": "Birds",
+        "age": 10.28,
+        "lower": 6.22,
+        "upper": 15.95,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 258,
+        "group": "Birds",
+        "age": 0.71,
+        "lower": 0.27,
+        "upper": 1.32,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 259,
+        "group": "Birds",
+        "age": 11.09,
+        "lower": 8.46,
+        "upper": 13.81,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 260,
+        "group": "Birds",
+        "age": 5.96,
+        "lower": 3.77,
+        "upper": 8.05,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 261,
+        "group": "Birds",
+        "age": 8.93,
+        "lower": 6.72,
+        "upper": 10.79,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 262,
+        "group": "Birds",
+        "age": 6.63,
+        "lower": 3.97,
+        "upper": 10.08,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 263,
+        "group": "Birds",
+        "age": 8.39,
+        "lower": 5.11,
+        "upper": 11.73,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 264,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 7.39,
+        "upper": 14.53,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 265,
+        "group": "Birds",
+        "age": 1.66,
+        "lower": 0.59,
+        "upper": 2.94,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 266,
+        "group": "Birds",
+        "age": 7.52,
+        "lower": 4.49,
+        "upper": 11.43,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 267,
+        "group": "Birds",
+        "age": 10.93,
+        "lower": 7.08,
+        "upper": 14.54,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 268,
+        "group": "Birds",
+        "age": 12.84,
+        "lower": 8.75,
+        "upper": 17.9,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 269,
+        "group": "Birds",
+        "age": 13.48,
+        "lower": 9.51,
+        "upper": 18.96,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 270,
+        "group": "Birds",
+        "age": 9.1,
+        "lower": 5.84,
+        "upper": 12.23,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 271,
+        "group": "Birds",
+        "age": 8.41,
+        "lower": 5.87,
+        "upper": 11.26,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 272,
+        "group": "Birds",
+        "age": 5.85,
+        "lower": 3.79,
+        "upper": 8.2,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 273,
+        "group": "Birds",
+        "age": 1.3,
+        "lower": 0.68,
+        "upper": 2.07,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 274,
+        "group": "Birds",
+        "age": 5.48,
+        "lower": 3.66,
+        "upper": 7.55,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 275,
+        "group": "Birds",
+        "age": 11.22,
+        "lower": 7.23,
+        "upper": 14.82,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 276,
+        "group": "Birds",
+        "age": 3.15,
+        "lower": 1.55,
+        "upper": 4.98,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 277,
+        "group": "Birds",
+        "age": 4.45,
+        "lower": 2.44,
+        "upper": 6.85,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 278,
+        "group": "Birds",
+        "age": 8.65,
+        "lower": 5.56,
+        "upper": 12.17,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 279,
+        "group": "Birds",
+        "age": 6.41,
+        "lower": 4.37,
+        "upper": 8.87,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 280,
+        "group": "Birds",
+        "age": 3.33,
+        "lower": 1.72,
+        "upper": 5.75,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 281,
+        "group": "Birds",
+        "age": 7.29,
+        "lower": 3.93,
+        "upper": 10.45,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 282,
+        "group": "Birds",
+        "age": 9.38,
+        "lower": 6.33,
+        "upper": 12.72,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 283,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 8.02,
+        "upper": 15.31,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 284,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 285,
+        "group": "Birds",
+        "age": 3.38,
+        "lower": 1.64,
+        "upper": 5.19,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 286,
+        "group": "Birds",
+        "age": 7.09,
+        "lower": 4.25,
+        "upper": 9.87,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 287,
+        "group": "Birds",
+        "age": 8.15,
+        "lower": 4.64,
+        "upper": 12.18,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 288,
+        "group": "Birds",
+        "age": 9.56,
+        "lower": 6.71,
+        "upper": 12.47,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 289,
+        "group": "Birds",
+        "age": 2.22,
+        "lower": 1.36,
+        "upper": 3.19,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 290,
+        "group": "Birds",
+        "age": 13.7,
+        "lower": 10.22,
+        "upper": 17.69,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 291,
+        "group": "Birds",
+        "age": 10.61,
+        "lower": 7.71,
+        "upper": 13.82,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 292,
+        "group": "Birds",
+        "age": 11.64,
+        "lower": 8.6,
+        "upper": 15.14,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 293,
+        "group": "Birds",
+        "age": 7.44,
+        "lower": 7.1,
+        "upper": 12.68,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 294,
+        "group": "Birds",
+        "age": 4.19,
+        "lower": 2.25,
+        "upper": 6.29,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 295,
+        "group": "Birds",
+        "age": 7.77,
+        "lower": 5.4,
+        "upper": 9.84,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 296,
+        "group": "Birds",
+        "age": 7.33,
+        "lower": 5.52,
+        "upper": 9.87,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 297,
+        "group": "Birds",
+        "age": 2.82,
+        "lower": 1.59,
+        "upper": 4.33,
+        "region_or_route": "TP"
+      },
+      {
+        "id": 298,
+        "group": "Birds",
+        "age": 1.6,
+        "lower": 0.0,
+        "upper": 3.62,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 299,
+        "group": "Birds",
+        "age": 2.58,
+        "lower": 0.01,
+        "upper": 6.39,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 300,
+        "group": "Birds",
+        "age": 4.93,
+        "lower": 2.78,
+        "upper": 7.73,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 301,
+        "group": "Birds",
+        "age": 1.81,
+        "lower": 0.79,
+        "upper": 3.5,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 302,
+        "group": "Birds",
+        "age": 10.9,
+        "lower": 6.74,
+        "upper": 16.93,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 303,
+        "group": "Birds",
+        "age": 15.34,
+        "lower": 9.48,
+        "upper": 23.04,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 304,
+        "group": "Birds",
+        "age": 3.53,
+        "lower": 1.68,
+        "upper": 5.65,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 305,
+        "group": "Birds",
+        "age": 8.58,
+        "lower": 4.91,
+        "upper": 12.61,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 306,
+        "group": "Mammals",
+        "age": 5.51,
+        "lower": 3.52,
+        "upper": 7.79,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 307,
+        "group": "Mammals",
+        "age": 11.38,
+        "lower": 8.5,
+        "upper": 14.25,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 308,
+        "group": "Mammals",
+        "age": 14.78,
+        "lower": 11.84,
+        "upper": 17.71,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 309,
+        "group": "Mammals",
+        "age": 13.79,
+        "lower": 10.81,
+        "upper": 17.04,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 310,
+        "group": "Mammals",
+        "age": 15.64,
+        "lower": 12.87,
+        "upper": 18.7,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 311,
+        "group": "Mammals",
+        "age": 5.98,
+        "lower": 3.66,
+        "upper": 8.64,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 312,
+        "group": "Mammals",
+        "age": 0.67,
+        "lower": 0.14,
+        "upper": 1.36,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 313,
+        "group": "Mammals",
+        "age": 4.13,
+        "lower": 2.71,
+        "upper": 5.49,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 314,
+        "group": "Mammals",
+        "age": 5.27,
+        "lower": 3.96,
+        "upper": 6.54,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 315,
+        "group": "Mammals",
+        "age": 2.7,
+        "lower": 1.6,
+        "upper": 3.87,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 316,
+        "group": "Mammals",
+        "age": 0.69,
+        "lower": 0.22,
+        "upper": 1.19,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 317,
+        "group": "Mammals",
+        "age": 1.69,
+        "lower": 0.86,
+        "upper": 2.57,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 318,
+        "group": "Mammals",
+        "age": 3.74,
+        "lower": 2.75,
+        "upper": 4.86,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 319,
+        "group": "Mammals",
+        "age": 6.62,
+        "lower": 5.21,
+        "upper": 8.27,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 320,
+        "group": "Mammals",
+        "age": 3.24,
+        "lower": 2.2,
+        "upper": 4.38,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 321,
+        "group": "Mammals",
+        "age": 7.18,
+        "lower": 5.56,
+        "upper": 8.92,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 322,
+        "group": "Mammals",
+        "age": 10.17,
+        "lower": 7.43,
+        "upper": 13.25,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 323,
+        "group": "Mammals",
+        "age": 8.09,
+        "lower": 5.28,
+        "upper": 11.04,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 324,
+        "group": "Mammals",
+        "age": 0.38,
+        "lower": 0.16,
+        "upper": 0.68,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 325,
+        "group": "Mammals",
+        "age": 13.64,
+        "lower": 10.18,
+        "upper": 17.63,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 326,
+        "group": "Mammals",
+        "age": 4.93,
+        "lower": 3.0,
+        "upper": 7.18,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 327,
+        "group": "Mammals",
+        "age": 7.7,
+        "lower": 5.19,
+        "upper": 10.7,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 328,
+        "group": "Mammals",
+        "age": 8.42,
+        "lower": 5.86,
+        "upper": 11.34,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 329,
+        "group": "Mammals",
+        "age": 12.88,
+        "lower": 9.41,
+        "upper": 16.89,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 330,
+        "group": "Mammals",
+        "age": 5.95,
+        "lower": 4.15,
+        "upper": 8.11,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 331,
+        "group": "Mammals",
+        "age": 5.51,
+        "lower": 3.76,
+        "upper": 7.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 332,
+        "group": "Mammals",
+        "age": 2.9,
+        "lower": 1.77,
+        "upper": 4.22,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 333,
+        "group": "Mammals",
+        "age": 3.73,
+        "lower": 2.48,
+        "upper": 5.16,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 334,
+        "group": "Mammals",
+        "age": 4.19,
+        "lower": 2.85,
+        "upper": 5.67,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 335,
+        "group": "Mammals",
+        "age": 2.5,
+        "lower": 1.45,
+        "upper": 3.75,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 336,
+        "group": "Mammals",
+        "age": 3.08,
+        "lower": 2.12,
+        "upper": 4.13,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 337,
+        "group": "Mammals",
+        "age": 7.98,
+        "lower": 6.59,
+        "upper": 9.37,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 338,
+        "group": "Mammals",
+        "age": 2.93,
+        "lower": 2.16,
+        "upper": 3.76,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 339,
+        "group": "Mammals",
+        "age": 2.69,
+        "lower": 1.92,
+        "upper": 3.52,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 340,
+        "group": "Mammals",
+        "age": 1.58,
+        "lower": 0.42,
+        "upper": 3.08,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 341,
+        "group": "Mammals",
+        "age": 7.49,
+        "lower": 3.94,
+        "upper": 11.45,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 342,
+        "group": "Mammals",
+        "age": 4.23,
+        "lower": 1.52,
+        "upper": 7.15,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 343,
+        "group": "Mammals",
+        "age": 9.82,
+        "lower": 5.07,
+        "upper": 14.99,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 344,
+        "group": "Mammals",
+        "age": 2.15,
+        "lower": 1.59,
+        "upper": 2.85,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 345,
+        "group": "Mammals",
+        "age": 0.93,
+        "lower": 0.72,
+        "upper": 1.15,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 346,
+        "group": "Mammals",
+        "age": 0.82,
+        "lower": 0.62,
+        "upper": 1.04,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 347,
+        "group": "Mammals",
+        "age": 0.74,
+        "lower": 0.55,
+        "upper": 0.96,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 348,
+        "group": "Mammals",
+        "age": 2.15,
+        "lower": 1.56,
+        "upper": 2.74,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 349,
+        "group": "Mammals",
+        "age": 5.43,
+        "lower": 4.59,
+        "upper": 6.32,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 350,
+        "group": "Mammals",
+        "age": 6.47,
+        "lower": 5.51,
+        "upper": 7.46,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 351,
+        "group": "Mammals",
+        "age": 7.37,
+        "lower": 6.31,
+        "upper": 8.48,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 352,
+        "group": "Mammals",
+        "age": 4.84,
+        "lower": 4.05,
+        "upper": 5.65,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 353,
+        "group": "Mammals",
+        "age": 3.96,
+        "lower": 3.24,
+        "upper": 4.75,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 354,
+        "group": "Mammals",
+        "age": 2.57,
+        "lower": 2.05,
+        "upper": 3.15,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 355,
+        "group": "Mammals",
+        "age": 0.44,
+        "lower": 0.25,
+        "upper": 0.67,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 356,
+        "group": "Mammals",
+        "age": 9.55,
+        "lower": 8.33,
+        "upper": 10.74,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 357,
+        "group": "Mammals",
+        "age": 5.82,
+        "lower": 4.44,
+        "upper": 7.32,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 358,
+        "group": "Mammals",
+        "age": 7.43,
+        "lower": 6.16,
+        "upper": 8.68,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 359,
+        "group": "Mammals",
+        "age": 8.36,
+        "lower": 7.34,
+        "upper": 9.4,
+        "region_or_route": "HDM"
+      },
+      {
+        "id": 360,
+        "group": "Mammals",
+        "age": 6.39,
+        "lower": 5.44,
+        "upper": 7.38,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 361,
+        "group": "Mammals",
+        "age": 6.39,
+        "lower": 5.44,
+        "upper": 7.38,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 362,
+        "group": "Mammals",
+        "age": 4.59,
+        "lower": 3.7,
+        "upper": 5.52,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 363,
+        "group": "Mammals",
+        "age": 1.71,
+        "lower": 1.22,
+        "upper": 2.32,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 364,
+        "group": "Mammals",
+        "age": 5.8,
+        "lower": 4.85,
+        "upper": 6.75,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 365,
+        "group": "Mammals",
+        "age": 5.14,
+        "lower": 4.18,
+        "upper": 6.07,
+        "region_or_route": "QTP"
+      },
+      {
+        "id": 366,
+        "group": "Mammals",
+        "age": 6.19,
+        "lower": 5.25,
+        "upper": 7.17,
+        "region_or_route": "HIM"
+      },
+      {
+        "id": 367,
+        "group": "Mammals",
+        "age": 5.87,
+        "lower": 4.88,
+        "upper": 6.84,
+        "region_or_route": "QTP"
+      }
+    ],
+    "17": [
+      {
+        "id": 1,
+        "group": "Invertebrates",
+        "age": 8.21,
+        "lower": 3.14,
+        "upper": 13.73,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 2,
+        "group": "Invertebrates",
+        "age": 21.36,
+        "lower": 14.44,
+        "upper": 29.31,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 3,
+        "group": "Invertebrates",
+        "age": 5.37,
+        "lower": 3.3,
+        "upper": 7.98,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 4,
+        "group": "Invertebrates",
+        "age": 17.37,
+        "lower": 12.26,
+        "upper": 22.85,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 5,
+        "group": "Invertebrates",
+        "age": 53.63,
+        "lower": 45.29,
+        "upper": 62.26,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 6,
+        "group": "Invertebrates",
+        "age": 33.84,
+        "lower": 26.74,
+        "upper": 41.36,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 7,
+        "group": "Invertebrates",
+        "age": 23.56,
+        "lower": 17.52,
+        "upper": 30.13,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 8,
+        "group": "Invertebrates",
+        "age": 10.83,
+        "lower": 5.91,
+        "upper": 15.96,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 9,
+        "group": "Invertebrates",
+        "age": 10.15,
+        "lower": 6.53,
+        "upper": 15.7,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 10,
+        "group": "Invertebrates",
+        "age": 6.78,
+        "lower": 2.24,
+        "upper": 11.96,
+        "region_or_route": "HDM→RW"
+      },
+      {
+        "id": 11,
+        "group": "Invertebrates",
+        "age": 8.36,
+        "lower": 3.68,
+        "upper": 13.29,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 12,
+        "group": "Invertebrates",
+        "age": 14.93,
+        "lower": 9.78,
+        "upper": 20.52,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 13,
+        "group": "Invertebrates",
+        "age": 25.48,
+        "lower": 19.05,
+        "upper": 30.79,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 14,
+        "group": "Invertebrates",
+        "age": 2.31,
+        "lower": 1.02,
+        "upper": 3.9,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 15,
+        "group": "Invertebrates",
+        "age": 3.69,
+        "lower": 1.99,
+        "upper": 6.04,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 16,
+        "group": "Invertebrates",
+        "age": 15.82,
+        "lower": 12.46,
+        "upper": 19.21,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 17,
+        "group": "Invertebrates",
+        "age": 19.19,
+        "lower": 16.08,
+        "upper": 22.54,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 18,
+        "group": "Invertebrates",
+        "age": 14.78,
+        "lower": 11.21,
+        "upper": 18.62,
+        "region_or_route": "HIM→CNA"
+      },
+      {
+        "id": 19,
+        "group": "Invertebrates",
+        "age": 5.74,
+        "lower": 3.34,
+        "upper": 9.04,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 20,
+        "group": "Invertebrates",
+        "age": 13.64,
+        "lower": 9.7,
+        "upper": 17.48,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 21,
+        "group": "Invertebrates",
+        "age": 14.09,
+        "lower": 10.75,
+        "upper": 17.52,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 22,
+        "group": "Invertebrates",
+        "age": 17.89,
+        "lower": 14.33,
+        "upper": 21.54,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 23,
+        "group": "Invertebrates",
+        "age": 26.32,
+        "lower": 22.78,
+        "upper": 30.25,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 24,
+        "group": "Invertebrates",
+        "age": 25.06,
+        "lower": 21.47,
+        "upper": 28.64,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 25,
+        "group": "Invertebrates",
+        "age": 12.96,
+        "lower": 8.91,
+        "upper": 17.85,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 26,
+        "group": "Invertebrates",
+        "age": 6.96,
+        "lower": 5.55,
+        "upper": 8.64,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 27,
+        "group": "Invertebrates",
+        "age": 11.12,
+        "lower": 8.8,
+        "upper": 13.83,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 28,
+        "group": "Invertebrates",
+        "age": 22.19,
+        "lower": 18.82,
+        "upper": 25.96,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 29,
+        "group": "Invertebrates",
+        "age": 22.94,
+        "lower": 18.88,
+        "upper": 26.75,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 30,
+        "group": "Invertebrates",
+        "age": 27.11,
+        "lower": 23.86,
+        "upper": 30.91,
+        "region_or_route": "SC→HIM"
+      },
+      {
+        "id": 31,
+        "group": "Invertebrates",
+        "age": 18.92,
+        "lower": 12.32,
+        "upper": 24.06,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 32,
+        "group": "Invertebrates",
+        "age": 15.61,
+        "lower": 11.8,
+        "upper": 19.54,
+        "region_or_route": "HIM→SC"
+      },
+      {
+        "id": 33,
+        "group": "Invertebrates",
+        "age": 19.01,
+        "lower": 14.95,
+        "upper": 23.11,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 34,
+        "group": "Invertebrates",
+        "age": 3.31,
+        "lower": 1.7,
+        "upper": 5.62,
+        "region_or_route": "SC→TP"
+      },
+      {
+        "id": 35,
+        "group": "Invertebrates",
+        "age": 14.42,
+        "lower": 11.95,
+        "upper": 17.23,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 36,
+        "group": "Invertebrates",
+        "age": 17.99,
+        "lower": 12.22,
+        "upper": 23.1,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 37,
+        "group": "Invertebrates",
+        "age": 22.48,
+        "lower": 19.39,
+        "upper": 26.22,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 38,
+        "group": "Invertebrates",
+        "age": 19.75,
+        "lower": 16.7,
+        "upper": 22.96,
+        "region_or_route": "CNA→HDM"
+      },
+      {
+        "id": 39,
+        "group": "Invertebrates",
+        "age": 11.62,
+        "lower": 8.67,
+        "upper": 14.51,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 40,
+        "group": "Invertebrates",
+        "age": 5.74,
+        "lower": 3.64,
+        "upper": 8.43,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 41,
+        "group": "Invertebrates",
+        "age": 2.42,
+        "lower": 1.39,
+        "upper": 3.73,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 42,
+        "group": "Invertebrates",
+        "age": 13.17,
+        "lower": 10.26,
+        "upper": 16.32,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 43,
+        "group": "Invertebrates",
+        "age": 11.5,
+        "lower": 8.87,
+        "upper": 14.45,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 44,
+        "group": "Invertebrates",
+        "age": 9.13,
+        "lower": 6.8,
+        "upper": 11.53,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 45,
+        "group": "Invertebrates",
+        "age": 16.8,
+        "lower": 13.79,
+        "upper": 20.5,
+        "region_or_route": "HDM→RW"
+      },
+      {
+        "id": 46,
+        "group": "Invertebrates",
+        "age": 12.2,
+        "lower": 8.39,
+        "upper": 16.61,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 47,
+        "group": "Invertebrates",
+        "age": 15.28,
+        "lower": 12.24,
+        "upper": 18.72,
+        "region_or_route": "EA→TP"
+      },
+      {
+        "id": 48,
+        "group": "Invertebrates",
+        "age": 16.59,
+        "lower": 13.73,
+        "upper": 20.15,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 49,
+        "group": "Invertebrates",
+        "age": 29.02,
+        "lower": 25.54,
+        "upper": 32.75,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 50,
+        "group": "Invertebrates",
+        "age": 29.8,
+        "lower": 26.15,
+        "upper": 33.4,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 51,
+        "group": "Invertebrates",
+        "age": 22.66,
+        "lower": 19.09,
+        "upper": 26.13,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 52,
+        "group": "Amphibians",
+        "age": 4.8,
+        "lower": 3.6,
+        "upper": 6.17,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 53,
+        "group": "Amphibians",
+        "age": 5.05,
+        "lower": 3.99,
+        "upper": 6.24,
+        "region_or_route": "EA→HDM"
+      },
+      {
+        "id": 54,
+        "group": "Amphibians",
+        "age": 9.14,
+        "lower": 7.26,
+        "upper": 12.11,
+        "region_or_route": "SA→HIM"
+      },
+      {
+        "id": 55,
+        "group": "Amphibians",
+        "age": 15.47,
+        "lower": 11.69,
+        "upper": 19.49,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 56,
+        "group": "Amphibians",
+        "age": 13.55,
+        "lower": 10.78,
+        "upper": 17.59,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 57,
+        "group": "Amphibians",
+        "age": 5.32,
+        "lower": 3.02,
+        "upper": 7.67,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 58,
+        "group": "Amphibians",
+        "age": 27.45,
+        "lower": 19.51,
+        "upper": 33.16,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 59,
+        "group": "Amphibians",
+        "age": 14.98,
+        "lower": 10.1,
+        "upper": 20.36,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 60,
+        "group": "Amphibians",
+        "age": 9.08,
+        "lower": 5.53,
+        "upper": 12.05,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 61,
+        "group": "Amphibians",
+        "age": 16.06,
+        "lower": 12.77,
+        "upper": 21.27,
+        "region_or_route": "SC→HIM"
+      },
+      {
+        "id": 62,
+        "group": "Amphibians",
+        "age": 19.9,
+        "lower": 8.73,
+        "upper": 28.16,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 63,
+        "group": "Amphibians",
+        "age": 11.55,
+        "lower": 9.04,
+        "upper": 15.3,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 64,
+        "group": "Amphibians",
+        "age": 6.24,
+        "lower": 4.67,
+        "upper": 8.53,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 65,
+        "group": "Amphibians",
+        "age": 0.37,
+        "lower": 0.21,
+        "upper": 0.57,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 66,
+        "group": "Amphibians",
+        "age": 13.86,
+        "lower": 11.61,
+        "upper": 18.66,
+        "region_or_route": "SEA→QTP"
+      },
+      {
+        "id": 67,
+        "group": "Amphibians",
+        "age": 20.87,
+        "lower": 18.12,
+        "upper": 26.51,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 68,
+        "group": "Amphibians",
+        "age": 17.22,
+        "lower": 14.16,
+        "upper": 21.52,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 69,
+        "group": "Amphibians",
+        "age": 2.51,
+        "lower": 1.45,
+        "upper": 3.35,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 70,
+        "group": "Amphibians",
+        "age": 9.47,
+        "lower": 5.04,
+        "upper": 15.12,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 71,
+        "group": "Amphibians",
+        "age": 6.52,
+        "lower": 2.6,
+        "upper": 10.8,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 72,
+        "group": "Amphibians",
+        "age": 9.39,
+        "lower": 7.23,
+        "upper": 11.97,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 73,
+        "group": "Amphibians",
+        "age": 6.26,
+        "lower": 5.47,
+        "upper": 10.08,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 74,
+        "group": "Amphibians",
+        "age": 10.01,
+        "lower": 7.65,
+        "upper": 16.15,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 75,
+        "group": "Amphibians",
+        "age": 3.43,
+        "lower": 2.4,
+        "upper": 4.61,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 76,
+        "group": "Amphibians",
+        "age": 11.25,
+        "lower": 7.29,
+        "upper": 16.5,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 77,
+        "group": "Amphibians",
+        "age": 7.0,
+        "lower": 3.96,
+        "upper": 10.23,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 78,
+        "group": "Amphibians",
+        "age": 18.12,
+        "lower": 15.29,
+        "upper": 22.7,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 79,
+        "group": "Amphibians",
+        "age": 10.94,
+        "lower": 8.62,
+        "upper": 13.11,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 80,
+        "group": "Reptiles",
+        "age": 48.08,
+        "lower": 36.27,
+        "upper": 55.72,
+        "region_or_route": "HIM→CNA"
+      },
+      {
+        "id": 81,
+        "group": "Reptiles",
+        "age": 16.78,
+        "lower": 10.27,
+        "upper": 25.88,
+        "region_or_route": "SA→HIM"
+      },
+      {
+        "id": 82,
+        "group": "Reptiles",
+        "age": 5.75,
+        "lower": 2.59,
+        "upper": 8.49,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 83,
+        "group": "Reptiles",
+        "age": 1.48,
+        "lower": 0.39,
+        "upper": 2.72,
+        "region_or_route": "HIM→EA"
+      },
+      {
+        "id": 84,
+        "group": "Reptiles",
+        "age": 7.09,
+        "lower": 3.7,
+        "upper": 10.17,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 85,
+        "group": "Reptiles",
+        "age": 27.87,
+        "lower": 20.3,
+        "upper": 35.15,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 86,
+        "group": "Reptiles",
+        "age": 29.69,
+        "lower": 22.96,
+        "upper": 38.34,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 87,
+        "group": "Reptiles",
+        "age": 17.45,
+        "lower": 11.57,
+        "upper": 23.33,
+        "region_or_route": "HIM→TP"
+      },
+      {
+        "id": 88,
+        "group": "Reptiles",
+        "age": 22.3,
+        "lower": 15.42,
+        "upper": 28.71,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 89,
+        "group": "Reptiles",
+        "age": 36.7,
+        "lower": 27.86,
+        "upper": 44.12,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 90,
+        "group": "Reptiles",
+        "age": 6.98,
+        "lower": 4.14,
+        "upper": 10.72,
+        "region_or_route": "HIM→SCSEA"
+      },
+      {
+        "id": 91,
+        "group": "Reptiles",
+        "age": 13.5,
+        "lower": 8.45,
+        "upper": 19.73,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 92,
+        "group": "Reptiles",
+        "age": 12.21,
+        "lower": 7.77,
+        "upper": 16.81,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 93,
+        "group": "Reptiles",
+        "age": 7.98,
+        "lower": 5.16,
+        "upper": 11.48,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 94,
+        "group": "Reptiles",
+        "age": 7.29,
+        "lower": 4.71,
+        "upper": 10.15,
+        "region_or_route": "CNA→TP"
+      },
+      {
+        "id": 95,
+        "group": "Reptiles",
+        "age": 17.04,
+        "lower": 11.65,
+        "upper": 23.13,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 96,
+        "group": "Reptiles",
+        "age": 13.05,
+        "lower": 7.36,
+        "upper": 19.19,
+        "region_or_route": "SEA→QTP"
+      },
+      {
+        "id": 97,
+        "group": "Reptiles",
+        "age": 20.64,
+        "lower": 14.15,
+        "upper": 27.68,
+        "region_or_route": "EA→HDM"
+      },
+      {
+        "id": 98,
+        "group": "Reptiles",
+        "age": 21.39,
+        "lower": 16.85,
+        "upper": 34.45,
+        "region_or_route": "SC→QTP"
+      },
+      {
+        "id": 99,
+        "group": "Reptiles",
+        "age": 6.13,
+        "lower": 3.07,
+        "upper": 8.71,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 100,
+        "group": "Reptiles",
+        "age": 6.73,
+        "lower": 3.48,
+        "upper": 11.0,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 101,
+        "group": "Reptiles",
+        "age": 13.61,
+        "lower": 8.6,
+        "upper": 19.67,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 102,
+        "group": "Reptiles",
+        "age": 7.32,
+        "lower": 3.7,
+        "upper": 11.29,
+        "region_or_route": "SA→HIM"
+      },
+      {
+        "id": 103,
+        "group": "Reptiles",
+        "age": 3.65,
+        "lower": 0.89,
+        "upper": 6.83,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 104,
+        "group": "Reptiles",
+        "age": 3.51,
+        "lower": 1.24,
+        "upper": 6.3,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 105,
+        "group": "Reptiles",
+        "age": 6.08,
+        "lower": 2.9,
+        "upper": 9.65,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 106,
+        "group": "Reptiles",
+        "age": 4.93,
+        "lower": 1.3,
+        "upper": 8.83,
+        "region_or_route": "SC→HIM"
+      },
+      {
+        "id": 107,
+        "group": "Reptiles",
+        "age": 3.83,
+        "lower": 1.33,
+        "upper": 6.72,
+        "region_or_route": "SC→HIM"
+      },
+      {
+        "id": 108,
+        "group": "Reptiles",
+        "age": 1.84,
+        "lower": 0.94,
+        "upper": 2.75,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 109,
+        "group": "Reptiles",
+        "age": 3.08,
+        "lower": 2.12,
+        "upper": 4.08,
+        "region_or_route": "SA→HIM"
+      },
+      {
+        "id": 110,
+        "group": "Reptiles",
+        "age": 13.74,
+        "lower": 10.58,
+        "upper": 17.05,
+        "region_or_route": "SA→QTP"
+      },
+      {
+        "id": 111,
+        "group": "Reptiles",
+        "age": 30.02,
+        "lower": 25.62,
+        "upper": 34.27,
+        "region_or_route": "SA→HIM"
+      },
+      {
+        "id": 112,
+        "group": "Reptiles",
+        "age": 0.65,
+        "lower": 0.22,
+        "upper": 1.11,
+        "region_or_route": "SEA→HDM"
+      },
+      {
+        "id": 113,
+        "group": "Reptiles",
+        "age": 25.2,
+        "lower": 21.58,
+        "upper": 28.95,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 114,
+        "group": "Reptiles",
+        "age": 17.9,
+        "lower": 14.32,
+        "upper": 21.61,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 115,
+        "group": "Birds",
+        "age": 5.66,
+        "lower": 3.27,
+        "upper": 7.84,
+        "region_or_route": "HIM→SCSEA"
+      },
+      {
+        "id": 116,
+        "group": "Birds",
+        "age": 9.3,
+        "lower": 6.39,
+        "upper": 12.3,
+        "region_or_route": "HIM→TPCNAEA"
+      },
+      {
+        "id": 117,
+        "group": "Birds",
+        "age": 0.18,
+        "lower": 0.02,
+        "upper": 0.42,
+        "region_or_route": "HIM→SC"
+      },
+      {
+        "id": 118,
+        "group": "Birds",
+        "age": 1.92,
+        "lower": 0.82,
+        "upper": 3.51,
+        "region_or_route": "RW→TP"
+      },
+      {
+        "id": 119,
+        "group": "Birds",
+        "age": 12.26,
+        "lower": 7.55,
+        "upper": 18.38,
+        "region_or_route": "RW→HDM"
+      },
+      {
+        "id": 120,
+        "group": "Birds",
+        "age": 15.57,
+        "lower": 11.92,
+        "upper": 20.58,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 121,
+        "group": "Birds",
+        "age": 1.47,
+        "lower": 0.8,
+        "upper": 2.24,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 122,
+        "group": "Birds",
+        "age": 6.63,
+        "lower": 3.97,
+        "upper": 10.08,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 123,
+        "group": "Birds",
+        "age": 5.86,
+        "lower": 3.59,
+        "upper": 9.29,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 124,
+        "group": "Birds",
+        "age": 0.07,
+        "lower": 0.0,
+        "upper": 0.3,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 125,
+        "group": "Birds",
+        "age": 3.83,
+        "lower": 2.21,
+        "upper": 5.85,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 126,
+        "group": "Birds",
+        "age": 14.46,
+        "lower": 9.76,
+        "upper": 19.26,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 127,
+        "group": "Birds",
+        "age": 11.52,
+        "lower": 7.79,
+        "upper": 15.7,
+        "region_or_route": "HIM→RW"
+      },
+      {
+        "id": 128,
+        "group": "Birds",
+        "age": 1.34,
+        "lower": 0.55,
+        "upper": 2.4,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 129,
+        "group": "Birds",
+        "age": 12.78,
+        "lower": 8.62,
+        "upper": 17.41,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 130,
+        "group": "Birds",
+        "age": 1.3,
+        "lower": 0.68,
+        "upper": 2.07,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 131,
+        "group": "Birds",
+        "age": 11.83,
+        "lower": 8.32,
+        "upper": 16.45,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 132,
+        "group": "Birds",
+        "age": 4.14,
+        "lower": 2.56,
+        "upper": 5.89,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 133,
+        "group": "Birds",
+        "age": 1.03,
+        "lower": 0.52,
+        "upper": 1.67,
+        "region_or_route": "CNA→QTP"
+      },
+      {
+        "id": 134,
+        "group": "Birds",
+        "age": 11.1,
+        "lower": 8.68,
+        "upper": 13.63,
+        "region_or_route": "SEA→QTP"
+      },
+      {
+        "id": 135,
+        "group": "Birds",
+        "age": 8.76,
+        "lower": 5.89,
+        "upper": 11.87,
+        "region_or_route": "HIM→SC"
+      },
+      {
+        "id": 136,
+        "group": "Birds",
+        "age": 11.44,
+        "lower": 7.65,
+        "upper": 15.95,
+        "region_or_route": "HIM→SEA"
+      },
+      {
+        "id": 137,
+        "group": "Birds",
+        "age": 20.67,
+        "lower": 15.75,
+        "upper": 25.97,
+        "region_or_route": "RW→TP"
+      },
+      {
+        "id": 138,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "TP→HIM"
+      },
+      {
+        "id": 139,
+        "group": "Birds",
+        "age": 13.45,
+        "lower": 9.83,
+        "upper": 17.5,
+        "region_or_route": "CNA→HDM"
+      },
+      {
+        "id": 140,
+        "group": "Birds",
+        "age": 9.56,
+        "lower": 6.71,
+        "upper": 12.47,
+        "region_or_route": "HDM→TP"
+      },
+      {
+        "id": 141,
+        "group": "Birds",
+        "age": 2.22,
+        "lower": 1.36,
+        "upper": 3.19,
+        "region_or_route": "TP→HIM"
+      },
+      {
+        "id": 142,
+        "group": "Birds",
+        "age": 11.64,
+        "lower": 8.6,
+        "upper": 15.14,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 143,
+        "group": "Birds",
+        "age": 1.49,
+        "lower": 0.69,
+        "upper": 2.56,
+        "region_or_route": "TP→CNAEA"
+      },
+      {
+        "id": 144,
+        "group": "Birds",
+        "age": 14.53,
+        "lower": 10.46,
+        "upper": 18.46,
+        "region_or_route": "RW→HDM"
+      },
+      {
+        "id": 145,
+        "group": "Birds",
+        "age": 7.44,
+        "lower": 5.08,
+        "upper": 9.99,
+        "region_or_route": "HDM→RW"
+      },
+      {
+        "id": 146,
+        "group": "Birds",
+        "age": 2.8,
+        "lower": 1.75,
+        "upper": 4.05,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 147,
+        "group": "Birds",
+        "age": 16.98,
+        "lower": 10.52,
+        "upper": 21.91,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 148,
+        "group": "Birds",
+        "age": 2.53,
+        "lower": 1.11,
+        "upper": 4.52,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 149,
+        "group": "Birds",
+        "age": 11.54,
+        "lower": 7.48,
+        "upper": 15.92,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 150,
+        "group": "Birds",
+        "age": 7.8,
+        "lower": 4.97,
+        "upper": 11.15,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 151,
+        "group": "Birds",
+        "age": 3.44,
+        "lower": 2.03,
+        "upper": 5.4,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 152,
+        "group": "Birds",
+        "age": 2.3,
+        "lower": 0.93,
+        "upper": 4.26,
+        "region_or_route": "SC→HIM"
+      },
+      {
+        "id": 153,
+        "group": "Birds",
+        "age": 4.65,
+        "lower": 2.56,
+        "upper": 6.87,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 154,
+        "group": "Birds",
+        "age": 6.55,
+        "lower": 3.65,
+        "upper": 9.75,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 155,
+        "group": "Birds",
+        "age": 13.23,
+        "lower": 8.15,
+        "upper": 18.42,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 156,
+        "group": "Mammals",
+        "age": 6.69,
+        "lower": 5.45,
+        "upper": 8.2,
+        "region_or_route": "SEARW→HDM"
+      },
+      {
+        "id": 157,
+        "group": "Mammals",
+        "age": 1.18,
+        "lower": 0.43,
+        "upper": 2.02,
+        "region_or_route": "CNA→QTP"
+      },
+      {
+        "id": 158,
+        "group": "Mammals",
+        "age": 23.54,
+        "lower": 19.48,
+        "upper": 27.82,
+        "region_or_route": "RW→QTP"
+      },
+      {
+        "id": 159,
+        "group": "Mammals",
+        "age": 4.89,
+        "lower": 3.49,
+        "upper": 6.49,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 160,
+        "group": "Mammals",
+        "age": 4.13,
+        "lower": 2.71,
+        "upper": 5.49,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 161,
+        "group": "Mammals",
+        "age": 5.84,
+        "lower": 4.38,
+        "upper": 7.27,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 162,
+        "group": "Mammals",
+        "age": 0.6,
+        "lower": 0.12,
+        "upper": 1.21,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 163,
+        "group": "Mammals",
+        "age": 9.27,
+        "lower": 7.33,
+        "upper": 11.52,
+        "region_or_route": "SC→HDM"
+      },
+      {
+        "id": 164,
+        "group": "Mammals",
+        "age": 5.22,
+        "lower": 2.82,
+        "upper": 8.39,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 165,
+        "group": "Mammals",
+        "age": 6.5,
+        "lower": 4.75,
+        "upper": 8.68,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 166,
+        "group": "Mammals",
+        "age": 1.69,
+        "lower": 0.86,
+        "upper": 2.57,
+        "region_or_route": "HDM→QTP"
+      },
+      {
+        "id": 167,
+        "group": "Mammals",
+        "age": 2.0,
+        "lower": 1.24,
+        "upper": 2.85,
+        "region_or_route": "HDM→SA"
+      },
+      {
+        "id": 168,
+        "group": "Mammals",
+        "age": 2.11,
+        "lower": 1.51,
+        "upper": 2.78,
+        "region_or_route": "CNA→QTP"
+      },
+      {
+        "id": 169,
+        "group": "Mammals",
+        "age": 10.41,
+        "lower": 7.72,
+        "upper": 12.77,
+        "region_or_route": "CNA→TP"
+      },
+      {
+        "id": 170,
+        "group": "Mammals",
+        "age": 3.51,
+        "lower": 2.25,
+        "upper": 4.82,
+        "region_or_route": "CNA→TP"
+      },
+      {
+        "id": 171,
+        "group": "Mammals",
+        "age": 7.88,
+        "lower": 6.4,
+        "upper": 9.33,
+        "region_or_route": "SEA→QTP"
+      },
+      {
+        "id": 172,
+        "group": "Mammals",
+        "age": 8.89,
+        "lower": 6.51,
+        "upper": 11.74,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 173,
+        "group": "Mammals",
+        "age": 7.94,
+        "lower": 5.66,
+        "upper": 10.64,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 174,
+        "group": "Mammals",
+        "age": 7.68,
+        "lower": 5.29,
+        "upper": 10.46,
+        "region_or_route": "CNA→TP"
+      },
+      {
+        "id": 175,
+        "group": "Mammals",
+        "age": 5.48,
+        "lower": 2.96,
+        "upper": 9.09,
+        "region_or_route": "CNA→QTP"
+      },
+      {
+        "id": 176,
+        "group": "Mammals",
+        "age": 5.25,
+        "lower": 3.26,
+        "upper": 7.44,
+        "region_or_route": "HDM→CNAEA"
+      },
+      {
+        "id": 177,
+        "group": "Mammals",
+        "age": 2.9,
+        "lower": 1.77,
+        "upper": 4.22,
+        "region_or_route": "HIM→HDM"
+      },
+      {
+        "id": 178,
+        "group": "Mammals",
+        "age": 4.19,
+        "lower": 2.85,
+        "upper": 5.67,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 179,
+        "group": "Mammals",
+        "age": 0.79,
+        "lower": 0.5,
+        "upper": 1.13,
+        "region_or_route": "HDM→CNA"
+      },
+      {
+        "id": 180,
+        "group": "Mammals",
+        "age": 7.37,
+        "lower": 5.98,
+        "upper": 8.77,
+        "region_or_route": "HDM→SEA"
+      },
+      {
+        "id": 181,
+        "group": "Mammals",
+        "age": 3.18,
+        "lower": 2.52,
+        "upper": 3.88,
+        "region_or_route": "SEA→HIM"
+      },
+      {
+        "id": 182,
+        "group": "Mammals",
+        "age": 7.53,
+        "lower": 6.16,
+        "upper": 8.87,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 183,
+        "group": "Mammals",
+        "age": 14.0,
+        "lower": 8.91,
+        "upper": 19.5,
+        "region_or_route": "RW→HIM"
+      },
+      {
+        "id": 184,
+        "group": "Mammals",
+        "age": 1.45,
+        "lower": 1.06,
+        "upper": 1.9,
+        "region_or_route": "HDM→SC"
+      },
+      {
+        "id": 185,
+        "group": "Mammals",
+        "age": 3.7,
+        "lower": 3.05,
+        "upper": 4.42,
+        "region_or_route": "CNA→QTP"
+      },
+      {
+        "id": 186,
+        "group": "Mammals",
+        "age": 12.06,
+        "lower": 10.5,
+        "upper": 13.79,
+        "region_or_route": "CNA→HIM"
+      },
+      {
+        "id": 187,
+        "group": "Mammals",
+        "age": 10.3,
+        "lower": 9.0,
+        "upper": 11.7,
+        "region_or_route": "CNA→HDM"
+      },
+      {
+        "id": 188,
+        "group": "Mammals",
+        "age": 8.71,
+        "lower": 7.6,
+        "upper": 9.85,
+        "region_or_route": "HDM→CNARW"
+      },
+      {
+        "id": 189,
+        "group": "Mammals",
+        "age": 8.1,
+        "lower": 7.11,
+        "upper": 9.11,
+        "region_or_route": "HDM→EA"
+      },
+      {
+        "id": 190,
+        "group": "Mammals",
+        "age": 6.39,
+        "lower": 5.44,
+        "upper": 7.38,
+        "region_or_route": "HDM→HIM"
+      },
+      {
+        "id": 191,
+        "group": "Mammals",
+        "age": 5.87,
+        "lower": 4.88,
+        "upper": 6.84,
+        "region_or_route": "HIM→TP"
+      }
+    ]
+  },
+  "issues": [
+    {
+      "table": "16",
+      "source_row": {
+        "id": 284,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "QTP"
+      },
+      "action": "central age omitted; interval retained"
+    },
+    {
+      "table": "17",
+      "source_row": {
+        "id": 138,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "TP→HIM"
+      },
+      "action": "central age omitted; interval retained"
+    }
+  ],
+  "reference_s18": [
+    [
+      2.0,
+      81.4,
+      23.6,
+      7.2,
+      3.8,
+      4.8,
+      1.4,
+      48.2,
+      8.8,
+      7.4,
+      18.0,
+      14.6,
+      5.6
+    ],
+    [
+      3.0,
+      105.6,
+      27.8,
+      9.2,
+      4.4,
+      6.2,
+      1.4,
+      63.6,
+      10.2,
+      10.4,
+      24.0,
+      18.0,
+      6.6
+    ],
+    [
+      4.0,
+      121.6,
+      30.0,
+      11.6,
+      4.4,
+      7.2,
+      1.2,
+      74.0,
+      10.8,
+      13.6,
+      29.8,
+      19.8,
+      7.4
+    ],
+    [
+      5.0,
+      132.2,
+      31.0,
+      14.8,
+      4.0,
+      7.8,
+      1.0,
+      81.8,
+      11.0,
+      16.8,
+      34.8,
+      20.2,
+      8.2
+    ],
+    [
+      6.0,
+      137.8,
+      31.8,
+      18.2,
+      3.2,
+      7.8,
+      1.0,
+      87.2,
+      10.6,
+      19.6,
+      39.0,
+      20.8,
+      9.0
+    ],
+    [
+      7.0,
+      138.8,
+      31.8,
+      21.0,
+      2.4,
+      7.8,
+      1.0,
+      87.8,
+      10.8,
+      22.2,
+      42.6,
+      20.2,
+      9.4
+    ],
+    [
+      8.0,
+      135.8,
+      32.8,
+      22.4,
+      1.8,
+      7.6,
+      1.0,
+      87.0,
+      10.6,
+      23.4,
+      43.8,
+      20.6,
+      9.2
+    ],
+    [
+      9.0,
+      133.8,
+      34.4,
+      23.0,
+      1.2,
+      7.0,
+      1.0,
+      86.2,
+      10.8,
+      23.2,
+      45.0,
+      21.8,
+      9.4
+    ],
+    [
+      10.0,
+      130.8,
+      35.2,
+      21.8,
+      1.0,
+      7.0,
+      1.0,
+      84.0,
+      10.8,
+      22.2,
+      45.0,
+      22.6,
+      9.2
+    ],
+    [
+      11.0,
+      124.8,
+      34.2,
+      20.4,
+      1.0,
+      6.8,
+      1.0,
+      80.2,
+      10.6,
+      20.8,
+      43.0,
+      22.0,
+      8.8
+    ],
+    [
+      12.0,
+      118.4,
+      33.6,
+      19.6,
+      1.0,
+      6.6,
+      1.0,
+      77.6,
+      10.6,
+      19.6,
+      40.2,
+      21.8,
+      8.8
+    ],
+    [
+      13.0,
+      110.6,
+      33.0,
+      18.8,
+      1.0,
+      6.6,
+      0.8,
+      74.2,
+      10.8,
+      18.2,
+      36.4,
+      21.2,
+      9.2
+    ],
+    [
+      14.0,
+      100.2,
+      32.0,
+      18.0,
+      1.0,
+      6.4,
+      0.6,
+      70.4,
+      10.6,
+      17.0,
+      31.4,
+      20.2,
+      9.0
+    ],
+    [
+      15.0,
+      90.4,
+      31.0,
+      17.2,
+      1.0,
+      6.0,
+      0.4,
+      65.6,
+      10.6,
+      16.0,
+      27.6,
+      19.2,
+      8.6
+    ],
+    [
+      16.0,
+      83.0,
+      30.2,
+      15.4,
+      1.0,
+      6.0,
+      0.2,
+      61.0,
+      10.6,
+      14.4,
+      24.6,
+      18.4,
+      8.2
+    ],
+    [
+      17.0,
+      75.8,
+      29.4,
+      13.4,
+      1.0,
+      5.8,
+      0.0,
+      56.6,
+      10.2,
+      13.2,
+      21.6,
+      18.0,
+      7.2
+    ],
+    [
+      18.0,
+      70.0,
+      26.8,
+      11.8,
+      1.0,
+      5.4,
+      0.0,
+      53.2,
+      9.6,
+      12.4,
+      19.8,
+      16.2,
+      6.0
+    ],
+    [
+      19.0,
+      65.2,
+      24.0,
+      10.4,
+      0.8,
+      5.4,
+      0.0,
+      49.4,
+      9.0,
+      11.6,
+      18.6,
+      14.4,
+      5.4
+    ],
+    [
+      20.0,
+      59.8,
+      21.4,
+      9.4,
+      0.6,
+      5.2,
+      0.0,
+      46.2,
+      8.8,
+      11.0,
+      16.6,
+      12.2,
+      4.8
+    ],
+    [
+      21.0,
+      53.8,
+      19.0,
+      9.0,
+      0.4,
+      4.8,
+      0.0,
+      42.8,
+      8.4,
+      10.4,
+      14.8,
+      10.0,
+      4.4
+    ],
+    [
+      22.0,
+      48.8,
+      16.6,
+      8.4,
+      0.2,
+      4.4,
+      0.0,
+      39.2,
+      7.6,
+      9.4,
+      13.6,
+      7.8,
+      3.8
+    ],
+    [
+      23.0,
+      41.8,
+      15.8,
+      7.6,
+      0.0,
+      4.0,
+      0.0,
+      33.8,
+      7.0,
+      8.4,
+      11.8,
+      7.0,
+      3.2
+    ],
+    [
+      24.0,
+      36.4,
+      15.2,
+      6.8,
+      0.0,
+      3.4,
+      0.0,
+      29.4,
+      7.0,
+      7.6,
+      10.4,
+      6.2,
+      2.6
+    ],
+    [
+      25.0,
+      32.2,
+      14.6,
+      6.0,
+      0.0,
+      2.8,
+      0.0,
+      25.8,
+      6.4,
+      6.6,
+      9.2,
+      6.2,
+      2.2
+    ],
+    [
+      26.0,
+      28.4,
+      13.8,
+      5.2,
+      0.0,
+      2.4,
+      0.0,
+      22.4,
+      6.0,
+      6.0,
+      8.2,
+      6.2,
+      1.8
+    ],
+    [
+      27.0,
+      24.6,
+      12.8,
+      4.2,
+      0.0,
+      2.2,
+      0.0,
+      19.0,
+      6.0,
+      5.4,
+      7.0,
+      5.8,
+      1.6
+    ],
+    [
+      28.0,
+      22.0,
+      11.4,
+      3.4,
+      0.0,
+      1.8,
+      0.0,
+      16.6,
+      5.8,
+      4.6,
+      6.4,
+      5.2,
+      1.6
+    ],
+    [
+      29.0,
+      19.2,
+      9.8,
+      2.6,
+      0.0,
+      1.4,
+      0.0,
+      14.0,
+      5.0,
+      3.6,
+      5.8,
+      4.6,
+      1.4
+    ],
+    [
+      30.0,
+      16.0,
+      8.6,
+      2.0,
+      0.0,
+      1.0,
+      0.0,
+      11.6,
+      4.6,
+      2.8,
+      4.8,
+      4.0,
+      1.2
+    ],
+    [
+      31.0,
+      12.6,
+      7.6,
+      1.4,
+      0.0,
+      0.6,
+      0.0,
+      9.2,
+      4.2,
+      2.0,
+      3.8,
+      3.4,
+      1.0
+    ],
+    [
+      32.0,
+      10.0,
+      6.6,
+      1.2,
+      0.0,
+      0.2,
+      0.0,
+      7.4,
+      3.6,
+      1.4,
+      3.2,
+      3.0,
+      1.0
+    ],
+    [
+      33.0,
+      7.8,
+      5.2,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      5.8,
+      3.0,
+      1.0,
+      2.6,
+      2.4,
+      1.0
+    ],
+    [
+      34.0,
+      6.2,
+      4.2,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      4.8,
+      2.6,
+      1.0,
+      2.2,
+      2.0,
+      1.2
+    ],
+    [
+      35.0,
+      5.4,
+      3.2,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      4.0,
+      2.2,
+      1.0,
+      2.4,
+      1.6,
+      1.4
+    ],
+    [
+      36.0,
+      5.4,
+      2.4,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.6,
+      2.0,
+      1.0,
+      2.8,
+      1.2,
+      1.6
+    ],
+    [
+      37.0,
+      5.4,
+      1.8,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.2,
+      1.8,
+      1.0,
+      3.2,
+      1.0,
+      1.8
+    ],
+    [
+      38.0,
+      5.6,
+      1.6,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      1.6,
+      1.0,
+      3.6,
+      1.0,
+      2.0
+    ],
+    [
+      39.0,
+      5.6,
+      1.4,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      1.4,
+      1.0,
+      3.6,
+      1.0,
+      2.0
+    ],
+    [
+      40.0,
+      5.4,
+      1.2,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      1.0,
+      1.0,
+      3.4,
+      1.0,
+      1.8
+    ],
+    [
+      41.0,
+      5.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      0.6,
+      1.0,
+      3.0,
+      1.0,
+      1.6
+    ],
+    [
+      42.0,
+      4.4,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.8,
+      0.4,
+      1.0,
+      2.6,
+      1.0,
+      1.4
+    ],
+    [
+      43.0,
+      4.0,
+      0.8,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.8,
+      0.2,
+      1.0,
+      2.2,
+      1.0,
+      1.2
+    ],
+    [
+      44.0,
+      3.8,
+      0.6,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.8,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      45.0,
+      4.0,
+      0.4,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      46.0,
+      4.2,
+      0.2,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.2,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      47.0,
+      4.6,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.6,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      48.0,
+      4.6,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.6,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      49.0,
+      4.4,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.4,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      50.0,
+      4.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      51.0,
+      3.6,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.6,
+      0.0,
+      1.0,
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      52.0,
+      3.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.2,
+      0.0,
+      0.8,
+      1.8,
+      1.0,
+      1.0
+    ],
+    [
+      53.0,
+      2.6,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.6,
+      1.6,
+      1.0,
+      1.0
+    ],
+    [
+      54.0,
+      2.4,
+      0.0,
+      0.8,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.4,
+      1.2,
+      1.0,
+      0.8
+    ],
+    [
+      55.0,
+      2.2,
+      0.0,
+      0.6,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.2,
+      0.8,
+      1.0,
+      0.6
+    ],
+    [
+      56.0,
+      2.0,
+      0.0,
+      0.4,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.0,
+      0.4,
+      1.0,
+      0.4
+    ],
+    [
+      57.0,
+      2.0,
+      0.0,
+      0.2,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.0,
+      0.2,
+      1.0,
+      0.2
+    ],
+    [
+      58.0,
+      2.2,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      59.0,
+      2.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      60.0,
+      2.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      61.0,
+      2.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.8,
+      0.0,
+      0.0,
+      0.0,
+      0.8,
+      0.0
+    ],
+    [
+      62.0,
+      2.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.6,
+      0.0,
+      0.0,
+      0.0,
+      0.6,
+      0.0
+    ],
+    [
+      63.0,
+      2.4,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.4,
+      0.0,
+      0.0,
+      0.0,
+      0.4,
+      0.0
+    ],
+    [
+      64.0,
+      2.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.2,
+      0.0
+    ],
+    [
+      65.0,
+      1.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "interpretation": "QTP is the composite of HDM/HIM/TP. S16 QTP-only events are not assigned to a subregion. Set-valued routes are not split into fabricated source-target pairs. Missing original clade IDs remain blank.",
+  "data_status": "Derived from supplied SI tables, not raw trees or histories.",
+  "preparation": "prepare_jiang2026_regional_example.py --omit-inconsistent-central-ages; prepare_regional_paper_tutorial.py"
+}

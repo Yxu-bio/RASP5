@@ -125,7 +125,19 @@ class _EmptyItem(QGraphicsItem):
         return
 
 
-class _NodeArcItem(QGraphicsPathItem):
+class _ChildConnectorPaint(object):
+    def paint(self, painter, option, widget=None):
+        strokes = getattr(self, "_rasp_child_strokes", None)
+        if strokes is None:
+            return super(_ChildConnectorPaint, self).paint(painter, option, widget)
+        painter.save()
+        for pen, path in strokes:
+            painter.setPen(pen)
+            painter.strokePath(path, pen)
+        painter.restore()
+
+
+class _NodeArcItem(_ChildConnectorPaint, QGraphicsPathItem):
     def __init__(self, node):
         super(_NodeArcItem, self).__init__()
         self.node = node
@@ -162,9 +174,8 @@ class _NodeLineItem(QGraphicsLineItem, _ActionDelegator):
     def paint(self, painter, option, widget):
         QGraphicsLineItem.paint(self, painter, option, widget)
 
-class _LineItem(QGraphicsLineItem):
-    def paint(self, painter, option, widget):
-        QGraphicsLineItem.paint(self, painter, option, widget)
+class _LineItem(_ChildConnectorPaint, QGraphicsLineItem):
+    pass
 
 class _PointerItem(QGraphicsRectItem):
     def __init__(self, parent=None):
@@ -308,9 +319,15 @@ def render(root_node, img, hide_root=False):
         img._scale = img.scale
         init_items(root_node, parent, n2i, n2f, img, rot_step, hide_root)
 
+    if mode == 'r' and img.rasp_rectangular_spacing is not None:
+        img.rasp_rectangular_spacing(root_node, n2i, n2f)
+
     #print "USING scale", img._scale
     # Draw node content
     for node in root_node.traverse(is_leaf_fn=_leaf):
+        if img.rasp_metric_rectangular and node is not root_node:
+            # Start at the parent's branch end, not after its marker and faces.
+            n2i[node].setX(n2i[node.up].branch_length)
         if node is not root_node or not hide_root:
             render_node_content(node, n2i, n2f, img)
 
@@ -647,7 +664,10 @@ def render_node_content(node, n2i, n2f, img):
     # face_start_x = nodeR.width() - facesR.width() - vlw
     face_start_x = max(0, nodeR.width() - facesR.width() - vlw)
     ball_start_x = face_start_x - ball_size
-    if img.mode == "c" and img.rasp_annotation_layout is not None:
+    if img.rasp_metric_rectangular:
+        face_start_x = branch_length + ball_size / 2.0
+        ball_start_x = branch_length - ball_size / 2.0
+    elif img.mode == "c" and img.rasp_annotation_layout is not None:
         ball_start_x = branch_length - ball_size / 2.0
         item.content.setZValue(1)
 
@@ -722,7 +742,7 @@ def render_node_content(node, n2i, n2f, img):
     hz_line.setLine(-join_fix, center, branch_length, center)
 
     item.extra_branch_line = None
-    if img.complete_branch_lines_when_necessary:
+    if img.complete_branch_lines_when_necessary and not img.rasp_metric_rectangular:
         extra_line = _LineItem(branch_length, center, ball_start_x, center)
         pen = QPen()
         item.extra_branch_line = extra_line
@@ -762,7 +782,7 @@ def render_node_content(node, n2i, n2f, img):
             last_child_part = n2i[node.children[-1]]
             c1 = first_child_part.start_y + first_child_part.center
             c2 = last_child_part.start_y + last_child_part.center
-            fx = nodeR.width() - (vlw/2.0)
+            fx = branch_length if img.rasp_metric_rectangular else nodeR.width() - (vlw/2.0)
             if first_child.img_style["hz_line_width"] > 0:
                 c1 -= (first_child.img_style["hz_line_width"] / 2.0)
             if last_child.img_style["hz_line_width"] > 0:
@@ -1096,7 +1116,7 @@ def init_node_dimensions(node, item, faceblock, img):
         aligned_height = 0
         aligned_width = 0
 
-    ndist =  1.0 if img.force_topology else node.dist
+    ndist = img.rasp_cladogram_lengths.get(node, 1.0) if img.force_topology else node.dist
     item.branch_length = (ndist * img._scale) if img._scale else 0
     ## Calculate dimensions of the different node regions
     ##
@@ -1164,7 +1184,7 @@ def init_node_dimensions(node, item, faceblock, img):
 def update_branch_lengths(tree, n2i, n2f, img):
     for node in tree.traverse("postorder", is_leaf_fn=_leaf):
         item = n2i[node]
-        ndist = 1.0 if img.force_topology else node.dist
+        ndist = img.rasp_cladogram_lengths.get(node, 1.0) if img.force_topology else node.dist
         item.branch_length = ndist * img._scale
         w0 = 0
 

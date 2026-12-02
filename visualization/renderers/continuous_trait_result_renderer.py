@@ -17,8 +17,12 @@ class ContinuousTraitResultRenderer(BaseResultRenderer):
         self._sync_tree()
 
     def set_result(self, result) -> None:
+        mode, age = self.adapter.branch_mode, self.adapter.display_root_age
         self._result = result
         self._sync_tree()
+        if self.adapter.tree is not None:
+            self.adapter.set_branch_mode(mode)
+            self.adapter.set_display_root_age(age)
 
     def apply_leaf_states(self, leaf_state_map: dict, state_colors: dict) -> None:
         # Continuous rendering uses numeric tip values from the result.
@@ -89,7 +93,7 @@ class ContinuousTraitResultRenderer(BaseResultRenderer):
 
         display_tree = self._copy_tree(self._source_tree)
         tip_count = len(self._source_tree)
-        segment_count = 2 if tip_count >= self.adapter.LARGE_TREE_THRESHOLD else self._segment_count
+        segment_count = 2 if tip_count >= 500 else self._segment_count
         self._insert_gradient_segments(display_tree, self._result, segment_count)
         self._display_tree = display_tree
         self.adapter.set_tree(display_tree)
@@ -138,10 +142,13 @@ class ContinuousTraitResultRenderer(BaseResultRenderer):
                 dummy.add_features(
                     _rasp_dummy=True,
                     _rasp_continuous_value=value,
+                    _rasp_topology_length=1.0 / segment_count,
                 )
                 prev.add_child(dummy)
                 prev = dummy
             child.dist = segment_length
+            # Display subdivisions still represent one biological edge in topology mode.
+            child.add_features(_rasp_topology_length=1.0 / segment_count)
             prev.add_child(child)
 
     def _node_value(self, node, result):

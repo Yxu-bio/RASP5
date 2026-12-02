@@ -1,0 +1,369 @@
+﻿group,region,younger_ma,older_ma,metric,median,low,high,available
+All clades,Hengduan,0.0,1.0,cumulative_emigration,584.5,551.1583333333333,613.5583333333333,100
+All clades,Hengduan,1.0,2.0,cumulative_emigration,424.33333333333337,392.38333333333327,452.5166666666667,100
+All clades,Hengduan,2.0,3.0,cumulative_emigration,337.5,309.0,364.35,100
+All clades,Hengduan,3.0,4.0,cumulative_emigration,276.3333333333333,253.39166666666665,301.69166666666666,100
+All clades,Hengduan,4.0,5.0,cumulative_emigration,229.08333333333334,208.15833333333333,252.43333333333334,100
+All clades,Hengduan,5.0,6.0,cumulative_emigration,191.08333333333331,171.14166666666665,214.71666666666664,100
+All clades,Hengduan,6.0,7.0,cumulative_emigration,160.75,141.8083333333333,179.41666666666666,100
+All clades,Hengduan,7.0,8.0,cumulative_emigration,135.91666666666666,118.14166666666667,155.575,100
+All clades,Hengduan,8.0,9.0,cumulative_emigration,116.33333333333333,101.60833333333333,130.95833333333334,100
+All clades,Hengduan,9.0,10.0,cumulative_emigration,98.75,83.20833333333333,114.075,100
+All clades,Hengduan,10.0,11.0,cumulative_emigration,85.5,70.28333333333335,98.84166666666667,100
+All clades,Hengduan,11.0,12.0,cumulative_emigration,73.33333333333334,59.5,85.675,100
+All clades,Hengduan,12.0,13.0,cumulative_emigration,64.16666666666666,50.90833333333334,75.56666666666666,100
+All clades,Hengduan,13.0,14.0,cumulative_emigration,54.33333333333333,42.96666666666667,66.00833333333334,100
+All clades,Hengduan,14.0,15.0,cumulative_emigration,45.75,35.80833333333334,57.833333333333336,100
+All clades,Hengduan,15.0,16.0,cumulative_emigration,39.91666666666667,30.316666666666666,51.5,100
+All clades,Hengduan,16.0,17.0,cumulative_emigration,35.41666666666667,26.783333333333335,45.34166666666667,100
+All clades,Hengduan,17.0,18.0,cumulative_emigration,31.166666666666668,21.808333333333334,40.199999999999996,100
+All clades,Hengduan,18.0,19.0,cumulative_emigration,26.75,20.28333333333333,36.84166666666667,100
+All clades,Hengduan,19.0,20.0,cumulative_emigration,23.916666666666664,17.833333333333332,32.358333333333334,100
+All clades,Hengduan,20.0,21.0,cumulative_emigration,20.75,15.466666666666667,29.0,100
+All clades,Hengduan,21.0,22.0,cumulative_emigration,18.75,12.833333333333334,25.833333333333332,100
+All clades,Hengduan,22.0,23.0,cumulative_emigration,15.916666666666668,10.633333333333333,23.174999999999997,100
+All clades,Hengduan,23.0,24.0,cumulative_emigration,13.583333333333334,8.825,19.374999999999996,100
+All clades,Hengduan,24.0,25.0,cumulative_emigration,11.916666666666668,7.316666666666666,17.333333333333336,100
+All clades,Hengduan,25.0,26.0,cumulative_emigration,9.833333333333334,5.5,15.016666666666666,100
+All clades,Hengduan,26.0,27.0,cumulative_emigration,8.0,5.0,13.024999999999999,100
+All clades,Hengduan,27.0,28.0,cumulative_emigration,7.333333333333333,3.5,12.366666666666665,100
+All clades,Hengduan,28.0,29.0,cumulative_emigration,6.166666666666666,3.0,10.524999999999999,100
+All clades,Hengduan,29.0,30.0,cumulative_emigration,5.5,2.475,10.174999999999999,100
+All clades,Hengduan,30.0,31.0,cumulative_emigration,4.5,1.5,9.5,100
+All clades,Hengduan,31.0,32.0,cumulative_emigration,4.0,1.0,8.024999999999999,100
+All clades,Hengduan,32.0,33.0,cumulative_emigration,3.0,0.4750000000000001,7.516666666666666,100
+All clades,Hengduan,33.0,34.0,cumulative_emigration,2.5,0.0,6.016666666666666,100
+All clades,Hengduan,34.0,35.0,cumulative_emigration,2.1666666666666665,0.0,6.0,100
+All clades,Hengduan,35.0,36.0,cumulative_emigration,2.0,0.0,5.333333333333333,100
+All clades,Hengduan,36.0,37.0,cumulative_emigration,1.8333333333333333,0.0,5.0,100
+All clades,Hengduan,37.0,38.0,cumulative_emigration,1.5,0.0,5.0,100
+All clades,Hengduan,38.0,39.0,cumulative_emigration,1.0,0.0,4.366666666666665,100
+All clades,Hengduan,39.0,40.0,cumulative_emigration,1.0,0.0,4.366666666666665,100
+All clades,Hengduan,40.0,41.0,cumulative_emigration,1.0,0.0,4.016666666666666,100
+All clades,Hengduan,41.0,42.0,cumulative_emigration,1.0,0.0,4.016666666666666,100
+All clades,Hengduan,42.0,43.0,cumulative_emigration,1.0,0.0,4.016666666666666,100
+All clades,Hengduan,43.0,44.0,cumulative_emigration,1.0,0.0,4.016666666666666,100
+All clades,Hengduan,44.0,45.0,cumulative_emigration,1.0,0.0,3.049999999999997,100
+All clades,Hengduan,45.0,46.0,cumulative_emigration,1.0,0.0,3.0249999999999986,100
+All clades,Hengduan,46.0,47.0,cumulative_emigration,1.0,0.0,3.0,100
+All clades,Hengduan,47.0,48.0,cumulative_emigration,0.75,0.0,2.8416666666666663,100
+All clades,Hengduan,48.0,49.0,cumulative_emigration,0.5,0.0,2.8416666666666663,100
+All clades,Hengduan,49.0,50.0,cumulative_emigration,0.5,0.0,2.833333333333333,100
+All clades,Hengduan,50.0,51.0,cumulative_emigration,0.5,0.0,2.833333333333333,100
+All clades,Hengduan,51.0,52.0,cumulative_emigration,0.5,0.0,2.5166666666666657,100
+All clades,Hengduan,52.0,53.0,cumulative_emigration,0.41666666666666663,0.0,2.5166666666666657,100
+All clades,Hengduan,53.0,54.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,54.0,55.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,55.0,56.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,56.0,57.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,57.0,58.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,58.0,59.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,59.0,60.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,60.0,61.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,61.0,62.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,62.0,63.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,Hengduan,63.0,64.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Hengduan,64.0,65.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Hengduan,65.0,66.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Hengduan,66.0,67.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,67.0,68.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,68.0,69.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,69.0,70.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,70.0,71.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,71.0,72.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,72.0,73.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,73.0,74.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,74.0,75.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,75.0,76.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Hengduan,76.0,77.0,cumulative_emigration,0.0,0.0,0.8416666666666661,100
+All clades,Hengduan,77.0,78.0,cumulative_emigration,0.0,0.0,0.8416666666666661,100
+All clades,Hengduan,78.0,79.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Hengduan,79.0,80.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Hengduan,80.0,81.0,cumulative_emigration,0.0,0.0,0.5,100
+All clades,Hengduan,81.0,82.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,82.0,83.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,83.0,84.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,84.0,85.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,85.0,86.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,86.0,87.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,87.0,88.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,88.0,89.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,89.0,90.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,90.0,91.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Hengduan,91.0,92.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Himalaya,0.0,1.0,cumulative_emigration,234.33333333333334,208.55,260.85833333333335,100
+All clades,Himalaya,1.0,2.0,cumulative_emigration,162.33333333333331,139.40833333333333,183.43333333333334,100
+All clades,Himalaya,2.0,3.0,cumulative_emigration,121.83333333333334,100.64999999999999,143.825,100
+All clades,Himalaya,3.0,4.0,cumulative_emigration,95.25,79.46666666666667,115.69999999999997,100
+All clades,Himalaya,4.0,5.0,cumulative_emigration,77.58333333333333,60.65833333333334,94.56666666666666,100
+All clades,Himalaya,5.0,6.0,cumulative_emigration,62.41666666666666,46.65833333333334,79.22500000000001,100
+All clades,Himalaya,6.0,7.0,cumulative_emigration,53.166666666666664,37.29166666666667,67.225,100
+All clades,Himalaya,7.0,8.0,cumulative_emigration,45.583333333333336,30.325,57.05833333333333,100
+All clades,Himalaya,8.0,9.0,cumulative_emigration,38.66666666666667,27.299999999999997,50.19166666666666,100
+All clades,Himalaya,9.0,10.0,cumulative_emigration,33.83333333333333,22.266666666666662,43.53333333333334,100
+All clades,Himalaya,10.0,11.0,cumulative_emigration,28.833333333333332,18.64166666666667,38.349999999999994,100
+All clades,Himalaya,11.0,12.0,cumulative_emigration,24.666666666666664,15.133333333333333,34.0,100
+All clades,Himalaya,12.0,13.0,cumulative_emigration,20.583333333333336,11.991666666666665,29.833333333333332,100
+All clades,Himalaya,13.0,14.0,cumulative_emigration,17.75,10.149999999999999,25.525,100
+All clades,Himalaya,14.0,15.0,cumulative_emigration,14.916666666666666,8.649999999999999,23.833333333333332,100
+All clades,Himalaya,15.0,16.0,cumulative_emigration,12.833333333333332,6.824999999999999,20.674999999999997,100
+All clades,Himalaya,16.0,17.0,cumulative_emigration,11.333333333333332,5.641666666666666,17.858333333333334,100
+All clades,Himalaya,17.0,18.0,cumulative_emigration,9.833333333333332,4.166666666666666,16.508333333333333,100
+All clades,Himalaya,18.0,19.0,cumulative_emigration,8.583333333333332,3.658333333333333,14.216666666666665,100
+All clades,Himalaya,19.0,20.0,cumulative_emigration,7.166666666666667,2.8249999999999997,13.20833333333333,100
+All clades,Himalaya,20.0,21.0,cumulative_emigration,6.0,2.3166666666666664,12.533333333333331,100
+All clades,Himalaya,21.0,22.0,cumulative_emigration,5.5,1.825,11.533333333333331,100
+All clades,Himalaya,22.0,23.0,cumulative_emigration,4.5,1.5,9.366666666666664,100
+All clades,Himalaya,23.0,24.0,cumulative_emigration,3.8333333333333335,1.0,8.0,100
+All clades,Himalaya,24.0,25.0,cumulative_emigration,3.333333333333333,1.0,7.024999999999999,100
+All clades,Himalaya,25.0,26.0,cumulative_emigration,2.5,0.5,6.3666666666666645,100
+All clades,Himalaya,26.0,27.0,cumulative_emigration,2.0,0.4916666666666667,5.5,100
+All clades,Himalaya,27.0,28.0,cumulative_emigration,2.0,0.4916666666666667,5.341666666666667,100
+All clades,Himalaya,28.0,29.0,cumulative_emigration,2.0,0.0,4.85,100
+All clades,Himalaya,29.0,30.0,cumulative_emigration,1.5,0.0,4.5,100
+All clades,Himalaya,30.0,31.0,cumulative_emigration,1.25,0.0,4.024999999999999,100
+All clades,Himalaya,31.0,32.0,cumulative_emigration,1.0,0.0,3.866666666666665,100
+All clades,Himalaya,32.0,33.0,cumulative_emigration,1.0,0.0,3.866666666666665,100
+All clades,Himalaya,33.0,34.0,cumulative_emigration,1.0,0.0,3.866666666666665,100
+All clades,Himalaya,34.0,35.0,cumulative_emigration,1.0,0.0,3.549999999999997,100
+All clades,Himalaya,35.0,36.0,cumulative_emigration,1.0,0.0,3.5,100
+All clades,Himalaya,36.0,37.0,cumulative_emigration,1.0,0.0,3.5,100
+All clades,Himalaya,37.0,38.0,cumulative_emigration,1.0,0.0,3.3333333333333335,100
+All clades,Himalaya,38.0,39.0,cumulative_emigration,0.9166666666666666,0.0,3.3333333333333335,100
+All clades,Himalaya,39.0,40.0,cumulative_emigration,0.5,0.0,3.0,100
+All clades,Himalaya,40.0,41.0,cumulative_emigration,0.5,0.0,3.0,100
+All clades,Himalaya,41.0,42.0,cumulative_emigration,0.5,0.0,2.5249999999999986,100
+All clades,Himalaya,42.0,43.0,cumulative_emigration,0.5,0.0,2.5249999999999986,100
+All clades,Himalaya,43.0,44.0,cumulative_emigration,0.5,0.0,2.5,100
+All clades,Himalaya,44.0,45.0,cumulative_emigration,0.5,0.0,2.341666666666666,100
+All clades,Himalaya,45.0,46.0,cumulative_emigration,0.5,0.0,2.341666666666666,100
+All clades,Himalaya,46.0,47.0,cumulative_emigration,0.5,0.0,2.341666666666666,100
+All clades,Himalaya,47.0,48.0,cumulative_emigration,0.3333333333333333,0.0,2.341666666666666,100
+All clades,Himalaya,48.0,49.0,cumulative_emigration,0.16666666666666666,0.0,2.341666666666666,100
+All clades,Himalaya,49.0,50.0,cumulative_emigration,0.0,0.0,2.341666666666666,100
+All clades,Himalaya,50.0,51.0,cumulative_emigration,0.0,0.0,2.341666666666666,100
+All clades,Himalaya,51.0,52.0,cumulative_emigration,0.0,0.0,2.341666666666666,100
+All clades,Himalaya,52.0,53.0,cumulative_emigration,0.0,0.0,2.341666666666666,100
+All clades,Himalaya,53.0,54.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Himalaya,54.0,55.0,cumulative_emigration,0.0,0.0,1.9999999999999998,100
+All clades,Himalaya,55.0,56.0,cumulative_emigration,0.0,0.0,1.9999999999999998,100
+All clades,Himalaya,56.0,57.0,cumulative_emigration,0.0,0.0,1.9999999999999998,100
+All clades,Himalaya,57.0,58.0,cumulative_emigration,0.0,0.0,1.6833333333333322,100
+All clades,Himalaya,58.0,59.0,cumulative_emigration,0.0,0.0,1.6833333333333322,100
+All clades,Himalaya,59.0,60.0,cumulative_emigration,0.0,0.0,1.349999999999999,100
+All clades,Himalaya,60.0,61.0,cumulative_emigration,0.0,0.0,1.3416666666666661,100
+All clades,Himalaya,61.0,62.0,cumulative_emigration,0.0,0.0,1.3416666666666661,100
+All clades,Himalaya,62.0,63.0,cumulative_emigration,0.0,0.0,1.3416666666666661,100
+All clades,Himalaya,63.0,64.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,64.0,65.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,65.0,66.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,66.0,67.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,67.0,68.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,68.0,69.0,cumulative_emigration,0.0,0.0,1.3333333333333333,100
+All clades,Himalaya,69.0,70.0,cumulative_emigration,0.0,0.0,1.0166666666666657,100
+All clades,Himalaya,70.0,71.0,cumulative_emigration,0.0,0.0,0.8416666666666661,100
+All clades,Himalaya,71.0,72.0,cumulative_emigration,0.0,0.0,0.8416666666666661,100
+All clades,Himalaya,72.0,73.0,cumulative_emigration,0.0,0.0,0.8416666666666661,100
+All clades,Himalaya,73.0,74.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,74.0,75.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,75.0,76.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,76.0,77.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,77.0,78.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,78.0,79.0,cumulative_emigration,0.0,0.0,0.5166666666666657,100
+All clades,Himalaya,79.0,80.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,80.0,81.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,81.0,82.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,82.0,83.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,83.0,84.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,84.0,85.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,85.0,86.0,cumulative_emigration,0.0,0.0,0.3416666666666662,100
+All clades,Himalaya,86.0,87.0,cumulative_emigration,0.0,0.0,0.01666666666666572,100
+All clades,Himalaya,87.0,88.0,cumulative_emigration,0.0,0.0,0.01666666666666572,100
+All clades,Himalaya,88.0,89.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Himalaya,89.0,90.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Himalaya,90.0,91.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Himalaya,91.0,92.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,THH,0.0,1.0,cumulative_emigration,294.5,273.0,316.05,100
+All clades,THH,1.0,2.0,cumulative_emigration,219.5,199.95,240.14999999999998,100
+All clades,THH,2.0,3.0,cumulative_emigration,176.5,159.9,195.0,100
+All clades,THH,3.0,4.0,cumulative_emigration,149.0,133.0,164.0,100
+All clades,THH,4.0,5.0,cumulative_emigration,126.0,112.9,141.0,100
+All clades,THH,5.0,6.0,cumulative_emigration,108.0,95.9,122.0,100
+All clades,THH,6.0,7.0,cumulative_emigration,94.0,81.95,106.05,100
+All clades,THH,7.0,8.0,cumulative_emigration,82.0,69.95,92.05,100
+All clades,THH,8.0,9.0,cumulative_emigration,71.0,59.95,82.05,100
+All clades,THH,9.0,10.0,cumulative_emigration,62.5,50.95,71.0,100
+All clades,THH,10.0,11.0,cumulative_emigration,55.0,44.0,66.05,100
+All clades,THH,11.0,12.0,cumulative_emigration,48.0,37.0,55.0,100
+All clades,THH,12.0,13.0,cumulative_emigration,41.5,31.95,51.0,100
+All clades,THH,13.0,14.0,cumulative_emigration,35.0,28.0,43.099999999999994,100
+All clades,THH,14.0,15.0,cumulative_emigration,31.0,24.95,38.05,100
+All clades,THH,15.0,16.0,cumulative_emigration,28.0,21.0,35.0,100
+All clades,THH,16.0,17.0,cumulative_emigration,24.0,19.0,30.049999999999997,100
+All clades,THH,17.0,18.0,cumulative_emigration,22.0,15.0,26.049999999999997,100
+All clades,THH,18.0,19.0,cumulative_emigration,19.0,14.0,24.0,100
+All clades,THH,19.0,20.0,cumulative_emigration,17.0,13.0,23.0,100
+All clades,THH,20.0,21.0,cumulative_emigration,15.0,11.0,21.0,100
+All clades,THH,21.0,22.0,cumulative_emigration,13.0,9.0,19.0,100
+All clades,THH,22.0,23.0,cumulative_emigration,11.0,7.0,17.049999999999997,100
+All clades,THH,23.0,24.0,cumulative_emigration,10.0,6.0,17.0,100
+All clades,THH,24.0,25.0,cumulative_emigration,9.0,6.0,15.0,100
+All clades,THH,25.0,26.0,cumulative_emigration,8.0,4.0,13.0,100
+All clades,THH,26.0,27.0,cumulative_emigration,7.0,3.0,12.049999999999997,100
+All clades,THH,27.0,28.0,cumulative_emigration,6.0,3.0,12.0,100
+All clades,THH,28.0,29.0,cumulative_emigration,5.0,2.95,11.0,100
+All clades,THH,29.0,30.0,cumulative_emigration,5.0,2.0,10.0,100
+All clades,THH,30.0,31.0,cumulative_emigration,4.0,2.0,9.0,100
+All clades,THH,31.0,32.0,cumulative_emigration,4.0,1.0,9.0,100
+All clades,THH,32.0,33.0,cumulative_emigration,3.0,1.0,8.0,100
+All clades,THH,33.0,34.0,cumulative_emigration,3.0,0.0,7.049999999999997,100
+All clades,THH,34.0,35.0,cumulative_emigration,2.0,0.0,7.0,100
+All clades,THH,35.0,36.0,cumulative_emigration,2.0,0.0,7.0,100
+All clades,THH,36.0,37.0,cumulative_emigration,2.0,0.0,7.0,100
+All clades,THH,37.0,38.0,cumulative_emigration,2.0,0.0,6.049999999999997,100
+All clades,THH,38.0,39.0,cumulative_emigration,2.0,0.0,6.049999999999997,100
+All clades,THH,39.0,40.0,cumulative_emigration,1.0,0.0,6.0,100
+All clades,THH,40.0,41.0,cumulative_emigration,1.0,0.0,5.049999999999997,100
+All clades,THH,41.0,42.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,42.0,43.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,43.0,44.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,44.0,45.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,45.0,46.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,46.0,47.0,cumulative_emigration,1.0,0.0,5.0,100
+All clades,THH,47.0,48.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,THH,48.0,49.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,THH,49.0,50.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,THH,50.0,51.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,THH,51.0,52.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,THH,52.0,53.0,cumulative_emigration,0.0,0.0,4.0,100
+All clades,THH,53.0,54.0,cumulative_emigration,0.0,0.0,3.049999999999997,100
+All clades,THH,54.0,55.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,55.0,56.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,56.0,57.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,57.0,58.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,58.0,59.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,59.0,60.0,cumulative_emigration,0.0,0.0,3.0,100
+All clades,THH,60.0,61.0,cumulative_emigration,0.0,0.0,2.049999999999997,100
+All clades,THH,61.0,62.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,62.0,63.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,63.0,64.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,64.0,65.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,65.0,66.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,66.0,67.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,67.0,68.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,68.0,69.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,69.0,70.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,70.0,71.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,71.0,72.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,72.0,73.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,73.0,74.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,74.0,75.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,75.0,76.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,76.0,77.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,77.0,78.0,cumulative_emigration,0.0,0.0,2.0,100
+All clades,THH,78.0,79.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,79.0,80.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,80.0,81.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,81.0,82.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,82.0,83.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,83.0,84.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,84.0,85.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,85.0,86.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,86.0,87.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,87.0,88.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,THH,88.0,89.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,THH,89.0,90.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,THH,90.0,91.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,THH,91.0,92.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,0.0,1.0,cumulative_emigration,174.08333333333331,151.9,199.79166666666663,100
+All clades,Tibetan Plateau,1.0,2.0,cumulative_emigration,106.16666666666666,87.85,131.175,100
+All clades,Tibetan Plateau,2.0,3.0,cumulative_emigration,82.75,62.85,101.11666666666665,100
+All clades,Tibetan Plateau,3.0,4.0,cumulative_emigration,67.25,49.725,83.37499999999999,100
+All clades,Tibetan Plateau,4.0,5.0,cumulative_emigration,55.50000000000001,38.641666666666666,67.99999999999999,100
+All clades,Tibetan Plateau,5.0,6.0,cumulative_emigration,46.41666666666667,32.0,60.783333333333324,100
+All clades,Tibetan Plateau,6.0,7.0,cumulative_emigration,39.25,26.308333333333334,52.849999999999994,100
+All clades,Tibetan Plateau,7.0,8.0,cumulative_emigration,34.5,21.81666666666667,47.041666666666664,100
+All clades,Tibetan Plateau,8.0,9.0,cumulative_emigration,29.33333333333333,19.124999999999996,41.33333333333333,100
+All clades,Tibetan Plateau,9.0,10.0,cumulative_emigration,25.333333333333336,16.7,34.525,100
+All clades,Tibetan Plateau,10.0,11.0,cumulative_emigration,21.75,13.641666666666667,29.549999999999997,100
+All clades,Tibetan Plateau,11.0,12.0,cumulative_emigration,18.833333333333332,11.158333333333333,27.508333333333333,100
+All clades,Tibetan Plateau,12.0,13.0,cumulative_emigration,16.416666666666664,9.641666666666666,24.38333333333333,100
+All clades,Tibetan Plateau,13.0,14.0,cumulative_emigration,14.083333333333332,7.166666666666666,21.675,100
+All clades,Tibetan Plateau,14.0,15.0,cumulative_emigration,11.833333333333332,6.166666666666666,18.341666666666665,100
+All clades,Tibetan Plateau,15.0,16.0,cumulative_emigration,10.833333333333332,5.666666666666666,17.524999999999995,100
+All clades,Tibetan Plateau,16.0,17.0,cumulative_emigration,9.583333333333332,4.8,16.191666666666663,100
+All clades,Tibetan Plateau,17.0,18.0,cumulative_emigration,8.25,3.9916666666666667,14.341666666666667,100
+All clades,Tibetan Plateau,18.0,19.0,cumulative_emigration,6.999999999999999,3.0,13.0,100
+All clades,Tibetan Plateau,19.0,20.0,cumulative_emigration,6.166666666666666,2.833333333333333,11.033333333333331,100
+All clades,Tibetan Plateau,20.0,21.0,cumulative_emigration,5.166666666666666,2.333333333333333,10.549999999999997,100
+All clades,Tibetan Plateau,21.0,22.0,cumulative_emigration,4.333333333333333,1.8333333333333333,9.024999999999999,100
+All clades,Tibetan Plateau,22.0,23.0,cumulative_emigration,3.5,1.3166666666666667,8.183333333333332,100
+All clades,Tibetan Plateau,23.0,24.0,cumulative_emigration,3.0,0.8333333333333333,7.508333333333332,100
+All clades,Tibetan Plateau,24.0,25.0,cumulative_emigration,2.5,0.5,6.841666666666666,100
+All clades,Tibetan Plateau,25.0,26.0,cumulative_emigration,2.333333333333333,0.3333333333333333,6.183333333333332,100
+All clades,Tibetan Plateau,26.0,27.0,cumulative_emigration,2.0,0.0,5.341666666666666,100
+All clades,Tibetan Plateau,27.0,28.0,cumulative_emigration,2.0,0.0,4.858333333333332,100
+All clades,Tibetan Plateau,28.0,29.0,cumulative_emigration,1.5,0.0,4.675,100
+All clades,Tibetan Plateau,29.0,30.0,cumulative_emigration,1.5,0.0,4.5,100
+All clades,Tibetan Plateau,30.0,31.0,cumulative_emigration,1.5,0.0,4.5,100
+All clades,Tibetan Plateau,31.0,32.0,cumulative_emigration,1.0,0.0,4.5,100
+All clades,Tibetan Plateau,32.0,33.0,cumulative_emigration,1.0,0.0,4.5,100
+All clades,Tibetan Plateau,33.0,34.0,cumulative_emigration,1.0,0.0,4.008333333333333,100
+All clades,Tibetan Plateau,34.0,35.0,cumulative_emigration,1.0,0.0,4.008333333333333,100
+All clades,Tibetan Plateau,35.0,36.0,cumulative_emigration,1.0,0.0,4.0,100
+All clades,Tibetan Plateau,36.0,37.0,cumulative_emigration,1.0,0.0,3.208333333333331,100
+All clades,Tibetan Plateau,37.0,38.0,cumulative_emigration,1.0,0.0,3.008333333333333,100
+All clades,Tibetan Plateau,38.0,39.0,cumulative_emigration,1.0,0.0,3.008333333333333,100
+All clades,Tibetan Plateau,39.0,40.0,cumulative_emigration,0.6666666666666666,0.0,3.008333333333333,100
+All clades,Tibetan Plateau,40.0,41.0,cumulative_emigration,0.5,0.0,3.008333333333333,100
+All clades,Tibetan Plateau,41.0,42.0,cumulative_emigration,0.5,0.0,2.208333333333331,100
+All clades,Tibetan Plateau,42.0,43.0,cumulative_emigration,0.5,0.0,2.049999999999997,100
+All clades,Tibetan Plateau,43.0,44.0,cumulative_emigration,0.5,0.0,2.049999999999997,100
+All clades,Tibetan Plateau,44.0,45.0,cumulative_emigration,0.5,0.0,2.049999999999997,100
+All clades,Tibetan Plateau,45.0,46.0,cumulative_emigration,0.5,0.0,2.049999999999997,100
+All clades,Tibetan Plateau,46.0,47.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Tibetan Plateau,47.0,48.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Tibetan Plateau,48.0,49.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Tibetan Plateau,49.0,50.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Tibetan Plateau,50.0,51.0,cumulative_emigration,0.0,0.0,2.0249999999999986,100
+All clades,Tibetan Plateau,51.0,52.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Tibetan Plateau,52.0,53.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Tibetan Plateau,53.0,54.0,cumulative_emigration,0.0,0.0,1.5249999999999986,100
+All clades,Tibetan Plateau,54.0,55.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,55.0,56.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,56.0,57.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,57.0,58.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,58.0,59.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,59.0,60.0,cumulative_emigration,0.0,0.0,1.5166666666666657,100
+All clades,Tibetan Plateau,60.0,61.0,cumulative_emigration,0.0,0.0,1.0249999999999986,100
+All clades,Tibetan Plateau,61.0,62.0,cumulative_emigration,0.0,0.0,1.0249999999999986,100
+All clades,Tibetan Plateau,62.0,63.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,63.0,64.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,64.0,65.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,65.0,66.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,66.0,67.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,67.0,68.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,68.0,69.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,69.0,70.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,70.0,71.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,71.0,72.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,72.0,73.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,73.0,74.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,74.0,75.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,75.0,76.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,76.0,77.0,cumulative_emigration,0.0,0.0,1.0,100
+All clades,Tibetan Plateau,77.0,78.0,cumulative_emigration,0.0,0.0,0.5249999999999986,100
+All clades,Tibetan Plateau,78.0,79.0,cumulative_emigration,0.0,0.0,0.5,100
+All clades,Tibetan Plateau,79.0,80.0,cumulative_emigration,0.0,0.0,0.02499999999999858,100
+All clades,Tibetan Plateau,80.0,81.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,81.0,82.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,82.0,83.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,83.0,84.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,84.0,85.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,85.0,86.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,86.0,87.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,87.0,88.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,88.0,89.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,89.0,90.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,90.0,91.0,cumulative_emigration,0.0,0.0,0.0,100
+All clades,Tibetan Plateau,91.0,92.0,cumulative_emigration,0.0,0.0,0.0,100

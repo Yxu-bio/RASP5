@@ -54,7 +54,7 @@ class BayAreaComparisonDialog(QDialog):
         self.warnings.setMaximumHeight(130)
         layout.addWidget(self.warnings)
         buttons = QHBoxLayout()
-        self.recalculate_button = QPushButton(icon("RefreshCw"), "Recalculate", self)
+        self.recalculate_button = QPushButton(icon("RotateCcw"), "Recalculate", self)
         self.recalculate_button.setToolTip("Re-read all original chains using the saved burn-in and original prior; no MCMC rerun.")
         self.recalculate_button.clicked.connect(self.recalculate)
         self.export_button = QPushButton(icon("Download"), "Export Report...", self)
@@ -149,8 +149,16 @@ class BayAreaComparisonDialog(QDialog):
             return
         self._timer.stop()
         self.recalculate_button.setEnabled(True)
+        if report and report.get("status") == "unavailable" and self.report:
+            error = "\n".join(report.get("warnings", [])) or "Comparison unavailable."
         if error:
-            self.status.setText("Comparison failed: " + error)
+            if self.report:
+                self.status.setText("Recalculation failed - showing the previously saved report")
+                self.warnings.setPlainText("The saved report has not been changed.\n" + error
+                                           + "\n\nSaved report warnings:\n"
+                                           + ("\n".join(self.report.get("warnings", [])) or "None"))
+            else:
+                self.status.setText("Comparison failed: " + error)
             self.export_button.setEnabled(bool(self.report))
             return
         self.report = report

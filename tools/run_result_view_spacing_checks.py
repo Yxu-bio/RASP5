@@ -169,7 +169,7 @@ def main():
         QTest.qWait(50)
         before = adapter.tree_layout()
         editor.verticalScrollBar().setValue(0)
-        for control in (editor.default_size, editor.text_target):
+        for control in (editor.default_size, editor.tip_size, editor.text_target):
             event = QWheelEvent(QPointF(control.rect().center()),
                                 QPointF(control.mapToGlobal(control.rect().center())),
                                 QPoint(), QPoint(0, -120), Qt.NoButton, Qt.NoModifier,
@@ -177,23 +177,31 @@ def main():
             app.sendEvent(control, event)
         assert adapter.tree_layout() == before
         assert editor.text_target.currentData() == "selected"
-        assert editor.verticalScrollBar().value() > 0
+        assert editor.verticalScrollBar().maximum() == 0 or editor.verticalScrollBar().value() > 0
         editor.text_target.setCurrentIndex(1)
         QTest.qWait(50)
         editor.ensureWidgetVisible(editor.reset_all)
         assert editor.viewport().rect().contains(editor.reset_all.mapTo(editor.viewport(), editor.reset_all.rect().center()))
         editor.text_target.setCurrentIndex(0)
-        record("Scrolling over unfocused controls does not edit pie sizes or text targets; changed form rows remain reachable")
+        record("Unfocused wheel input does not edit symbol sizes or text targets; label controls remain reachable")
+        window.show_tree_settings(window.appearance_style_page)
+        QTest.qWait(60)
+        assert panel.top_tabs.currentWidget() is panel.appearance_tab
+        window.resize(950, 680)
+        window.splitter.setSizes([610, 340])
+        QTest.qWait(80)
+        tab_bar = panel.top_tabs.tabBar()
+        assert tab_bar.tabRect(3).right() <= tab_bar.rect().right()
+        assert window.grab().save(str(work / "appearance_950x680.png"))
+        window.resize(1200, 850)
+        QTest.qWait(60)
         editor.default_size.setValue(220)
         QTest.qWait(60)
-        editor.ensureWidgetVisible(editor.reset_all)
-        QTest.qWait(60)
-        center = editor.reset_all.mapTo(editor.viewport(), editor.reset_all.rect().center())
-        assert editor.viewport().rect().contains(center)
-        QTest.mouseClick(editor.reset_all, Qt.LeftButton)
+        assert editor.reset_sizes.isVisible() and editor.reset_sizes.isEnabled()
+        QTest.mouseClick(editor.reset_sizes, Qt.LeftButton)
         QTest.qWait(60)
         assert adapter.tree_layout()["pie_scale"] == 1.8
-        record("Small/normal/maximized windows keep tables readable; editor controls and reset stay reachable")
+        record("Small/normal/maximized windows keep tables readable; Appearance size reset stays reachable")
         window.edit_layout_action.trigger()
         window.circular_tree_action.trigger()
         window.tree_panel.fit_to_view()

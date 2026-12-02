@@ -1,0 +1,127 @@
+{
+  "summary": [
+    {
+      "region": "QTP",
+      "kind": "in_situ",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "QTP",
+      "kind": "immigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "QTP",
+      "kind": "emigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "TP",
+      "kind": "in_situ",
+      "compared": 64,
+      "exact_points": 61,
+      "total_absolute_difference": 1.2000000000000002,
+      "max_absolute_difference": 0.5999999999999996
+    },
+    {
+      "region": "TP",
+      "kind": "immigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "TP",
+      "kind": "emigration",
+      "compared": 64,
+      "exact_points": 42,
+      "total_absolute_difference": 14.0,
+      "max_absolute_difference": 1.0
+    },
+    {
+      "region": "HDM",
+      "kind": "in_situ",
+      "compared": 64,
+      "exact_points": 6,
+      "total_absolute_difference": 342.2,
+      "max_absolute_difference": 18.200000000000003
+    },
+    {
+      "region": "HDM",
+      "kind": "immigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "HDM",
+      "kind": "emigration",
+      "compared": 64,
+      "exact_points": 38,
+      "total_absolute_difference": 18.0,
+      "max_absolute_difference": 1.0
+    },
+    {
+      "region": "HIM",
+      "kind": "in_situ",
+      "compared": 64,
+      "exact_points": 8,
+      "total_absolute_difference": 155.6,
+      "max_absolute_difference": 7.200000000000003
+    },
+    {
+      "region": "HIM",
+      "kind": "immigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    },
+    {
+      "region": "HIM",
+      "kind": "emigration",
+      "compared": 64,
+      "exact_points": 64,
+      "total_absolute_difference": 0.0,
+      "max_absolute_difference": 0.0
+    }
+  ],
+  "source_issues": [
+    {
+      "table": "16",
+      "source_row": {
+        "id": 284,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "QTP"
+      },
+      "action": "central age omitted; interval retained"
+    },
+    {
+      "table": "17",
+      "source_row": {
+        "id": 138,
+        "group": "Birds",
+        "age": 10.95,
+        "lower": 11.76,
+        "upper": 21.2,
+        "region_or_route": "TP\u2192HIM"
+      },
+      "action": "central age omitted; interval retained"
+    }
+  ],
+  "note": "This audits the declared interval-overlap rule, not an exact reproduction claim. Set-valued directions are conservative and unresolved subregions remain separate."
+}

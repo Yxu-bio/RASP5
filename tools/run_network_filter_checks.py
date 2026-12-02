@@ -3,12 +3,15 @@ import argparse
 from copy import deepcopy
 import faulthandler
 import json
+import math
 import os
 from pathlib import Path
 import shutil
 import sys
 import time
 import traceback
+from types import SimpleNamespace
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 
@@ -29,10 +32,10 @@ def main():
     boot = ApplicationBootstrap()
     boot.inject_conda_dll_paths()
     boot.inject_vendor_packages()
-    from PyQt5.QtCore import QEvent, QObject, QPointF, QSettings, Qt, QTimer
+    from PyQt5.QtCore import QEvent, QObject, QPoint, QPointF, QSettings, Qt, QTimer
     from PyQt5.QtGui import QMouseEvent
     from PyQt5.QtTest import QSignalSpy, QTest
-    from PyQt5.QtWidgets import QApplication, QStyle, QStyleOptionSlider, QWidget
+    from PyQt5.QtWidgets import QApplication, QDialog, QStyle, QStyleOptionSlider, QWidget
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
     app = boot.build_qt_application()
     app.setQuitOnLastWindowClosed(False)
@@ -95,14 +98,81 @@ def main():
         assert len(editor.edge_items) == len(expected)
         assert editor.edge_count_label.text() == "%d / %d edges | %d filtered out" % (
             len(expected), total, total - len(expected))
+
+    def move_legend(editor):
+        legend = editor._legend_item
+        assert legend is not None and legend.isVisible()
+        actual_widths = [row["path"].pen().widthF() for row in editor.edge_items.values()]
+        assert all(any(abs(width - edge_width) < 1e-9 for edge_width in actual_widths)
+                   for _, width in legend.samples)
+        start = legend.pos()
+        start_pixel = editor.view.mapFromScene(legend.sceneBoundingRect().center())
+        end_pixel = start_pixel + QPoint(42, -26)
+        viewport = editor.view.viewport()
+        assert viewport.rect().contains(start_pixel) and viewport.rect().contains(end_pixel)
+        QTest.mousePress(viewport, Qt.LeftButton, pos=start_pixel)
+        move = QMouseEvent(QEvent.MouseMove, QPointF(end_pixel), Qt.NoButton, Qt.LeftButton, Qt.NoModifier)
+        QApplication.sendEvent(viewport, move)
+        QTest.mouseRelease(viewport, Qt.LeftButton, pos=end_pixel)
+        moved = legend.pos()
+        assert moved.x() > start.x() and moved.y() < start.y(), (start, moved)
+        assert editor.legend_positions[editor._legend_key()] == [moved.x(), moved.y()]
+        return moved
+
     def exercise():
         try:
+            from gui.dialogs.bsm_run_config_dialog import BSMRunConfigDialog
+            from gui.main_window import MainWindow
+            from gui.network_width_legend import NetworkWidthLegend
+            owner = QWidget()
+            owned.append(owner)
+            item = SimpleNamespace(object_type="reconstruction_result", metadata={"method": "biogeo-rs"})
+            owner._analysis_input_change_blocked = lambda: False
+            owner.current_tree = None
+            owner.current_project = SimpleNamespace(root_path=str(work), object_by_id=lambda _: item)
+            owner.project_service = SimpleNamespace(verify_object_path=lambda *_: work / "result.json")
+            owner.biogeographic_result_snapshot_service = SimpleNamespace(read=lambda *_, **__: SimpleNamespace(
+                model_statistics={"artifact_path": "fitted.json"}, model_name="DEC"))
+            owner.biogeo_rs_bsm_service = SimpleNamespace(select_cli=lambda _: None)
+            owner._biogeo_rs_sources_options = lambda _: {}
+            checked_titles = []
+
+            def verify_dialog(dialog):
+                assert not dialog.windowFlags() & Qt.WindowContextHelpButtonHint
+                checked_titles.append(dialog.windowTitle())
+                return QDialog.Rejected
+
+            with patch.object(QDialog, "exec_", verify_dialog):
+                MainWindow._start_biogeo_rs_bsm(owner, "fit")
+                MainWindow._start_biogeo_rs_sources(owner, item)
+            dialog = BSMRunConfigDialog(parent=owner)
+            assert not dialog.windowFlags() & Qt.WindowContextHelpButtonHint
+            assert checked_titles == ["Biogeographic Stochastic Histories", "BSM Source Allocation"]
+            passed("Both BSM engines and the source-allocation dialog omit the native help button")
+
             for mode in ("map", "network"):
                 editor = keep(BSMNetworkMapEditorDialog(result, area_records=areas))
                 editor.layout_mode_combo.setCurrentIndex(editor.layout_mode_combo.findData(mode))
                 QTest.qWait(100)
                 assert editor.threshold_edit.text() == "0" and len(editor.edge_items) == 10
                 assert len(editor.node_geometry) == 4
+                if mode == "network":
+                    editor.show_area_labels_check.setChecked(True)
+                    editor.show_values_check.setChecked(True)
+                    editor.view_fit()
+                    QTest.qWait(50)
+                    labels = editor.area_label_items
+                    assert len(labels) == 4 and editor.area_label_size_spin.value() == 17
+                    for code, node in editor.node_geometry.items():
+                        bounds = labels["network:" + code].sceneBoundingRect()
+                        closest_x = max(bounds.left(), min(bounds.right(), node["x"]))
+                        closest_y = max(bounds.top(), min(bounds.bottom(), node["y"]))
+                        assert math.hypot(closest_x-node["x"], closest_y-node["y"]) >= node["radius"] + 8
+                        assert not editor._legend_item.sceneBoundingRect().intersects(bounds)
+                    assert editor.grab().save(str(work / "island-labels.png"))
+                    editor.show_area_labels_check.setChecked(False)
+                    editor.show_values_check.setChecked(False)
+                    editor.view_fit()
                 science = snapshot(editor)
                 nodes = deepcopy(editor.node_geometry)
                 viewport = editor.view.transform()
@@ -163,6 +233,60 @@ def main():
                 editor.edge_percentile_edit.setText("0")
                 editor.redraw()
                 assert editor.node_geometry == nodes
+                editor.show_values_check.setChecked(True)
+                editor.edge_value_size_spin.setValue(16)
+                auto_key = next(key for key in editor.edge_items
+                                if not editor.edge_layout[key].get("label_manual"))
+                auto_row = next(row for row in editor._visible_edge_rows if editor._edge_key(row) == auto_key)
+                source = editor.node_geometry[auto_row["source_area"]]
+                target = editor.node_geometry[auto_row["target_area"]]
+                dx, dy = target["x"] - source["x"], target["y"] - source["y"]
+                length = math.hypot(dx, dy)
+                curve = editor.edge_layout[auto_key]["curve"]
+                old_label = tuple(editor.edge_layout[auto_key]["label"])
+                editor.update_edge_control(auto_key, "curve", QPointF(
+                    curve[0] - 30.0 * dy / length, curve[1] + 30.0 * dx / length,
+                ))
+                assert not editor.edge_layout[auto_key].get("label_manual")
+                assert tuple(editor.edge_layout[auto_key]["label"]) != old_label
+                value_label = editor.edge_items["B->A"]["label"]
+                assert value_label.font().pixelSize() == 16
+                value_label.setPos(value_label.pos() + QPointF(12, -8))
+                value_position = deepcopy(editor.edge_layout["B->A"]["label"])
+                editor.show_area_labels_check.setChecked(True)
+                editor.area_label_size_spin.setValue(15)
+                assert editor.area_label_items
+                area_key, area_label = next(iter(editor.area_label_items.items()))
+                assert area_label.font().pixelSize() == 15
+                moved_name = area_label.pos() + QPointF(18, 7)
+                area_label.setPos(moved_name)
+                assert area_key in editor.area_label_offsets
+                editor.scene.clearSelection()
+                clean = editor.preview_image()
+                area_label.setSelected(True)
+                assert editor.preview_image() == clean and area_label.isSelected()
+                editor.redraw()
+                assert editor.edge_layout["B->A"]["label"] == value_position
+                assert editor.area_label_items[area_key].pos() == moved_name
+                assert editor.filter_button.menu() and editor.display_button.menu()
+                assert not editor.source_label.isVisible()
+                editor.details_button.setChecked(True)
+                assert editor.source_label.isVisible()
+                editor.details_button.setChecked(False)
+                editor.view_fit()
+                moved = move_legend(editor)
+                editor.legend_size_spin.setValue(115)
+                assert editor._legend_item.pos() == moved and editor._legend_item.scale() == 1.15
+                editor.show_legend_check.setChecked(False)
+                assert not any(isinstance(item, NetworkWidthLegend) for item in editor.scene.items())
+                editor.show_legend_check.setChecked(True)
+                assert editor._legend_item.pos() == moved
+                numeric(editor, 5)
+                assert editor._legend_item is None
+                numeric(editor, 0)
+                assert editor._legend_item.pos() == moved
+                editor.view_fit()
+                assert editor.grab().save(str(work / (mode + "_legend_moved.png")))
                 # Save and export immediately, without waiting for the slider timer.
                 slider.setValue(250)
                 payload = editor.build_layout_payload()
@@ -170,6 +294,18 @@ def main():
                 assert float(payload["controls"]["min_mean_per_map"]) == editor.current_network["min_mean_per_map"]
                 slider.setValue(350)
                 assert editor.preview_image().save(str(work / (mode + "_export.png")))
+                svg_path = work / (mode + "_export.svg")
+                pdf_path = work / (mode + "_export.pdf")
+                editor.show_handles_check.setChecked(True)
+                editor.export_svg_to_path(svg_path)
+                editor.export_pdf_to_path(pdf_path)
+                assert ET.parse(svg_path).getroot().tag.endswith("svg")
+                assert "Mean dispersal events / map" in svg_path.read_text(encoding="utf-8")
+                assert pdf_path.read_bytes().startswith(b"%PDF-")
+                assert all(handle.isVisible() for items in editor.edge_items.values()
+                           for handle in items.get("handles", []))
+                editor.show_handles_check.setChecked(False)
+                saved = deepcopy(editor.manual_edge_layout["B->A"])
                 check_count(editor)
                 assert not editor._threshold_timer.isActive()
                 path = work / (mode + "_layout.json")
@@ -178,14 +314,56 @@ def main():
                 assert restored.threshold_edit.text() == editor.threshold_edit.text()
                 assert restored.threshold_slider.value() == editor.threshold_slider.value()
                 assert restored.edge_layout["B->A"] == saved
+                assert restored.edge_value_size_spin.value() == 16
+                assert restored.area_label_size_spin.value() == 15
+                assert restored.area_label_items[area_key].pos() == moved_name
+                assert restored._legend_item.pos() == moved
+                assert restored.legend_size_spin.value() == 115
                 check_count(restored)
                 legacy = json.loads(path.read_text(encoding="utf-8"))
+                v4 = deepcopy(legacy)
+                v4["version"] = 4
+                for key in restored.area_label_items:
+                    v4["area_label_offsets"][key] = [18, 7] if key == area_key else [0, 0]
+                path.write_text(json.dumps(v4), encoding="utf-8")
+                restored.load_layout_from_path(path)
+                manual = restored.area_label_items[area_key]
+                assert manual.pos() == manual.offset_origin + QPointF(18, 7)
+                assert all(it.pos() == it.auto_position for k, it in restored.area_label_items.items() if k != area_key)
+                restored.reset_names_button.click()
+                assert all(it.pos() == it.auto_position for it in restored.area_label_items.values())
+                assert restored._legend_item.pos() == moved and restored.edge_layout["B->A"] == saved
+                legacy["version"] = 2
+                legacy.pop("area_label_offsets")
+                legacy.pop("legend_positions")
+                legacy["controls"].pop("edge_value_size")
+                legacy["controls"].pop("area_label_size")
+                legacy["controls"].pop("show_legend")
+                legacy["controls"].pop("legend_size")
                 legacy["controls"]["min_mean_per_map"] = "5"
                 path.write_text(json.dumps(legacy), encoding="utf-8")
                 restored.load_layout_from_path(path)
                 assert restored.threshold_edit.text() == "5" and len(restored.edge_items) == 0
                 assert restored.threshold_slider.value() == 1000
+                assert restored.edge_value_size_spin.value() == 10
+                assert restored.area_label_size_spin.value() == 11
+                assert not restored.area_label_offsets
+                assert not restored.legend_positions and restored.legend_size_spin.value() == 100
+                numeric(restored, 0)
+                restored.view_fit()
+                legend = restored._legend_item
+                assert legend is not None and restored.scene.sceneRect().contains(legend.sceneBoundingRect())
+                legend_in_view = restored.view.mapFromScene(legend.sceneBoundingRect()).boundingRect()
+                assert restored.view.viewport().rect().contains(legend_in_view), legend_in_view
+                if mode == "map":
+                    restored.threshold_slider.setValue(250)
+                    assert restored._threshold_timer.isActive()
+                    restored.width_scale_spin.setValue(2)
+                    assert not restored._threshold_timer.isActive()
+                    assert sum(isinstance(item, NetworkWidthLegend) for item in restored.scene.items()) == 1
+                    check_count(restored)
                 passed(mode + ": percentile counts, immediate save/export, old thresholds and manual layouts preserved")
+                passed(mode + ": native legend drag, resize, show/hide, filtering, layout save/reopen, and exports")
 
                 numeric(editor, 0)
                 editor.include_anagenetic_check.setChecked(False)
@@ -240,6 +418,16 @@ def main():
             assert fast.edge_layout == reference.edge_layout
             assert fast.node_geometry == reference.node_geometry
             passed("Changing projection with a queued filter uses the new projection coordinates")
+
+            fast.view_fit()
+            robinson = move_legend(fast)
+            fast.projection_combo.setCurrentIndex(fast.projection_combo.findData("equirectangular"))
+            assert fast._legend_key() == "map:equirectangular" and fast._legend_item is not None
+            fast.projection_combo.setCurrentIndex(fast.projection_combo.findData("robinson"))
+            assert fast._legend_item.pos() == robinson
+            fast.reset_legend_button.click()
+            assert "map:robinson" not in fast.legend_positions
+            passed("Legend placement is separate per projection and can be reset")
 
             partial = keep(BSMNetworkMapEditorDialog(result, area_records=areas[:2]))
             assert len(partial.edge_items) == 2

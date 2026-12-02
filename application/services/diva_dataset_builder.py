@@ -1,4 +1,5 @@
 from domain.models.diva_dataset import DivaDataset
+from application.services.dec_dataset_builder import DECDatasetBuilder
 
 class DivaDatasetBuilder:
     MAX_AREAS = 15
@@ -12,10 +13,7 @@ class DivaDatasetBuilder:
         # 校验树是否为 fully bifurcate
         self._validate_binary_tree(tree)
 
-        # 自动识别状态列，除 ID/Name 外的所有列
-        area_columns = [c for c in matrix.state_columns if c not in ("ID", "Name")]
-        if not area_columns:
-            raise ValueError("Cannot build DIVA input: the matrix has no state columns.")
+        area_columns, parsed_rows = DECDatasetBuilder()._collect_area_names_and_rows(matrix)
         if len(area_columns) > self.MAX_AREAS:
             raise ValueError(
                 f"DIVA supports at most {self.MAX_AREAS} areas, but the matrix has {len(area_columns)} state columns."
@@ -38,10 +36,11 @@ class DivaDatasetBuilder:
         numeric_newick = self._build_numeric_newick(tree, name_to_index) + ";"
 
         # 构建 distribution 列表
+        bits_by_name = dict(parsed_rows)
         distributions = []
         for taxon_name in taxa_order:
-            row = matrix_by_name[taxon_name]
-            dist = self._row_to_distribution(row, area_columns)
+            bits = bits_by_name[taxon_name]
+            dist = "".join(area for area, bit in zip(area_columns, bits) if bit == "1")
             distributions.append(dist)
 
         return DivaDataset(
@@ -103,24 +102,6 @@ class DivaDatasetBuilder:
             if only_in_matrix:
                 lines.append(f"Only in the matrix: {only_in_matrix}")
             raise ValueError("\n".join(lines))
-
-    def _row_to_distribution(self, row, area_columns) -> str:
-        """
-        将矩阵行压成 DIVA area-set 字符串
-        支持 CSV 已经用字符表示区域（例如 A / BD / C）
-        """
-        dist_list = []
-        for col in area_columns:
-            val = str(row[col]).strip()
-            upper = val.upper()
-            if upper in {"1", "TRUE", "T", "YES", "Y", "PRESENT", "+"}:
-                dist_list.append(str(col).strip())
-                continue
-            if upper in {"", "0", "FALSE", "F", "NO", "N", "ABSENT", "-"}:
-                continue
-            if val:  # 非空直接加入
-                dist_list.append(val)
-        return "".join(dist_list)
 
     def _build_numeric_newick(self, tree, name_to_index):
         """

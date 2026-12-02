@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>bayarea · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>教程与配套记录</span><a class="source-link" href="../results/bayarea.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="bayarea">bayarea</h1>
+<p class="chapter-links"><a href="results-README.html">结果总览</a> · <a href="index.html">教程目录</a></p>
+<p>本页数值来自本次真实运行。显示小数适度缩短；完整精度见CSV/JSON。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：实际界面" title="放大图片"><img src="../assets/bayarea.png" alt="实际界面" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<h2 id="node-ranges">Node ranges</h2>
+<p>共18行，<a href="../results/bayarea--node-ranges.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Node</th><th scope="col">Top range(s)</th><th scope="col">Probability (%)</th></tr></thead><tbody><tr><td>20</td><td>C</td><td>98.470662</td></tr><tr><td>21</td><td>B</td><td>72.347066</td></tr><tr><td>22</td><td>C</td><td>81.242197</td></tr><tr><td>23</td><td>C</td><td>84.456929</td></tr><tr><td>24</td><td>C</td><td>83.426966</td></tr><tr><td>25</td><td>C</td><td>37.578027</td></tr><tr><td>26</td><td>A</td><td>97.971286</td></tr><tr><td>27</td><td>A</td><td>60.892634</td></tr><tr><td>28</td><td>A</td><td>51.154806</td></tr><tr><td>29</td><td>A</td><td>74.656679</td></tr></tbody></table></div>
+<h2 id="all-range-probabilities">All range probabilities</h2>
+<p>共89行，<a href="../results/bayarea--all-range-probabilities.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Node</th><th scope="col">Range</th><th scope="col">Probability (%)</th></tr></thead><tbody><tr><td>20</td><td>C</td><td>98.470662</td></tr><tr><td>20</td><td>BC</td><td>1.5293383</td></tr><tr><td>21</td><td>B</td><td>72.347066</td></tr><tr><td>21</td><td>BC</td><td>27.434457</td></tr><tr><td>21</td><td>C</td><td>0.2184769</td></tr><tr><td>22</td><td>C</td><td>81.242197</td></tr><tr><td>22</td><td>BC</td><td>18.695381</td></tr><tr><td>22</td><td>B</td><td>0.062421973</td></tr><tr><td>23</td><td>C</td><td>84.456929</td></tr><tr><td>23</td><td>BC</td><td>15.543071</td></tr></tbody></table></div>
+<h2 id="distance-effect">Distance effect</h2>
+<p>共1行，<a href="../results/bayarea--distance-effect.csv">完整CSV</a>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">Alternative</th><th scope="col">Null</th><th scope="col">BF distance / no distance</th><th scope="col">ln BF</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Distance penalty (beta &gt; 0)</td><td>No distance effect (beta = 0)</td><td>1.1479507</td><td>0.13797833</td><td>provisional</td></tr></tbody></table></div>
+<p>BF distance / no distance; values above 1 favor the distance model. Chain 1 has fewer than 20 approximate effective kernel contributions near zero. Chain 2 has fewer than 20 approximate effective kernel contributions near zero. Chain 3 has fewer than 20 approximate effective kernel contributions near zero. Chain 4 has fewer than 20 approximate effective kernel contributions near zero. Individual-chain BF estimates differ by more than 2-fold. lnL: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. lnL: independent-chain convergence is not established (split-Rhat). gain: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. gain: independent-chain convergence is not established (split-Rhat). loss: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. loss: independent-chain convergence is not established (split-Rhat). distP: low ESS, constant samples or within-chain drift; inspect traces and extend sampling. distP: independent-chain convergence is not established (split-Rhat).</p>
+<h2 id="实际设置与后端">实际设置与后端</h2>
+<p>主机绝对路径在公开记录中替换为<code>&lt;local&gt;</code>；原完整项目与日志保留在验证目录。</p>
+<pre><code class="language-json">{
+  &quot;label&quot;: &quot;bayarea&quot;,
+  &quot;method&quot;: &quot;BayArea-DISTANCE_NORM&quot;,
+  &quot;run_id&quot;: &quot;run_20261110_005410_1032f0c8&quot;,
+  &quot;seconds&quot;: 5.56,
+  &quot;requested&quot;: {
+    &quot;area_names&quot;: [
+      &quot;A&quot;,
+      &quot;B&quot;,
+      &quot;C&quot;,
+      &quot;D&quot;
+    ],
+    &quot;coordinates&quot;: {
+      &quot;A&quot;: [
+        22.0,
+        159.5
+      ],
+      &quot;B&quot;: [
+        21.5,
+        158.0
+      ],
+      &quot;C&quot;: [
+        20.8,
+        156.5
+      ],
+      &quot;D&quot;: [
+        19.5,
+        155.5
+      ]
+    },
+    &quot;chain_length&quot;: 100000,
+    &quot;sample_frequency&quot;: 100,
+    &quot;burnin&quot;: 20000,
+    &quot;model_type&quot;: &quot;DISTANCE_NORM&quot;,
+    &quot;guess_initial_rates&quot;: true,
+    &quot;use_auxiliary_sampling&quot;: false,
+    &quot;geo_distance_power_positive&quot;: true,
+    &quot;geo_distance_truncate&quot;: false,
+    &quot;seed&quot;: 29,
+    &quot;independent_chains&quot;: 4,
+    &quot;parallel_chains&quot;: 4,
+    &quot;gain_prior&quot;: 0.1,
+    &quot;loss_prior&quot;: 0.1,
+    &quot;distance_power_prior&quot;: 0.1,
+    &quot;area_proposal_tuner&quot;: 0.1,
+    &quot;rate_proposal_tuner&quot;: 0.5,
+    &quot;distance_proposal_tuner&quot;: 0.5,
+    &quot;other_options&quot;: &quot;&quot;,
+    &quot;save_original_results&quot;: false,
+    &quot;save_original_results_path&quot;: &quot;&quot;,
+    &quot;input_profile&quot;: {
+      &quot;mode&quot;: &quot;encoded&quot;,
+      &quot;preferred_column&quot;: &quot;State&quot;,
+      &quot;source_columns&quot;: [
+        &quot;State&quot;
+      ],
+      &quot;area_names&quot;: [
+        &quot;A&quot;,
+        &quot;B&quot;,
+        &quot;C&quot;,
+        &quot;D&quot;
+      ]
+    }
+  },
+  &quot;effective&quot;: {
+    &quot;model_name&quot;: &quot;BayArea&quot;,
+    &quot;bayarea_model_type&quot;: &quot;DISTANCE_NORM&quot;,
+    &quot;chain_length&quot;: 100000,
+    &quot;sample_frequency&quot;: 100,
+    &quot;burnin&quot;: 20000,
+    &quot;sampled_lnL_count&quot;: 3204,
+    &quot;last_lnL&quot;: -90.6763,
+    &quot;seed&quot;: 29,
+    &quot;bayarea_chain_count&quot;: 4,
+    &quot;bayarea_chain_seeds&quot;: [
+      29,
+      1000032,
+      2000035,
+      3000038
+    ],
+    &quot;bayarea_split_rhat&quot;: {
+      &quot;lnL&quot;: 1.0641425321329367,
+      &quot;gain&quot;: 1.1371871154881459,
+      &quot;loss&quot;: 1.1644191406651239,
+      &quot;distP&quot;: 1.077616173996929
+    },
+    &quot;bayarea_trace_diagnostics_by_chain&quot;: [
+      {
+        &quot;lnL&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: -128.786,
+          &quot;maximum&quot;: -35.8006,
+          &quot;mean&quot;: -72.92562746566794,
+          &quot;standard_deviation&quot;: 15.927997174926597,
+          &quot;first_half_mean&quot;: -72.97833025000001,
+          &quot;second_half_mean&quot;: -72.87305610972564,
+          &quot;relative_half_shift&quot;: 0.0014446236495950248,
+          &quot;standardized_half_shift&quot;: 0.006609377131237469,
+          &quot;ess_approx&quot;: 56.362367390894725
+        },
+        &quot;gain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0376199,
+          &quot;maximum&quot;: 0.32256,
+          &quot;mean&quot;: 0.12504801598002505,
+          &quot;standard_deviation&quot;: 0.04547354084823661,
+          &quot;first_half_mean&quot;: 0.13010197900000017,
+          &quot;second_half_mean&quot;: 0.12000665635910228,
+          &quot;relative_half_shift&quot;: 0.084123022398767,
+          &quot;standardized_half_shift&quot;: 0.2220043227904777,
+          &quot;ess_approx&quot;: 52.74256146416653
+        },
+        &quot;loss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.294566,
+          &quot;maximum&quot;: 2.6142,
+          &quot;mean&quot;: 1.0566580511860177,
+          &quot;standard_deviation&quot;: 0.41789685005554184,
+          &quot;first_half_mean&quot;: 1.0019971875,
+          &quot;second_half_mean&quot;: 1.1111826034912724,
+          &quot;relative_half_shift&quot;: 0.0982605519994806,
+          &quot;standardized_half_shift&quot;: 0.261273603705701,
+          &quot;ess_approx&quot;: 45.659476514454376
+        },
+        &quot;gain-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0376199,
+          &quot;maximum&quot;: 0.32256,
+          &quot;mean&quot;: 0.12504801598002505,
+          &quot;standard_deviation&quot;: 0.04547354084823661,
+          &quot;first_half_mean&quot;: 0.13010197900000017,
+          &quot;second_half_mean&quot;: 0.12000665635910228,
+          &quot;relative_half_shift&quot;: 0.084123022398767,
+          &quot;standardized_half_shift&quot;: 0.2220043227904777,
+          &quot;ess_approx&quot;: 52.74256146416653
+        },
+        &quot;loss-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.294566,
+          &quot;maximum&quot;: 2.6142,
+          &quot;mean&quot;: 1.0566580511860177,
+          &quot;standard_deviation&quot;: 0.41789685005554184,
+          &quot;first_half_mean&quot;: 1.0019971875,
+          &quot;second_half_mean&quot;: 1.1111826034912724,
+          &quot;relative_half_shift&quot;: 0.0982605519994806,
+          &quot;standardized_half_shift&quot;: 0.261273603705701,
+          &quot;ess_approx&quot;: 45.659476514454376
+        },
+        &quot;distP&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.00118647,
+          &quot;maximum&quot;: 2.13087,
+          &quot;mean&quot;: 0.1897012592634205,
+          &quot;standard_deviation&quot;: 0.29963201976563625,
+          &quot;first_half_mean&quot;: 0.26740474727500013,
+          &quot;second_half_mean&quot;: 0.11219154553615977,
+          &quot;relative_half_shift&quot;: 1.3834661158920796,
+          &quot;standardized_half_shift&quot;: 0.5180127339536134,
+          &quot;ess_approx&quot;: 13.698455637365928
+        },
+        &quot;numGain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 7.0,
+          &quot;maximum&quot;: 45.0,
+          &quot;mean&quot;: 17.96629213483146,
+          &quot;standard_deviation&quot;: 5.956518476387909,
+          &quot;first_half_mean&quot;: 17.985,
+          &quot;second_half_mean&quot;: 17.947630922693268,
+          &quot;relative_half_shift&quot;: 0.0020821175489786573,
+          &quot;standardized_half_shift&quot;: 0.006273644152178077,
+          &quot;ess_approx&quot;: 45.11308029541133
+        },
+        &quot;numLoss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 7.0,
+          &quot;maximum&quot;: 47.0,
+          &quot;mean&quot;: 19.37952559300874,
+          &quot;standard_deviation&quot;: 6.250462404867074,
+          &quot;first_half_mean&quot;: 19.2375,
+          &quot;second_half_mean&quot;: 19.521197007481298,
+          &quot;relative_half_shift&quot;: 0.014532766990291296,
+          &quot;standardized_half_shift&quot;: 0.04538816316379887,
+          &quot;ess_approx&quot;: 44.80587939629154
+        }
+      },
+      {
+        &quot;lnL&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: -135.135,
+          &quot;maximum&quot;: -35.8679,
+          &quot;mean&quot;: -70.94098039950067,
+          &quot;standard_deviation&quot;: 17.313728763376712,
+          &quot;first_half_mean&quot;: -74.08587025000001,
+          &quot;second_half_mean&quot;: -67.80393316708229,
+          &quot;relative_half_shift&quot;: 0.09264856461110872,
+          &quot;standardized_half_shift&quot;: 0.36282981954792676,
+          &quot;ess_approx&quot;: 39.733987796322346
+        },
+        &quot;gain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0337999,
+          &quot;maximum&quot;: 0.324468,
+          &quot;mean&quot;: 0.1194254599250938,
+          &quot;standard_deviation&quot;: 0.05051407454145457,
+          &quot;first_half_mean&quot;: 0.1268230195,
+          &quot;second_half_mean&quot;: 0.11204634812967579,
+          &quot;relative_half_shift&quot;: 0.13187999088754385,
+          &quot;standardized_half_shift&quot;: 0.29252582581113457,
+          &quot;ess_approx&quot;: 37.204401370894864
+        },
+        &quot;loss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.320704,
+          &quot;maximum&quot;: 2.7602,
+          &quot;mean&quot;: 1.0758481136079896,
+          &quot;standard_deviation&quot;: 0.40751990401564553,
+          &quot;first_half_mean&quot;: 1.091925975,
+          &quot;second_half_mean&quot;: 1.0598103466334172,
+          &quot;relative_half_shift&quot;: 0.03030318440332373,
+          &quot;standardized_half_shift&quot;: 0.0788075086642882,
+          &quot;ess_approx&quot;: 44.851916965872675
+        },
+        &quot;gain-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0337999,
+          &quot;maximum&quot;: 0.324468,
+          &quot;mean&quot;: 0.1194254599250938,
+          &quot;standard_deviation&quot;: 0.05051407454145457,
+          &quot;first_half_mean&quot;: 0.1268230195,
+          &quot;second_half_mean&quot;: 0.11204634812967579,
+          &quot;relative_half_shift&quot;: 0.13187999088754385,
+          &quot;standardized_half_shift&quot;: 0.29252582581113457,
+          &quot;ess_approx&quot;: 37.204401370894864
+        },
+        &quot;loss-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.320704,
+          &quot;maximum&quot;: 2.7602,
+          &quot;mean&quot;: 1.0758481136079896,
+          &quot;standard_deviation&quot;: 0.40751990401564553,
+          &quot;first_half_mean&quot;: 1.091925975,
+          &quot;second_half_mean&quot;: 1.0598103466334172,
+          &quot;relative_half_shift&quot;: 0.03030318440332373,
+          &quot;standardized_half_shift&quot;: 0.0788075086642882,
+          &quot;ess_approx&quot;: 44.851916965872675
+        },
+        &quot;distP&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.00639946,
+          &quot;maximum&quot;: 1.96596,
+          &quot;mean&quot;: 0.27358378936329586,
+          &quot;standard_deviation&quot;: 0.30930721657566856,
+          &quot;first_half_mean&quot;: 0.20607502394999996,
+          &quot;second_half_mean&quot;: 0.34092420374064836,
+          &quot;relative_half_shift&quot;: 0.3955400593770466,
+          &quot;standardized_half_shift&quot;: 0.4359716571878272,
+          &quot;ess_approx&quot;: 11.83927712680004
+        },
+        &quot;numGain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 7.0,
+          &quot;maximum&quot;: 44.0,
+          &quot;mean&quot;: 17.249687890137327,
+          &quot;standard_deviation&quot;: 6.132705604173879,
+          &quot;first_half_mean&quot;: 18.2825,
+          &quot;second_half_mean&quot;: 16.219451371571072,
+          &quot;relative_half_shift&quot;: 0.1271959563345633,
+          &quot;standardized_half_shift&quot;: 0.3364010538879984,
+          &quot;ess_approx&quot;: 45.47136779056297
+        },
+        &quot;numLoss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 8.0,
+          &quot;maximum&quot;: 47.0,
+          &quot;mean&quot;: 18.715355805243444,
+          &quot;standard_deviation&quot;: 6.324071189075463,
+          &quot;first_half_mean&quot;: 19.7625,
+          &quot;second_half_mean&quot;: 17.67082294264339,
+          &quot;relative_half_shift&quot;: 0.11836896697713806,
+          &quot;standardized_half_shift&quot;: 0.33074849963262326,
+          &quot;ess_approx&quot;: 50.85234294622015
+        }
+      },
+      {
+        &quot;lnL&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: -132.292,
+          &quot;maximum&quot;: -37.014,
+          &quot;mean&quot;: -66.7520997503122,
+          &quot;standard_deviation&quot;: 15.89269182579134,
+          &quot;first_half_mean&quot;: -75.20315100000005,
+          &quot;second_half_mean&quot;: -58.3221234413965,
+          &quot;relative_half_shift&quot;: 0.2894446663205948,
+          &quot;standardized_half_shift&quot;: 1.0621880637745895,
+          &quot;ess_approx&quot;: 7.415477633945065
+        },
+        &quot;gain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0147906,
+          &quot;maximum&quot;: 0.373036,
+          &quot;mean&quot;: 0.0915099982521848,
+          &quot;standard_deviation&quot;: 0.05642079875255352,
+          &quot;first_half_mean&quot;: 0.12859820575000003,
+          &quot;second_half_mean&quot;: 0.05451428004987521,
+          &quot;relative_half_shift&quot;: 1.3589820067759364,
+          &quot;standardized_half_shift&quot;: 1.3130605616740207,
+          &quot;ess_approx&quot;: 4.9682857096129975
+        },
+        &quot;loss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.222008,
+          &quot;maximum&quot;: 2.37799,
+          &quot;mean&quot;: 0.7274499550561809,
+          &quot;standard_deviation&quot;: 0.3644302246618794,
+          &quot;first_half_mean&quot;: 0.9926035199999999,
+          &quot;second_half_mean&quot;: 0.46295762094763054,
+          &quot;relative_half_shift&quot;: 1.144048342844501,
+          &quot;standardized_half_shift&quot;: 1.4533533807295431,
+          &quot;ess_approx&quot;: 4.7717532441076855
+        },
+        &quot;gain-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0147906,
+          &quot;maximum&quot;: 0.373036,
+          &quot;mean&quot;: 0.0915099982521848,
+          &quot;standard_deviation&quot;: 0.05642079875255352,
+          &quot;first_half_mean&quot;: 0.12859820575000003,
+          &quot;second_half_mean&quot;: 0.05451428004987521,
+          &quot;relative_half_shift&quot;: 1.3589820067759364,
+          &quot;standardized_half_shift&quot;: 1.3130605616740207,
+          &quot;ess_approx&quot;: 4.9682857096129975
+        },
+        &quot;loss-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.222008,
+          &quot;maximum&quot;: 2.37799,
+          &quot;mean&quot;: 0.7274499550561809,
+          &quot;standard_deviation&quot;: 0.3644302246618794,
+          &quot;first_half_mean&quot;: 0.9926035199999999,
+          &quot;second_half_mean&quot;: 0.46295762094763054,
+          &quot;relative_half_shift&quot;: 1.144048342844501,
+          &quot;standardized_half_shift&quot;: 1.4533533807295431,
+          &quot;ess_approx&quot;: 4.7717532441076855
+        },
+        &quot;distP&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0186064,
+          &quot;maximum&quot;: 2.67849,
+          &quot;mean&quot;: 0.25827173445692886,
+          &quot;standard_deviation&quot;: 0.34550893067035104,
+          &quot;first_half_mean&quot;: 0.23685831625000017,
+          &quot;second_half_mean&quot;: 0.27963175261845374,
+          &quot;relative_half_shift&quot;: 0.15296344555983313,
+          &quot;standardized_half_shift&quot;: 0.12379835243466852,
+          &quot;ess_approx&quot;: 39.91022362436829
+        },
+        &quot;numGain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 3.0,
+          &quot;maximum&quot;: 41.0,
+          &quot;mean&quot;: 12.534332084893883,
+          &quot;standard_deviation&quot;: 7.665776694802821,
+          &quot;first_half_mean&quot;: 18.3475,
+          &quot;second_half_mean&quot;: 6.7356608478802995,
+          &quot;relative_half_shift&quot;: 1.7239346538319138,
+          &quot;standardized_half_shift&quot;: 1.514763554225653,
+          &quot;ess_approx&quot;: 3.992474232762428
+        },
+        &quot;numLoss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 9.0,
+          &quot;maximum&quot;: 46.0,
+          &quot;mean&quot;: 19.611735330836453,
+          &quot;standard_deviation&quot;: 5.133011991985117,
+          &quot;first_half_mean&quot;: 20.805,
+          &quot;second_half_mean&quot;: 18.4214463840399,
+          &quot;relative_half_shift&quot;: 0.12939014484905917,
+          &quot;standardized_half_shift&quot;: 0.46435769479632477,
+          &quot;ess_approx&quot;: 45.32509120727622
+        }
+      },
+      {
+        &quot;lnL&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: -128.647,
+          &quot;maximum&quot;: -35.7984,
+          &quot;mean&quot;: -74.4037243445693,
+          &quot;standard_deviation&quot;: 18.48962681659622,
+          &quot;first_half_mean&quot;: -71.34012650000007,
+          &quot;second_half_mean&quot;: -77.45968229426434,
+          &quot;relative_half_shift&quot;: 0.0790031099148648,
+          &quot;standardized_half_shift&quot;: 0.33097238007915775,
+          &quot;ess_approx&quot;: 20.28964793279009
+        },
+        &quot;gain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0289573,
+          &quot;maximum&quot;: 0.348987,
+          &quot;mean&quot;: 0.13159962409488155,
+          &quot;standard_deviation&quot;: 0.05932767454866117,
+          &quot;first_half_mean&quot;: 0.12069777475000011,
+          &quot;second_half_mean&quot;: 0.1424742867830425,
+          &quot;relative_half_shift&quot;: 0.15284520824591527,
+          &quot;standardized_half_shift&quot;: 0.3670548727673637,
+          &quot;ess_approx&quot;: 16.464633629917202
+        },
+        &quot;loss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.307116,
+          &quot;maximum&quot;: 2.17179,
+          &quot;mean&quot;: 1.0597190162297132,
+          &quot;standard_deviation&quot;: 0.331939117440188,
+          &quot;first_half_mean&quot;: 1.0467723825,
+          &quot;second_half_mean&quot;: 1.0726333640897752,
+          &quot;relative_half_shift&quot;: 0.024109805321709882,
+          &quot;standardized_half_shift&quot;: 0.07790880987214505,
+          &quot;ess_approx&quot;: 44.381920566760655
+        },
+        &quot;gain-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.0289573,
+          &quot;maximum&quot;: 0.348987,
+          &quot;mean&quot;: 0.13159962409488155,
+          &quot;standard_deviation&quot;: 0.05932767454866117,
+          &quot;first_half_mean&quot;: 0.12069777475000011,
+          &quot;second_half_mean&quot;: 0.1424742867830425,
+          &quot;relative_half_shift&quot;: 0.15284520824591527,
+          &quot;standardized_half_shift&quot;: 0.3670548727673637,
+          &quot;ess_approx&quot;: 16.464633629917202
+        },
+        &quot;loss-p&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.307116,
+          &quot;maximum&quot;: 2.17179,
+          &quot;mean&quot;: 1.0597190162297132,
+          &quot;standard_deviation&quot;: 0.331939117440188,
+          &quot;first_half_mean&quot;: 1.0467723825,
+          &quot;second_half_mean&quot;: 1.0726333640897752,
+          &quot;relative_half_shift&quot;: 0.024109805321709882,
+          &quot;standardized_half_shift&quot;: 0.07790880987214505,
+          &quot;ess_approx&quot;: 44.381920566760655
+        },
+        &quot;distP&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 0.000926803,
+          &quot;maximum&quot;: 2.81504,
+          &quot;mean&quot;: 0.3586491615842693,
+          &quot;standard_deviation&quot;: 0.5579946314606038,
+          &quot;first_half_mean&quot;: 0.1269725150725,
+          &quot;second_half_mean&quot;: 0.5897480608478798,
+          &quot;relative_half_shift&quot;: 0.784700411070531,
+          &quot;standardized_half_shift&quot;: 0.8293548354829526,
+          &quot;ess_approx&quot;: 7.032449801284284
+        },
+        &quot;numGain&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 7.0,
+          &quot;maximum&quot;: 42.0,
+          &quot;mean&quot;: 18.81398252184769,
+          &quot;standard_deviation&quot;: 6.952093515243754,
+          &quot;first_half_mean&quot;: 17.405,
+          &quot;second_half_mean&quot;: 20.219451371571072,
+          &quot;relative_half_shift&quot;: 0.13919523926985686,
+          &quot;standardized_half_shift&quot;: 0.4048350853451359,
+          &quot;ess_approx&quot;: 17.929333135965212
+        },
+        &quot;numLoss&quot;: {
+          &quot;sample_count&quot;: 801,
+          &quot;ess_diagnostic_sample_count&quot;: 801,
+          &quot;minimum&quot;: 8.0,
+          &quot;maximum&quot;: 42.0,
+          &quot;mean&quot;: 20.284644194756556,
+          &quot;standard_deviation&quot;: 7.2468183642543655,
+          &quot;first_half_mean&quot;: 18.9775,
+          &quot;second_half_mean&quot;: 21.58852867830424,
+          &quot;relative_half_shift&quot;: 0.12094518886450276,
+          &quot;standardized_half_shift&quot;: 0.36030000298936604,
+          &quot;ess_approx&quot;: 18.2993192844337
+        }
+      }
+    ],
+    &quot;bayarea_last_gain&quot;: 0.17983,
+    &quot;bayarea_last_loss&quot;: 1.06161,
+    &quot;bayarea_last_num_gain&quot;: 23.0,
+    &quot;bayarea_last_num_loss&quot;: 25.0,
+    &quot;bayarea_max_num_gain&quot;: 45.0,
+    &quot;bayarea_max_num_loss&quot;: 47.0,
+    &quot;result_node_count&quot;: 18
+  },
+  &quot;engine&quot;: {
+    &quot;path&quot;: &quot;&lt;local&gt;/bayarea.exe&quot;,
+    &quot;sha256&quot;: &quot;4d786a145bbea1473258dae40f719cdc530e73511fc383e658a900cc8c784b32&quot;
+  },
+  &quot;outputs&quot;: [
+    {
+      &quot;id&quot;: &quot;reconstruction_result_828222ff26e2&quot;,
+      &quot;type&quot;: &quot;reconstruction_result&quot;,
+      &quot;path&quot;: &quot;runs/run_20261110_005410_1032f0c8/bayarea_result.json&quot;
+    }
+  ],
+  &quot;reopen_verified&quot;: true,
+  &quot;evidence_report_sha256&quot;: &quot;4908fc8e325ffd2fcb958c7d28b8875106104b2358e836235d7370b40cde4e57&quot;,
+  &quot;input_case&quot;: &quot;bayarea04&quot;,
+  &quot;diagnostic_warnings&quot;: [
+    &quot;The BayArea run completed, but the independent chains did not converge (split-Rhat above 1.05: lnL=1.064, gain=1.137, loss=1.164, distP=1.078).\n\nThe reconstruction will remain available for diagnosis, but it should not be used as a final inference. Increase chain length and inspect every parameter trace.&quot;
+  ],
+  &quot;tables&quot;: &quot;bayarea.json&quot;
+}
+</code></pre>
+</article><nav class="page-nav" aria-label="章节翻页"><span></span><a href="index.html">返回总目录</a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#node-ranges">Node ranges</a><a href="#all-range-probabilities">All range probabilities</a><a href="#distance-effect">Distance effect</a><a href="#实际设置与后端">实际设置与后端</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

@@ -1,0 +1,26 @@
+{
+  "fresh_process": true,
+  "completed_runs": 52,
+  "model_fits": 17,
+  "joint_repetitions": 100,
+  "pairings": 1700,
+  "export_formats": [
+    "svg",
+    "png",
+    "pdf",
+    "csv"
+  ],
+  "exported_metrics": [
+    "cumulative_in_situ",
+    "cumulative_immigration",
+    "cumulative_emigration",
+    "in_situ",
+    "immigration",
+    "emigration",
+    "in_situ_fraction",
+    "in_situ_per_lineage_ma",
+    "emigration_per_source_lineage_ma"
+  ],
+  "accounting_rows": 73600,
+  "restored_batch": true
+}

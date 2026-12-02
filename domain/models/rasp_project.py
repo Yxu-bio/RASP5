@@ -59,6 +59,7 @@ class AnalysisRun:
     started_at: str = ""
     finished_at: str = ""
     error_message: str = ""
+    display_name: str = ""
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -76,6 +77,7 @@ class AnalysisRun:
             "started_at": self.started_at,
             "finished_at": self.finished_at,
             "error_message": self.error_message,
+            "display_name": self.display_name,
         }
 
     @classmethod
@@ -96,6 +98,7 @@ class AnalysisRun:
             started_at=str(data.get("started_at", "") or ""),
             finished_at=str(data.get("finished_at", "") or ""),
             error_message=str(data.get("error_message", "") or ""),
+            display_name=str(data.get("display_name", "") or ""),
         )
 
 
@@ -110,6 +113,11 @@ class RASPProject:
     objects: List[ProjectObject] = field(default_factory=list)
     runs: List[AnalysisRun] = field(default_factory=list)
     active_object_ids: Dict[str, str] = field(default_factory=dict)
+
+    @property
+    def workspace_identity(self):
+        # A copied manifest keeps its project ID but belongs to a different folder.
+        return self.project_id, self.root_path
 
     def object_by_id(self, object_id: str) -> Optional[ProjectObject]:
         target = str(object_id or "")

@@ -1,19 +1,13 @@
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from itertools import combinations
 import json
 from typing import Dict, List, Optional
 
+from domain.models.node_range_constraint import NodeRangeConstraint as SDECMRCAConstraint
 
 OPT_METHODS = ("bobyqa", "nelder-mead", "cobyla", "bfgs", "stogo", "direct")
 RUN_MODES = ("optimize", "evaluate")
 EXPM_MODES = ("", "adaptive", "krylov", "pade")
-
-
-@dataclass
-class SDECMRCAConstraint:
-    taxon1: str
-    taxon2: str
-    range_name: str
 
 
 @dataclass
@@ -110,6 +104,7 @@ class SDECConfig:
             and str(constraint.range_name).strip()
         ]
         for constraint in self.mrca_constraints:
+            constraint.validate(self.area_names)
             range_size = self.range_to_bits(constraint.range_name).count("1")
             if range_size > self.max_areas:
                 raise ValueError(
@@ -208,11 +203,7 @@ class SDECConfig:
             "period_include_area_bits": list(self.period_include_area_bits or []),
             "period_exclude_area_bits": list(self.period_exclude_area_bits or []),
             "mrca_constraints": [
-                {
-                    "taxon1": str(constraint.taxon1),
-                    "taxon2": str(constraint.taxon2),
-                    "range_name": str(constraint.range_name),
-                }
+                asdict(constraint)
                 for constraint in list(self.mrca_constraints or [])
             ],
             "include_splits": bool(self.include_splits),
@@ -272,11 +263,7 @@ class SDECConfig:
             if not isinstance(item, dict):
                 continue
             mrca_constraints.append(
-                SDECMRCAConstraint(
-                    taxon1=str(item.get("taxon1", "") or ""),
-                    taxon2=str(item.get("taxon2", "") or ""),
-                    range_name=str(item.get("range_name", "") or ""),
-                )
+                SDECMRCAConstraint.from_dict(item)
             )
 
         config = cls(
@@ -387,7 +374,7 @@ class SDECConfig:
         mrca_ranges = [
             str(constraint.range_name).strip()
             for constraint in list(self.mrca_constraints or [])
-            if str(getattr(constraint, "range_name", "")).strip()
+            if constraint.mode == "fixed" and str(constraint.range_name).strip()
         ]
         if self.use_include_list:
             return self._normalize_ranges(list(self.include_ranges or []) + mrca_ranges)

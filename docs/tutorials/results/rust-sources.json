@@ -1,0 +1,32 @@
+{
+  "tables": [
+    {
+      "title": "Source assignment counts",
+      "headers": [
+        "Assignment status",
+        "Original events"
+      ],
+      "rows": [
+        [
+          "probability distribution",
+          2109
+        ],
+        [
+          "state transition",
+          0
+        ],
+        [
+          "undetermined",
+          0
+        ],
+        [
+          "not applicable",
+          3936
+        ]
+      ],
+      "note": "Route candidates are conditional contributions, not additional original events. Undetermined events contribute no network edge."
+    }
+  ],
+  "caption": "biogeo-rs | Conditional route probabilities | 6045 original events | 2228 route candidates",
+  "warnings": []
+}

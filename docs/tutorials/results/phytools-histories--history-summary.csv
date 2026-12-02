@@ -1,0 +1,16 @@
+﻿Field,Value
+Trait,Ecomorph
+Model,ER
+Root prior,equal
+Histories,100
+Transitions,3014
+Mean transitions per history,30.14
+Backend,phytools::make.simmap
+phytools version,2.5.2
+R version,4.5.3
+Seed,29
+Parallel workers,4
+Time basis,Tree units before the most distant tip
+Uncertainty,Histories conditional on one fitted Q; rate uncertainty not sampled
+Optimizer convergence,Not reported by make.simmap
+Log likelihood,-56.4201251815647

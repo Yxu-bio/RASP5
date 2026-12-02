@@ -10,15 +10,17 @@ from PyQt5.QtWidgets import (
 from gui.window_behavior import configure_resizable_window
 from gui.icons import icon
 from gui.presentation import button_style
+from gui.file_dialog_paths import default_project_location
 
 
 class NewProjectDialog(QDialog):
-    def __init__(self, project_service, location, parent=None, name_hint="", initial_inputs=None):
+    def __init__(self, project_service, location, parent=None, name_hint="", initial_inputs=None, *, protected_root=None):
         super().__init__(parent)
         self.project_service = project_service
         self.created_project = None
         self._suggested_name = ""
         self.initial_inputs = list(initial_inputs or [])
+        self._protected_root = Path(protected_root).resolve() if protected_root else None
         self._name_hint = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", str(name_hint)).strip(" .") or "New Project"
         self.setWindowTitle("New RASP5 Project")
         self.resize(620, 260)
@@ -39,6 +41,9 @@ class NewProjectDialog(QDialog):
         form = QFormLayout()
         if self.initial_inputs:
             self.setWindowTitle("Create Project for Import")
+        if len(self.initial_inputs) > 4:
+            form.addRow("Importing:", QLabel("%d files" % len(self.initial_inputs), self))
+        else:
             for index, item in enumerate(self.initial_inputs):
                 source = str(item.get("display_path") or item["source_path"])
                 source_edit = QLineEdit(source, self)
@@ -101,8 +106,15 @@ class NewProjectDialog(QDialog):
             raise ValueError("This name is reserved by Windows. Choose another project name.")
         location = Path(location_text)
         if not location_text or not location.is_absolute() or not location.is_dir():
+            if location == default_project_location():
+                raise ValueError("The default Projects folder is unavailable. Choose another Location.")
             raise ValueError("Choose an existing parent folder for the project location.")
-        return location / name
+        destination = location / name
+        if self._protected_root:
+            resolved = destination.resolve()
+            if resolved == self._protected_root or self._protected_root in resolved.parents:
+                raise ValueError("Choose a project location outside the original example folder.")
+        return destination
 
     def _update_destination(self):
         self.folder_edit.clear()
@@ -145,7 +157,8 @@ class NewProjectDialog(QDialog):
                 self.created_project = self.project_service.create(
                     destination, name=self.name_edit.text().strip(), require_new_directory=True)
         except Exception as exc:
-            self.error_label.setText("Could not create project: %s" % exc)
+            self.error_label.setText(
+                "Could not create project: %s\nChoose another Location if this folder is not writable." % exc)
             try:
                 incomplete = destination.is_dir()
             except OSError:

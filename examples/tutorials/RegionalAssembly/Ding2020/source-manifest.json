@@ -1,0 +1,277 @@
+{
+  "dataset": "https://doi.org/10.5061/dryad.k6djh9w3s",
+  "version": "2020-08-13",
+  "license": "CC0; Dryad dataset terms",
+  "files": [
+    {
+      "path": "Allium/Allium.tree",
+      "archive_member": "DATA/clades/Allium/input/Allium.tree",
+      "sha256": "581f4dfcc5b6a739f8cd632920559ed99e03570d152a0a215b217f476562264e"
+    },
+    {
+      "path": "Allium/range.csv",
+      "archive_member": "DATA/clades/Allium/input/range.csv",
+      "sha256": "9ae64a0e79ac6df327264de557a6e596c59be33b1e3b4863d4abb07247506cfe"
+    },
+    {
+      "path": "Allium/biome.csv",
+      "archive_member": "DATA/clades/Allium/input/biome.csv",
+      "sha256": "f68c6c6b53437365912c449ee52b34aa72c45c38a368e4181fcafbf93e40267a"
+    },
+    {
+      "path": "Anaphalis/Anaphalis.nex",
+      "archive_member": "DATA/clades/Anaphalis/input/Anaphalis.nex",
+      "sha256": "c94dd839996e75a7f0f69028fec48039855e8de6492a267fd0395cba2be5b3bb"
+    },
+    {
+      "path": "Anaphalis/range.csv",
+      "archive_member": "DATA/clades/Anaphalis/input/range.csv",
+      "sha256": "e8836d09fa05610d9f734aac6962cab7f6ad3e9130077ecc78c519d095d1d32c"
+    },
+    {
+      "path": "Anaphalis/biome.csv",
+      "archive_member": "DATA/clades/Anaphalis/input/biome.csv",
+      "sha256": "9ce130e28f2cebbc50d0380eaac21e1003e9f946d0c0e6f39f0665594fb679f3"
+    },
+    {
+      "path": "Caryophyllaceae/Caryophyllaceae.nex",
+      "archive_member": "DATA/clades/Caryophyllaceae/input/Caryophyllaceae.nex",
+      "sha256": "6e7c08eb8a6d0e76bc1f9b5e8109e60bcaf731ba66b1cde8fd6d94d2cd698de5"
+    },
+    {
+      "path": "Caryophyllaceae/range.csv",
+      "archive_member": "DATA/clades/Caryophyllaceae/input/range.csv",
+      "sha256": "b250375b431944b863407a7816b53b595c9a39541d801fc54df069567222927e"
+    },
+    {
+      "path": "Caryophyllaceae/biome.csv",
+      "archive_member": "DATA/clades/Caryophyllaceae/input/biome.csv",
+      "sha256": "9b54a6669ecb687d1d5a71a43b89a2c2a0eb25a2487f8ad157f82fe033879074"
+    },
+    {
+      "path": "Chesneya/Chesneya.nex",
+      "archive_member": "DATA/clades/Chesneya/input/Chesneya.nex",
+      "sha256": "9048b81282a6e85a92c0260748767e0e21a389402be1948fe12390a080a927a9"
+    },
+    {
+      "path": "Chesneya/range.csv",
+      "archive_member": "DATA/clades/Chesneya/input/range.csv",
+      "sha256": "1d9aced7f4a8752d869fbe46b2aa0d82a70259604f45ce2a3ce9955c5eae931f"
+    },
+    {
+      "path": "Chesneya/biome.csv",
+      "archive_member": "DATA/clades/Chesneya/input/biome.csv",
+      "sha256": "f6944e17d2ad7b463ea1031fdce59043623540b7aad441e8626ce6015a57fd30"
+    },
+    {
+      "path": "Delphineae/Delphineae.nex",
+      "archive_member": "DATA/clades/Delphineae/input/Delphineae.nex",
+      "sha256": "1ac04a101588d2899d0cf8c0d5277ed6b2c8ba548df09987e9f964921984d27d"
+    },
+    {
+      "path": "Delphineae/range.csv",
+      "archive_member": "DATA/clades/Delphineae/input/range.csv",
+      "sha256": "ae47d9c6b93044f6cfee14227b1b99436d35576b090ab0a6b36a03ee8f9c2ac3"
+    },
+    {
+      "path": "Delphineae/biome.csv",
+      "archive_member": "DATA/clades/Delphineae/input/biome.csv",
+      "sha256": "e0548251286c3221fd9ebc8d6206e82427493ba215da3c230b32c3bea22b38f8"
+    },
+    {
+      "path": "Draba/Draba.nex",
+      "archive_member": "DATA/clades/Draba/input/Draba.nex",
+      "sha256": "2fd47d85ecc514350e3b47dd9a986da6bd6b9a68bd7eaf491cdb91cc4a1ec2da"
+    },
+    {
+      "path": "Draba/range.csv",
+      "archive_member": "DATA/clades/Draba/input/range.csv",
+      "sha256": "437a78960498239800614c60a6a63a189e6c21491d649a180631795c347e430d"
+    },
+    {
+      "path": "Draba/biome.csv",
+      "archive_member": "DATA/clades/Draba/input/biome.csv",
+      "sha256": "f16b311acf24a9015bf09e5a0bc6b212d35d6d6e15a01bd78d263be4b5caf4e1"
+    },
+    {
+      "path": "Gentiana/Gentiana.nex",
+      "archive_member": "DATA/clades/Gentiana/input/Gentiana.nex",
+      "sha256": "eff96e3e2499316463cf6279f5c0cbcba2099aaedad98a281c1fcf8b6068d42f"
+    },
+    {
+      "path": "Gentiana/range.csv",
+      "archive_member": "DATA/clades/Gentiana/input/range.csv",
+      "sha256": "5482452fdc98e94c16826713f3456ffd67ee750bce4b7e1822b2b7721281bd8c"
+    },
+    {
+      "path": "Gentiana/biome.csv",
+      "archive_member": "DATA/clades/Gentiana/input/biome.csv",
+      "sha256": "4e734217001da9e0933de619a8ea3c0a32f0cf4f760fb9e4dd4755ba7af6ba09"
+    },
+    {
+      "path": "Leontopodium/Leontopodium.tree",
+      "archive_member": "DATA/clades/Leontopodium/input/Leontopodium.tree",
+      "sha256": "eee625844d4eef0e5b8d6aaec0b70dae287fa6fcacb7d0e152d477f8973cc2df"
+    },
+    {
+      "path": "Leontopodium/range.csv",
+      "archive_member": "DATA/clades/Leontopodium/input/range.csv",
+      "sha256": "d8f22a994d98e4359557717f20bc69f5d2182a948ce68feec2d6adeee4472d12"
+    },
+    {
+      "path": "Leontopodium/biome.csv",
+      "archive_member": "DATA/clades/Leontopodium/input/biome.csv",
+      "sha256": "31ad640502661831ea1c0931856bd95e14219ed376d4c9353b078aae888c412d"
+    },
+    {
+      "path": "Meconopsis/Meconopsis.nex",
+      "archive_member": "DATA/clades/Meconopsis/input/Meconopsis.nex",
+      "sha256": "ad588da36ab7ee257e92709bdf201f7fb36951daec94d1507d9e9afc29b69206"
+    },
+    {
+      "path": "Meconopsis/range.csv",
+      "archive_member": "DATA/clades/Meconopsis/input/range.csv",
+      "sha256": "21487c937fa707f3eff4863be46555e4c5dfd40d4c8c1dd24d6afebae715c40c"
+    },
+    {
+      "path": "Meconopsis/biome.csv",
+      "archive_member": "DATA/clades/Meconopsis/input/biome.csv",
+      "sha256": "1d133080760761bb174b85fcbf74f8364cfd056e5b6207509bba51c02f224b82"
+    },
+    {
+      "path": "Pedicularis/Pedicularis.nex",
+      "archive_member": "DATA/clades/Pedicularis/input/Pedicularis.nex",
+      "sha256": "5bb6b5a7c9dc2de97fafd16600909099c5e4a6b13ff3bc856397a9456d6062a9"
+    },
+    {
+      "path": "Pedicularis/range.csv",
+      "archive_member": "DATA/clades/Pedicularis/input/range.csv",
+      "sha256": "0fbedcd1359a8d134e0e94c53506fb52f34bd0cea2d1b0d2305e5ee8a8d6238c"
+    },
+    {
+      "path": "Pedicularis/biome.csv",
+      "archive_member": "DATA/clades/Pedicularis/input/biome.csv",
+      "sha256": "2dd201d79a12b2dfa28ab31e33dfdc204e8cd2e0757ae00ea922a28a864c9313"
+    },
+    {
+      "path": "Pleurospermum/Pleurospermum.nex",
+      "archive_member": "DATA/clades/Pleurospermum/input/Pleurospermum.nex",
+      "sha256": "eccd318d338d19e93bb416872136b6b275030828303189f07886f3eed3324a18"
+    },
+    {
+      "path": "Pleurospermum/range.csv",
+      "archive_member": "DATA/clades/Pleurospermum/input/range.csv",
+      "sha256": "e281ae6011ea82489ec39cf167faf39785b59ed6ae0b8c4bd562f8d4135503f7"
+    },
+    {
+      "path": "Pleurospermum/biome.csv",
+      "archive_member": "DATA/clades/Pleurospermum/input/biome.csv",
+      "sha256": "7dd250211cfe00d5c9e0b5dd31d70df7626c212cdeab8f8535d292fa2474eb18"
+    },
+    {
+      "path": "Primuloideae/Primuloideae.tre",
+      "archive_member": "DATA/clades/Primuloideae/input/Primuloideae.tre",
+      "sha256": "d477406f96c48571f6ba057622e89f6164a41a124f2ef8be0a550c705b7de5ce"
+    },
+    {
+      "path": "Primuloideae/range.csv",
+      "archive_member": "DATA/clades/Primuloideae/input/range.csv",
+      "sha256": "108b32eafbaf80e00725c35535234126e9aa3d224dd87f7bf4e371804d28e821"
+    },
+    {
+      "path": "Primuloideae/biome.csv",
+      "archive_member": "DATA/clades/Primuloideae/input/biome.csv",
+      "sha256": "f9a9c5cb8fa65fafba3d00ffe395d5888db6c7f56bfc28b755ae50b4eee73ab6"
+    },
+    {
+      "path": "Rheum/Rheum.nex",
+      "archive_member": "DATA/clades/Rheum/input/Rheum.nex",
+      "sha256": "2ea22c2267fdc614a2d453d226dd0828b93e4c46fb02c9fa0f9b73d8164bb0f6"
+    },
+    {
+      "path": "Rheum/range.csv",
+      "archive_member": "DATA/clades/Rheum/input/range.csv",
+      "sha256": "22732d7c797eb41c9fc2fd8085e79a5e617d38d33c4bc4a93cabb006cf5e2f06"
+    },
+    {
+      "path": "Rheum/biome.csv",
+      "archive_member": "DATA/clades/Rheum/input/biome.csv",
+      "sha256": "abddb889bb529f1960ac8a919a70db9399fb0b4056be6cc349613cfd8776f380"
+    },
+    {
+      "path": "Rhodiola/Rhodiola.tre",
+      "archive_member": "DATA/clades/Rhodiola/input/Rhodiola.tre",
+      "sha256": "be38f3685f75b8530c82c333defd754db1f1b619bf6b539e29ead880527aa943"
+    },
+    {
+      "path": "Rhodiola/range.csv",
+      "archive_member": "DATA/clades/Rhodiola/input/range.csv",
+      "sha256": "1baba612ea26740c64a08bd85465c51e5f70ed09a36c216aeb76bcc59609c7c4"
+    },
+    {
+      "path": "Rhodiola/biome.csv",
+      "archive_member": "DATA/clades/Rhodiola/input/biome.csv",
+      "sha256": "dda2be6b3443c58d5bea1a094c200b22bdba2ff38625d3373816d57cf9fcd768"
+    },
+    {
+      "path": "Rhododendron/Rhododendronmcc.nex",
+      "archive_member": "DATA/clades/Rhododendron/input/Rhododendronmcc.nex",
+      "sha256": "cd1fe8f3a03de15dd29fa73490f6cb55fd8d68ece2439e7a5bbcd978ab5678b2"
+    },
+    {
+      "path": "Rhododendron/range.csv",
+      "archive_member": "DATA/clades/Rhododendron/input/range.csv",
+      "sha256": "b0c7c1fc2cc33b3fc16504111152073faa99c4325d118a6b5d585e140ac2ea0e"
+    },
+    {
+      "path": "Rhododendron/biome.csv",
+      "archive_member": "DATA/clades/Rhododendron/input/biome.csv",
+      "sha256": "83dd8a495475850e0cc5bd9c84922beddd22b1da07c647b91b9061177ce3f2b0"
+    },
+    {
+      "path": "Salix/Salix.nex",
+      "archive_member": "DATA/clades/Salix/input/Salix.nex",
+      "sha256": "7cbc288f2a391b2614930d93b67c3cc28e86f6fc718f9b3374fbb2de6eab348d"
+    },
+    {
+      "path": "Salix/range.csv",
+      "archive_member": "DATA/clades/Salix/input/range.csv",
+      "sha256": "901c4d85839e9a989a784f2f78ffe6f42b60f0f0da90dbcee64aeb9956c6e6d1"
+    },
+    {
+      "path": "Salix/biome.csv",
+      "archive_member": "DATA/clades/Salix/input/biome.csv",
+      "sha256": "8f1ae80b7627e8c3cc68713cbc6a00385025e55779acceb9eb1a0bca21df14f1"
+    },
+    {
+      "path": "Saussurea/Saussurea.nex",
+      "archive_member": "DATA/clades/Saussurea/input/Saussurea.nex",
+      "sha256": "5bf631a63d700f45737c2f93f20cbd3a2d37dc86ad1c1972718fc623c096d171"
+    },
+    {
+      "path": "Saussurea/range.csv",
+      "archive_member": "DATA/clades/Saussurea/input/range.csv",
+      "sha256": "ccab412339a1a5950f1f7cd55e02b0a0ca910f7ade52a0e07b1dac57d01f4c46"
+    },
+    {
+      "path": "Saussurea/biome.csv",
+      "archive_member": "DATA/clades/Saussurea/input/biome.csv",
+      "sha256": "4d3ed2b073bea4899f70aaf4e47ac4f87232e3d001ab74234e26301ec7655a3d"
+    },
+    {
+      "path": "Saxifragaceae/Saxifragaceae.nex",
+      "archive_member": "DATA/clades/Saxifragaceae/input/Saxifragaceae.nex",
+      "sha256": "1d15225e4cf25e9b18c79d2b7c1305da6f73dbce265ba28a6ed4590123d363d8"
+    },
+    {
+      "path": "Saxifragaceae/range.csv",
+      "archive_member": "DATA/clades/Saxifragaceae/input/range.csv",
+      "sha256": "9477f64fab8a3de2a4e219ada4b5d3bcbc104bddf8be09f96407a037ac95e390"
+    },
+    {
+      "path": "Saxifragaceae/biome.csv",
+      "archive_member": "DATA/clades/Saxifragaceae/input/biome.csv",
+      "sha256": "5d42c2044028bc7092f7e8224570d495b6e42f0377e1d88f5d896a4f5dac4810"
+    }
+  ]
+}

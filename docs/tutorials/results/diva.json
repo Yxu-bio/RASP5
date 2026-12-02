@@ -1,0 +1,89 @@
+{
+  "tables": [
+    {
+      "title": "Optimal ranges",
+      "headers": [
+        "Node",
+        "Equally optimal ranges"
+      ],
+      "rows": [
+        [
+          20,
+          "C"
+        ],
+        [
+          21,
+          "B"
+        ],
+        [
+          22,
+          "BC"
+        ],
+        [
+          23,
+          "C"
+        ],
+        [
+          24,
+          "C, BC"
+        ],
+        [
+          25,
+          "B, BC"
+        ],
+        [
+          26,
+          "A"
+        ],
+        [
+          27,
+          "AB, AC, ABC"
+        ],
+        [
+          28,
+          "CD"
+        ],
+        [
+          29,
+          "BC, BD, BCD"
+        ],
+        [
+          30,
+          "AB, AC, ABC, AD, ABD, ACD, ABCD"
+        ],
+        [
+          31,
+          "A"
+        ],
+        [
+          32,
+          "A"
+        ],
+        [
+          33,
+          "A"
+        ],
+        [
+          34,
+          "A"
+        ],
+        [
+          35,
+          "A"
+        ],
+        [
+          36,
+          "AB"
+        ],
+        [
+          37,
+          "A, AB"
+        ]
+      ],
+      "note": "Equally optimal alternatives, not statistical probabilities."
+    }
+  ],
+  "caption": "",
+  "statistics": {},
+  "warnings": []
+}

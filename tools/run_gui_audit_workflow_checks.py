@@ -82,16 +82,15 @@ def main():
         project = host.project_service.create(work / "empty_project", name="Audit workflow")
         host._set_current_project(project, restore=False)
         capture(host, "F08_empty_project")
-        assert host.workspace.project_buttons["Import Tree..."].isVisible()
-        assert not host.project_explorer.new_analysis_button.isEnabled()
-        with patch.object(host, "_choose_file", return_value=""):
-            click(host.workspace.project_buttons["Import Tree..."])
+        assert host.workspace.empty_workspace.isVisible() and host.project_explorer.import_button.isVisible()
+        with patch("gui.main_window.QFileDialog.getOpenFileNames", return_value=([], "")):
+            click(host.project_explorer.import_button)
         assert not project.objects
         data = ROOT / "data/benchmarks/psychotria"
         for filename in ("Psychotria.tree", "distribution.csv"):
             shutil.copy2(data / filename, work / "inputs" / filename)
         tree = host._import_and_load_tree(str(work / "inputs/Psychotria.tree"))
-        assert not host.project_explorer.new_analysis_button.isEnabled()
+        assert host.project_explorer.new_analysis_button.isEnabled()
         matrix_item = host._import_and_load_matrix(str(work / "inputs/distribution.csv"))
         assert host.project_explorer.new_analysis_button.isEnabled()
         report["checks"]["F08"] = "Visible project/import actions; cancel keeps empty project; analysis enabled after tree + matrix only."
@@ -264,7 +263,7 @@ def main():
         host.showMaximized()
         capture(host, "F12_project_maximized")
         host.showNormal()
-        assert "4 analyses | 2 saved figures" in host.workspace.project_status.text()
+        assert host.workspace.empty_workspace.isVisible()
         original_names = {obj.object_id: obj.name for obj in project.objects}
         for obj in project.objects:
             assert "run_2026" not in host.project_explorer.object_label(obj)
@@ -279,7 +278,7 @@ def main():
         raw = json.loads(host.workspace.raw_metadata.toPlainText())
         assert raw["effective_parameters"]["engine_reported"][0]["dispersion"] == 0.04138945023563714
         capture(host, "F13_DEC_summary")
-        host.workspace.run_tabs.setCurrentWidget(host.workspace.raw_metadata)
+        host.workspace.show_run_record("metadata")
         capture(host, "F13_raw_metadata")
         for method in ("BioGeoBEARS-DEC", "BioGeoBEARS-DEC-BSM"):
             run = next(run for run in project.runs if run.method == method)

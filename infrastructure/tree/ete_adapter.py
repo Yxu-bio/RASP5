@@ -9,7 +9,7 @@ class _DummyPropTable:
 
 
 class ETEAdapter:
-    LARGE_TREE_THRESHOLD = 500
+    LARGE_TREE_THRESHOLD = 150
 
     def __init__(self) -> None:
         # 当前树对象
@@ -33,12 +33,24 @@ class ETEAdapter:
         self._show_leaf_name = True
         self._show_branch_length = False
         self._show_branch_support = False
+        self.branch_mode = "phylogram"
+        self.branch_unit = "unknown"
+        self.branch_length_span = 0.0
+        self.display_root_age = None
+        self._legend_entries = []
+        self._legend_title = "State legend"
         self._branch_vertical_margin = 2
         self._display_profile = "auto"
+        self.rectangular_spacing_sizes = None
+        self.pinned_pies = set()
+        self.branch_occupancy = None
         self._range_color_mode = "independent"
+        self._node_symbol_mode = "pie"
 
         # 当前被外部选中的内部节点（用 clade_key 标识）
         self._selected_clade_key = ""
+        self._picker_nodes = None
+        self._picker_target = None
 
         # 结果与叶节点状态
         self._diva_result = None
@@ -55,7 +67,6 @@ class ETEAdapter:
         from infrastructure.tree.tree_figure_layout import default_tree_layout
         self._manual_layout = default_tree_layout()
         self._layout_explicit = False
-        self._pie_opacity = 0.65
         self._pie_shift_x = 6
         self._leaf_node_size = 10
         self._continuous_leaf_node_size = 14
@@ -68,15 +79,23 @@ class ETEAdapter:
         from ete3 import Tree
 
         self._last_newick = newick_text
-        self.tree = Tree(newick_text, format=1)
-        self._leaf_count = sum(1 for _node in self.tree.iter_leaves())
-        if not self._layout_explicit:
-            self._manual_layout = self.default_tree_layout()
-        self._assign_node_ids()
-        self.tree_style = self._build_tree_style()
+        if any(char in newick_text for char in ("'", '"', "[")):
+            # Native engine trees use quoted names, including escaped apostrophes.
+            from infrastructure.biogeo_rs.input_settings import parse_engine_tree
+            self.tree = parse_engine_tree(newick_text, preserve_annotations=True)
+        else:
+            self.tree = Tree(newick_text, format=1)
+        self.set_tree(self.tree)
 
     def set_tree(self, tree) -> None:
+        from domain.services.tree_branch_scale import TIME_UNITS, branch_length_span
         self.tree = tree
+        self.rectangular_spacing_sizes = None
+        self.branch_length_span = branch_length_span(tree) if tree is not None else 0.0
+        self.branch_unit = getattr(tree, "_rasp_branch_unit", "unknown")
+        self.branch_mode = ("cladogram" if not self.branch_length_span else
+                            "chronogram" if self.branch_unit in TIME_UNITS else "phylogram")
+        self.display_root_age = None
         if self.tree is not None:
             self._leaf_count = sum(1 for _node in self.tree.iter_leaves())
             self._assign_node_ids()
@@ -108,6 +127,12 @@ class ETEAdapter:
         ts.show_branch_support = False
         ts.rasp_annotation_layout = self._add_annotations
         ts.show_scale = False
+        ts.force_topology = self.branch_mode == "cladogram"
+        ts.rasp_metric_rectangular = self._tree_mode == 'r'
+        span = self.branch_length_span
+        if ts.force_topology and self.tree is not None:
+            from domain.services.tree_branch_scale import aligned_cladogram_lengths
+            span, ts.rasp_cladogram_lengths = aligned_cladogram_lengths(self.tree)
         ts.complete_branch_lines_when_necessary = bool(self._continuous_result is not None)
         ts.extra_branch_line_type = 1
         ts.extra_branch_line_color = "#b8b8b8"
@@ -121,33 +146,22 @@ class ETEAdapter:
         ts.min_leaf_separation = 1 if overview else 6
         ts.branch_vertical_margin = 0 if overview else self._branch_vertical_margin
         if self._tree_mode == "r":
-            # Keep space for labels above/below an edge even while hidden, so
-            # toggling numbers never changes the tree geometry or Fit scale.
             ts.tree_width = 600
             if not overview:
-                ts.min_leaf_separation = 48
+                from PyQt5.QtGui import QFont, QFontMetricsF, QGuiApplication
+                # Reserve one line for branch values even with tip names off;
+                # showing support later must not shrink it or shift the tree.
+                if isinstance(QGuiApplication.instance(), QGuiApplication):
+                    ts.min_leaf_separation = QFontMetricsF(QFont("Arial", 8)).height()
+                if self._diva_result is not None:
+                    ts.rasp_rectangular_spacing = self._space_rectangular_symbols
+            if span:
+                ts.scale = 600.0 / span
         ts.allow_face_overlap = bool(overview)
         ts.root_opening_factor = 0.04 if overview else 0.25
         if self._tree_mode == "c" and self.tree is not None:
             # A stable tree radius independent of name/number dimensions.
-            distances = {}
-            for node in self.tree.traverse("preorder"):
-                distances[node] = distances.get(node.up, 0.0) + node.dist
-            distance = max(distances.values())
-            if distance == 0.0 and all(node.dist == 0.0 for node in distances):
-                from ete3 import TextFace
-                # Zero-height trees still need distinct, selectable nodes.
-                # Only display spacing changes; labels retain the input zeros.
-                ts.force_topology = True
-                depths = {}
-                for node in self.tree.traverse("preorder"):
-                    depths[node] = depths.get(node.up, 0) + 1
-                distance = max(depths.values())
-                ts.title.add_face(TextFace(
-                    "Topology spacing: all input branch lengths are zero",
-                    fsize=9, fgcolor="#555555",
-                ), column=0)
-            ts.scale = (550.0 if self.is_large_tree() else 360.0) / distance if distance > 0 else 1.0
+            ts.scale = (550.0 if self.is_large_tree() else 360.0) / span if span > 0 else 1.0
             ts.allow_face_overlap = True
         ts.margin_left = 10
         ts.margin_right = 10
@@ -164,9 +178,15 @@ class ETEAdapter:
 
     def set_display_profile(self, profile: str) -> None:
         profile = str(profile or "auto").strip().lower()
-        if profile not in ("auto", "overview", "detailed"):
+        if profile not in ("auto", "overview", "detailed", "selected", "occupancy"):
             raise ValueError("Unsupported tree display profile: %s" % profile)
+        if profile == "occupancy" and self.branch_occupancy is None:
+            raise ValueError("Branch occupancy requires matching stochastic histories.")
+        if profile != self._display_profile:
+            self.rectangular_spacing_sizes = None
         self._display_profile = profile
+        if self._manual_layout.get("automatic_pie_size"):
+            self._manual_layout["pie_scale"] = self.default_tree_layout()["pie_scale"]
         self.tree_style = self._build_tree_style()
 
     def set_range_color_mode(self, mode: str) -> None:
@@ -176,11 +196,17 @@ class ETEAdapter:
         self._range_color_mode = normalized
         self.tree_style = self._build_tree_style()
 
+    def set_node_symbol_mode(self, mode: str) -> None:
+        normalized = str(mode or "pie").strip().lower()
+        if normalized not in ("pie", "ring"):
+            raise ValueError("Unsupported node symbol mode: %s" % mode)
+        self._node_symbol_mode = normalized
+
     def get_display_profile(self) -> str:
         return self._display_profile
 
     def _use_overview_profile(self) -> bool:
-        if self._display_profile == "overview":
+        if self._display_profile in ("overview", "selected", "occupancy"):
             return True
         if self._display_profile == "detailed":
             return False
@@ -194,6 +220,29 @@ class ETEAdapter:
 
     def set_show_branch_support(self, flag: bool) -> None:
         self._show_branch_support = bool(flag)
+
+    def set_topology_only(self, enabled: bool) -> None:
+        self.set_branch_mode("cladogram" if enabled else "phylogram")
+
+    def set_branch_mode(self, mode):
+        from domain.services.tree_branch_scale import TREE_MODES, TIME_UNITS
+        if mode not in TREE_MODES or (mode != "cladogram" and not self.branch_length_span):
+            raise ValueError("This view requires complete branch lengths with a positive span.")
+        if mode == "chronogram" and self.branch_unit not in TIME_UNITS:
+            raise ValueError("A chronogram requires time-calibrated input branch lengths.")
+        self.branch_mode = mode
+        self.tree_style = self._build_tree_style()
+
+    def set_legend_data(self, entries, title):
+        self._legend_entries = [(str(label), list(colors)) for label, colors in entries]
+        self._legend_title = str(title)
+        root = self.layout_root()
+        if root is not None:
+            root._rasp_legend_entries = self._legend_entries
+            root._rasp_legend_title = self._legend_title
+            explicit = self._layout_explicit
+            self.set_tree_layout(self._manual_layout)
+            self._layout_explicit = explicit
 
     def set_branch_vertical_margin(self, value: int) -> None:
         self._branch_vertical_margin = int(value)
@@ -216,6 +265,8 @@ class ETEAdapter:
         self.tree_style = self._build_tree_style()
 
     def apply_diva_result(self, diva_result) -> None:
+        if self._diva_result is not diva_result:
+            self.rectangular_spacing_sizes = None
         self._diva_result = diva_result
         self._continuous_result = None
         if not self._layout_explicit:
@@ -263,24 +314,75 @@ class ETEAdapter:
                 "support": self._show_branch_support}
 
     def _add_annotations(self, parent, n2i, n2f, style):
+        if self._display_profile == "occupancy" or self._continuous_result is not None:
+            from infrastructure.tree.child_branch_connectors import color_connectors
+            color_connectors(n2i, style.mode == "c")
         from infrastructure.tree.tree_annotations import add_tree_annotations
         from infrastructure.tree.tree_figure_layout import register_tree_layout
-        bounds = add_tree_annotations(parent, n2i, n2f, style, self._annotation_flags())
-        return bounds.united(register_tree_layout(
+        bounds = add_tree_annotations(parent, n2i, n2f, style, self._annotation_flags(), self._font_for_node)
+        bounds = bounds.united(register_tree_layout(
             parent, n2i, n2f, style, self._build_clade_signature,
             self._diva_result is not None, self._manual_layout,
+            selected_key=self._selected_clade_key,
         ))
+        if self.branch_mode != "cladogram" and self.branch_length_span:
+            from infrastructure.tree.tree_distance_axis import TreeDistanceAxis
+            root = n2i[self.tree]
+            left = root.content.mapToItem(parent, root.branch_length, root.center).x()
+            circular = style.mode == "c"
+            span = self.branch_length_span
+            if circular:
+                import math
+                span = 10.0 ** math.floor(math.log10(span)) or span
+                left = parent._rasp_unedited_bounds.center().x() - span * style._scale / 2
+            parent._rasp_distance_axis = TreeDistanceAxis(
+                left, left + span * style._scale,
+                parent._rasp_unedited_bounds.bottom() + 14,
+                span, self.display_root_age, parent,
+                unit=self.branch_unit if self.branch_mode == "chronogram" else None, duration_bar=circular)
+            axis = parent._rasp_distance_axis
+            axis_bounds = axis.mapRectToParent(axis.boundingRect())
+            parent._rasp_unedited_bounds = parent._rasp_unedited_bounds.united(axis_bounds)
+            bounds = bounds.united(axis_bounds)
+        from infrastructure.tree.tree_canvas_legend import TreeCanvasLegend, apply_canvas_legend
+        parent._rasp_legend_entries = self._legend_entries
+        parent._rasp_legend_title = self._legend_title
+        parent._rasp_legend_mode = style.mode
+        parent._rasp_canvas_legend_item = TreeCanvasLegend(parent)
+        return bounds.united(apply_canvas_legend(parent, self._manual_layout["legend"]))
+
+    def set_display_root_age(self, value):
+        self.display_root_age = value
+        axis = getattr(self.layout_root(), '_rasp_distance_axis', None)
+        if axis is not None:
+            axis.set_root_age(value)
 
     def tree_layout(self):
         from infrastructure.tree.tree_figure_layout import copy_tree_layout
         return copy_tree_layout(self._manual_layout)
 
+    def _space_rectangular_symbols(self, tree, items, faces):
+        from infrastructure.tree.rectangular_spacing import space_result_symbols
+        if self.rectangular_spacing_sizes is None:
+            state = self._manual_layout
+            self.rectangular_spacing_sizes = dict(pie_scale=state["pie_scale"], tip_scale=state["tip_scale"],
+                                                  node_pie_scales=dict(state["node_pie_scales"]))
+        space_result_symbols(tree, items, faces, self._build_clade_signature, **self.rectangular_spacing_sizes)
+
     def default_tree_layout(self):
         from infrastructure.tree.tree_figure_layout import default_tree_layout
         state = default_tree_layout()
         # Keep dense-tree overview markers compact, and leave saved scales unchanged.
-        if self._diva_result is not None and not self.is_large_tree():
-            state["pie_scale"] = 1.8
+        if self._diva_result is not None:
+            overview = self._display_profile == "overview" or (self._display_profile == "auto" and self.is_large_tree())
+            if overview:
+                state["pie_scale"] = 0.25
+            elif self._display_profile in ("selected", "occupancy") or self.get_leaf_count() <= 20:
+                state["pie_scale"] = 1.0
+            else:
+                state["pie_scale"] = 0.8
+            state["tip_scale"] = 1.2
+            state["automatic_pie_size"] = True
         return state
 
     def reset_tree_layout(self):
@@ -297,11 +399,11 @@ class ETEAdapter:
                 items.extend(item.childItems())
         return None
 
-    def set_tree_layout(self, state):
+    def set_tree_layout(self, state, apply_to_scene=True):
         from infrastructure.tree.tree_figure_layout import apply_tree_layout, copy_tree_layout
         self._manual_layout = copy_tree_layout(state)
         self._layout_explicit = True
-        root = self.layout_root()
+        root = self.layout_root() if apply_to_scene else None
         if root is not None:
             bounds = apply_tree_layout(root, self._manual_layout, self._tree_mode)
             # Recompute the edit envelope, so undo/reset removes empty canvas
@@ -329,13 +431,24 @@ class ETEAdapter:
                 return True
         return False
 
+    def resolved_label_font(self, kind, key=None):
+        from infrastructure.tree.tree_label_fonts import label_font
+        return label_font(self._manual_layout, kind, key, self._tree_mode == "c", self._use_overview_profile())
+
+    def _font_for_node(self, kind, node):
+        from infrastructure.tree.tree_label_fonts import label_key
+        key = label_key(node, self._build_clade_signature(node)) if self._manual_layout.get("node_label_fonts") else None
+        return self.resolved_label_font(kind, key)
+
     def _add_leaf_name_face(self, node, taxon_name: str) -> None:
         if self._tree_mode == "c" or not self._show_leaf_name or not taxon_name:
             return
         from ete3 import TextFace, faces
 
         overview = self._use_overview_profile()
-        label = TextFace(taxon_name, fsize=6 if overview else 9, fgcolor="#222222")
+        font = self._font_for_node("names", node)
+        label = TextFace(taxon_name, ftype=font.family(), fsize=font.pointSize(),
+                         bold=font.bold(), fstyle="italic" if font.italic() else "normal", fgcolor="#222222")
         label.margin_left = 3 if overview else 5
         faces.add_face_to_node(label, node, column=1, position="branch-right")
 
@@ -348,6 +461,29 @@ class ETEAdapter:
         node.img_style["vt_line_color"] = self._base_branch_color()
         node.img_style["hz_line_width"] = 1
         node.img_style["vt_line_width"] = 1
+
+    def occupancy_palette(self):
+        from domain.services.range_state_color_mapper import RangeStateColorMapper
+        areas = self.branch_occupancy["areas"]
+        colors = getattr(self._diva_result, "area_colors", {}) or {}
+        return {a: colors.get(a) or RangeStateColorMapper.AREA_PALETTE[i % len(RangeStateColorMapper.AREA_PALETTE)]
+                for i, a in enumerate(areas)}
+
+    def _occupancy_branch(self, node):
+        from PyQt5.QtGui import QColor
+        if self._display_profile != "occupancy" or node.is_root():
+            return
+        weights = self.branch_occupancy["edges"][self._build_clade_signature(node)]
+        color = "#aab2b6"
+        if weights and any(weights):
+            palette = self.occupancy_palette()
+            channels = [QColor(palette[a]).getRgb() for a in self.branch_occupancy["areas"]]
+            total, strength = sum(weights), max(weights)
+            rgb = [255.*(1.-strength) + strength*sum(w*c[i] for w, c in zip(weights, channels))/total
+                   for i in range(3)]
+            color = "#%02x%02x%02x" % tuple(int(round(v)) for v in rgb)
+        node.img_style["hz_line_color"] = color
+        node.img_style["hz_line_width"] = 2
 
     def _layout_leaf_node(self, node) -> None:
         self._reset_leaf_node_style(node)
@@ -368,6 +504,7 @@ class ETEAdapter:
             return
 
         state = self._leaf_state_map.get(taxon_name, "")
+        self._occupancy_branch(node)
 
         if state:
             color = self._leaf_state_colors.get(state, "#808080")
@@ -529,9 +666,9 @@ class ETEAdapter:
             return "#ffffff"
 
     def _layout_internal_node(self, node, node_result) -> None:
-        from ete3 import PieChartFace, faces
+        from ete3 import faces
 
-        from infrastructure.tree.composite_range_pie_face import CompositeRangePieFace
+        from infrastructure.tree.composite_range_pie_face import CompositeRangePieFace, ClassicRangeRingFace, ProbabilityPieFace
 
         overview = self._use_overview_profile()
         is_selected = (
@@ -546,11 +683,20 @@ class ETEAdapter:
         node.img_style["hz_line_width"] = 1
         node.img_style["vt_line_width"] = 1
 
+        if self._display_profile in ("selected", "occupancy"):
+            self._occupancy_branch(node)
+            if self._build_clade_signature(node) not in self.pinned_pies:
+                node.img_style["size"] = 4 if is_selected else 2
+                node.img_style["fgcolor"] = "#08767b" if is_selected else node.img_style["hz_line_color"]
+                return
+            overview = False
         if overview and not is_selected:
             percents = list(getattr(node_result, "pie_percents", []) or [])
             colors = self._display_pie_colors(node_result)
             if percents:
                 top_index = max(range(len(percents)), key=lambda index: float(percents[index] or 0.0))
+                dominant = max(0.0, min(100.0, float(percents[top_index] or 0.0)))
+                marker_values = [dominant, 100.0 - dominant]
                 labels = list(getattr(node_result, "pie_labels", []) or [])
                 label = labels[top_index] if top_index < len(labels) else ""
                 area_colors = dict(getattr(self._diva_result, "area_colors", {}) or {})
@@ -562,34 +708,25 @@ class ETEAdapter:
                 ]
                 if self._range_color_mode == "composition" and len(member_colors) > 1:
                     marker = CompositeRangePieFace(
-                        [100.0],
-                        width=6,
-                        height=6,
-                        color_patterns=[member_colors],
+                        marker_values,
+                        width=self._pie_size,
+                        height=self._pie_size,
+                        color_patterns=[member_colors, ['#ffffff']],
+                        line_color="#666666",
                     )
                     faces.add_face_to_node(marker, node, column=0, position="float")
                     return
                 color = colors[top_index] if top_index < len(colors) else "#808080"
-                if self._range_color_mode == "biogeobears":
-                    marker = PieChartFace(
-                        [100.0],
-                        width=6,
-                        height=6,
-                        colors=[color],
-                        line_color="#555555",
-                    )
-                    faces.add_face_to_node(marker, node, column=0, position="float")
-                    return
-                node.img_style["size"] = 3
-                node.img_style["shape"] = "circle"
-                node.img_style["fgcolor"] = color
+                marker = ProbabilityPieFace(marker_values, width=self._pie_size, height=self._pie_size, colors=[color, '#ffffff'])
+                faces.add_face_to_node(marker, node, column=0, position="float")
             return
 
-        # 高亮只作用在饼图本体：描边 + 更高透明度，不放大
+        # Selection changes only the outer outline, never sector colors or size.
         labels = list(getattr(node_result, "pie_labels", []) or [])
         area_colors = dict(getattr(self._diva_result, "area_colors", {}) or {})
         state_members = dict(getattr(self._diva_result, "state_area_members", {}) or {})
         fallback_colors = self._display_pie_colors(node_result)
+        color_patterns = None
         if self._range_color_mode == "composition" and area_colors and state_members:
             color_patterns = []
             for index, label in enumerate(labels):
@@ -602,28 +739,48 @@ class ETEAdapter:
                     fallback = fallback_colors[index] if index < len(fallback_colors) else "#808080"
                     member_colors = [fallback]
                 color_patterns.append(member_colors)
+        if self._node_symbol_mode == "ring":
+            pie = ClassicRangeRingFace(
+                node_result.pie_percents,
+                width=self._pie_size,
+                height=self._pie_size,
+                color_patterns=color_patterns or [[color] for color in fallback_colors],
+                center_label=self._result_node_label(node, node_result),
+                line_color="#666666",
+                selected=bool(is_selected),
+            )
+        elif color_patterns is not None:
             pie = CompositeRangePieFace(
                 node_result.pie_percents,
-                width=16 if overview else self._pie_size,
-                height=16 if overview else self._pie_size,
+                width=self._pie_size,
+                height=self._pie_size,
                 color_patterns=color_patterns,
-                line_color="#111111" if is_selected else None,
+                line_color="#666666",
+                selected=bool(is_selected),
             )
         else:
-            line_color = "#111111" if is_selected else None
-            if self._range_color_mode == "biogeobears" and not is_selected:
-                line_color = "#555555"
-            pie = PieChartFace(
+            pie = ProbabilityPieFace(
                 node_result.pie_percents,
-                width=16 if overview else self._pie_size,
-                height=16 if overview else self._pie_size,
+                width=self._pie_size,
+                height=self._pie_size,
                 colors=fallback_colors,
-                line_color=line_color,
+                selected=bool(is_selected),
             )
-        pie.opacity = 0.95 if is_selected else self._pie_opacity
+        pie.opacity = 1.0
         pie.margin_left = 0
 
         faces.add_face_to_node(pie, node, column=0, position="float")
+
+    def _result_node_label(self, node, node_result) -> str:
+        label = getattr(node_result, "display_node_id", None) or getattr(node_result, "diva_node_id", None)
+        if not label:
+            key = self._build_clade_signature(node)
+            for name in ("reference_node_ids", "reference_diva_node_ids"):
+                label = dict(getattr(self._diva_result, name, {}) or {}).get(key)
+                if label:
+                    break
+        text = str(label or "").strip()
+        return text[5:].strip() if text.lower().startswith("node ") else text
 
     def _display_pie_colors(self, node_result) -> list:
         labels = list(getattr(node_result, "pie_labels", []) or [])
@@ -641,6 +798,21 @@ class ETEAdapter:
                 return [mixed.get(label, "#808080") for label in labels]
         return list(getattr(node_result, "pie_colors", []) or [])
 
+    def set_picker_clade(self, tips):
+        self._picker_target = self.tree.get_common_ancestor(tips) if tips else None
+        self._picker_nodes = set(self._picker_target.traverse()) if self._picker_target else set()
+
+    def _style_picker_node(self, node):
+        if self._picker_nodes is None:
+            return
+        if not node.is_leaf():
+            node.img_style["size"] = 8 if node is self._picker_target else 5
+            node.img_style["fgcolor"] = "#176c73" if node in self._picker_nodes else "#52676e"
+        if node in self._picker_nodes:
+            for key in ("hz", "vt"):
+                node.img_style[key + "_line_color"] = "#176c73"
+                node.img_style[key + "_line_width"] = 2
+
     def _layout_node(self, node) -> None:
         # ETE3 moves crowded circular-layout items outwards to avoid overlap.
         # Labels may move, but a node marker must remain on the actual branch end.
@@ -648,6 +820,7 @@ class ETEAdapter:
 
         if node.is_leaf():
             self._layout_leaf_node(node)
+            self._style_picker_node(node)
             return
 
         if self._continuous_result is not None:
@@ -663,11 +836,18 @@ class ETEAdapter:
         node.img_style["vt_line_width"] = 1
 
         if self._diva_result is None:
+            self._style_picker_node(node)
             return
 
         clade_key = self._build_clade_signature(node)
         node_result = self._diva_result.get_node_result(clade_key)
-        if node_result is None or not node_result.pie_percents:
+        if node_result is None:
+            self._occupancy_branch(node)
+            return
+        if not node_result.pie_percents and (
+            self._node_symbol_mode != "ring" or not self._result_node_label(node, node_result)
+        ):
+            self._occupancy_branch(node)
             return
 
         self._layout_internal_node(node, node_result)
@@ -784,6 +964,29 @@ class ETEAdapter:
 
         return None
 
+    def node_at_view_position(self, view, position):
+        # Overlapping basal pies must be picked by their centers, not draw order.
+        hits = view.items(position)
+        if hits and hasattr(hits[0], "_rasp_label_kind"):
+            return self.extract_node_from_item(hits[0])
+        candidates = []
+        seen = set()
+        for hit in hits:
+            current = hit
+            while current is not None:
+                node = getattr(current, "_rasp_symbol_node", None)
+                if node is not None:
+                    if id(current) not in seen:
+                        seen.add(id(current))
+                        center = view.mapFromScene(current.mapToScene(current.boundingRect().center()))
+                        delta = center - position
+                        candidates.append((delta.x() ** 2 + delta.y() ** 2, node))
+                    break
+                current = current.parentItem()
+        if candidates:
+            return min(candidates, key=lambda entry: entry[0])[1]
+        return self.extract_node_from_item(hits[0]) if hits else None
+
     def build_selected_node_info(self, node: object) -> SelectedNodeInfo:
         name = getattr(node, "name", "") or "<internal node>"
         node_id = getattr(node, "_rasp_id", "") or "<unassigned ID>"
@@ -833,7 +1036,7 @@ class ETEAdapter:
                     callback({"error": "No recognizable node was clicked."})
                     return
 
-                node = adapter.extract_node_from_item(item)
+                node = adapter.node_at_view_position(view, event.pos())
                 if node is None:
                     callback({"error": "A graphic item was clicked, but no corresponding node was identified."})
                     return
@@ -843,7 +1046,10 @@ class ETEAdapter:
                     return
 
                 info = adapter.build_selected_node_info(node)
-                callback(info.to_dict())
+                payload = info.to_dict()
+                if adapter._picker_nodes is not None:
+                    payload["tip_names"] = node.get_leaf_names()
+                callback(payload)
             except Exception as exc:
                 callback({"error": f"Node identification failed: {exc}"})
 

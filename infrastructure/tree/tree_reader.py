@@ -10,7 +10,7 @@ class MultipleTreesError(ValueError):
         super().__init__(
             "This file contains multiple trees, not a single reference tree.\n"
             "Choose a single-tree file (for example, the MCC tree) for Import Tree.\n"
-            "For posterior-tree analysis, use Import Tree Set with a NEXUS tree-set file.\n"
+            "For posterior-tree analysis, use Data > Import by Type > Tree Set.\n"
             "No tree was imported; the first tree was not selected automatically.")
 
 
@@ -20,11 +20,33 @@ class TreeReader:
         if not path.exists():
             raise FileNotFoundError(f"Tree file does not exist: {file_path}")
 
-        text = path.read_text(encoding="utf-8").strip()
+        text = path.read_text(encoding="utf-8-sig").strip()
         if not text:
             raise ValueError("The tree file is empty.")
 
         return text
+
+    def standalone_members(self, file_path):
+        """Yield single-tree files without reserializing topology or branch lengths."""
+        with Path(file_path).open(encoding="utf-8-sig") as stream:
+            nexus = stream.read(4096).lstrip().upper().startswith("#NEXUS")
+            stream.seek(0)
+            records = self._iter_newick_records(stream)
+            if not nexus:
+                for i, record in enumerate(records, 1):
+                    yield "tree %d" % i, ".nwk", record
+                return
+            common, members = [], []
+            for record in records:
+                if self._nexus_command(record) in ("tree", "utree"):
+                    name, _ = self._tree_declaration(record)
+                    members.append((len(common), name, record))
+                else:
+                    common.append(record)
+            if not members:
+                raise ValueError("No tree definitions were found in the NEXUS file.")
+            for pos, name, record in members:
+                yield name, ".nex", "\n".join([*common[:pos], record, *common[pos:]])
 
     def read_newick(self, file_path: str) -> str:
         with Path(file_path).open(encoding="utf-8-sig") as stream:
@@ -82,10 +104,12 @@ class TreeReader:
         text = self.read_text(file_path)
         stripped = text.lstrip()
 
-        if not stripped.upper().startswith("#NEXUS"):
-            raise ValueError("Tree set import currently supports NEXUS multi-tree files only.")
-
-        collection = self.parse_nexus_tree_collection(text)
+        if stripped.upper().startswith("#NEXUS"):
+            collection = self.parse_nexus_tree_collection(text)
+        else:
+            records = (("tree %d" % i, record)
+                       for i, record in enumerate(self._iter_newick_records(StringIO(text)), 1))
+            collection = self._collection(records, "newick", [], {})
         collection.source_path = str(Path(file_path))
         return collection
 
@@ -129,9 +153,11 @@ class TreeReader:
     def parse_nexus_tree_collection(self, text: str) -> TreeCollection:
         translate_map = self._parse_translate_block(text)
         taxa_names = self._parse_taxlabels_block(text)
-        entries = []
+        return self._collection(self._parse_all_tree_blocks(text), "nexus", taxa_names, translate_map)
 
-        for tree_name, raw_tree_text in self._parse_all_tree_blocks(text):
+    def _collection(self, records, format_name, taxa_names, translate_map):
+        entries = []
+        for tree_name, raw_tree_text in records:
             translated = raw_tree_text
             if translate_map:
                 translated = self._replace_numeric_taxa(translated, translate_map)
@@ -141,8 +167,7 @@ class TreeReader:
             is_bifurcating = False
 
             try:
-                cleaned = self._strip_newick_comments(translated)
-                parsed_tree = self._parse_ete_tree(cleaned)
+                parsed_tree = self._parse_ete_tree(translated)
                 is_bifurcating = self._is_fully_bifurcating(parsed_tree)
             except Exception as exc:
                 parse_error = str(exc)
@@ -160,33 +185,38 @@ class TreeReader:
 
         return TreeCollection(
             source_path="",
-            format_name="nexus",
+            format_name=format_name,
             taxa_names=taxa_names,
             translate_map=translate_map,
             entries=entries,
         )
 
     def _parse_translate_block(self, text: str) -> dict:
-        match = re.search(
-            r"Translate\s+(.*?)\s*;",
-            text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
-        if not match:
+        if "translate" not in text.lower():
             return {}
-
-        block = match.group(1).strip()
+        blocks = [record for record in self._iter_newick_records(StringIO(text))
+                  if self._nexus_command(record) == "translate"]
+        if len(blocks) > 1:
+            raise ValueError("This NEXUS file has multiple taxon translation tables. "
+                             "Separate the TREES blocks before importing.")
+        if not blocks:
+            return {}
+        block = blocks[0][self._command_start(blocks[0]) + len("translate"):].strip()[:-1]
         translate_map = {}
-
-        parts = [p.strip() for p in block.split(",") if p.strip()]
-        for part in parts:
-            m = re.match(r"(\d+)\s+(.+)", part)
-            if not m:
-                continue
-
-            key = m.group(1).strip()
-            value = m.group(2).strip().strip("'").strip('"')
+        entry = re.compile(r"""\s*(\d+)\s+('(?:[^']|'')*'|"(?:[^"]|"")*"|[^,\s'"]+)\s*(,|$)""")
+        pos = 0
+        while pos < len(block):
+            match = entry.match(block, pos)
+            if not match:
+                raise ValueError("Unsupported NEXUS Translate entry near: %s" % block[pos:pos + 60].strip())
+            key, value = match.group(1, 2)
+            if key in translate_map:
+                raise ValueError("Duplicate NEXUS Translate key: %s" % key)
+            if value[0] in "'\"":
+                quote = value[0]
+                value = value[1:-1].replace(quote * 2, quote)
             translate_map[key] = value
+            pos = match.end()
 
         return translate_map
 
@@ -213,29 +243,33 @@ class TreeReader:
         return names
 
     def _parse_tree_block(self, text: str) -> str:
-        match = re.search(
-            r"tree\s+[^=]+=\s*(?:\[[^\]]*\]\s*)?(.+?;)",
-            text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
-        if not match:
-            raise ValueError("No tree definitions were found in the NEXUS file.")
+        return self._parse_all_tree_blocks(text)[0][1]
 
-        tree_text = match.group(1).strip()
-        return tree_text
+    @staticmethod
+    def _command_start(statement):
+        # Leading comments can themselves contain '=' or the word 'tree'.
+        depth = 0
+        for start, char in enumerate(statement):
+            if char == "[":
+                depth += 1
+            elif depth and char == "]":
+                depth -= 1
+            elif not depth and not char.isspace():
+                break
+        return start
+
+    @classmethod
+    def _tree_declaration(cls, statement):
+        match = re.fullmatch(
+            r"""u?tree\s+(?:\*\s*)?('(?:[^']|'')*'|"(?:[^"]|"")*"|[^\s=]+)\s*(?:\[[^\]]*\]\s*)?=\s*(?:\[[^\]]*\]\s*)?(.+;)""",
+            statement[cls._command_start(statement):], flags=re.IGNORECASE | re.DOTALL)
+        if not match:
+            raise ValueError("Cannot read a NEXUS tree declaration.")
+        return match.group(1).strip("'\""), match.group(2).strip()
 
     def _parse_all_tree_blocks(self, text: str) -> list:
-        matches = re.finditer(
-            r"^\s*tree\s+([^\s=]+)\s*(?:\[[^\]]*\])?\s*=\s*(?:\[[^\]]*\]\s*)?(.+?;)\s*$",
-            text,
-            flags=re.IGNORECASE | re.MULTILINE,
-        )
-
-        items = []
-        for m in matches:
-            tree_name = m.group(1).strip()
-            tree_text = m.group(2).strip()
-            items.append((tree_name, tree_text))
+        items = [self._tree_declaration(record) for record in self._iter_newick_records(StringIO(text))
+                 if self._nexus_command(record) in ("tree", "utree")]
 
         if not items:
             raise ValueError("No tree definitions were found in the NEXUS tree set.")
@@ -245,15 +279,23 @@ class TreeReader:
     def _replace_numeric_taxa(self, tree_text: str, translate_map: dict) -> str:
         def repl(match):
             token = match.group(1)
-            return translate_map.get(token, token)
+            label = translate_map.get(token, token)
+            return label if re.fullmatch(r"[\w.-]+", label) else "'" + label.replace("'", "''") + "'"
 
-        pattern = r'(?<=[(,])\s*(\d+)\s*(?=[:),])'
-        return re.sub(pattern, repl, tree_text)
+        # BEAST can put node annotations between a numeric tip and its branch.
+        # Translate the tip token, never numbers inside those annotations.
+        pattern = r'(?<=[(,])\s*(\d+)\s*(?=[:),\[]|$)'
+        parts = re.split(r'(\[.*?\])', tree_text, flags=re.DOTALL)
+        return ''.join(part if i % 2 else re.sub(pattern, repl, part)
+                       for i, part in enumerate(parts))
 
     def _strip_newick_comments(self, tree_text: str) -> str:
         return re.sub(r"\[.*?\]", "", tree_text)
 
     def _parse_ete_tree(self, tree_text: str):
+        if any(char in tree_text for char in ("'", '"', "[")):
+            from infrastructure.biogeo_rs.input_settings import parse_engine_tree
+            return parse_engine_tree(tree_text)
         from ete3 import Tree
         return Tree(tree_text, format=1)
 

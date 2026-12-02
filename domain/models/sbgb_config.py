@@ -1,7 +1,10 @@
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from itertools import combinations
+from math import isfinite
 from typing import Dict, List, Optional
+
+from domain.models.node_range_constraint import NodeRangeConstraint
 
 
 SBGB_MODEL_DISPLAY = {
@@ -38,13 +41,16 @@ class SBGBConfig:
     cores: int = 1
     model_name: str = "DEC"
     test_j_models: bool = True
-    include_null_range: bool = True
+    include_null_range: bool = False
     null_range_mode: str = ""
 
     root_age: str = ""
     period_times: List[float] = field(default_factory=lambda: [0.0])
     time_matrix_kind: str = "dispersal_multipliers"
     period_matrices: List[List[List[float]]] = field(default_factory=list)
+    period_matrix_drafts: Dict[str, list] = field(default_factory=dict)
+    manual_range_overrides: Optional[Dict[str, bool]] = None
+    node_constraints: List[NodeRangeConstraint] = field(default_factory=list)
 
     @classmethod
     def default_for_areas(cls, area_names: List[str], taxon_ranges: Optional[List[str]] = None):
@@ -102,6 +108,13 @@ class SBGBConfig:
         self.period_matrices = self._normalize_period_matrices(self.period_matrices, len(names), self.period_count())
         if self.time_matrix_kind not in self.time_matrix_kinds():
             self.time_matrix_kind = "dispersal_multipliers"
+        for constraint in self.node_constraints:
+            constraint.validate(self.area_names)
+            if len(set(constraint.range_name)) > self.max_areas:
+                raise ValueError("A node constraint exceeds Maximum areas: %s" % constraint.range_name)
+        if (self.node_constraints and self.has_time_stratified()
+                and self.time_matrix_kind != "dispersal_multipliers"):
+            raise ValueError("BioGeoBEARS node constraints support time-stratified dispersal multipliers only.")
 
     def refresh_range_lists(self) -> None:
         include_ranges, exclude_ranges = self.build_range_lists()
@@ -146,6 +159,11 @@ class SBGBConfig:
             return True
         return any(not self._is_default_matrix(matrix) for matrix in matrices)
 
+    @staticmethod
+    def require_time_coverage(times, tree_height):
+        if (len(times) < 2 or not isfinite(times[-1]) or times[-1] <= tree_height):
+            raise ValueError("The oldest BioGeoBEARS time boundary must be older than the tree root (%g)." % tree_height)
+
     def engine_kwargs(self) -> Dict[str, object]:
         self.validate()
         return {
@@ -162,6 +180,7 @@ class SBGBConfig:
             "period_times": list(self.period_times),
             "time_matrix_kind": self.time_matrix_kind,
             "period_matrices": list(self.period_matrices),
+            "node_constraints": [asdict(constraint) for constraint in self.node_constraints],
         }
 
     def to_preset_dict(self) -> Dict[str, object]:
@@ -181,6 +200,9 @@ class SBGBConfig:
             "root_age": str(self.root_age or ""),
             "period_times": [float(value) for value in list(self.period_times or [])],
             "time_matrix_kind": str(self.time_matrix_kind or "dispersal_multipliers"),
+            "period_matrix_drafts": self.period_matrix_drafts,
+            "manual_range_overrides": self.manual_range_overrides,
+            "node_constraints": [asdict(constraint) for constraint in self.node_constraints],
             "period_matrices": [
                 [list(row) for row in list(matrix or [])]
                 for matrix in list(self.period_matrices or [])
@@ -248,12 +270,17 @@ class SBGBConfig:
             cores=int(value("cores", getattr(base, "cores", 1)) or 1),
             model_name=str(value("model_name", getattr(base, "model_name", "DEC")) or "DEC"),
             test_j_models=bool(value("test_j_models", getattr(base, "test_j_models", True))),
-            include_null_range=bool(value("include_null_range", getattr(base, "include_null_range", True))),
-            null_range_mode=str(value("null_range_mode", getattr(base, "null_range_mode", "")) or ""),
+            # Older settings without this field used the historical Include default.
+            include_null_range=bool(data.get("include_null_range", True)),
+            null_range_mode=str(data.get("null_range_mode", "") or ""),
             root_age=str(value("root_age", getattr(base, "root_age", "")) or ""),
             period_times=list(value("period_times", getattr(base, "period_times", [0.0])) or [0.0]),
             time_matrix_kind=str(value("time_matrix_kind", getattr(base, "time_matrix_kind", "dispersal_multipliers")) or "dispersal_multipliers"),
             period_matrices=list(value("period_matrices", getattr(base, "period_matrices", [])) or []),
+            period_matrix_drafts=dict(data.get("period_matrix_drafts") or {}),
+            manual_range_overrides=data.get("manual_range_overrides"),
+            node_constraints=[NodeRangeConstraint.from_dict(item)
+                              for item in (data.get("node_constraints") or [])],
         )
         config.validate()
         return config

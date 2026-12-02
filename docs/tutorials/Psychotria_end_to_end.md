@@ -33,6 +33,14 @@ installations. BioGeoBEARS exposes six model choices in its configuration; do
 not interpret model-test output as evidence that all models are biologically
 appropriate for a dataset.
 
+In Result View, **Node symbols > Classic rings** reproduces the old RASP
+numbered-node style: the center shows the same node number as the List, while
+the colored outer sectors show the same reconstructed-state proportions as
+the default probability pie. **Circular Tree** changes the tree layout, not
+the node symbol. On large trees, **Tree detail > Overview** still uses compact
+markers; choose **Detailed** to display complete rings. The symbol choice is
+saved with a project tree figure and is included in SVG exports.
+
 BayArea is an MCMC workflow and needs a separate multi-chain convergence
 check. Use [BayArea DISTANCE NORM: multi-chain analysis and convergence](BayArea_distance_norm_convergence.md)
 instead of treating a short installation run as a final BayArea inference.
@@ -40,7 +48,7 @@ instead of treating a short installation run as a final BayArea inference.
 ## Tree-set check
 
 1. Keep the reference tree and matrix loaded.
-2. Select **File > Import Tree Set** and open `dataset.trees`.
+2. Select **Data > Import by Type > Tree Set...** and open `dataset.trees`.
 3. Select **Ancestral Distribution Reconstruction > On Trees > S-DIVA**.
 4. For a short installation check, enable random tree sampling and select a
    small documented number of trees. For a final analysis, choose the intended

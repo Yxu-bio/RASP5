@@ -1,11 +1,14 @@
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import as_completed
+from dataclasses import asdict
+from infrastructure.task_cancellation import CancellableThreadPoolExecutor as ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from threading import Lock
 from typing import Dict, List
 
 from domain.models.sbgb_config import normalize_sbgb_null_range_mode
+from domain.models.node_range_constraint import check_node_clades_across_trees
 from domain.models.biogeobears_result import BioGeoBEARSResult, BioGeoBEARSNodeResult
 from domain.services.range_state_color_mapper import RangeStateColorMapper
 from infrastructure.run_provenance import write_run_provenance
@@ -22,6 +25,8 @@ class SBGBAnalysisService:
     orchestration and delegates each per-tree likelihood analysis to the
     current BioGeoBEARSAnalysisService wrapper.
     """
+
+    ANALYSIS_LABEL = "S-BGB"
 
     PALETTE = [
         "#e41a1c",
@@ -78,6 +83,8 @@ class SBGBAnalysisService:
         run_directory_name=None,
     ):
         tree_entries = list(tree_entries or [])
+        from domain.services.tree_branch_scale import validate_time_series
+        validate_time_series(config, reference_tree, tree_entries, self._extract_tree)
         if not tree_entries:
             raise ValueError("S-BGB run failed: no tree-set input is available.")
         if reference_tree is None:
@@ -89,6 +96,10 @@ class SBGBAnalysisService:
             raise ValueError("S-BGB config is required.")
 
         config_kwargs = config.engine_kwargs()
+        node_constraints = []
+        if config.node_constraints:
+            node_constraints = [asdict(row) for row in check_node_clades_across_trees(
+                config.node_constraints, reference_tree, (self._extract_tree(entry) for entry in tree_entries))]
         model_name = config_kwargs["model_name"]
         max_range_size = config_kwargs["max_range_size"]
         include_null_range = config_kwargs["include_null_range"]
@@ -197,6 +208,7 @@ class SBGBAnalysisService:
                     period_matrices=period_matrices,
                     root_age=root_age,
                     scale_tree_to_root_age=True,
+                    node_constraints=node_constraints,
                 )
                 jobs.append({"idx": idx, "tree": tree, "run_files": run_files})
             except Exception as exc:
@@ -332,55 +344,8 @@ class SBGBAnalysisService:
             else:
                 result.per_tree_engine_result_paths.append(str(run_files.workdir))
 
-            per_tree_results = dict(getattr(per_tree, "node_results", {}) or {})
-            for clade_key, reference_node in reference_clades.items():
-                source_clade_key = self._find_source_mrca_clade_key(
-                    tree,
-                    reference_node.get("tip_names", []),
-                )
-                if not source_clade_key:
-                    continue
-                if source_clade_key != clade_key:
-                    aggregate = result.node_results[clade_key]
-                    aggregate.raw_method_payload["skipped_nonmatching_clade_count"] = (
-                        aggregate.raw_method_payload.get("skipped_nonmatching_clade_count", 0) + 1
-                    )
-                    continue
-
-                bgb_node = per_tree_results.get(clade_key)
-                if bgb_node is None:
-                    aggregate = result.node_results[clade_key]
-                    aggregate.raw_method_payload["missing_exact_clade_result_count"] = (
-                        aggregate.raw_method_payload.get("missing_exact_clade_result_count", 0) + 1
-                    )
-                    continue
-
-                valid_states = set(getattr(per_tree, "state_order", []) or [])
-                valid_states.update(
-                    dict(getattr(per_tree, "model_statistics", {}) or {}).get(
-                        "full_state_order", []
-                    )
-                    or []
-                )
-                percentages = self._filter_valid_state_percentages(
-                    self._extract_state_percentages(bgb_node),
-                    valid_states,
-                )
-                if not self._has_state_contribution(percentages):
-                    continue
-
-                aggregate = result.node_results[clade_key]
-                aggregate.supporting_tree_count += 1
-                matched_clade_count += 1
-
-                state_percent_sums = aggregate.raw_method_payload.setdefault("state_percent_sums", {})
-                source_clade_counts = aggregate.raw_method_payload.setdefault("source_clade_counts", {})
-                source_clade_counts[source_clade_key] = source_clade_counts.get(source_clade_key, 0) + 1
-                for state, percent in percentages.items():
-                    state_percent_sums[state] = state_percent_sums.get(state, 0.0) + percent
-                    global_state_percent_sums[state] += percent
-            if matched_clade_count == 0:
-                result.unmatched_tree_count += 1
+            self._accumulate_tree(result, tree, per_tree, reference_clades,
+                                  global_state_percent_sums)
 
         if effective_count == 0:
             raise RuntimeError("S-BGB run failed: all per-tree BioGeoBEARS analyses failed.")
@@ -412,6 +377,61 @@ class SBGBAnalysisService:
         )
         result.analysis_log_path = str(analysis_log)
         return result
+
+    def _accumulate_tree(self, result, tree, per_tree, reference_clades,
+                         global_state_percent_sums):
+        """Add one successful tree using the existing exact-clade rule."""
+        matched_clade_count = 0
+        per_tree_results = dict(getattr(per_tree, "node_results", {}) or {})
+        for clade_key, reference_node in reference_clades.items():
+            source_clade_key = self._find_source_mrca_clade_key(
+                tree,
+                reference_node.get("tip_names", []),
+            )
+            if not source_clade_key:
+                continue
+            if source_clade_key != clade_key:
+                aggregate = result.node_results[clade_key]
+                aggregate.raw_method_payload["skipped_nonmatching_clade_count"] = (
+                    aggregate.raw_method_payload.get("skipped_nonmatching_clade_count", 0) + 1
+                )
+                continue
+
+            bgb_node = per_tree_results.get(clade_key)
+            if bgb_node is None:
+                aggregate = result.node_results[clade_key]
+                aggregate.raw_method_payload["missing_exact_clade_result_count"] = (
+                    aggregate.raw_method_payload.get("missing_exact_clade_result_count", 0) + 1
+                )
+                continue
+
+            valid_states = set(getattr(per_tree, "state_order", []) or [])
+            valid_states.update(
+                dict(getattr(per_tree, "model_statistics", {}) or {}).get(
+                    "full_state_order", []
+                )
+                or []
+            )
+            percentages = self._filter_valid_state_percentages(
+                self._extract_state_percentages(bgb_node),
+                valid_states,
+            )
+            if not self._has_state_contribution(percentages):
+                continue
+
+            aggregate = result.node_results[clade_key]
+            aggregate.supporting_tree_count += 1
+            matched_clade_count += 1
+
+            state_percent_sums = aggregate.raw_method_payload.setdefault("state_percent_sums", {})
+            source_clade_counts = aggregate.raw_method_payload.setdefault("source_clade_counts", {})
+            source_clade_counts[source_clade_key] = source_clade_counts.get(source_clade_key, 0) + 1
+            for state, percent in percentages.items():
+                state_percent_sums[state] = state_percent_sums.get(state, 0.0) + percent
+                global_state_percent_sums[state] += percent
+        if matched_clade_count == 0:
+            result.unmatched_tree_count += 1
+
 
     def _finalize_node_results(
         self,
@@ -617,13 +637,13 @@ class SBGBAnalysisService:
         for row in rows:
             name = str(row.get("Name", "")).strip()
             if not name:
-                raise ValueError("S-BGB run failed: matrix contains an empty Name.")
+                raise ValueError("%s run failed: matrix contains an empty Name." % self.ANALYSIS_LABEL)
             if name in taxa_order:
-                raise ValueError("S-BGB run failed: duplicate taxon in matrix: %s" % name)
+                raise ValueError("%s run failed: duplicate taxon in matrix: %s" % (self.ANALYSIS_LABEL, name))
             taxa_order.append(name)
 
         if not taxa_order:
-            raise ValueError("S-BGB run failed: matrix has no taxa.")
+            raise ValueError("%s run failed: matrix has no taxa." % self.ANALYSIS_LABEL)
 
         name_to_index = {name: idx for idx, name in enumerate(taxa_order, start=1)}
         index_to_name = {idx: name for name, idx in name_to_index.items()}
@@ -631,14 +651,14 @@ class SBGBAnalysisService:
 
     def _validate_tree_taxa(self, tree, name_to_index: Dict[str, int], label: str) -> None:
         if tree is None or not hasattr(tree, "iter_leaves"):
-            raise ValueError("S-BGB run failed: %s is not a usable tree." % label)
+            raise ValueError("%s run failed: %s is not a usable tree." % (self.ANALYSIS_LABEL, label))
 
         leaf_names = {str(leaf.name).strip() for leaf in tree.iter_leaves()}
         matrix_names = set(name_to_index.keys())
         missing = sorted(matrix_names - leaf_names)
         extra = sorted(leaf_names - matrix_names)
         if missing or extra:
-            parts = ["S-BGB run failed: %s taxa do not match matrix." % label]
+            parts = ["%s run failed: %s taxa do not match matrix." % (self.ANALYSIS_LABEL, label)]
             if missing:
                 parts.append("Missing in tree: %s" % ", ".join(missing[:20]))
             if extra:

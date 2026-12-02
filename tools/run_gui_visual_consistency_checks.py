@@ -97,24 +97,35 @@ def main():
         host.project_explorer.open_button.click()
         result = host.current_result_window
         assert result is not None
-        result.node_info_panel.top_tabs.setCurrentWidget(result.node_info_panel.time_tab)
+        panel = result.node_info_panel
+        curve_dialog = getattr(panel, "time_dialog", None)
+        if curve_dialog is None:
+            panel.top_tabs.setCurrentWidget(panel.time_tab)
+        else:
+            panel.top_tabs.setCurrentWidget(panel.info_tab)
+            panel.info_tabs.setCurrentWidget(panel.info_overview_page)
+        prefix = "event_overview" if curve_dialog else "time"
         for size in ((1000, 700), (1280, 800)):
             result.resize(*size)
             result.splitter.setSizes([size[0] - 360, 360])
-            shot(result, "time_%dx%d" % size)
+            shot(result, "%s_%dx%d" % (prefix, *size))
         result.showMaximized()
-        shot(result, "time_maximized")
-        time_panel = result.node_info_panel.time_panel
+        shot(result, prefix + "_maximized")
+        if curve_dialog is not None:
+            panel.legacy_time_button.click()
+            shot(curve_dialog, "time_curves")
+        time_panel = panel.time_panel
         rows, points = time_panel._calculate_rows(time_panel._filtered_events(), "event")
         report["time_rows"] = rows
         report["time_points"] = points
         if not args.baseline:
             assert time_panel.values_table.rowCount() > 0
             assert time_panel.diagram.y_axis_title == "Event / node weight"
-            time_panel.controls_scroll.verticalScrollBar().setValue(time_panel.controls_scroll.verticalScrollBar().maximum())
-            shot(result, "time_controls_scrolled")
-            viewport = time_panel.controls_scroll.viewport()
-            for control in (time_panel.root_time_spin, time_panel.unit_time_spin, time_panel.parent_event_check):
+            viewport = time_panel.controls_panel
+            panel.top_tabs.setCurrentWidget(panel.appearance_tab)
+            result.appearance_pages.setCurrentWidget(result.appearance_scale_page)
+            assert result.tree_root_age.isVisible()
+            for control in (time_panel.unit_time_spin, time_panel.parent_event_check):
                 point = control.mapTo(viewport, control.rect().topRight())
                 assert point.x() <= viewport.width(), (control, point.x(), viewport.width())
             source = Path("D:/RASP5_GUI_Phase4_20260907/baseline/gui/widgets/node_info_panel.py")
@@ -128,9 +139,9 @@ def main():
                 for mode in ("event", "area"):
                     for parent in (False, True):
                         for reverse in (False, True):
-                            for panel in (old, time_panel):
-                                panel.parent_event_check.setChecked(parent)
-                                panel.reverse_time_check.setChecked(reverse)
+                            for chart in (old, time_panel):
+                                chart.parent_event_check.setChecked(parent)
+                                chart.reverse_time_check.setChecked(reverse)
                             before = old._calculate_rows(old._filtered_events(), mode)
                             after = time_panel._calculate_rows(time_panel._filtered_events(), mode)
                             assert before == after, (mode, parent, reverse)

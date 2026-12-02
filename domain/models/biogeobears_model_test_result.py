@@ -22,6 +22,11 @@ class BioGeoBEARSModelTestRow:
 
     workdir: str = ""
     output_json_path: str = ""
+    artifact_path: str = ""
+    converged: Optional[bool] = None
+    converged_starts: Optional[int] = None
+    parameters: Dict[str, str] = field(default_factory=dict)
+    optimization_starts: List[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -65,5 +70,9 @@ class BioGeoBEARSModelTestResult:
     generated_config_path: str = ""
     log_paths: List[str] = field(default_factory=list)
     engine_paths: Dict[str, str] = field(default_factory=dict)
+    backend: str = "BioGeoBEARS R"
+    engine_version: str = ""
+    engine_sha256: str = ""
+    model_average_path: str = ""
 
     result_note: str = "BioGeoBEARS model test."

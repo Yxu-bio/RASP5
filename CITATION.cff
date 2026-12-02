@@ -7,7 +7,7 @@ authors:
     given-names: Yan
 repository-code: "https://github.com/Yxu-bio/RASP_test"
 url: "https://github.com/Yxu-bio/RASP_test"
-version: "5.0.0-dev.0"
+version: "5.0.0-dev.20260930"
 license: MIT
 keywords:
   - historical biogeography

@@ -1,0 +1,13 @@
+﻿region,kind,compared,exact_points,total_absolute_difference,max_absolute_difference
+QTP,in_situ,64,64,0.0,0.0
+QTP,immigration,64,64,0.0,0.0
+QTP,emigration,64,64,0.0,0.0
+TP,in_situ,64,61,1.2000000000000002,0.5999999999999996
+TP,immigration,64,64,0.0,0.0
+TP,emigration,64,42,14.0,1.0
+HDM,in_situ,64,6,342.2,18.200000000000003
+HDM,immigration,64,64,0.0,0.0
+HDM,emigration,64,38,18.0,1.0
+HIM,in_situ,64,8,155.6,7.200000000000003
+HIM,immigration,64,64,0.0,0.0
+HIM,emigration,64,64,0.0,0.0

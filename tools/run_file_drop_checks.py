@@ -133,17 +133,21 @@ def main():
         shot(dialog, "spatial_drop_completed")
         dialog.reject()
 
-    with patch.object(file_dialog_paths, "_settings", return_value=settings):
+    with patch.object(file_dialog_paths, "_settings", return_value=settings), \
+            patch.object(file_dialog_paths, "default_project_location", return_value=work / "projects"):
         window = new_host()
         with patch.object(window, "_choose_file", side_effect=AssertionError("Drop must not reopen file picker")):
             drive(window, lambda: drop(window.workspace, [unicode_tree]), [(NewProjectDialog, create)])
         project = window.current_project
-        assert project.name == unicode_tree.stem and len(window.current_tree) == 19
+        assert project.name == unicode_tree.stem and project.objects[0].metadata["tip_count"] == 19
+        assert window.current_tree is None and not project.active_object_ids
         assert len(project.objects) == 1
         passed("File URLs dropped on empty workspace create/import once, including spaces and Unicode paths")
 
         def choose_matrix(dialog):
-            assert dialog.type_combos[0].currentData() == "range_matrix"
+            combo = dialog.type_combos[0]
+            assert combo.currentData() is None and not dialog.import_button.isEnabled()
+            combo.setCurrentIndex(combo.findData("range_matrix"))
             shot(dialog, "choose_import_type")
             dialog.resize(440, 240)
             shot(dialog, "choose_import_type_small")
@@ -152,7 +156,7 @@ def main():
 
         drive(window, lambda: drop(window.project_explorer, [data / "distribution.csv"]),
               [(FileImportTypesDialog, choose_matrix)])
-        assert len(project.objects) == 2 and window.current_matrix.row_count() == 19
+        assert len(project.objects) == 2 and project.objects[-1].metadata["row_count"] == 19
         table = window.workspace._matrix_pages[window.workspace.identity[1]]
         before = table.item(0, 0).text()
         drive(window, lambda: drop(table.viewport(), [data / "Psychotria.tree", data / "Psychotria.tree"]), [])
@@ -166,7 +170,7 @@ def main():
 
         drive(window, lambda: drop(window.workspace, [data / "distribution.csv"]),
               [(FileImportTypesDialog, choose_trait)])
-        assert project.active_object_ids.get("trait_dataset") and len(project.objects) == 3
+        assert not project.active_object_ids and len(project.objects_of_type("trait_dataset")) == 1 and len(project.objects) == 3
         count = len(project.objects)
         drive(window, lambda: drop(window.workspace, [data / "distribution.csv"]),
               [(FileImportTypesDialog, lambda d: d.reject())])
@@ -181,7 +185,9 @@ def main():
         window = new_host()
 
         def choose_batch(dialog):
-            assert [c.currentData() for c in dialog.type_combos] == ["tree", "range_matrix", "tree_set"]
+            assert [c.currentData() for c in dialog.type_combos] == ["tree", None, None]
+            for combo, role in zip(dialog.type_combos, ("tree", "range_matrix", "tree_set")):
+                combo.setCurrentIndex(combo.findData(role))
             shot(dialog, "multiple_files")
             confirm(dialog)
 
@@ -192,11 +198,20 @@ def main():
         drive(window, lambda: drop(window, files),
               [(FileImportTypesDialog, choose_batch), (NewProjectDialog, create)])
         assert len(window.current_project.objects) == 3
-        assert window.current_tree_collection is not None and window.current_matrix is not None
+        assert window.current_tree_collection is None and window.current_matrix is None
+        assert window.current_project.objects_of_type("tree_set")[0].metadata["tree_count"] == 1001
         project_folder = Path(window.current_project.root_path)
         passed("Tree + matrix + NEXUS tree set batch confirms once; cancelling initial project creates nothing")
 
-        for files in ([data / "Psychotria.tree", data / "notes.exe"], [data / "bad.tree"],
+        def skip_invalid(dialog):
+            assert dialog.table.currentRow() == 1 and not dialog.import_button.isEnabled()
+            combo = dialog.type_combos[1]
+            assert dialog.replace_button.isVisible() and combo.findText("Skip") >= 0
+            combo.setCurrentIndex(combo.findText("Skip"))
+            confirm(dialog)
+        drive(window, lambda: drop(window, [data / "Psychotria.tree", data / "notes.exe"]),
+              [(FileImportTypesDialog, skip_invalid)])
+        for files in ([data / "bad.tree"],
                       [data / "missing.tree"], [project_folder, data / "distribution.csv"]):
             count = len(window.current_project.objects)
             with patch.object(QMessageBox, "critical") as error:
@@ -222,7 +237,9 @@ def main():
         spatial_paths = [data / "complex_antimeridian_occurrences.csv", data / "complex_antimeridian.geojson"]
 
         def confirm_spatial(dialog):
-            assert [c.currentData() for c in dialog.type_combos] == ["occurrence", "area_definition"]
+            assert [c.currentData() for c in dialog.type_combos] == [None, "area_definition"]
+            combo = dialog.type_combos[0]
+            combo.setCurrentIndex(combo.findData("occurrence"))
             confirm(dialog)
 
         def create_spatial(dialog):
@@ -310,7 +327,7 @@ def main():
         large_name = "Ponerinae_phylogeny_MCC_1534t.tree"
         shutil.copy2(str(root / "data/benchmarks/dore_ponerinae/final_inputs" / large_name), str(data / large_name))
         drive(window, lambda: drop(window, [data / large_name]), [(NewProjectDialog, create)])
-        assert len(window.current_tree) == 1534
+        assert window.current_project.objects_of_type("tree")[0].metadata["tip_count"] == 1534
         shot(window, "large_tree_drop")
         passed("Actual 1534-taxon MCC tree drops successfully through the single-tree/project flow")
 

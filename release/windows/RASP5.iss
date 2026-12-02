@@ -31,6 +31,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 UninstallDisplayName=RASP5 {#AppVersion}
+SetupIconFile={#StageDir}\resources\branding\rasp5.ico
+UninstallDisplayIcon={app}\resources\branding\rasp5.ico
 WizardStyle=modern
 
 [Languages]
@@ -45,16 +47,16 @@ Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs c
 Source: "{#StageDir}\RASP5-APPLICATION-MANIFEST.json"; DestDir: "{app}"; Flags: ignoreversion; AfterInstall: RelocateRuntime
 
 [Icons]
-Name: "{group}\RASP5"; Filename: "{app}\RASP5.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\runtime\python\pythonw.exe"; Flags: runminimized
+Name: "{group}\RASP5"; Filename: "{app}\runtime\python\pythonw.exe"; Parameters: "-B -m app.main"; WorkingDir: "{app}"; IconFilename: "{app}\resources\branding\rasp5.ico"
 Name: "{group}\RASP5 Debug Console"; Filename: "{app}\RASP5-debug.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\runtime\python\python.exe"
-Name: "{autodesktop}\RASP5"; Filename: "{app}\RASP5.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\runtime\python\pythonw.exe"; Tasks: desktopicon; Flags: runminimized
 
 [Run]
-Filename: "{app}\RASP5.cmd"; WorkingDir: "{app}"; Description: "Launch RASP5"; Flags: nowait postinstall skipifsilent shellexec; Check: RelocationSucceeded
+Filename: "{app}\runtime\python\pythonw.exe"; Parameters: "-B -m app.main"; WorkingDir: "{app}"; Description: "Launch RASP5"; Flags: nowait postinstall skipifsilent; Check: RelocationSucceeded
 
 [UninstallDelete]
 Type: files; Name: "{app}\runtime\python\.rasp5-unpacked"
 Type: files; Name: "{app}\runtime\python\.rasp5-relocation-failed"
+Type: files; Name: "{app}\.rasp5-desktop-shortcut"
 
 [Code]
 var
@@ -121,6 +123,37 @@ end;
 function RelocationSucceeded: Boolean;
 begin
   Result := FileExists(ExpandConstant('{app}\runtime\python\.rasp5-unpacked'));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep <> ssPostInstall) or
+     (not WizardIsTaskSelected('desktopicon')) or
+     (not RelocationSucceeded) then
+    Exit;
+  try
+    CreateShellLink(
+      ExpandConstant('{autodesktop}\RASP5.lnk'),
+      'RASP5',
+      ExpandConstant('{app}\runtime\python\pythonw.exe'),
+      '-B -m app.main',
+      ExpandConstant('{app}'),
+      ExpandConstant('{app}\resources\branding\rasp5.ico'),
+      0,
+      SW_SHOWNORMAL
+    );
+    if not SaveStringToFile(ExpandConstant('{app}\.rasp5-desktop-shortcut'), '', False) then
+      Log('RASP5 desktop shortcut was created, but its uninstall marker could not be saved.');
+  except
+    Log('Optional RASP5 desktop shortcut was skipped: ' + GetExceptionMessage);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall) and
+     FileExists(ExpandConstant('{app}\.rasp5-desktop-shortcut')) then
+    DeleteFile(ExpandConstant('{autodesktop}\RASP5.lnk'));
 end;
 
 function GetCustomSetupExitCode: Integer;

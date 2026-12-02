@@ -170,6 +170,8 @@ class ResultSchemaAdapterFactory:
             return SDECResultSchemaAdapter(result)
         if class_name == "BioGeoBEARSResult":
             actual_name = str(getattr(result, "model_name", "") or "")
+            if dict(getattr(result, "model_statistics", {}) or {}).get("backend") == "corHMM":
+                return CorHMMResultSchemaAdapter(result)
             if (
                 actual_name.startswith("phytools")
                 or actual_name.startswith("S-phytools")
@@ -608,6 +610,22 @@ class PhytoolsDiscreteResultSchemaAdapter(BaseResultSchemaAdapter):
         return " ".join(f"{k}({float(v):.1f}%)" for k, v in items[:5])
 
 
+class CorHMMResultSchemaAdapter(PhytoolsDiscreteResultSchemaAdapter):
+    method_type = "discrete_trait_asr"
+
+    def build_method_summary(self):
+        return MethodSummarySchema(method_name=self.result.model_name, method_type=self.method_type,
+            display_id_source="reference_node_id", result_semantics_note=self.result.result_note,
+            warnings=list(self.result.parse_warnings), has_event_model=False, has_time_model=False)
+
+    def build_node_payload(self, clade_key, node_name=""):
+        payload = super().build_node_payload(clade_key, node_name)
+        if payload is not None:
+            payload.interpretation_note = self.result.result_note
+            payload.event_summary = "Not applicable: ancestral reconstruction, not sampled histories."
+        return payload
+
+
 class ContinuousTraitResultSchemaAdapter(BaseResultSchemaAdapter):
     method_name = "Continuous Trait ASR"
     method_type = "continuous_trait_asr"
@@ -630,12 +648,23 @@ class ContinuousTraitResultSchemaAdapter(BaseResultSchemaAdapter):
             "not a separately estimated within-branch history."
             % (uncertainty_labels.get(uncertainty_kind, "ancestral estimates"), estimator)
         )
+        if metadata.get("aggregation") == "equal_tree_posterior_mixture":
+            semantics_note += " " + str(self.result.result_note)
+        statistics = dict(getattr(self.result, "model_statistics", {}) or {})
+        failure_reasons = statistics.get("tree_failure_reasons")
+        if failure_reasons is None:
+            failure_reasons = [
+                "Tree %s failed: %s" % (item.get("tree_index"), item.get("error", ""))
+                for item in statistics.get("per_tree_runs", []) if item.get("status") == "failed"
+            ]
         return MethodSummarySchema(
             method_name=actual_name,
             method_type=self.method_type,
             input_tree_count=int(getattr(self.result, "input_tree_count", 1) or 1),
             effective_tree_count=int(getattr(self.result, "effective_tree_count", 1) or 1),
             is_tree_set=bool(metadata.get("tree_set", False)) or int(getattr(self.result, "input_tree_count", 1) or 1) > 1,
+            failed_tree_count=int(statistics.get("failed_tree_count", len(failure_reasons)) or 0),
+            tree_failure_reasons=list(failure_reasons),
             has_event_model=False,
             has_time_model=False,
             display_id_source="reference_node_id",
@@ -702,11 +731,20 @@ class ContinuousTraitResultSchemaAdapter(BaseResultSchemaAdapter):
             )
             if uncertainty_kind == "posterior_interval":
                 support_summary = "MCMC samples: %s" % int(getattr(node_result, "sample_count", 0) or 0)
+                if metadata.get("aggregation") == "equal_tree_posterior_mixture":
+                    support_summary += "; trees with clade: %s/%s" % (
+                        raw.get("supporting_tree_count", 0), raw.get("total_tree_count", 0))
             elif uncertainty_kind == "across_tree_percentile_interval":
                 support_summary = "supporting trees: %s" % int(getattr(node_result, "sample_count", 0) or 0)
             else:
                 support_summary = interval_label or "interval estimate"
 
+        supporting_trees = (int(raw["supporting_tree_count"]) if "supporting_tree_count" in raw else
+                            int(getattr(node_result, "sample_count", 0) or 0)
+                            if uncertainty_kind == "across_tree_percentile_interval"
+                            else int(getattr(self.result, "effective_tree_count", 1)))
+        total_trees = int(raw.get("total_tree_count", getattr(self.result, "effective_tree_count", 1)))
+        unmatched_trees = int(raw.get("unavailable_tree_count", max(0, total_trees - supporting_trees)))
         return NodePayloadSchema(
             method_name=str(getattr(self.result, "model_name", "") or self.method_name),
             clade_key=clade_key,
@@ -719,10 +757,9 @@ class ContinuousTraitResultSchemaAdapter(BaseResultSchemaAdapter):
             state_summary=summary,
             support_summary=support_summary,
             ambiguity_count=0,
-            supporting_tree_count=(int(getattr(node_result, "sample_count", 0) or 0)
-                                   if uncertainty_kind == "across_tree_percentile_interval"
-                                   else int(getattr(self.result, "effective_tree_count", 1))),
-            total_tree_count=int(getattr(self.result, "effective_tree_count", 1)),
+            supporting_tree_count=supporting_trees,
+            total_tree_count=total_trees,
+            unmatched_tree_count=unmatched_trees,
             state_counts={},
             state_supports={},
             event_summary="Continuous trait %s" % uncertainty_kind.replace("_", " "),
@@ -744,13 +781,18 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
         actual_name = str(getattr(self.result, "model_name", "") or "BioGeoBEARS")
         input_tree_count = int(getattr(self.result, "input_tree_count", 1) or 0)
         effective_tree_count = int(getattr(self.result, "effective_tree_count", 1) or 0)
-        is_tree_set = actual_name.startswith("S-BioGeoBEARS") or input_tree_count > 1
+        is_tree_set = actual_name.startswith(("S-BioGeoBEARS", "S-biogeo-rs", "S-BayesTraits")) or input_tree_count > 1
 
         semantics_note = (
             "BioGeoBEARS is run through an external Rscript process; "
             "the adapter reads node ancestral-state probabilities for single-tree DEC / DEC+J."
         )
-        if actual_name.startswith("BayesTraits"):
+        if actual_name.startswith(("biogeo-rs", "S-biogeo-rs")):
+            semantics_note = (
+                "biogeo-rs runs as an independent Rust CLI process. "
+                "Nodes display branch-top ancestral-range probabilities."
+            )
+        elif actual_name.startswith(("BayesTraits", "S-BayesTraits")):
             semantics_note = (
                 "BayesTraits MultiState is run through BayesTraitsV5.exe; "
                 "nodes display ancestral trait-state probabilities."
@@ -783,8 +825,8 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             unmatched_clade_count=int(getattr(self.result, "unmatched_clade_count", 0) or 0),
             tree_failure_reasons=list(getattr(self.result, "tree_failure_reasons", []) or []),
             is_tree_set=is_tree_set,
-            has_event_model=not actual_name.startswith("BayesTraits"),
-            has_time_model=not actual_name.startswith("BayesTraits"),
+            has_event_model=not actual_name.startswith(("BayesTraits", "S-BayesTraits")),
+            has_time_model=not actual_name.startswith(("BayesTraits", "S-BayesTraits")),
             display_id_source="reference_node_id",
             result_semantics_note=semantics_note,
             warnings=warnings,
@@ -805,7 +847,12 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             getattr(node_result, "unmatched_tree_count", max(0, total_tree_count - supporting_tree_count))
             or 0
         )
-        if str(getattr(self.result, "model_name", "") or "").startswith("S-BioGeoBEARS"):
+        if str(getattr(self.result, "model_name", "") or "").startswith("S-BayesTraits"):
+            support_summary = "Trees with valid node rows: %s / %s; logged rows: %s" % (
+                supporting_tree_count, total_tree_count,
+                node_result.raw_method_payload.get("sample_count", ""),
+            )
+        elif str(getattr(self.result, "model_name", "") or "").startswith(("S-BioGeoBEARS", "S-biogeo-rs")):
             support_summary = "Supporting trees: %s / %s; unmatched: %s" % (
                 supporting_tree_count,
                 total_tree_count,
@@ -832,10 +879,11 @@ class BioGeoBEARSResultSchemaAdapter(BaseResultSchemaAdapter):
             state_counts={},
             state_supports=state_supports,
             event_summary=str(getattr(node_result, "event_summary", "") or ""),
-            time_summary=str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs."),
+            time_summary=("not applicable" if str(getattr(self.result, "model_name", "")).startswith(("BayesTraits", "S-BayesTraits"))
+                          else str(getattr(node_result, "time_summary", "") or "Time summary is available on the result Information/Time tabs.")),
             interpretation_note=(
                 "Nodes display BayesTraits ancestral trait-state probabilities."
-                if str(getattr(self.result, "model_name", "") or "").startswith("BayesTraits")
+                if str(getattr(self.result, "model_name", "") or "").startswith(("BayesTraits", "S-BayesTraits"))
                 else "Nodes display BioGeoBEARS ancestral-state probabilities."
             ),
             raw_method_payload=self._to_raw_payload(node_result),

@@ -1,0 +1,3 @@
+﻿Model / tree,Stage,Start,Parameter,Initial,Final,Near boundary
+biogeo-rs DEC,Target model,1,d,0.010000000000000004,0.13809847026081684,No
+biogeo-rs DEC,Target model,1,e,0.010000000000000004,4.999999999999,Yes

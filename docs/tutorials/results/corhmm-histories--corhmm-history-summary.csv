@@ -1,0 +1,20 @@
+﻿Field,Value
+Trait,T1
+Model,ER
+Hidden rate categories,2
+Root prior,yang
+Histories,100
+Observed-state transitions,2375
+Joint-state transitions,4632
+Backend,corHMM::makeSimmap
+Backend version,2.10.5
+R version,R version 4.5.3 (2026-03-11 ucrt)
+Seed,29
+Parallel workers,4
+Sampling steps per branch,100000
+Fallback policy,Fail; no shortest-path substitute
+Source fit lnL,-21.1919344521391
+Optimizer convergence,Not reported by corHMM 2.10.5
+Uncertainty,Histories conditional on saved Q; rate uncertainty not sampled
+Adjusted branches,0
+Offset added to each branch,0

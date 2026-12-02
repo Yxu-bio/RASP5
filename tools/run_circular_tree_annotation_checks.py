@@ -35,9 +35,8 @@ def main():
     bootstrap.inject_vendor_packages()
     app = bootstrap.build_qt_application()
     app.setQuitOnLastWindowClosed(False)
-    from PyQt5.QtCore import QPointF, Qt
+    from PyQt5.QtCore import QPoint, QPointF, Qt
     from PyQt5.QtTest import QTest
-    from PyQt5.QtWidgets import QToolBar
     from ete3 import Tree
     from gui.dialogs.result_view_window import ResultViewWindow
     from infrastructure.tree.tree_annotations import TreeLabel, input_support
@@ -55,10 +54,14 @@ def main():
         return [item for item in view.scene().items() if isinstance(item, TreeLabel)]
 
     def click(window, action):
-        toolbar = window.findChildren(QToolBar)[0]
-        button = toolbar.widgetForAction(action)
-        assert button.isVisible(), action.text()
-        QTest.mouseClick(button, Qt.LeftButton)
+        if action is window.circular_tree_action:
+            window.show_tree_settings(window.appearance_layout_page)
+            QTest.keyClick(window.tree_shape, Qt.Key_Up if action.isChecked() else Qt.Key_Down)
+        else:
+            window.show_tree_settings(window.appearance_labels_page)
+            button = window.annotation_checks[action]
+            assert button.isVisible(), action.text()
+            QTest.mouseClick(button, Qt.LeftButton, pos=QPoint(8, button.height() // 2))
         QTest.qWait(25)
 
     def readable(label, view):
@@ -122,18 +125,22 @@ def main():
     assert len({(p.x(), p.y()) for p in zero_points.values()}) == len(list(zero.traverse()))
     assert all(node.dist == 0 for node in zero.traverse())
     assert {label.text() for label in labels(zero_view) if label.kind == "lengths"} == {"0"}
-    assert "topology spacing" in zero_window.statusBar().currentMessage()
+    assert "cladogram" in zero_window.statusBar().currentMessage().lower()
+    zero_window.node_info_panel.top_tabs.setCurrentWidget(zero_window.node_info_panel.list_tab)
+    assert not zero_window.current_selected_clade_key
     point = zero_points[zero.children[0]]
     QTest.mouseClick(zero_view.viewport(), Qt.LeftButton, pos=zero_view.mapFromScene(point))
     QTest.qWait(50)
     assert zero_window.current_selected_clade_key == "A|B"
     assert zero_window.grab().save(str(work / "zero_lengths_topology.png"))
     zero_renderer.export_tree_svg(str(work / "zero_lengths_topology.svg"))
-    assert "all input branch lengths are zero" in (work / "zero_lengths_topology.svg").read_text(encoding="utf-8")
+    from xml.etree import ElementTree
+    exported = ElementTree.parse(work / "zero_lengths_topology.svg")
+    assert sum(t.text == "0" for t in exported.iter("{http://www.w3.org/2000/svg}text")) == len(zero_points) - 1
     zero_window.close()
     zero_window.deleteLater()
     app.processEvents()
-    passed("All-zero branches: explicit display-only topology spacing, original zeros, node picking and export notice")
+    passed("All-zero branches: cladogram spacing, original zero labels on canvas and export, and node picking")
 
     sources = {"small": ROOT / "data/benchmarks/psychotria/Psychotria.tree",
                "large": old.LARGE_TREE_PATH}
@@ -176,7 +183,7 @@ def main():
                 assert before_scale == renderer.adapter.tree_style._scale
                 assert before_points == endpoints(renderer.adapter)
         report["timings"][name + "_toggle_max_s"] = max(toggle_times)
-        passed(name + ": actual toolbar toggles keep the scene, branch endpoints, scale and viewport")
+        passed(name + ": Labels checkboxes keep the scene, branch endpoints, scale and viewport")
 
         for action in (window.show_leaf_name_action, window.show_branch_length_action,
                        window.show_branch_support_action):

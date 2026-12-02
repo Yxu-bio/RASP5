@@ -221,10 +221,10 @@ class BBMDatasetBuilder:
     def _mrbayes_commands(self, config: BBMConfig, selected_records, taxon_count: int) -> List[str]:
         commands = ["outgroup %s;" % (taxon_count + 2)]
 
+        commands.append("lset nst=1 rates=equal;")
         if config.state_frequency_model == "JC":
-            commands.append("lset nst=1 rates=equal;")
+            commands.append("prset statefreqpr=fixed(equal);")
         else:
-            commands.append("lset nst=1 rates=equal;")
             commands.append(
                 "prset statefreqpr=dirichlet(%s,%s);"
                 % (self._format_float(config.dirichlet_alpha), self._format_float(config.dirichlet_beta))

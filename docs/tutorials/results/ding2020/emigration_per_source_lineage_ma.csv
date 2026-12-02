@@ -1,0 +1,369 @@
+﻿group,region,younger_ma,older_ma,metric,median,low,high,available
+All clades,Hengduan,0.0,1.0,emigration_per_source_lineage_ma,0.20642174871827446,0.1871659054011995,0.2281045823876755,100
+All clades,Hengduan,1.0,2.0,emigration_per_source_lineage_ma,0.13070040693130675,0.10639163979732844,0.1476331231582119,100
+All clades,Hengduan,2.0,3.0,emigration_per_source_lineage_ma,0.10215677179962895,0.0896073867713977,0.12306258934041249,100
+All clades,Hengduan,3.0,4.0,emigration_per_source_lineage_ma,0.09215996883058294,0.06979571699654816,0.1118906212530266,100
+All clades,Hengduan,4.0,5.0,emigration_per_source_lineage_ma,0.08557101855560005,0.06257651607651607,0.10249974138058433,100
+All clades,Hengduan,5.0,6.0,emigration_per_source_lineage_ma,0.07788930976430977,0.057219291125541125,0.09976039621080193,100
+All clades,Hengduan,6.0,7.0,emigration_per_source_lineage_ma,0.06675824175824176,0.04444291819291819,0.08710268279329052,100
+All clades,Hengduan,7.0,8.0,emigration_per_source_lineage_ma,0.06708999894507228,0.04467780512927949,0.09216997156678114,100
+All clades,Hengduan,8.0,9.0,emigration_per_source_lineage_ma,0.063583965491596,0.04165167865707434,0.08653938935217154,100
+All clades,Hengduan,9.0,10.0,emigration_per_source_lineage_ma,0.05519480519480519,0.03266814204314204,0.07837059620596207,100
+All clades,Hengduan,10.0,11.0,emigration_per_source_lineage_ma,0.060349530527254,0.03571428571428571,0.08383956386292832,100
+All clades,Hengduan,11.0,12.0,emigration_per_source_lineage_ma,0.057701764091216426,0.02766729797979798,0.08019791879208324,100
+All clades,Hengduan,12.0,13.0,emigration_per_source_lineage_ma,0.059759271307742355,0.03588643790849673,0.09853761214630778,100
+All clades,Hengduan,13.0,14.0,emigration_per_source_lineage_ma,0.06190571403181374,0.026593837535014004,0.1032484311554079,100
+All clades,Hengduan,14.0,15.0,emigration_per_source_lineage_ma,0.04976001199940003,0.017228075776926352,0.08048316558830576,100
+All clades,Hengduan,15.0,16.0,emigration_per_source_lineage_ma,0.04723433782712133,0.02120414673046252,0.08519897959183674,100
+All clades,Hengduan,16.0,17.0,emigration_per_source_lineage_ma,0.05136183261183261,0.01744186046511628,0.08930860805860806,100
+All clades,Hengduan,17.0,18.0,emigration_per_source_lineage_ma,0.04065040650406504,0.012492283950617284,0.08629529988922297,100
+All clades,Hengduan,18.0,19.0,emigration_per_source_lineage_ma,0.044539958435669755,0.0123535548066121,0.08796975546975547,100
+All clades,Hengduan,19.0,20.0,emigration_per_source_lineage_ma,0.03787878787878788,0.014285714285714285,0.08333333333333333,100
+All clades,Hengduan,20.0,21.0,emigration_per_source_lineage_ma,0.043859649122807015,0.0074228855721393035,0.08502545672356993,100
+All clades,Hengduan,21.0,22.0,emigration_per_source_lineage_ma,0.0476233671988389,0.00969387755102041,0.09634615384615385,100
+All clades,Hengduan,22.0,23.0,emigration_per_source_lineage_ma,0.03929249762583096,0.00848727422003284,0.08803030303030301,100
+All clades,Hengduan,23.0,24.0,emigration_per_source_lineage_ma,0.03614982578397212,0.0,0.10025362318840579,100
+All clades,Hengduan,24.0,25.0,emigration_per_source_lineage_ma,0.05,0.0,0.12700746965452847,100
+All clades,Hengduan,25.0,26.0,emigration_per_source_lineage_ma,0.035098522167487683,0.0,0.0967741935483871,100
+All clades,Hengduan,26.0,27.0,emigration_per_source_lineage_ma,0.03333333333333333,0.0,0.0967741935483871,100
+All clades,Hengduan,27.0,28.0,emigration_per_source_lineage_ma,0.034482758620689655,0.0,0.10404509283819625,100
+All clades,Hengduan,28.0,29.0,emigration_per_source_lineage_ma,0.03774928774928775,0.0,0.09090909090909091,100
+All clades,Hengduan,29.0,30.0,emigration_per_source_lineage_ma,0.045454545454545456,0.0,0.125,100
+All clades,Hengduan,30.0,31.0,emigration_per_source_lineage_ma,0.05,0.0,0.11801470588235292,100
+All clades,Hengduan,31.0,32.0,emigration_per_source_lineage_ma,0.025816993464052286,0.0,0.11843137254901956,100
+All clades,Hengduan,32.0,33.0,emigration_per_source_lineage_ma,0.0,0.0,0.18756944444444443,100
+All clades,Hengduan,33.0,34.0,emigration_per_source_lineage_ma,0.0,0.0,0.1113247863247863,100
+All clades,Hengduan,34.0,35.0,emigration_per_source_lineage_ma,0.0,0.0,0.12708333333333321,100
+All clades,Hengduan,35.0,36.0,emigration_per_source_lineage_ma,0.0,0.0,0.14285714285714285,100
+All clades,Hengduan,36.0,37.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,100
+All clades,Hengduan,37.0,38.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,100
+All clades,Hengduan,38.0,39.0,emigration_per_source_lineage_ma,0.0,0.0,0.10214285714285702,100
+All clades,Hengduan,39.0,40.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,100
+All clades,Hengduan,40.0,41.0,emigration_per_source_lineage_ma,0.0,0.0,0.16833333333333322,100
+All clades,Hengduan,41.0,42.0,emigration_per_source_lineage_ma,0.0,0.0,0.16874999999999987,100
+All clades,Hengduan,42.0,43.0,emigration_per_source_lineage_ma,0.0,0.0,0.2,99
+All clades,Hengduan,43.0,44.0,emigration_per_source_lineage_ma,0.0,0.0,0.14523809523809508,99
+All clades,Hengduan,44.0,45.0,emigration_per_source_lineage_ma,0.0,0.0,0.14523809523809508,99
+All clades,Hengduan,45.0,46.0,emigration_per_source_lineage_ma,0.0,0.0,0.14571428571428555,100
+All clades,Hengduan,46.0,47.0,emigration_per_source_lineage_ma,0.0,0.0,0.20499999999999974,99
+All clades,Hengduan,47.0,48.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,96
+All clades,Hengduan,48.0,49.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999999524,95
+All clades,Hengduan,49.0,50.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,95
+All clades,Hengduan,50.0,51.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,92
+All clades,Hengduan,51.0,52.0,emigration_per_source_lineage_ma,0.0,0.0,0.14999999999999858,89
+All clades,Hengduan,52.0,53.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,85
+All clades,Hengduan,53.0,54.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,82
+All clades,Hengduan,54.0,55.0,emigration_per_source_lineage_ma,0.0,0.0,0.12124999999999986,84
+All clades,Hengduan,55.0,56.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,83
+All clades,Hengduan,56.0,57.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,85
+All clades,Hengduan,57.0,58.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,82
+All clades,Hengduan,58.0,59.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,89
+All clades,Hengduan,59.0,60.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,75
+All clades,Hengduan,60.0,61.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,71
+All clades,Hengduan,61.0,62.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,71
+All clades,Hengduan,62.0,63.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,71
+All clades,Hengduan,63.0,64.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,71
+All clades,Hengduan,64.0,65.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,70
+All clades,Hengduan,65.0,66.0,emigration_per_source_lineage_ma,0.0,0.0,0.32499999999999984,63
+All clades,Hengduan,66.0,67.0,emigration_per_source_lineage_ma,0.0,0.0,0.21249999999999858,64
+All clades,Hengduan,67.0,68.0,emigration_per_source_lineage_ma,0.0,0.0,0.09999999999999984,63
+All clades,Hengduan,68.0,69.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,62
+All clades,Hengduan,69.0,70.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,62
+All clades,Hengduan,70.0,71.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,61
+All clades,Hengduan,71.0,72.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,61
+All clades,Hengduan,72.0,73.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Hengduan,73.0,74.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Hengduan,74.0,75.0,emigration_per_source_lineage_ma,0.0,0.0,0.3374999999999999,14
+All clades,Hengduan,75.0,76.0,emigration_per_source_lineage_ma,0.0,0.0,0.1999999999999993,13
+All clades,Hengduan,76.0,77.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,11
+All clades,Hengduan,77.0,78.0,emigration_per_source_lineage_ma,0.0,0.0,0.5499999999999989,10
+All clades,Hengduan,78.0,79.0,emigration_per_source_lineage_ma,0.0,0.0,0.27499999999999947,10
+All clades,Hengduan,79.0,80.0,emigration_per_source_lineage_ma,0.0,0.0,0.11666666666666654,14
+All clades,Hengduan,80.0,81.0,emigration_per_source_lineage_ma,0.0,0.0,0.6999999999999993,13
+All clades,Hengduan,81.0,82.0,emigration_per_source_lineage_ma,0.0,0.0,0.09999999999999964,15
+All clades,Hengduan,82.0,83.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,17
+All clades,Hengduan,83.0,84.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,18
+All clades,Hengduan,84.0,85.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,18
+All clades,Hengduan,85.0,86.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,19
+All clades,Hengduan,86.0,87.0,emigration_per_source_lineage_ma,0.0,0.0,0.06666666666666643,17
+All clades,Hengduan,87.0,88.0,emigration_per_source_lineage_ma,0.0,0.0,0.025000000000000355,20
+All clades,Hengduan,88.0,89.0,emigration_per_source_lineage_ma,0.0,0.0,0.07499999999999929,18
+All clades,Hengduan,89.0,90.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333327,17
+All clades,Hengduan,90.0,91.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,16
+All clades,Hengduan,91.0,92.0,emigration_per_source_lineage_ma,NA,NA,NA,0
+All clades,Himalaya,0.0,1.0,emigration_per_source_lineage_ma,0.2201135831670239,0.18381653712536067,0.2543768922969251,100
+All clades,Himalaya,1.0,2.0,emigration_per_source_lineage_ma,0.14560554749233995,0.10839178048480375,0.1779114384433533,100
+All clades,Himalaya,2.0,3.0,emigration_per_source_lineage_ma,0.11304883512544803,0.08360632759311173,0.14993392558152407,100
+All clades,Himalaya,3.0,4.0,emigration_per_source_lineage_ma,0.10271317829457365,0.07128571428571429,0.14048269581056466,100
+All clades,Himalaya,4.0,5.0,emigration_per_source_lineage_ma,0.09939254478769924,0.06074977116366965,0.13562001145352373,100
+All clades,Himalaya,5.0,6.0,emigration_per_source_lineage_ma,0.08515791882819652,0.05150796460176991,0.12049471992653808,100
+All clades,Himalaya,6.0,7.0,emigration_per_source_lineage_ma,0.07292250233426703,0.042884926247726815,0.12437782043510472,100
+All clades,Himalaya,7.0,8.0,emigration_per_source_lineage_ma,0.06960594315245477,0.02811244979919679,0.11763257575757574,100
+All clades,Himalaya,8.0,9.0,emigration_per_source_lineage_ma,0.0644814552326955,0.03139662447257384,0.11544871794871794,100
+All clades,Himalaya,9.0,10.0,emigration_per_source_lineage_ma,0.06878306878306878,0.023711943793911006,0.1343113912231559,100
+All clades,Himalaya,10.0,11.0,emigration_per_source_lineage_ma,0.07206095791001452,0.028711035696329816,0.1322997937404717,100
+All clades,Himalaya,11.0,12.0,emigration_per_source_lineage_ma,0.08653846153846154,0.022632575757575758,0.15183531746031745,100
+All clades,Himalaya,12.0,13.0,emigration_per_source_lineage_ma,0.06944444444444445,0.012470238095238097,0.12782421479229988,100
+All clades,Himalaya,13.0,14.0,emigration_per_source_lineage_ma,0.07247899159663865,0.013478863478863479,0.16214285714285712,100
+All clades,Himalaya,14.0,15.0,emigration_per_source_lineage_ma,0.06534679089026915,0.0,0.16666666666666666,100
+All clades,Himalaya,15.0,16.0,emigration_per_source_lineage_ma,0.0680415263748597,0.0,0.17445436507936504,100
+All clades,Himalaya,16.0,17.0,emigration_per_source_lineage_ma,0.07142857142857142,0.0,0.19705710955710953,100
+All clades,Himalaya,17.0,18.0,emigration_per_source_lineage_ma,0.0691786283891547,0.0,0.1788095238095238,100
+All clades,Himalaya,18.0,19.0,emigration_per_source_lineage_ma,0.05917366946778711,0.0,0.20393518518518516,100
+All clades,Himalaya,19.0,20.0,emigration_per_source_lineage_ma,0.06776556776556776,0.0,0.20381263616557732,100
+All clades,Himalaya,20.0,21.0,emigration_per_source_lineage_ma,0.0625,0.0,0.196078431372549,100
+All clades,Himalaya,21.0,22.0,emigration_per_source_lineage_ma,0.07359307359307359,0.0,0.2674358974358974,100
+All clades,Himalaya,22.0,23.0,emigration_per_source_lineage_ma,0.0625,0.0,0.29166666666666663,98
+All clades,Himalaya,23.0,24.0,emigration_per_source_lineage_ma,0.05555555555555555,0.0,0.28670634920634913,100
+All clades,Himalaya,24.0,25.0,emigration_per_source_lineage_ma,0.0,0.0,0.3524999999999998,100
+All clades,Himalaya,25.0,26.0,emigration_per_source_lineage_ma,0.0,0.0,0.36874999999999997,96
+All clades,Himalaya,26.0,27.0,emigration_per_source_lineage_ma,0.0,0.0,0.1738095238095234,98
+All clades,Himalaya,27.0,28.0,emigration_per_source_lineage_ma,0.0,0.0,0.3033333333333331,99
+All clades,Himalaya,28.0,29.0,emigration_per_source_lineage_ma,0.0,0.0,0.20749999999999957,98
+All clades,Himalaya,29.0,30.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,95
+All clades,Himalaya,30.0,31.0,emigration_per_source_lineage_ma,0.0,0.0,0.22250000000000014,92
+All clades,Himalaya,31.0,32.0,emigration_per_source_lineage_ma,0.0,0.0,0.2,93
+All clades,Himalaya,32.0,33.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,92
+All clades,Himalaya,33.0,34.0,emigration_per_source_lineage_ma,0.0,0.0,0.40833333333333377,92
+All clades,Himalaya,34.0,35.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,89
+All clades,Himalaya,35.0,36.0,emigration_per_source_lineage_ma,0.0,0.0,0.2208333333333326,88
+All clades,Himalaya,36.0,37.0,emigration_per_source_lineage_ma,0.0,0.0,0.38571428571428407,89
+All clades,Himalaya,37.0,38.0,emigration_per_source_lineage_ma,0.0,0.0,0.1875,86
+All clades,Himalaya,38.0,39.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,86
+All clades,Himalaya,39.0,40.0,emigration_per_source_lineage_ma,0.0,0.0,0.46666666666666623,85
+All clades,Himalaya,40.0,41.0,emigration_per_source_lineage_ma,0.0,0.0,0.4749999999999991,64
+All clades,Himalaya,41.0,42.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,68
+All clades,Himalaya,42.0,43.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,67
+All clades,Himalaya,43.0,44.0,emigration_per_source_lineage_ma,0.0,0.0,0.17499999999999893,67
+All clades,Himalaya,44.0,45.0,emigration_per_source_lineage_ma,0.0,0.0,0.40833333333333377,72
+All clades,Himalaya,45.0,46.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,73
+All clades,Himalaya,46.0,47.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,61
+All clades,Himalaya,47.0,48.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,63
+All clades,Himalaya,48.0,49.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,61
+All clades,Himalaya,49.0,50.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,67
+All clades,Himalaya,50.0,51.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,66
+All clades,Himalaya,51.0,52.0,emigration_per_source_lineage_ma,0.0,0.0,0.4583333333333333,66
+All clades,Himalaya,52.0,53.0,emigration_per_source_lineage_ma,0.0,0.0,0.1875,66
+All clades,Himalaya,53.0,54.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,62
+All clades,Himalaya,54.0,55.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,63
+All clades,Himalaya,55.0,56.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,61
+All clades,Himalaya,56.0,57.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,61
+All clades,Himalaya,57.0,58.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,63
+All clades,Himalaya,58.0,59.0,emigration_per_source_lineage_ma,0.0,0.0,0.1999999999999993,65
+All clades,Himalaya,59.0,60.0,emigration_per_source_lineage_ma,0.0,0.0,0.48333333333333306,43
+All clades,Himalaya,60.0,61.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,44
+All clades,Himalaya,61.0,62.0,emigration_per_source_lineage_ma,0.0,0.0,0.22499999999999964,43
+All clades,Himalaya,62.0,63.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,41
+All clades,Himalaya,63.0,64.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,36
+All clades,Himalaya,64.0,65.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,36
+All clades,Himalaya,65.0,66.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,32
+All clades,Himalaya,66.0,67.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,32
+All clades,Himalaya,67.0,68.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,31
+All clades,Himalaya,68.0,69.0,emigration_per_source_lineage_ma,0.0,0.0,0.13333333333333286,33
+All clades,Himalaya,69.0,70.0,emigration_per_source_lineage_ma,0.0,0.0,0.08749999999999947,34
+All clades,Himalaya,70.0,71.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,34
+All clades,Himalaya,71.0,72.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,35
+All clades,Himalaya,72.0,73.0,emigration_per_source_lineage_ma,0.0,0.0,0.29999999999999893,15
+All clades,Himalaya,73.0,74.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Himalaya,74.0,75.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,14
+All clades,Himalaya,75.0,76.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,16
+All clades,Himalaya,76.0,77.0,emigration_per_source_lineage_ma,0.0,0.0,0.14999999999999947,15
+All clades,Himalaya,77.0,78.0,emigration_per_source_lineage_ma,0.0,0.0,0.16249999999999987,8
+All clades,Himalaya,78.0,79.0,emigration_per_source_lineage_ma,0.0,0.0,0.38749999999999973,10
+All clades,Himalaya,79.0,80.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,11
+All clades,Himalaya,80.0,81.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,11
+All clades,Himalaya,81.0,82.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,11
+All clades,Himalaya,82.0,83.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,12
+All clades,Himalaya,83.0,84.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,16
+All clades,Himalaya,84.0,85.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Himalaya,85.0,86.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,16
+All clades,Himalaya,86.0,87.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Himalaya,87.0,88.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,14
+All clades,Himalaya,88.0,89.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Himalaya,89.0,90.0,emigration_per_source_lineage_ma,0.0,0.0,0.38333333333333314,15
+All clades,Himalaya,90.0,91.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,18
+All clades,Himalaya,91.0,92.0,emigration_per_source_lineage_ma,NA,NA,NA,0
+All clades,THH,0.0,1.0,emigration_per_source_lineage_ma,0.07149785151710059,0.06148487411101736,0.08365787184422892,100
+All clades,THH,1.0,2.0,emigration_per_source_lineage_ma,0.04675083211982525,0.03748730248306997,0.0599074449007925,100
+All clades,THH,2.0,3.0,emigration_per_source_lineage_ma,0.03864092321349312,0.027435316767777503,0.04950192318221638,100
+All clades,THH,3.0,4.0,emigration_per_source_lineage_ma,0.03313260526882818,0.02386203083727502,0.043196498365214775,100
+All clades,THH,4.0,5.0,emigration_per_source_lineage_ma,0.03152373941847626,0.021233329178611492,0.04132240772945707,100
+All clades,THH,5.0,6.0,emigration_per_source_lineage_ma,0.029070204167480435,0.015743408786230487,0.04166181324014754,100
+All clades,THH,6.0,7.0,emigration_per_source_lineage_ma,0.026786915468746106,0.01762992040742362,0.039315639487899276,100
+All clades,THH,7.0,8.0,emigration_per_source_lineage_ma,0.02697831019268804,0.01525477080464293,0.043825783879066285,100
+All clades,THH,8.0,9.0,emigration_per_source_lineage_ma,0.026627452010188808,0.011968961485313397,0.04095989480604865,100
+All clades,THH,9.0,10.0,emigration_per_source_lineage_ma,0.02456140350877193,0.013552496871800705,0.04005479452054794,100
+All clades,THH,10.0,11.0,emigration_per_source_lineage_ma,0.026367686283411837,0.015145819093187515,0.04443594734890619,100
+All clades,THH,11.0,12.0,emigration_per_source_lineage_ma,0.02631578947368421,0.00904977375565611,0.04505523623170682,100
+All clades,THH,12.0,13.0,emigration_per_source_lineage_ma,0.02610983856893543,0.010201491764218376,0.05350484174013585,100
+All clades,THH,13.0,14.0,emigration_per_source_lineage_ma,0.029586834733893556,0.012195121951219513,0.053577420901246404,100
+All clades,THH,14.0,15.0,emigration_per_source_lineage_ma,0.020833333333333332,0.006752252252252252,0.042599444958371875,100
+All clades,THH,15.0,16.0,emigration_per_source_lineage_ma,0.024691776182089148,0.007692307692307693,0.05108286252354048,100
+All clades,THH,16.0,17.0,emigration_per_source_lineage_ma,0.02702702702702703,0.008924620733249051,0.05112425501173921,100
+All clades,THH,17.0,18.0,emigration_per_source_lineage_ma,0.021052631578947368,0.0,0.052138741134751775,100
+All clades,THH,18.0,19.0,emigration_per_source_lineage_ma,0.022727272727272728,0.0,0.05330969267139479,100
+All clades,THH,19.0,20.0,emigration_per_source_lineage_ma,0.024096385542168676,0.0,0.04608779947375709,100
+All clades,THH,20.0,21.0,emigration_per_source_lineage_ma,0.025807525807525808,0.0,0.045562770562770555,100
+All clades,THH,21.0,22.0,emigration_per_source_lineage_ma,0.029411764705882353,0.0,0.06075036075036074,100
+All clades,THH,22.0,23.0,emigration_per_source_lineage_ma,0.01639344262295082,0.0,0.05186520376175548,100
+All clades,THH,23.0,24.0,emigration_per_source_lineage_ma,0.019230769230769232,0.0,0.061224489795918366,100
+All clades,THH,24.0,25.0,emigration_per_source_lineage_ma,0.021980676328502417,0.0,0.07170329670329668,100
+All clades,THH,25.0,26.0,emigration_per_source_lineage_ma,0.02564102564102564,0.0,0.07335834896810504,100
+All clades,THH,26.0,27.0,emigration_per_source_lineage_ma,0.02564102564102564,0.0,0.07367886178861785,100
+All clades,THH,27.0,28.0,emigration_per_source_lineage_ma,0.0,0.0,0.059330628803245404,100
+All clades,THH,28.0,29.0,emigration_per_source_lineage_ma,0.0,0.0,0.06666666666666667,100
+All clades,THH,29.0,30.0,emigration_per_source_lineage_ma,0.0,0.0,0.09090909090909091,100
+All clades,THH,30.0,31.0,emigration_per_source_lineage_ma,0.03774928774928775,0.0,0.10526315789473684,100
+All clades,THH,31.0,32.0,emigration_per_source_lineage_ma,0.0,0.0,0.09136363636363634,100
+All clades,THH,32.0,33.0,emigration_per_source_lineage_ma,0.0,0.0,0.1118055555555555,100
+All clades,THH,33.0,34.0,emigration_per_source_lineage_ma,0.0,0.0,0.07762237762237759,100
+All clades,THH,34.0,35.0,emigration_per_source_lineage_ma,0.0,0.0,0.07724358974358973,100
+All clades,THH,35.0,36.0,emigration_per_source_lineage_ma,0.0,0.0,0.1111111111111111,100
+All clades,THH,36.0,37.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,100
+All clades,THH,37.0,38.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,100
+All clades,THH,38.0,39.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,100
+All clades,THH,39.0,40.0,emigration_per_source_lineage_ma,0.0,0.0,0.12589285714285708,100
+All clades,THH,40.0,41.0,emigration_per_source_lineage_ma,0.0,0.0,0.2,100
+All clades,THH,41.0,42.0,emigration_per_source_lineage_ma,0.0,0.0,0.14404761904761898,100
+All clades,THH,42.0,43.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,100
+All clades,THH,43.0,44.0,emigration_per_source_lineage_ma,0.0,0.0,0.08630952380952364,100
+All clades,THH,44.0,45.0,emigration_per_source_lineage_ma,0.0,0.0,0.09136363636363634,100
+All clades,THH,45.0,46.0,emigration_per_source_lineage_ma,0.0,0.0,0.006249999999999645,100
+All clades,THH,46.0,47.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,100
+All clades,THH,47.0,48.0,emigration_per_source_lineage_ma,0.0,0.0,0.1111111111111111,100
+All clades,THH,48.0,49.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,100
+All clades,THH,49.0,50.0,emigration_per_source_lineage_ma,0.0,0.0,0.007142857142856737,100
+All clades,THH,50.0,51.0,emigration_per_source_lineage_ma,0.0,0.0,0.01666666666666572,99
+All clades,THH,51.0,52.0,emigration_per_source_lineage_ma,0.0,0.0,0.1464285714285712,98
+All clades,THH,52.0,53.0,emigration_per_source_lineage_ma,0.0,0.0,0.03333333333333144,97
+All clades,THH,53.0,54.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,97
+All clades,THH,54.0,55.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,98
+All clades,THH,55.0,56.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,97
+All clades,THH,56.0,57.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,97
+All clades,THH,57.0,58.0,emigration_per_source_lineage_ma,0.0,0.0,0.02499999999999858,98
+All clades,THH,58.0,59.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,99
+All clades,THH,59.0,60.0,emigration_per_source_lineage_ma,0.0,0.0,0.1374999999999993,90
+All clades,THH,60.0,61.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,85
+All clades,THH,61.0,62.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,85
+All clades,THH,62.0,63.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,83
+All clades,THH,63.0,64.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,84
+All clades,THH,64.0,65.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,86
+All clades,THH,65.0,66.0,emigration_per_source_lineage_ma,0.0,0.0,0.2375000000000007,82
+All clades,THH,66.0,67.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,84
+All clades,THH,67.0,68.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,83
+All clades,THH,68.0,69.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,82
+All clades,THH,69.0,70.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,81
+All clades,THH,70.0,71.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,79
+All clades,THH,71.0,72.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,80
+All clades,THH,72.0,73.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,33
+All clades,THH,73.0,74.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,33
+All clades,THH,74.0,75.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,32
+All clades,THH,75.0,76.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,33
+All clades,THH,76.0,77.0,emigration_per_source_lineage_ma,0.0,0.0,0.14999999999999947,29
+All clades,THH,77.0,78.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,21
+All clades,THH,78.0,79.0,emigration_per_source_lineage_ma,0.0,0.0,0.4499999999999993,23
+All clades,THH,79.0,80.0,emigration_per_source_lineage_ma,0.0,0.0,0.6999999999999993,27
+All clades,THH,80.0,81.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,29
+All clades,THH,81.0,82.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,33
+All clades,THH,82.0,83.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,35
+All clades,THH,83.0,84.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,38
+All clades,THH,84.0,85.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,37
+All clades,THH,85.0,86.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,39
+All clades,THH,86.0,87.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,38
+All clades,THH,87.0,88.0,emigration_per_source_lineage_ma,0.0,0.0,0.5249999999999986,40
+All clades,THH,88.0,89.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,39
+All clades,THH,89.0,90.0,emigration_per_source_lineage_ma,0.0,0.0,0.05000000000000071,39
+All clades,THH,90.0,91.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,40
+All clades,THH,91.0,92.0,emigration_per_source_lineage_ma,NA,NA,NA,0
+All clades,Tibetan Plateau,0.0,1.0,emigration_per_source_lineage_ma,0.34902874902874903,0.27898018352755727,0.4165184157194466,100
+All clades,Tibetan Plateau,1.0,2.0,emigration_per_source_lineage_ma,0.17300846104725415,0.12464521676169789,0.23162057829136598,100
+All clades,Tibetan Plateau,2.0,3.0,emigration_per_source_lineage_ma,0.13498498498498498,0.08726040730757711,0.1793783068783069,100
+All clades,Tibetan Plateau,3.0,4.0,emigration_per_source_lineage_ma,0.12889891930369507,0.07851656947802588,0.1954091359719362,100
+All clades,Tibetan Plateau,4.0,5.0,emigration_per_source_lineage_ma,0.1114916286149163,0.05989249465811966,0.1711694809255785,100
+All clades,Tibetan Plateau,5.0,6.0,emigration_per_source_lineage_ma,0.10845959595959595,0.06378406708595388,0.16379553867134228,100
+All clades,Tibetan Plateau,6.0,7.0,emigration_per_source_lineage_ma,0.0982160312805474,0.04381665299425759,0.17011163439734864,100
+All clades,Tibetan Plateau,7.0,8.0,emigration_per_source_lineage_ma,0.10094364699627856,0.03318181818181818,0.18037308673469388,100
+All clades,Tibetan Plateau,8.0,9.0,emigration_per_source_lineage_ma,0.09793265132139813,0.02981578947368421,0.1762193362193362,100
+All clades,Tibetan Plateau,9.0,10.0,emigration_per_source_lineage_ma,0.08641975308641975,0.02622549019607843,0.17846339987900786,100
+All clades,Tibetan Plateau,10.0,11.0,emigration_per_source_lineage_ma,0.1,0.019162087912087913,0.1809480676328502,100
+All clades,Tibetan Plateau,11.0,12.0,emigration_per_source_lineage_ma,0.08477011494252873,0.029131652661064426,0.1867083333333333,100
+All clades,Tibetan Plateau,12.0,13.0,emigration_per_source_lineage_ma,0.09296296296296297,0.0,0.21174242424242415,100
+All clades,Tibetan Plateau,13.0,14.0,emigration_per_source_lineage_ma,0.09375,0.0,0.2230902777777777,100
+All clades,Tibetan Plateau,14.0,15.0,emigration_per_source_lineage_ma,0.06379731379731379,0.0,0.17754289215686272,100
+All clades,Tibetan Plateau,15.0,16.0,emigration_per_source_lineage_ma,0.07142857142857142,0.0,0.18873106060606054,100
+All clades,Tibetan Plateau,16.0,17.0,emigration_per_source_lineage_ma,0.08333333333333333,0.0,0.25604575163398685,100
+All clades,Tibetan Plateau,17.0,18.0,emigration_per_source_lineage_ma,0.08333333333333333,0.0,0.25,100
+All clades,Tibetan Plateau,18.0,19.0,emigration_per_source_lineage_ma,0.0625,0.0,0.2041245791245791,100
+All clades,Tibetan Plateau,19.0,20.0,emigration_per_source_lineage_ma,0.06944444444444443,0.0,0.21468253968253964,100
+All clades,Tibetan Plateau,20.0,21.0,emigration_per_source_lineage_ma,0.0625,0.0,0.21428571428571427,100
+All clades,Tibetan Plateau,21.0,22.0,emigration_per_source_lineage_ma,0.08712121212121213,0.0,0.223611111111111,100
+All clades,Tibetan Plateau,22.0,23.0,emigration_per_source_lineage_ma,0.05277777777777778,0.0,0.25,100
+All clades,Tibetan Plateau,23.0,24.0,emigration_per_source_lineage_ma,0.061553030303030304,0.0,0.3333333333333333,100
+All clades,Tibetan Plateau,24.0,25.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,100
+All clades,Tibetan Plateau,25.0,26.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,99
+All clades,Tibetan Plateau,26.0,27.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,97
+All clades,Tibetan Plateau,27.0,28.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,97
+All clades,Tibetan Plateau,28.0,29.0,emigration_per_source_lineage_ma,0.0,0.0,0.17666666666666658,95
+All clades,Tibetan Plateau,29.0,30.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,89
+All clades,Tibetan Plateau,30.0,31.0,emigration_per_source_lineage_ma,0.0,0.0,0.20333333333333325,93
+All clades,Tibetan Plateau,31.0,32.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,89
+All clades,Tibetan Plateau,32.0,33.0,emigration_per_source_lineage_ma,0.0,0.0,0.2,85
+All clades,Tibetan Plateau,33.0,34.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,83
+All clades,Tibetan Plateau,34.0,35.0,emigration_per_source_lineage_ma,0.0,0.0,0.09500000000000029,82
+All clades,Tibetan Plateau,35.0,36.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,83
+All clades,Tibetan Plateau,36.0,37.0,emigration_per_source_lineage_ma,0.0,0.0,0.3416666666666662,80
+All clades,Tibetan Plateau,37.0,38.0,emigration_per_source_lineage_ma,0.0,0.0,0.16666666666666666,81
+All clades,Tibetan Plateau,38.0,39.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,83
+All clades,Tibetan Plateau,39.0,40.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,86
+All clades,Tibetan Plateau,40.0,41.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,78
+All clades,Tibetan Plateau,41.0,42.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,81
+All clades,Tibetan Plateau,42.0,43.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,82
+All clades,Tibetan Plateau,43.0,44.0,emigration_per_source_lineage_ma,0.0,0.0,0.2624999999999993,80
+All clades,Tibetan Plateau,44.0,45.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,79
+All clades,Tibetan Plateau,45.0,46.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,81
+All clades,Tibetan Plateau,46.0,47.0,emigration_per_source_lineage_ma,0.0,0.0,0.17499999999999893,67
+All clades,Tibetan Plateau,47.0,48.0,emigration_per_source_lineage_ma,0.0,0.0,0.14999999999999858,69
+All clades,Tibetan Plateau,48.0,49.0,emigration_per_source_lineage_ma,0.0,0.0,0.3666666666666648,69
+All clades,Tibetan Plateau,49.0,50.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,69
+All clades,Tibetan Plateau,50.0,51.0,emigration_per_source_lineage_ma,0.0,0.0,0.2999999999999995,69
+All clades,Tibetan Plateau,51.0,52.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,69
+All clades,Tibetan Plateau,52.0,53.0,emigration_per_source_lineage_ma,0.0,0.0,0.25,65
+All clades,Tibetan Plateau,53.0,54.0,emigration_per_source_lineage_ma,0.0,0.0,0.4749999999999991,64
+All clades,Tibetan Plateau,54.0,55.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,63
+All clades,Tibetan Plateau,55.0,56.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,66
+All clades,Tibetan Plateau,56.0,57.0,emigration_per_source_lineage_ma,0.0,0.0,0.3333333333333333,67
+All clades,Tibetan Plateau,57.0,58.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,64
+All clades,Tibetan Plateau,58.0,59.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,64
+All clades,Tibetan Plateau,59.0,60.0,emigration_per_source_lineage_ma,0.0,0.0,0.19999999999999574,37
+All clades,Tibetan Plateau,60.0,61.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999998934,37
+All clades,Tibetan Plateau,61.0,62.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,36
+All clades,Tibetan Plateau,62.0,63.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,36
+All clades,Tibetan Plateau,63.0,64.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,37
+All clades,Tibetan Plateau,64.0,65.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,43
+All clades,Tibetan Plateau,65.0,66.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,40
+All clades,Tibetan Plateau,66.0,67.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999998934,37
+All clades,Tibetan Plateau,67.0,68.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,36
+All clades,Tibetan Plateau,68.0,69.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,37
+All clades,Tibetan Plateau,69.0,70.0,emigration_per_source_lineage_ma,0.0,0.0,0.5,35
+All clades,Tibetan Plateau,70.0,71.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,33
+All clades,Tibetan Plateau,71.0,72.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999999524,38
+All clades,Tibetan Plateau,72.0,73.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,17
+All clades,Tibetan Plateau,73.0,74.0,emigration_per_source_lineage_ma,0.0,0.0,0.125,16
+All clades,Tibetan Plateau,74.0,75.0,emigration_per_source_lineage_ma,0.0,0.0,0.17499999999999982,14
+All clades,Tibetan Plateau,75.0,76.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Tibetan Plateau,76.0,77.0,emigration_per_source_lineage_ma,0.0,0.0,0.3999999999999986,13
+All clades,Tibetan Plateau,77.0,78.0,emigration_per_source_lineage_ma,0.0,0.0,0.7249999999999996,12
+All clades,Tibetan Plateau,78.0,79.0,emigration_per_source_lineage_ma,0.0,0.0,0.1999999999999993,13
+All clades,Tibetan Plateau,79.0,80.0,emigration_per_source_lineage_ma,0.0,0.0,0.5999999999999991,13
+All clades,Tibetan Plateau,80.0,81.0,emigration_per_source_lineage_ma,0.0,0.0,0.22499999999999964,12
+All clades,Tibetan Plateau,81.0,82.0,emigration_per_source_lineage_ma,0.0,0.0,0.11666666666666654,14
+All clades,Tibetan Plateau,82.0,83.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Tibetan Plateau,83.0,84.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Tibetan Plateau,84.0,85.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,15
+All clades,Tibetan Plateau,85.0,86.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,17
+All clades,Tibetan Plateau,86.0,87.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999999524,18
+All clades,Tibetan Plateau,87.0,88.0,emigration_per_source_lineage_ma,0.0,0.0,0.5499999999999989,19
+All clades,Tibetan Plateau,88.0,89.0,emigration_per_source_lineage_ma,0.0,0.0,0.049999999999998934,19
+All clades,Tibetan Plateau,89.0,90.0,emigration_per_source_lineage_ma,0.0,0.0,0.09999999999999964,17
+All clades,Tibetan Plateau,90.0,91.0,emigration_per_source_lineage_ma,0.0,0.0,0.0,18
+All clades,Tibetan Plateau,91.0,92.0,emigration_per_source_lineage_ma,NA,NA,NA,0

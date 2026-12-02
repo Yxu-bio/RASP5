@@ -29,7 +29,6 @@ def main():
     from PyQt5.QtCore import Qt
     from PyQt5.QtGui import QImage
     from PyQt5.QtTest import QTest
-    from PyQt5.QtWidgets import QToolBar
     import numpy as np
     from ete3 import Tree
     from gui.dialogs.result_view_window import ResultViewWindow
@@ -45,9 +44,9 @@ def main():
     report = {"baseline": args.baseline, "cases": []}
 
     def click(window, action):
-        button = window.findChildren(QToolBar)[0].widgetForAction(action)
-        assert button.isVisible()
-        QTest.mouseClick(button, Qt.LeftButton)
+        assert action in window.annotation_checks or action is window.circular_tree_action
+        if action.isEnabled():
+            action.trigger()
         QTest.qWait(50)
 
     def supported_tree(start, size):

@@ -2,11 +2,13 @@ from datetime import datetime
 from pathlib import Path
 import re
 import subprocess
+from infrastructure.task_cancellation import cancellable_run, cancellable_popen
 import time
 
 from domain.models.sdiva_config import EMPTY_STATE_TOKENS
 from domain.models.sdiva_result import SDivaResult, SDivaNodeResult
 from domain.services.range_state_color_mapper import RangeStateColorMapper
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 from infrastructure.tree.clade_node_identity import CladeNodeIdentityService
 
@@ -343,13 +345,14 @@ class SDivaAnalysisService:
         timeout = max(30, min(self.DIVA_TIMEOUT_SECONDS, 3 * int(tree_count or 1)))
         try:
             with log_path.open("wb") as log_file:
-                completed = subprocess.run(
+                completed = cancellable_run(
                     [str(self.diva_exe_path), proc_path.name],
                     cwd=str(run_dir),
                     stdout=log_file,
                     stderr=subprocess.STDOUT,
                     check=False,
                     timeout=timeout,
+                    creationflags=no_console_creationflags(),
                 )
         except subprocess.TimeoutExpired as exc:
             raise TimeoutError(
@@ -377,11 +380,12 @@ class SDivaAnalysisService:
             for index, proc_path in enumerate(proc_paths):
                 log_path = run_dir / ("DIVA_console_%s.log" % index)
                 log_file = log_path.open("wb")
-                process = subprocess.Popen(
+                process = cancellable_popen(
                     [str(self.diva_exe_path), proc_path.name],
                     cwd=str(run_dir),
                     stdout=log_file,
                     stderr=subprocess.STDOUT,
+                    creationflags=no_console_creationflags(),
                 )
                 processes.append((process, proc_path, log_file, log_path))
                 log_paths.append(log_path)
@@ -452,7 +456,18 @@ class SDivaAnalysisService:
                     if not log_file.closed:
                         log_file.close()
 
-        return "; ".join(str(path) for path in log_paths), process_warnings
+        # console_log is a file path in snapshots, not a display-only list.
+        combined_log = run_dir / "DIVA_console.log"
+        with combined_log.open("wb") as destination:
+            for log_path in log_paths:
+                destination.write(("\n=== %s ===\n" % log_path.name).encode("utf-8"))
+                with log_path.open("rb") as source:
+                    while True:
+                        block = source.read(1024 * 1024)
+                        if not block:
+                            break
+                        destination.write(block)
+        return str(combined_log), process_warnings
 
     def _count_numeric_diva_outputs(self, run_dir: Path) -> int:
         count = 0

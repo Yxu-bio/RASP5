@@ -1,0 +1,28 @@
+{
+  "dataset_doi": "10.1073/pnas.2602323123",
+  "date": "2026-11-11",
+  "config": {
+    "mode": "dated_events",
+    "bin_width": 1.0,
+    "max_age": 0.0,
+    "smoothing_bins": 5
+  },
+  "source_rows": {
+    "S16": 367,
+    "S17": 191,
+    "original_ids": 558,
+    "regional_roles": 1066
+  },
+  "omitted_central_ages": [
+    "S16-284",
+    "S17-138"
+  ],
+  "checks": [
+    "Input diagnostics: paper IDs preserved, conflicting same-ID ages rejected, numeric errors identify CSV rows",
+    "CSV diagnostics use physical ending lines for blank lines and quoted multiline fields in all four inputs",
+    "Actual Jiang GUI: read-only 200-row preview, 1066 regional roles / 558 original IDs, 366 central-age QTP in-situ events, four measures exported in four formats",
+    "Tutorial config screenshots use actual controls; invalid node smoothing rejected before task launch",
+    "New application window opens saved paper result without R/Rust or source re-import"
+  ],
+  "plant_benchmark_status": "Published values only; no original trees/histories available for rerun"
+}

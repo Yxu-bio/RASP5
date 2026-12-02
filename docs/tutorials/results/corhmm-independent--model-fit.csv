@@ -1,0 +1,20 @@
+﻿Field,Value
+backend_version,2.10.5
+model,ARD
+rate_categories,1
+root_prior,yang
+parameters,4
+log_likelihood,-41.9086736968438
+AIC,91.8173473936876
+AICc,92.5446201209604
+selected_start,1
+adjusted_branch_count,0
+selected_traits,"['T1', 'T2']"
+dependence,independent
+collapse,True
+node_method,marginal
+fixed_rates,[]
+initial_rates,[]
+branch_length_offset,0
+reconstruction_branch_floor,1e-05
+native_active_rate_indices,"[1, 2, 3, 4]"

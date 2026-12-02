@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>3. 第一次地理单树分析 · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html" aria-current="page"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>开始前</span><a class="source-link" href="../zh-CN/03-geography.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="3-第一次地理单树分析">3. 第一次地理单树分析</h1>
+<p class="chapter-links"><a href="index.html">总目录</a> · 上一章：<a href="02-projects.html">导入</a> · 下一章：<a href="04-model-comparison.html">模型比较</a></p>
+<h2 id="31-本章输入与目标">3.1 本章输入与目标</h2>
+<p>用 Psychotria 的 19 末端树和 A–D 范围矩阵。
+目标是为每个祖先节点估计可能范围，并看清方法差异，而不是让四个引擎输出完全相同的数字。</p>
+<p>统一入口为 <strong>New Analysis &gt; Ancestral Distribution - Single Tree</strong>。
+菜单 <strong>Biogeography &gt; Ancestral Range Reconstruction &gt; Single Tree</strong> 也可进入。
+这里的 Consensus Tree 是单参考树入口，不要求文件一定由共识算法生成。</p>
+<h2 id="32-diva先做一个容易核对的结果">3.2 DIVA：先做一个容易核对的结果</h2>
+<ol>
+<li>选 <strong>DIVA</strong>，在 Inputs 检查 19 个末端全部匹配。</li>
+<li>Parameters 保留 A–D，最大区域数设为 4；不要附加没有依据的化石节点约束。</li>
+<li>运行后打开结果树，切换节点信息和结果表。</li>
+<li>查看根部和内部节点有没有结果，再查看末端分布是否仍与输入一致。</li>
+<li>导出节点 CSV、SVG，保存项目。</li>
+</ol>
+<p>DIVA 寻找代价较低的分布重建。多个最优解的比例不是最大似然模型的后验概率。
+不能把 DIVA 的“100%”与另一方法的“100%”当成同一种统计证据。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：DIVA实际重建" title="放大图片"><img src="../assets/diva.png" alt="DIVA实际重建" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图3-1｜DIVA结果。右侧列出同样最优的范围；不要把这些等价方案直接当成似然或后验概率。图例中的组合范围是独立类别。</em></p>
+<h2 id="33-dec使用-lagrange-ng">3.3 DEC：使用 Lagrange-NG</h2>
+<ol>
+<li>新建另一项分析，选 <strong>DEC</strong>，不要覆盖刚才的 DIVA。</li>
+<li>Maximum areas 设 4；线程可设 4。</li>
+<li>本例不改 Root age，不增加时期，不固定扩散/灭绝率。</li>
+<li>使用优化模式运行。保存有效参数、lnL 和节点结果。</li>
+<li>点击同一支系比较节点范围；按后代物种对应支系，不跨方法硬对显示编号。</li>
+</ol>
+<p>DEC 的 <code>d</code> 表示范围扩张速率，<code>e</code> 表示局部消失速率，它们是速率，不是 0–1 概率。
+输入枝长的单位决定速率单位。把枝长统一乘十会影响速率解释。</p>
+<h2 id="34-r-biogeobears">3.4 R BioGeoBEARS</h2>
+<ol>
+<li>选 <strong>BioGeoBEARS</strong>，模型选 DEC。</li>
+<li>最大范围设 4，Null range 明确选 Exclude，cores 设 4。</li>
+<li>不加载额外时间分层，运行后看 Inputs and Parameters 是否记录相同设置。</li>
+<li>结果表给出模型拟合和祖先范围；保存的原生拟合还能供 BSM 使用。</li>
+</ol>
+<p>这里调用的是 R 包。它与上面的 Lagrange-NG 虽都有 DEC，不等于所有似然约定、数值细节或优化过程都一致。</p>
+<h2 id="35-rust-biogeo-rs">3.5 Rust biogeo-rs</h2>
+<ol>
+<li>选独立入口 <strong>biogeo-rs</strong>，模型 DEC。</li>
+<li>Maximum range size = 4；Include null range 不勾选。</li>
+<li>Root prior 保留模板设置，本教程不为了凑数字而改先验。</li>
+<li>Parameter tables 中检查初值、下界、上界和 free/fixed/linked 状态；使用引擎提供的模板。</li>
+<li>运行后看真实后端版本、收敛信息和 Optimization starts；再打开节点结果。</li>
+</ol>
+<p>Rust 引擎通过独立程序运行，不要求用户另外安装 R。R 后端保留供对照，失败时不会偷偷切换。
+“进程结束”不自动等于“已找到可靠最优解”。</p>
+<h2 id="36-实际结果怎么看">3.6 实际结果怎么看</h2>
+<p>本次四项分析的参数、运行时间、表格和树图都在<a href="results-README.html#geography">实际结果：地理</a>。
+四个结果应各自成为项目中的独立分析，关闭重开后仍能查看。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：Psychotria Rust DEC 实际结果" title="放大图片"><img src="../assets/rust-dec.png" alt="Psychotria Rust DEC 实际结果" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图3-2｜Rust DEC结果树。先核对底部实际方法，再对照右侧节点和范围颜色；圆圈显示的是当前模型条件下的节点结果。</em></p>
+<p>先核对输入末端、模型和范围空间，再比较同一支系的高支持范围。
+某节点颜色混合表示不确定，不该只保留最深颜色让结果显得确定。
+若结果较拥挤，用<a href="16-figures.html">树图设置</a>调节点大小和标签，不改计算值。</p>
+<h2 id="37-继续做什么">3.7 继续做什么</h2>
+<ul>
+<li>想判断六个候选模型哪一个更合适：下一章。</li>
+<li>想传播树的不确定性：第 5 章。</li>
+<li>想研究发生过哪些地理事件：从保存拟合进入第 8 章。</li>
+<li>只想调整节点圆圈：第 16 章，不必重算。</li>
+</ul>
+</article><nav class="page-nav" aria-label="章节翻页"><a href="02-projects.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><small>上一章</small>2. 项目、导入与物种匹配</span></a><a href="04-model-comparison.html"><span><small>下一章</small>4. 六模型比较</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#31-本章输入与目标">3.1 本章输入与目标</a><a href="#32-diva先做一个容易核对的结果">3.2 DIVA：先做一个容易核对的结果</a><a href="#33-dec使用-lagrange-ng">3.3 DEC：使用 Lagrange-NG</a><a href="#34-r-biogeobears">3.4 R BioGeoBEARS</a><a href="#35-rust-biogeo-rs">3.5 Rust biogeo-rs</a><a href="#36-实际结果怎么看">3.6 实际结果怎么看</a><a href="#37-继续做什么">3.7 继续做什么</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

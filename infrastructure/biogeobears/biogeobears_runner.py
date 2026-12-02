@@ -1,12 +1,14 @@
 import json
 import shutil
 import subprocess
+from infrastructure.task_cancellation import cancellable_run, cancellable_popen
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
 from application.services.biogeobears_dataset_builder import BioGeoBEARSRunFiles
 from infrastructure.r_runtime_environment import build_r_subprocess_environment
+from infrastructure.process_launch import no_console_creationflags
 from infrastructure.run_provenance import write_run_provenance
 
 
@@ -134,13 +136,14 @@ class BioGeoBEARSRunner:
 
         env = build_r_subprocess_environment(self.resolve_site_library_path())
 
-        proc = subprocess.run(
+        proc = cancellable_run(
             cmd,
             cwd=str(run_files.workdir),
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             universal_newlines=True,
+            creationflags=no_console_creationflags(),
         )
 
         stdout_text = proc.stdout if proc.stdout is not None else ""
@@ -254,13 +257,14 @@ class BioGeoBEARSRunner:
 
         with stdout_log_path.open("w", encoding="utf-8", errors="replace") as stdout_fh:
             with stderr_log_path.open("w", encoding="utf-8", errors="replace") as stderr_fh:
-                proc = subprocess.Popen(
+                proc = cancellable_popen(
                     cmd,
                     cwd=str(batch_workdir),
                     env=env,
                     stdout=stdout_fh,
                     stderr=stderr_fh,
                     universal_newlines=True,
+                    creationflags=no_console_creationflags(),
                 )
 
                 while proc.poll() is None:

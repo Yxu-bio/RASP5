@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>7. BBM、BayArea 与链诊断 · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html" aria-current="page"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>生物地理分析</span><a class="source-link" href="../zh-CN/07-bayesian-geography.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="7-bbmbayarea-与链诊断">7. BBM、BayArea 与链诊断</h1>
+<p class="chapter-links"><a href="index.html">总目录</a> · 上一章：<a href="06-geographic-settings.html">高级设置</a> · 下一章：<a href="08-bsm.html">BSM</a></p>
+<h2 id="71-链是什么">7.1 链是什么</h2>
+<p>这类方法不是优化一次就结束，而是让算法反复抽取参数或状态，组成一条链。
+前段可能仍在接近稳定区间，通常作为 burn-in 舍弃；留下的样本也可能彼此高度相关。
+所以进度达到 100% 只说明规定的步骤完成。</p>
+<h2 id="72-bbm">7.2 BBM</h2>
+<ol>
+<li>用 Psychotria 树和范围矩阵，新建地理单树 <strong>BBM</strong>。</li>
+<li>最大范围 4，明确 null 设置；查看根分布 Null/Wide/Custom。</li>
+<li>Fixed (JC) 将每个地区“缺失／存在”的平衡频率固定为 0.5/0.5；Estimated (F81) 则从数据估计频率。它们都不是根节点的地区概率。速率变异可选 Equal 或 Gamma。</li>
+<li>在节点列表选择需要重建的节点；教程选择全部内部节点。</li>
+<li>运行后查看原生采样日志、节点结果和警告，保存分析。</li>
+</ol>
+<p>本次演示使用 50,000 cycles、每 100 次采样、舍弃 100 个样本、4 chains。
+<strong>Discard samples 是样本个数，不是 cycles。</strong> 这里相当于舍弃前 10,000 cycles 对应样本。
+四条加热/耦合链也不等于四次独立重跑；正式分析仍需要独立重复及混合诊断。</p>
+<p>BBM 根分布选项属于该方法，不要按名称猜测成 BioGeoBEARS 的 Include null。
+结果见<a href="results-README.html#geography">实际运行表</a>；该短例只演示流程，不发布已收敛结论。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：BBM实际节点结果" title="放大图片"><img src="../assets/bbm.png" alt="BBM实际节点结果" width="1280" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图7-1｜2026-11-10 的旧版 BBM 结果。旧界面记录为 Fixed (JC)，实际由引擎估计频率。图和<a href="results-bbm.html">原始结果表</a>只用于认识输出；要得到固定频率的结果，须在当前版本重新运行。</em></p>
+<h2 id="73-bayarea必须先有真实区域坐标">7.3 BayArea：必须先有真实区域坐标</h2>
+<ol>
+<li>新建 <strong>BayArea</strong>，模型选择 <strong>DISTANCE NORM</strong>，点 Recommended settings。</li>
+<li>Geographic table 中 Load <code>coordinates.csv</code>。</li>
+<li>文件列顺序为 <code>area,latitude,longitude</code>，一行一个区域代表坐标；本例文件没有表头，第一行 A 也是数据，不能跳过。</li>
+<li>检查 A–D 与范围编码一致，至少两个区域位置不同；不能全部保留 0,0。</li>
+<li>教程短例：100,000 cycles、每 100 次采样、burn-in 20,000、4 独立链、4 并发链、seed 29。</li>
+<li>开始后查看任务；完成后在 Tracer View 看曲线，再 Calculate 重建舍弃 burn-in 后的结果。</li>
+</ol>
+<p>INDEPENDENCE 为兼容保留，目前不推荐作为新研究主线。不要把 BAYAREALIKE 与 BayArea 当成同一引擎同一模型。</p>
+<p>本例四区坐标为 A <code>(22,159.5)</code>、B <code>(21.5,158)</code>、C <code>(20.8,156.5)</code>、D <code>(19.5,155.5)</code>，顺序为纬度、经度。
+本次短链 split-Rhat：lnL 1.064、gain 1.137、loss 1.164、distP 1.078，软件明确报告未收敛。
+<a href="results-bayarea.html">实际节点表和有效设置</a>用于演示如何识别这个警告，不作为正式推断。</p>
+<h2 id="74-tracer-view-怎么读">7.4 Tracer View 怎么读</h2>
+<p>分别看 lnL、gain、loss、distP，确认不同链没有持续漂移、互相分离或长时间卡住。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table><thead><tr><th scope="col">诊断</th><th scope="col">意思</th><th scope="col">本项目使用的初筛参考</th></tr></thead><tbody><tr><td>ESS</td><td>折算成较独立的有效样本数</td><td>每链至少 100，最好更高</td></tr><tr><td>split-Rhat</td><td>各链是否像来自相同分布</td><td>不超过 1.05，最好接近 1.01</td></tr><tr><td>前后半均值差/标准差</td><td>是否仍随运行漂移</td><td>不超过 0.25 是初筛线</td></tr></tbody></table></div>
+<p>这些是检查信号，不是单个达标数字就保证所有节点可靠。
+改 burn-in 后点 Calculate，软件重新读取各链并更新汇总；不只是隐藏曲线前半段。
+运行结束但诊断差时，延长链并保存新运行，不能删掉“不合群”的链让指标好看。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：BayArea四条真实链的Tracer View" title="放大图片"><img src="../assets/guide-bayarea-trace.png" alt="BayArea四条真实链的Tracer View" width="1200" height="800" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图7-2｜本次四条短链的真实轨迹。用底部Trace选择参数，Burn-in规定舍弃量；图中这次运行仍有收敛警告，不作为最终祖先重建结论。</em></p>
+<h2 id="75-长链已有案例">7.5 长链已有案例</h2>
+<p>历史上同一 Psychotria 数据已运行 4 × 5,000,000 cycles，sampling=1000、burn-in=500000、seed=20260829。
+该记录的 split-Rhat 为 1.002–1.004，最小每链 ESS 276.6，最大半链漂移 0.249 SD。
+这是<strong>以前保存的长链证据</strong>，不与本次短演示混写。
+完整设置和检查标准见<a href="../BayArea_distance_norm_convergence.md">长链教程</a>。</p>
+<h2 id="76-distance-effect保存链还能回答什么">7.6 Distance Effect：保存链还能回答什么</h2>
+<ol>
+<li>打开 BayArea DISTANCE NORM 结果树，点 <strong>Distance Effect</strong>。</li>
+<li>先看状态，再看 Comparison、Chains、Bandwidth Sensitivity 和 Diagnostics。</li>
+<li>新版结果自动记录；旧结果可 Recalculate，读取同一原生链，不重跑 MCMC。</li>
+<li>Export Report 导出 JSON/CSV，与原结果一起保存。</li>
+</ol>
+<p>这里比较距离指数自由变化与固定为 0，使用同一组 gain/loss 先验。
+BF &gt; 1 支持距离效应一侧，&lt; 1 支持零距离效应一侧；不是“距离存在的概率”。
+原理是比较参数在零点的先验与后验密度，称 Savage–Dickey 比值。</p>
+<p>历史长链例 BF 约 <strong>1.184</strong>，接近 1，区分能力很弱。
+Provisional estimate 表示诊断仍需注意；Insufficient samples near zero 时不显示可靠数值，不应自行把空值改成极大 BF。
+支持范围和带宽含义见<a href="../BayArea_distance_effect_comparison.md">距离效应详解</a>。</p>
+</article><nav class="page-nav" aria-label="章节翻页"><a href="06-geographic-settings.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><small>上一章</small>6. 地理分析的高级设置</span></a><a href="08-bsm.html"><span><small>下一章</small>8. 生物地理随机历史与网络</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#71-链是什么">7.1 链是什么</a><a href="#72-bbm">7.2 BBM</a><a href="#73-bayarea必须先有真实区域坐标">7.3 BayArea：必须先有真实区域坐标</a><a href="#74-tracer-view-怎么读">7.4 Tracer View 怎么读</a><a href="#75-长链已有案例">7.5 长链已有案例</a><a href="#76-distance-effect保存链还能回答什么">7.6 Distance Effect：保存链还能回答什么</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

@@ -20,14 +20,117 @@ remain directly accessible as files.
 
 ## First vertical slice
 
+### Start page, menus and return navigation (2026-11-16)
+
+The start page now combines project actions and recent projects with three local
+example/tutorial routes. Recent projects record last-open time and support
+pin/unpin and removal from the list only; no project files are deleted. Missing
+paths remain visible and marked unavailable. Narrow windows stack the two
+columns. In an open project the left tree is the directory; the right pane
+displays the selected object or analysis. First visits show a selection prompt.
+Reopening a project restores the last inspected item if it still exists.
+
+Psychotria and Primates examples use the existing Create and Import dialog to
+make project-managed input copies. The regional Ding2020 route copies its
+multi-clade dataset to an explicitly selected location, without claiming that
+the dataset folder is a saved analysis project. Tutorials open local HTML;
+missing documents or examples produce an explicit message.
+
+Top-level menus are File, Data, Biogeography, Traits, Regional Assembly, View
+and Help. Regional Assembly is not a BSM subfeature. Single Tree replaces
+On Consensus Tree, without changing accepted trees or analysis semantics.
+BSM menu commands target the selected saved result, not a previously loaded
+global result. Existing result-page actions remain available.
+
+Opening an input from Inputs and Parameters exposes Back to Analysis. Returning
+restores the originating analysis, parameter tab and vertical position. A
+project switch or unrelated analysis selection clears the return target.
+Search table replaces Filter rows: case-insensitive literal substring matching
+across all displayed columns, not a numeric threshold or exact-state query.
+Neither operation changes scientific inputs, results or parameters.
+
+Executable evidence: `tools/run_home_navigation_checks.py` exercises real DEC
+and comparison results, recent-project actions, narrow layouts, example copies
+and tutorial targets. Existing import, tree-set and interface checks are also
+rerun. This is a local UI change, with no packaging or release.
+
+### Tree-set browsing and analysis navigation (2026-11-16)
+
+View Tree Set now opens a read-only browser of the imported NEXUS collection.
+It lists tree names and binary/non-binary/parse-error status, supports filtering
+and previous/next navigation, and renders only the selected tree. Loading runs
+in a background worker. Failed entries show their error instead of the previous
+tree. Viewing does not change analysis inputs, burn-in or sampling settings.
+
+Analyses are grouped by purpose, with counts and collapsed historical groups.
+Running groups are revealed; explicit result selection reveals its containing
+run. Refresh preserves fold state using stable IDs. Saved figures stay with
+their source analysis; unlinked results and figures have separate groups.
+Run labels include dates, with complete inputs and run paths in tooltips.
+This changes navigation only, not stored runs or their scientific interpretation.
+
+Validation: `tools/run_tree_set_explorer_checks.py`, including a real 1001-tree
+collection, distinct topologies, invalid/non-binary entries, filtering,
+close-during-load and grouped result navigation, plus existing import and
+interface regression checks.
+
+### Project / import / analysis separation (2026-11-16)
+
+- With no project open, the workspace shows New Project, Open Project and up to
+  eight recent projects. Empty project and task docks are hidden.
+- In an open project, Import Data in the sidebar opens the shared multi-file
+  importer. Trees and tree sets are detected; ambiguous tables prompt for their
+  role (range matrix, trait dataset or occurrences). Data > Import Data groups
+  explicit-type and data-folder entries; spatial tools are in Data.
+- Ordinary tree, tree-set, range and trait imports add project-managed files
+  and preview them. They do not replace loaded analysis inputs, clear results,
+  or change the saved active selection. Existing internal `_import_and_load_*`
+  entry points now follow this import-only behavior.
+- New Analysis selects its inputs in a draft. Inline import uses the same
+  validation/registration path and selects only that draft field. Only confirming
+  the analysis applies the draft. Cancelling retains imported files, not changes
+  to the previous analysis inputs.
+- Dragging files onto the start screen remains a shortcut with an explicit
+  Create and Import confirmation. It is not another permanent home-page button.
+  The spatial manager retains its own occurrence/area selection behavior.
+- No project schema migration, scientific default change or packaging is involved.
+
+Validation: `run_import_workspace_checks.py` at 100% and 150% scaling;
+`run_first_import_project_checks.py` (including spatial, failure/cancel and a
+real DEC run); `run_analysis_flow_checks.py` (including real DEC, BioGeoBEARS
+and six-model comparison); `run_interface_style_checks.py`.
+
+### Unified analysis configuration (2026-09-23)
+
+All methods in New Analysis now use the same **Inputs / Parameters** tabs,
+including single-tree, tree-set, trait and BioGeoBEARS model-comparison analyses.
+Use **Parameters** after choosing inputs; use **Back to Inputs** or the Inputs
+tab to review them. Unchanged inputs retain parameter edits. Changing inputs
+prompts before replacing edited parameters. Only **Run <method>** (or
+**Compare Models**) confirms the draft; no second configuration window opens.
+Cancellation creates no analysis and does not activate draft inputs.
+
+New BioGeoBEARS configurations, including S-BioGeoBEARS and model comparison,
+default to **Null range: Exclude**. Include remains available. Saved settings
+and analyses retain their explicit selection; legacy settings without a null
+range field retain the historical Include behavior. This is a RASP5 choice,
+not BioGeoBEARS' upstream default (which is Include). Existing results and
+downstream BSM configurations are not rewritten.
+
+The implementation reuses the existing method editors and run-time checks.
+Regression entry: `tools/run_analysis_flow_checks.py --workdir <D-drive folder>`.
+It exercises all 14 editors, backtracking, cancellation, resized windows, a
+1534-tip input, and real DEC and BioGeoBEARS runs.
+
 ### DEC unified configuration trial (2026-09-08)
 
 New Analysis now supports importing inputs directly into the project, including
 from an empty project. DEC keeps Inputs and Parameters in one window; returning
 to unchanged inputs retains parameter edits. Cancellation keeps explicitly
 imported data but creates no run and does not activate the draft inputs.
-Other methods retain their existing configuration-window handoff. This is the
-first workflow-consolidation slice, not a completed menu or visual redesign.
+At this stage other methods retained their configuration-window handoff;
+the September 23 update above supersedes that limitation. This was the first
+workflow-consolidation slice, not a completed menu or visual redesign.
 See [the DEC trial guide](Analysis_Flow_DEC_Trial_20260908.md) for usage, scope,
 real-engine checks and D-drive evidence.
 
@@ -71,8 +174,9 @@ Analyses
   the reference tree, matrix/dataset and range representation or trait column.
   Binary area columns can be selected individually. Series methods additionally
   require the tree set, burn-in and optional sampling. Check Matching is next to
-  these inputs. Configure Analysis opens the existing method form with a visible
-  input summary; its Run button launches that confirmed input selection.
+  these inputs. Parameters shows the method form in the same window with a visible
+  input summary; Run launches that confirmed input selection. Inputs remains
+  available for review before running.
 - Select an analysis to inspect its result(s), read-only requested/effective
   parameters and source links, or individual logs. Model comparisons include a
   result selector; View Tree / Generate BSM follows the chosen candidate.
@@ -245,8 +349,8 @@ path, so moving the complete project folder does not break its objects.
    The default name is `New Project`, incremented when taken. Existing folders
    are not overwritten; reopen them using `Open RASP5 Project...` instead.
    A new project starts empty so matrix type is always chosen explicitly.
-2. Choose `File -> Import Range Matrix` and import a range matrix.
-3. Choose `File -> Open Tree File` and import its matching reference tree. To
+2. Choose `Import Data...` in the sidebar, or `File -> Import Data -> Import Range Matrix`, and import a range matrix.
+3. Use the same importer, or `File -> Import Data -> Tree...`, for its matching reference tree. To
    test an S-series method, also import a matching tree set.
 4. Confirm the imported objects appear under the appropriate `Project -> Data`
    categories. Single-click them to inspect; this does not select analysis inputs.

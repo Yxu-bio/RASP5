@@ -1,6 +1,6 @@
 # BayArea Release Status
 
-Last verified: 2026-08-29
+Last verified: 2026-09-14 (distance-effect postprocessing and initialization fix)
 
 ## Release classification
 
@@ -17,16 +17,17 @@ INDEPENDENCE can mix extremely slowly and can generate very large stochastic his
 - Upstream commit: `e6918143cb9a79c3fedf55eed72e6a73961d131a`
 - RASP engine banner: `BayArea v1.0.3 (RASP patched)`
 - Windows executable: `engines/bayarea/bin/bayarea.exe`
-- SHA256: `F2BAD391D9DC828C6C87D060863F8BA69BC7D9827FBE239AE1D91547BF14EC12`
+- SHA256: `4D786A145BBEA1473258DAE40F719CDC530E73511FC383E658A900CC8C784B32`
 - Build command from `engines/bayarea/src/code`: `g++ -O3 *.cpp -o ../../bin/bayarea.exe`
 - Reproducible patch: `docs/patches/bayarea-v1.0.3-rasp.patch`
 
-The patch contains four changes:
+The patch contains five changes:
 
 1. Add the modern compiler `<ctime>` include.
 2. Avoid repeatedly restarting the branch-history erase loop.
 3. Connect `distancePowerPrior` to the distance-power prior scale instead of the upstream hard-coded value `1.0`.
 4. When `Guess Initial Rates=F`, initialize gain/loss rates from the documented half-Cauchy priors rather than an exponential distribution.
+5. When heuristic initial rates are zero, non-finite or outside the existing sampler support, keep the already sampled prior-based starting values. Report this explicitly in the log and RASP result warnings. Valid heuristic estimates are unchanged.
 
 ## RASP integration
 
@@ -41,8 +42,15 @@ The supported execution path includes:
 - Multi-chain trace display, per-chain approximate ESS, within-chain drift, and split-Rhat.
 - Progress reporting and cooperative cancellation with partial logs retained.
 - Legacy `analysis_result.log` generation and NHX taxon-name restoration.
+- Python-native Savage-Dickey distance-effect comparison for supported DISTANCE NORM results: automatic calculation, saved-burn-in recalculation, per-chain and bandwidth checks, project persistence, and JSON/CSV export. See the [comparison tutorial](tutorials/BayArea_distance_effect_comparison.md).
 
 The convergence diagnostics are lightweight application diagnostics. They are not rank-normalized Stan diagnostics and should not be described as such. The within-chain drift heuristic compares the first- and second-half means in units of the retained trace standard deviation. The older mean-relative value remains in metadata for compatibility, but is not used for warnings because it is misleading for broad posteriors near zero.
+
+The distance-effect report compares the fitted model against beta = 0 with the same gain/loss priors, not against the GUI's INDEPENDENCE preset. It requires original repaired-engine provenance and excludes truncated distances and raw-option variants. Positive-only runs use a half-Cauchy prior with boundary reflection; signed runs use a Cauchy prior. This addition does not change engine defaults, MCMC, or ancestral probabilities. The prior four-chain Psychotria result gives BF about 1.184, which is not strong evidence for a distance effect.
+
+## Initialization stall resolved
+
+The synthetic four-taxon/two-area stall reported during comparison testing was traced to heuristic gain/loss estimates of zero when the sampled sister-tip contrasts were identical. The old code overwrote valid starting rates with zero, yielding invalid transition probabilities and a history-rejection loop that could not reach its endpoint. The 2026-09-14 engine fix retains the already sampled starting rates only when the heuristic is unusable. The original two 500,000-cycle chains now finish, and the result retains an initialization warning. This is an initialization repair, not evidence of convergence or a fix for the existing INDEPENDENCE mixing limitation. See [initialization fix and tests](bayarea_initialization_fix.md).
 
 ## Verification evidence
 

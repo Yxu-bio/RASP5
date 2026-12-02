@@ -1,4 +1,5 @@
 import itertools
+import math
 from collections import OrderedDict
 from pathlib import Path
 
@@ -120,6 +121,15 @@ class BBMOutputParser:
             "clade_log_path": str(run_files.clade_log_path or ""),
             "analysis_log_path": str(run_files.analysis_log_path or ""),
         }
+        frequency_columns = {item["frequency_sampled"] for item in self._sample_accounting.values()}
+        if len(frequency_columns) != 1:
+            raise ValueError("BBM runs disagree about whether state frequencies were sampled.")
+        sampled = frequency_columns.pop()
+        result.model_statistics["bbm_state_frequencies"] = "sampled" if sampled else "fixed"
+        if sampled and run_files.config.state_frequency_model == "JC":
+            result.parse_warnings.append(
+                "This run requested Fixed (JC), but MrBayes sampled state frequencies. "
+                "Rerun to obtain a fixed-frequency reconstruction.")
         if not result.node_results:
             result.parse_warnings.append("BBM output did not contain any selected-node state probabilities.")
         return result
@@ -133,7 +143,16 @@ class BBMOutputParser:
         if header_index < 0:
             raise ValueError("Could not find MrBayes .p header in %s" % path)
 
-        header = lines[header_index].split("\t")
+        header = [name.strip() for name in lines[header_index].split("\t")]
+        columns = {}
+        for idx, name in enumerate(header):
+            if not name:
+                continue
+            if name in columns:
+                raise ValueError("Duplicate BBM column %s in %s" % (name, path))
+            columns[name] = idx
+        if ("pi(0)" in columns) != ("pi(1)" in columns):
+            raise ValueError("Incomplete BBM state-frequency columns in %s" % path)
         data_lines = []
         generations = []
         for line in lines[header_index + 1:]:
@@ -183,30 +202,27 @@ class BBMOutputParser:
         selected_records = self._selected_records(run_files)
         area_count = len(run_files.area_names)
         values = {}
-        for selected_index, record in enumerate(selected_records):
+        for record in selected_records:
             node_id = str(record["display_node_id"])
+            try:
+                pairs = [(columns["p(0){%d@c%s}" % (a, record["node_index"])],
+                          columns["p(1){%d@c%s}" % (a, record["node_index"])])
+                         for a in range(1, area_count + 1)]
+            except KeyError as exc:
+                raise ValueError("Missing BBM probability column %s in %s" % (exc, path)) from exc
             sums = [[0.0, 0.0] for _ in range(area_count)]
             for row_index, parts in enumerate(kept):
-                for area_index in range(area_count):
-                    p0_index, p1_index = self._column_indexes(
-                        header=header,
-                        area_index=area_index,
-                        selected_index=selected_index,
-                        area_count=area_count,
-                    )
-                    for state_index, col_index in enumerate([p0_index, p1_index]):
-                        if col_index >= len(parts):
-                            raise ValueError(
-                                "Missing BBM probability column %s at retained sample row %s in %s."
-                                % (col_index, row_index + 1, path)
-                            )
-                        try:
-                            sums[area_index][state_index] += float(parts[col_index])
-                        except Exception as exc:
-                            raise ValueError(
-                                "Invalid BBM probability at retained sample row %s, column %s in %s: %s"
-                                % (row_index + 1, col_index, path, parts[col_index])
-                            ) from exc
+                for area_index, (p0, p1) in enumerate(pairs):
+                    try:
+                        x, y = float(parts[p0]), float(parts[p1])
+                    except (IndexError, ValueError) as exc:
+                        raise ValueError("Invalid BBM probabilities for node %s at retained row %d in %s"
+                                         % (node_id, row_index + 1, path)) from exc
+                    if not (0 <= x <= 1 and 0 <= y <= 1 and math.isclose(x + y, 1, abs_tol=1e-5)):
+                        raise ValueError("Invalid BBM probability pair for node %s at retained row %d in %s"
+                                         % (node_id, row_index + 1, path))
+                    sums[area_index][0] += x
+                    sums[area_index][1] += y
             values[node_id] = [
                 (
                     sums[idx][0] / len(kept),
@@ -215,6 +231,7 @@ class BBMOutputParser:
                 for idx in range(area_count)
             ]
         accounting = {
+            "frequency_sampled": "pi(1)" in columns,
             "raw_sample_rows": len(data_lines),
             "expected_sample_rows": len(expected_generations),
             "discarded_sample_rows": skip_count,
@@ -247,20 +264,6 @@ class BBMOutputParser:
             if "\t" in line and "p(" in line:
                 return index
         return -1
-
-    def _column_indexes(self, *, header, area_index, selected_index, area_count):
-        # Legacy RASP reads MrBayes .p files by column position.  The first
-        # ancestral-state probability starts after the fixed run-stat columns,
-        # with optional lnPr/alpha columns shifting the block.
-        with_g = 0
-        if len(header) > 2 and header[2].strip().lower() == "lnpr":
-            with_g += 1
-        alpha_index = 5 + with_g
-        if len(header) > alpha_index and header[alpha_index].strip().lower() == "alpha":
-            with_g += 1
-        base = 5 + with_g
-        offset = selected_index * area_count * 2 + area_index * 2
-        return base + offset, base + offset + 1
 
     def _combine_runs(self, run1, run2):
         combined = {}

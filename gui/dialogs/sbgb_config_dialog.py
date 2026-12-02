@@ -32,6 +32,8 @@ from domain.models.sbgb_config import (
 from gui.window_behavior import configure_resizable_window
 from gui.icons import icon
 from gui.presentation import button_style
+from gui.widgets.time_strata_editor import TimeStrataEditor
+from gui.widgets.node_range_editor import NodeRangeEditor
 
 
 class SBGBConfigDialog(QDialog):
@@ -47,6 +49,7 @@ class SBGBConfigDialog(QDialog):
         show_test_j_models=False,
         parent=None,
         title="BioGeoBEARS",
+        tree=None,
     ):
         super().__init__(parent)
         self.setWindowTitle(str(title or "BioGeoBEARS"))
@@ -56,6 +59,7 @@ class SBGBConfigDialog(QDialog):
         self.area_names = [str(x).strip() for x in list(area_names or []) if str(x).strip()]
         self.taxon_ranges = [str(x).strip() for x in list(taxon_ranges or []) if str(x).strip()]
         self.root_age = str(root_age or "").strip()
+        self.tree = tree
         self.cores_label_text = str(cores_label or "Threads").strip() or "Threads"
         self.show_cores_control = bool(show_cores_control)
         self.show_model_selector = bool(show_model_selector)
@@ -75,18 +79,32 @@ class SBGBConfigDialog(QDialog):
         self._building = False
         self._build_ui()
         self._load_config(self._config)
+        self.tabs.currentChanged.connect(self._refresh_basic_summary)
+        self.root_age_edit.textChanged.connect(self._refresh_basic_summary)
+        self.max_areas_spin.valueChanged.connect(self._refresh_basic_summary)
 
     def config(self):
         return self._config
 
     def accept(self):
         try:
-            self._config = self._collect_config()
-            self._config.validate()
+            self._config = self.validated_config()
         except Exception as exc:
             QMessageBox.warning(self, "Invalid configuration", str(exc))
             return
         super().accept()
+
+    def validated_config(self):
+        config = self._collect_config()
+        config.validate()
+        if config.has_time_stratified():
+            age = self.root_age_edit.text().strip() or self.root_age
+            if age:
+                height = float(age)
+                if self.tree is not None and self.root_age_edit.isReadOnly():
+                    height = self.tree.get_farthest_leaf()[1]
+                config.require_time_coverage(config.period_times, height)
+        return config
 
     def _build_ui(self):
         menu_bar = QMenuBar(self)
@@ -102,7 +120,19 @@ class SBGBConfigDialog(QDialog):
 
         self.tabs = QTabWidget(self)
         self.tabs.addTab(self._build_range_tab(), "Range constraints")
-        self.tabs.addTab(self._build_time_tab(), "Time-Stratified")
+        self.tabs.addTab(self._build_time_tab(), "Geography and time")
+        self.node_editor = None
+        if self.tree is not None:
+            self.node_editor = NodeRangeEditor(self.area_names, [], self.tree, self)
+            self.tabs.addTab(self.node_editor, "Ancestral range constraints")
+        basic = QWidget(self)
+        basic_layout = QVBoxLayout(basic)
+        self.basic_summary = QLabel()
+        self.basic_summary.setWordWrap(True)
+        basic_layout.addWidget(self.basic_summary)
+        basic_layout.addStretch()
+        self.tabs.insertTab(0, basic, 'Basic settings')
+        self.tabs.setCurrentIndex(0)
 
         self.model_combo = QComboBox(self)
         for model in ["DEC", "DECJ", "DIVALIKE", "DIVALIKEJ", "BAYAREALIKE", "BAYAREALIKEJ"]:
@@ -120,7 +150,7 @@ class SBGBConfigDialog(QDialog):
         self.cores_spin = QSpinBox(self)
         self.cores_spin.setMinimum(1)
         self.cores_spin.setMaximum(256)
-        self.cores_label = QLabel(self.cores_label_text, self)
+        self.cores_label = QLabel("Parallel workers:", self)
         self.cores_label.setVisible(self.show_cores_control)
         self.cores_spin.setVisible(self.show_cores_control)
 
@@ -146,10 +176,18 @@ class SBGBConfigDialog(QDialog):
         model_row.addWidget(QLabel("Null range:", self))
         model_row.addWidget(self.null_range_combo)
         model_row.addStretch(1)
+        basic_layout.insertLayout(0, model_row)
+        common = QHBoxLayout()
+        common.addWidget(QLabel("Maximum areas:", self))
+        common.addWidget(self.max_areas_spin)
+        common.addSpacing(12)
+        common.addWidget(QLabel("Root age:" if self.windowTitle() != "BioGeoBEARS" else "Root age (reference):", self))
+        common.addWidget(self.root_age_edit)
+        common.addStretch(1)
+        common.addWidget(self.cores_label)
+        common.addWidget(self.cores_spin)
         bottom = QHBoxLayout()
         bottom.addStretch(1)
-        bottom.addWidget(self.cores_label)
-        bottom.addWidget(self.cores_spin)
         bottom.addWidget(self.reset_button)
         bottom.addWidget(self.ok_button)
         bottom.addWidget(self.cancel_button)
@@ -157,7 +195,7 @@ class SBGBConfigDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setMenuBar(menu_bar)
         layout.setContentsMargins(6, 6, 6, 6)
-        layout.addLayout(model_row)
+        layout.addLayout(common)
         layout.addWidget(self.tabs, 1)
         layout.addLayout(bottom)
 
@@ -181,27 +219,29 @@ class SBGBConfigDialog(QDialog):
         right_layout.setContentsMargins(4, 0, 0, 0)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("Include", right))
-        self.to_exclude_button = QPushButton(">>", right)
-        self.to_include_button = QPushButton("<<", right)
+        self.to_exclude_button = QPushButton("Exclude selected", right)
+        self.to_include_button = QPushButton("Allow selected", right)
+        self.use_pair_rules_button = QPushButton("Use pair rule", right)
+        self.use_pair_rules_button.clicked.connect(self._remove_range_override)
         header.addWidget(self.to_exclude_button)
         header.addWidget(self.to_include_button)
-        header.addWidget(QLabel("Exclude", right))
+        header.addWidget(self.use_pair_rules_button)
 
         lists = QHBoxLayout()
-        self.include_list = QListWidget(right)
-        self.exclude_list = QListWidget(right)
-        lists.addWidget(self.include_list)
-        lists.addWidget(self.exclude_list)
+        self.include_list, self.exclude_list = QListWidget(right), QListWidget(right)
+        self.allowed_heading, self.excluded_heading = QLabel("Allowed"), QLabel("Excluded")
+        for label, view in ((self.allowed_heading, self.include_list), (self.excluded_heading, self.exclude_list)):
+            column = QVBoxLayout()
+            column.addWidget(label)
+            column.addWidget(view)
+            lists.addLayout(column, 1)
 
         controls = QHBoxLayout()
-        controls.addWidget(QLabel("Max areas:", right))
         self.max_areas_spin = QSpinBox(right)
         min_areas = max([1] + [len(x) for x in self.taxon_ranges])
         self.max_areas_spin.setMinimum(min_areas)
         self.max_areas_spin.setMaximum(max(min_areas, len(self.area_names)))
         self.max_areas_spin.valueChanged.connect(self._refresh_ranges_from_matrix)
-        controls.addWidget(self.max_areas_spin)
         controls.addStretch(1)
 
         self.to_exclude_button.clicked.connect(self._move_selected_to_exclude)
@@ -211,74 +251,26 @@ class SBGBConfigDialog(QDialog):
         right_layout.addLayout(lists, 1)
         right_layout.addLayout(controls)
 
-        layout.addWidget(self.range_table, 2)
-        layout.addWidget(right, 1)
+        rules = QVBoxLayout()
+        rules.addWidget(QLabel("Area pairs allowed in the same range"))
+        rules.addWidget(self.range_table, 1)
+        layout.addLayout(rules, 2)
+        layout.addWidget(right, 3)
         return page
 
     def _build_time_tab(self):
-        page = QWidget(self)
-        layout = QHBoxLayout(page)
-        layout.setContentsMargins(0, 0, 0, 0)
-
-        left = QWidget(page)
-        left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(0, 0, 0, 0)
-        self.time_matrix_table = QTableWidget(left)
-        self.time_matrix_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.time_matrix_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-
-        left_buttons = QHBoxLayout()
-        self.export_period_button = QPushButton("Export", left)
-        self.import_period_button = QPushButton("Import", left)
-        self.save_apply_button = QPushButton("Save && Apply", left)
-        self.export_period_button.clicked.connect(self._export_period_file)
-        self.import_period_button.clicked.connect(self._import_period_file)
-        self.save_apply_button.clicked.connect(self._save_apply_time_matrix)
-        left_buttons.addWidget(self.export_period_button)
-        left_buttons.addWidget(self.import_period_button)
-        left_buttons.addStretch(1)
-        left_buttons.addWidget(self.save_apply_button)
-
-        left_layout.addWidget(self.time_matrix_table, 1)
-        left_layout.addLayout(left_buttons)
-
-        right = QWidget(page)
-        right_layout = QVBoxLayout(right)
-        right_layout.setContentsMargins(4, 0, 0, 0)
-
-        root_row = QHBoxLayout()
-        root_row.addWidget(QLabel("Root age:", right))
-        self.root_age_edit = QLineEdit(right)
-        root_row.addWidget(self.root_age_edit)
-
-        period_buttons = QHBoxLayout()
-        self.add_period_button = QPushButton("Add", right)
-        self.remove_period_button = QPushButton("Remove", right)
-        self.add_period_button.clicked.connect(self._add_period_time)
-        self.remove_period_button.clicked.connect(self._remove_period_time)
-        period_buttons.addWidget(self.add_period_button)
-        period_buttons.addWidget(self.remove_period_button)
-
-        self.period_table = QTableWidget(right)
-        self.period_table.setColumnCount(1)
-        self.period_table.setHorizontalHeaderLabels(["Time"])
-        self.period_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        self.period_table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-
-        self.time_matrix_kind_combo = QComboBox(right)
-        self.time_matrix_kind_combo.addItem("dispersal multipliers", "dispersal_multipliers")
-        self.time_matrix_kind_combo.addItem("areas allowed", "areas_allowed")
-        self.time_matrix_kind_combo.addItem("areas adjacency", "areas_adjacency")
-        self.time_matrix_kind_combo.addItem("distances", "distances")
-
-        right_layout.addLayout(root_row)
-        right_layout.addLayout(period_buttons)
-        right_layout.addWidget(self.period_table, 1)
-        right_layout.addWidget(self.time_matrix_kind_combo)
-
-        layout.addWidget(left, 4)
-        layout.addWidget(right, 1)
-        return page
+        self.root_age_edit = QLineEdit(self)
+        self.root_age_edit.setMaximumWidth(100)
+        if self.windowTitle() == "BioGeoBEARS":
+            self.root_age_edit.setReadOnly(True)
+            self.root_age_edit.setToolTip("Single-tree BioGeoBEARS uses the tree's original branch lengths.")
+        kinds = (
+            ("dispersal_multipliers", "Dispersal multipliers"), ("areas_allowed", "Areas allowed"),
+            ("areas_adjacency", "Areas adjacency"), ("distances", "Distances"),
+        )
+        self.time_editor = TimeStrataEditor(self.area_names, kinds, self._import_period_file,
+                                           self._export_period_file, self)
+        return self.time_editor
 
     def _load_config(self, config):
         self._building = True
@@ -297,15 +289,39 @@ class SBGBConfigDialog(QDialog):
             self.null_range_combo.setCurrentIndex(null_index)
         self.max_areas_spin.setValue(max(self.max_areas_spin.minimum(), min(int(config.max_areas), self.max_areas_spin.maximum())))
         self._load_range_matrix(config.range_matrix)
+        automatic_include, automatic_exclude = config.build_range_lists()
+        if config.manual_range_overrides is None:
+            self._range_overrides = dict.fromkeys(set(config.include_ranges) & set(automatic_exclude), True)
+            self._range_overrides.update(dict.fromkeys(set(config.exclude_ranges) & set(automatic_include), False))
+        else:
+            self._range_overrides = dict(config.manual_range_overrides)
         self._populate_list(self.include_list, config.include_ranges)
         self._populate_list(self.exclude_list, config.exclude_ranges)
-        self.root_age_edit.setText(str(config.root_age or ""))
-        self._load_period_table(config.period_times)
-        self._load_time_matrix_table(config.period_matrices, config.period_times)
-        kind_index = self.time_matrix_kind_combo.findData(config.time_matrix_kind)
-        if kind_index >= 0:
-            self.time_matrix_kind_combo.setCurrentIndex(kind_index)
+        self._annotate_ranges()
+        self.root_age_edit.setText(self.root_age if self.root_age_edit.isReadOnly() else str(config.root_age or ""))
+        self.time_editor.load(config.period_times, config.period_matrices, kind=config.time_matrix_kind,
+                              drafts=config.period_matrix_drafts)
+        if self.node_editor is not None:
+            self.node_editor.load(config.node_constraints)
         self._building = False
+        self._refresh_basic_summary()
+
+    def _refresh_basic_summary(self, *_):
+        if self._building:
+            return
+        try:
+            config = self._collect_config()
+        except (ValueError, TypeError) as exc:
+            self.basic_summary.setText('Incomplete settings: %s' % exc)
+            return
+        age = (self.root_age + " (original branch lengths)" if self.root_age else "Original tree scale"
+               ) if self.root_age_edit.isReadOnly() else config.root_age or "Original tree scale"
+        self.basic_summary.setText('Engine: BioGeoBEARS (R)\nMaximum areas: %s\nRoot age: %s\n'
+            'Time boundaries: %s\nAncestral constraints: %s\n'
+            'Range restrictions: %s excluded states\nRoot weights: engine-controlled (not overridden)' % (
+                config.max_areas, age,
+                ', '.join(str(value) for value in config.period_times),
+                len(config.node_constraints), len(config.exclude_ranges)))
 
     def _reset_config(self):
         config = SBGBConfig.default_for_areas(self.area_names, self.taxon_ranges)
@@ -324,7 +340,8 @@ class SBGBConfigDialog(QDialog):
             return
         times = list(getattr(config, "period_times", []) or [])
         if len(times) <= 1:
-            config.period_times = [0.0, root_age]
+            # BioGeoBEARS requires the last boundary strictly beyond the root.
+            config.period_times = [0.0, root_age * (1 + 1e-5)]
 
     def _load_range_matrix(self, matrix):
         self.range_table.blockSignals(True)
@@ -352,23 +369,62 @@ class SBGBConfigDialog(QDialog):
             return
         config = self._collect_range_config()
         include_ranges, exclude_ranges = config.build_range_lists()
+        previous = set(config.include_ranges)
+        allowed = set(include_ranges)
+        for name in include_ranges + exclude_ranges:
+            if name in self.taxon_ranges:
+                allowed.add(name)
+            elif name in self._range_overrides:
+                (allowed.add if self._range_overrides[name] else allowed.discard)(name)
+        candidates = sorted(set(include_ranges) | set(exclude_ranges))
+        include_ranges = [name for name in candidates if name in allowed]
+        exclude_ranges = [name for name in candidates if name not in allowed]
         self._populate_list(self.include_list, include_ranges)
         self._populate_list(self.exclude_list, exclude_ranges)
+        self._annotate_ranges(previous ^ allowed)
 
     def _move_selected_to_exclude(self):
-        self._move_selected(self.include_list, self.exclude_list)
+        item = self.include_list.currentItem()
+        if item is None:
+            return
+        if item.text() in self.taxon_ranges:
+            QMessageBox.warning(self, "Observed Range", "%s is observed at the tips and cannot be excluded." % item.text())
+            return
+        self._range_overrides[item.text()] = False
+        self._refresh_ranges_from_matrix()
 
     def _move_selected_to_include(self):
-        self._move_selected(self.exclude_list, self.include_list)
-
-    def _move_selected(self, source, target):
-        row = source.currentRow()
-        if row < 0:
-            return
-        item = source.takeItem(row)
+        item = self.exclude_list.currentItem()
         if item is not None:
-            target.addItem(item.text())
-            target.sortItems()
+            self._range_overrides[item.text()] = True
+            self._refresh_ranges_from_matrix()
+
+    def _remove_range_override(self):
+        for view in (self.include_list, self.exclude_list):
+            for item in view.selectedItems():
+                self._range_overrides.pop(item.text(), None)
+        self._refresh_ranges_from_matrix()
+
+    def _annotate_ranges(self, changed=()):
+        self.allowed_heading.setText("Allowed (%d)" % self.include_list.count())
+        self.excluded_heading.setText("Excluded (%d)" % self.exclude_list.count())
+        matrix = self._collect_range_matrix()
+        forbidden_pairs = [(a, b) for i, a in enumerate(self.area_names)
+                           for j, b in enumerate(self.area_names) if i < j and not matrix[i][j]]
+        for view in (self.include_list, self.exclude_list):
+            for index in range(view.count()):
+                item = view.item(index)
+                name = item.text()
+                pairs = [a + "+" + b for a, b in forbidden_pairs if a in name and b in name]
+                if name in self.taxon_ranges:
+                    reason = "Observed at tips; preserved"
+                elif name in self._range_overrides:
+                    reason = "Manually allowed" if self._range_overrides[name] else "Manually excluded"
+                else:
+                    reason = "Allowed by pair rules" if not pairs else "Excluded by pair rules"
+                item.setToolTip(reason + (": " + ", ".join(pairs) if pairs else ""))
+                if name in changed:
+                    item.setBackground(QColor("#e3f0f1"))
 
     def _collect_range_matrix(self):
         matrix = []
@@ -396,120 +452,33 @@ class SBGBConfigDialog(QDialog):
             null_range_mode=self.null_range_combo.currentData() or "include",
         )
 
-    def _load_period_table(self, times):
-        values = [float(x) for x in list(times or [0.0])]
-        if not values:
-            values = [0.0]
-        self.period_table.setRowCount(len(values))
-        for row, value in enumerate(values):
-            self.period_table.setVerticalHeaderItem(row, QTableWidgetItem(str(row)))
-            item = QTableWidgetItem(self._format_number(value))
-            if row == 0:
-                item.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
-                item.setBackground(QColor("#d8d8d8"))
-            self.period_table.setItem(row, 0, item)
-
-    def _load_time_matrix_table(self, matrices, times):
-        period_count = max(1, len(list(times or [])) - 1)
-        if period_count <= 0:
-            period_count = max(1, len(list(matrices or [])))
-        n = len(self.area_names)
-        self.time_matrix_table.setColumnCount(n)
-        self.time_matrix_table.setHorizontalHeaderLabels(self.area_names)
-        self.time_matrix_table.setRowCount(period_count * n)
-
-        for period in range(period_count):
-            matrix = matrices[period] if period < len(matrices or []) else None
-            for area_row, area in enumerate(self.area_names):
-                row = period * n + area_row
-                self.time_matrix_table.setVerticalHeaderItem(row, QTableWidgetItem("%s-%s %s" % (period, period + 1, area)))
-                for col in range(n):
-                    value = 1.0
-                    if matrix is not None and area_row < len(matrix) and col < len(matrix[area_row]):
-                        value = matrix[area_row][col]
-                    self.time_matrix_table.setItem(row, col, QTableWidgetItem(self._format_number(value)))
-
-    def _collect_period_times(self):
-        values = []
-        for row in range(self.period_table.rowCount()):
-            item = self.period_table.item(row, 0)
-            text = item.text().strip() if item is not None else ""
-            if text:
-                values.append(float(text))
-        if not values:
-            values = [0.0]
-        values = sorted(set(values))
-        if values[0] != 0.0:
-            values.insert(0, 0.0)
-        return values
-
-    def _collect_period_matrices(self):
-        n = len(self.area_names)
-        if n <= 0:
-            return []
-        period_count = max(1, self.time_matrix_table.rowCount() // n)
-        matrices = []
-        for period in range(period_count):
-            matrix = []
-            for area_row in range(n):
-                row_values = []
-                for col in range(n):
-                    item = self.time_matrix_table.item(period * n + area_row, col)
-                    text = item.text().strip() if item is not None else "1"
-                    row_values.append(float(text or "1"))
-                matrix.append(row_values)
-            matrices.append(matrix)
-        return matrices
-
-    def _add_period_time(self):
-        times = self._collect_period_times()
-        next_value = (times[-1] if times else 0.0) + 1.0
-        times.append(next_value)
-        matrices = self._collect_period_matrices()
-        matrices.append(SBGBConfig._default_matrix(len(self.area_names)))
-        self._load_period_table(times)
-        self._load_time_matrix_table(matrices, times)
-
-    def _remove_period_time(self):
-        row = self.period_table.currentRow()
-        if row <= 0:
-            return
-        times = self._collect_period_times()
-        if row < len(times):
-            del times[row]
-        matrices = self._collect_period_matrices()
-        period_count = max(1, len(times) - 1)
-        matrices = matrices[:period_count]
-        self._load_period_table(times)
-        self._load_time_matrix_table(matrices, times)
-
-    def _save_apply_time_matrix(self):
-        try:
-            self._collect_period_times()
-            self._collect_period_matrices()
-        except Exception as exc:
-            QMessageBox.warning(self, "Invalid time-stratified matrix", str(exc))
-            return
-
     def _import_period_file(self):
         path, _ = QFileDialog.getOpenFileName(self, "Import time periods", "", "Text files (*.txt);;All files (*)")
         if not path:
             return
         try:
             matrices, times = self._read_period_file(path)
-        except Exception as exc:
+            editor = self.time_editor
+            drafts = editor.drafts()
+            if times != editor.times() and drafts:
+                if QMessageBox.question(self, "Replace Time Boundaries",
+                                        "Different boundaries clear the other matrix drafts. Continue?") != QMessageBox.Yes:
+                    return
+                drafts = {}
+            editor.load(times, matrices, kind=editor.kind.currentData(), drafts=drafts)
+        except (OSError, ValueError) as exc:
             QMessageBox.warning(self, "Import failed", str(exc))
-            return
-        self._load_period_table(times)
-        self._load_time_matrix_table(matrices, times)
 
     def _export_period_file(self):
         path, _ = QFileDialog.getSaveFileName(self, "Export time periods", "", "Text files (*.txt);;All files (*)")
         if not path:
             return
-        text = self._format_period_file(self._collect_period_matrices(), self._collect_period_times())
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(text)
+        try:
+            text = self._format_period_file(self.time_editor.values(), self.time_editor.times())
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text)
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Export failed", str(exc))
 
     def _read_period_file(self, path):
         text = open(path, "r", encoding="utf-8-sig", errors="ignore").read()
@@ -544,8 +513,8 @@ class SBGBConfigDialog(QDialog):
 
         if not matrices:
             matrices = [SBGBConfig._default_matrix(n)]
-        if len(times) < 2 and len(matrices) > 1:
-            times = [float(i) for i in range(len(matrices) + 1)]
+        if len(matrices) != max(1, len(times) - 1):
+            raise ValueError("The file must specify one matrix per time interval.")
         return matrices, times
 
     def _format_period_file(self, matrices, times):
@@ -566,6 +535,7 @@ class SBGBConfigDialog(QDialog):
             range_matrix=range_config.range_matrix,
             include_ranges=range_config.include_ranges,
             exclude_ranges=range_config.exclude_ranges,
+            manual_range_overrides=dict(self._range_overrides),
             taxon_ranges=list(self.taxon_ranges),
             max_areas=range_config.max_areas,
             min_max_areas=self.max_areas_spin.minimum(),
@@ -574,10 +544,13 @@ class SBGBConfigDialog(QDialog):
             test_j_models=self.test_j_models_check.isChecked(),
             include_null_range=(self.null_range_combo.currentData() or "include") == "include",
             null_range_mode=self.null_range_combo.currentData() or "include",
-            root_age=self.root_age_edit.text().strip(),
-            period_times=self._collect_period_times(),
-            time_matrix_kind=self.time_matrix_kind_combo.currentData() or "dispersal_multipliers",
-            period_matrices=self._collect_period_matrices(),
+            root_age=self._config.root_age if self.root_age_edit.isReadOnly() else self.root_age_edit.text().strip(),
+            period_times=self.time_editor.times(),
+            time_matrix_kind=self.time_editor.kind.currentData(),
+            period_matrices=self.time_editor.values(),
+            period_matrix_drafts=self.time_editor.drafts(),
+            node_constraints=(self.node_editor.constraints() if self.node_editor is not None
+                              else list(self._config.node_constraints)),
         )
 
     def _selected_cores(self):

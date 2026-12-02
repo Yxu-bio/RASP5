@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>17. 任务、保存重开和分享 · RASP5教程</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#content">跳到正文</a>
+<header class="topbar"><button id="menu-toggle" class="icon-button" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar" title="章节目录"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg><strong>RASP5</strong><span>图文教程</span></a><nav aria-label="主要导航"><a href="index.html">教程目录</a><a href="results-README.html">运行结果</a><a href="data-index.html">示例数据</a></nav><button id="print" class="icon-button" title="打印本章" aria-label="打印本章"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg></button></header>
+<button class="scrim" id="scrim" hidden aria-label="关闭章节目录"></button>
+<div class="book"><aside id="sidebar" class="sidebar" aria-label="章节目录"><div class="search"><label for="chapter-search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span class="sr-only">筛选章节</span></label><input id="chapter-search" type="search" placeholder="筛选章节" autocomplete="off"></div><nav><section class="nav-group"><h2>开始前</h2><ol><li data-chapter-title="1. 案例数据"><a href="01-data.html"><span>01</span><span>案例数据</span></a></li><li data-chapter-title="2. 项目、导入与物种匹配"><a href="02-projects.html"><span>02</span><span>项目、导入与物种匹配</span></a></li><li data-chapter-title="3. 第一次地理单树分析"><a href="03-geography.html"><span>03</span><span>第一次地理单树分析</span></a></li></ol></section><section class="nav-group"><h2>生物地理分析</h2><ol><li data-chapter-title="4. 六模型比较"><a href="04-model-comparison.html"><span>04</span><span>六模型比较</span></a></li><li data-chapter-title="5. 地理树集合分析"><a href="05-geographic-tree-sets.html"><span>05</span><span>地理树集合分析</span></a></li><li data-chapter-title="6. 地理分析的高级设置"><a href="06-geographic-settings.html"><span>06</span><span>地理分析的高级设置</span></a></li><li data-chapter-title="7. bbm、bayarea 与链诊断"><a href="07-bayesian-geography.html"><span>07</span><span>BBM、BayArea 与链诊断</span></a></li><li data-chapter-title="8. 生物地理随机历史与网络"><a href="08-bsm.html"><span>08</span><span>生物地理随机历史与网络</span></a></li><li data-chapter-title="9. 空间数据、坐标归区与区域构建"><a href="09-spatial.html"><span>09</span><span>空间数据、坐标归区与区域构建</span></a></li></ol></section><section class="nav-group"><h2>性状与历史</h2><ol><li data-chapter-title="10. 离散性状重建"><a href="10-discrete-traits.html"><span>10</span><span>离散性状重建</span></a></li><li data-chapter-title="11. corhmm 的离散分析"><a href="11-corhmm.html"><span>11</span><span>corHMM 的离散分析</span></a></li><li data-chapter-title="12. 连续性状：拟合不等于重建"><a href="12-continuous-traits.html"><span>12</span><span>连续性状：拟合不等于重建</span></a></li><li data-chapter-title="13. 性状树集合"><a href="13-trait-tree-sets.html"><span>13</span><span>性状树集合</span></a></li><li data-chapter-title="14. 离散性状随机历史"><a href="14-trait-histories.html"><span>14</span><span>离散性状随机历史</span></a></li><li data-chapter-title="15. dtt、支系比较与方差分解"><a href="15-dtt.html"><span>15</span><span>DTT、支系比较与方差分解</span></a></li></ol></section><section class="nav-group"><h2>结果交付</h2><ol><li data-chapter-title="16. 编辑图形、查看动态与导出"><a href="16-figures.html"><span>16</span><span>编辑图形、查看动态与导出</span></a></li><li data-chapter-title="17. 任务、保存重开和分享"><a href="17-reproducibility.html" aria-current="page"><span>17</span><span>任务、保存重开和分享</span></a></li><li data-chapter-title="18. 可选附录：描述性状态共存"><a href="18-coexistence.html"><span>18</span><span>可选附录：描述性状态共存</span></a></li><li data-chapter-title="19. 常见问题与排查顺序"><a href="19-troubleshooting.html"><span>19</span><span>常见问题与排查顺序</span></a></li><li data-chapter-title="20. 本教程如何验证"><a href="20-verification.html"><span>20</span><span>本教程如何验证</span></a></li></ol></section><section class="nav-group"><h2>区域组装</h2><ol><li data-chapter-title="21. 区域组装总览：一个地区的生物群从哪里来"><a href="21-regional-assembly.html"><span>21</span><span>区域组装总览：一个地区的生物群从哪里来</span></a></li><li data-chapter-title="22. 动物篇实跑：事件什么时候集中发生"><a href="22-regional-animals.html"><span>22</span><span>动物篇实跑：事件什么时候集中发生</span></a></li><li data-chapter-title="23. 植物篇：本地分化、迁入与多树不确定性"><a href="23-regional-plants.html"><span>23</span><span>植物篇：本地分化、迁入与多树不确定性</span></a></li><li data-chapter-title="24. 随机节点对照：事件高峰是否只是节点多"><a href="24-regional-node-control.html"><span>24</span><span>随机节点对照：事件高峰是否只是节点多</span></a></li><li data-chapter-title="25. 地理因素分析：哪些地区更容易迁入或迁出"><a href="25-regional-predictors.html"><span>25</span><span>地理因素分析：哪些地区更容易迁入或迁出</span></a></li><li data-chapter-title="26. 真实植物案例：从17类群输入到区域组装"><a href="26-regional-ding2020.html"><span>26</span><span>真实植物案例：从17类群输入到区域组装</span></a></li></ol></section></nav><p id="no-chapters" hidden>没有匹配的章节</p><div class="sidebar-foot">本地收尾版 · 2026年11月</div></aside>
+<main id="content"><div class="eyeline"><span>结果交付</span><a class="source-link" href="../zh-CN/17-reproducibility.md"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Markdown原文</a></div><article><h1 id="17-任务保存重开和分享">17. 任务、保存重开和分享</h1>
+<p class="chapter-links"><a href="index.html">总目录</a> · 上一章：<a href="16-figures.html">绘图</a> · 下一章：<a href="18-coexistence.html">状态共存</a></p>
+<h2 id="171-运行时看什么">17.1 运行时看什么</h2>
+<p>启动后看任务状态及 <strong>Run Record → Logs</strong>。耗时长不一定卡住：优化、生成历史、汇总和保存是不同阶段。
+没有确定总量的阶段只显示忙碌状态，不把它当准确的剩余时间估计。</p>
+<p>任务结束后至少检查：</p>
+<ol>
+<li>Status 是否 Completed，而不是 Failed 或 Cancelled。</li>
+<li>是否有预期结果对象和可读取表格。</li>
+<li>优化模型是否收敛；六模型有几个符合比较条件。</li>
+<li>树集合实际用了多少树，有多少失败或没有贡献该节点。</li>
+<li>MCMC 是否需要增加链长、检查独立链、有效样本量及稳定性。</li>
+</ol>
+<p><strong>程序正常退出不等于优化收敛；完成短链演示不等于完成科学推断。</strong></p>
+<figure><button class="figure-open" type="button" aria-label="放大：保存项目中的实际运行工作区" title="放大图片"><img src="../assets/guide-project-results.png" alt="保存项目中的实际运行工作区" width="1360" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图17-1｜项目、运行状态和结果表。旧版截图中的 Log 入口现为 Run Record；右上角可导出分析包。</em></p>
+<h2 id="172-中断任务">17.2 中断任务</h2>
+<p>点运行区的 <strong>Cancel Task</strong>；DTT 面板还有 Cancel DTT。
+请求取消后，先等待状态变为 Cancelled，软件会停止受管理的计算进程并保留日志。
+不要同时删除运行目录或强制覆盖输入。已完成的其他分析应继续存在。</p>
+<p>取消的半成品不会成为可用的新结果。重新运行会建立新的运行记录；是否支持引擎续跑取决于该入口，不要手工把半个输出目录冒充已完成结果。
+直接关闭计算机不是正常取消，下一次启动应先检查被中断的任务记录。</p>
+<h2 id="173-同时保留想运行什么和实际运行什么">17.3 同时保留“想运行什么”和“实际运行什么”</h2>
+<p>打开运行的 <strong>Inputs and Parameters</strong>。
+核对输入对象、模型、null、最大范围、根处理、初值/边界、变换、时期、种子及实际并行设置。
+软件还保留实际后端、版本或程序指纹、日志和输出来源。
+<strong>Run Record</strong> 显示本次运行的时间和目录。默认查看 <strong>Logs</strong>；需要核对原始字段时，切换到 <strong>Raw metadata</strong>，用 <strong>Copy JSON</strong> 复制完整记录。对外分享前请检查其中的本地路径等信息。</p>
+<p>默认值可能随引擎版本变化。因此论文复现应使用保存的有效参数，而不是多年后重新点一次“默认”。
+同样写着均匀根先验，也要核对使用全1还是归一化1/N，尤其是状态空间不同的跨模型比较。</p>
+<figure><button class="figure-open" type="button" aria-label="放大：已保存运行的输入和参数页" title="放大图片"><img src="../assets/guide-run-settings.png" alt="已保存运行的输入和参数页" width="1360" height="900" loading="lazy" decoding="async"><span class="expand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6"></path><path d="m15 9 6-6"></path><path d="M21 16v5h-5"></path><path d="M21 8V3h-5"></path><path d="M3 16v5h5"></path><path d="m3 21 6-6"></path><path d="M3 8V3h5"></path><path d="M9 9 3 3"></path></svg></span></button></figure>
+<p class="figure-caption"><em>图17-2｜保存下来的输入与参数。复现时按这里记录的本次设置核对，不凭当前新建分析的默认值猜测旧运行。</em></p>
+<h2 id="174-关闭搬家重开">17.4 关闭、搬家、重开</h2>
+<ol>
+<li>保存项目，关闭 RASP5。</li>
+<li>备份整个项目目录，或导出所需分析包。</li>
+<li>在另一位置通过 Open RASP5 Project 打开完整项目。</li>
+<li>打开原运行的 Results；这一步读取已有结果，不应重新计算。</li>
+<li>检查表格、树图、DTT、网络布局和源输入链接。</li>
+</ol>
+<p>只移动 <code>runs</code> 中一个结果文件，可能丢失节点映射、状态字典、历史分片或来源指纹。
+不要手工改这些文件“修复”旧结果；先查失败原因并保留原始文件。</p>
+<h2 id="175-export-analysis-package">17.5 Export Analysis Package</h2>
+<p>在运行工作区点击 <strong>Export Analysis Package...</strong>，选输出位置。
+分析包用于收集该分析的输入、配置、原始产物和元数据，不是重新安装软件的程序。
+分享前打开包内清单，确认所需来源齐全；提供接收者所需软件/后端版本说明。</p>
+<p>发给别人之前检查物种数据、坐标、项目名、文件路径、日志以及数据许可。精确采集坐标和未发表数据可能不适合公开。
+GitHub 教程只发布筛选后的输入、必要数值和图片，不放整套开发项目或杂乱测试目录。</p>
+<h2 id="176-缓存与磁盘">17.6 缓存与磁盘</h2>
+<p>缓存用于加快显示，不是原始结果。使用软件的 Clear Project Cache，而不是对整个项目批量删除。
+大量历史、树集合和抽样日志会明显增加占用；分析前选择空间充足的数据盘。
+教程的完整验证项目保留在本地数据盘，仓库仅保留教学所需文件。</p>
+<p>不要只备份最后一张图。最小可解释记录是：树、数据、模型与设置、引擎身份、结果、来源和适用限制。</p>
+</article><nav class="page-nav" aria-label="章节翻页"><a href="16-figures.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg><span><small>上一章</small>16. 编辑图形、查看动态与导出</span></a><a href="18-coexistence.html"><span><small>下一章</small>18. 可选附录：描述性状态共存</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></nav><footer>RASP5 使用教程 · 图表与数值以各页来源及适用说明为准</footer></main>
+<aside class="onpage" aria-label="本页目录"><h2>本页内容</h2><nav><a href="#171-运行时看什么">17.1 运行时看什么</a><a href="#172-中断任务">17.2 中断任务</a><a href="#173-同时保留想运行什么和实际运行什么">17.3 同时保留“想运行什么”和“实际运行什么”</a><a href="#174-关闭搬家重开">17.4 关闭、搬家、重开</a><a href="#175-export-analysis-package">17.5 Export Analysis Package</a><a href="#176-缓存与磁盘">17.6 缓存与磁盘</a></nav></aside></div>
+<dialog id="image-dialog" aria-label="图片放大预览"><div class="image-toolbar"><p id="image-title"></p><button id="image-scale" class="icon-button" title="原始尺寸" aria-label="原始尺寸" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line><line x1="11" x2="11" y1="8" y2="14"></line><line x1="8" x2="14" y1="11" y2="11"></line></svg></button><button id="image-close" class="icon-button" title="关闭图片" aria-label="关闭图片"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div><div class="image-stage"><img id="expanded-image" alt=""></div></dialog>
+</body></html>

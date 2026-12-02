@@ -1,11 +1,13 @@
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import as_completed
+from infrastructure.task_cancellation import CancellableThreadPoolExecutor as ThreadPoolExecutor
 import copy
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
 from domain.models.sdec_result import SDECResult, SDECNodeResult
+from domain.models.node_range_constraint import check_node_clades_across_trees
 from domain.services.range_state_color_mapper import RangeStateColorMapper
 from infrastructure.run_provenance import write_run_provenance
 from infrastructure.tree.clade_node_identity import CladeNodeIdentityService
@@ -69,6 +71,8 @@ class SDECAnalysisService:
         run_directory_name=None,
     ):
         tree_entries = list(tree_entries or [])
+        from domain.services.tree_branch_scale import validate_time_series
+        validate_time_series(config, reference_tree, tree_entries, self._extract_tree)
         if not tree_entries:
             raise ValueError("S-DEC run failed: no tree-set input is available.")
         if reference_tree is None:
@@ -78,6 +82,11 @@ class SDECAnalysisService:
 
         if config is not None:
             config_values = config.builder_kwargs()
+            # Presets saved before tree-based selection intentionally specified a taxon pair.
+            explicit_clades = [row for row in config.mrca_constraints if row.clade_tips]
+            if explicit_clades:
+                check_node_clades_across_trees(explicit_clades, reference_tree,
+                                              (self._extract_tree(entry) for entry in tree_entries))
             outer_workers = max(1, int(config_values["workers"] or 1))
             native_range_constraint_warnings = list(
                 config_values.get("native_range_constraint_warnings", []) or []

@@ -12,26 +12,27 @@ class ApplicationBootstrap:
     def inject_conda_dll_paths(self) -> None:
         """Make direct env-python launches find conda DLL dependencies."""
         prefix = Path(sys.prefix)
-        blocked = {
-            str(prefix / "Library" / "bin").lower(),
-        }
         candidates = [
+            prefix / "Library" / "bin",
             prefix / "DLLs",
         ]
 
         existing = os.environ.get("PATH", "")
+        candidate_paths = {
+            os.path.normcase(os.path.normpath(str(candidate)))
+            for candidate in candidates
+        }
         existing_parts = [
             part
             for part in existing.split(os.pathsep)
-            if part and str(Path(part)).lower() not in blocked
+            if part and os.path.normcase(os.path.normpath(part)) not in candidate_paths
         ]
         prepend = []
         for candidate in candidates:
             if not candidate.exists():
                 continue
             candidate_str = str(candidate)
-            if candidate_str not in existing_parts:
-                prepend.append(candidate_str)
+            prepend.append(candidate_str)
             add_dll_directory = getattr(os, "add_dll_directory", None)
             if callable(add_dll_directory):
                 try:
@@ -94,11 +95,13 @@ class ApplicationBootstrap:
             raise ImportError(f"Failed to import PyQt5: {exc}") from exc
 
         app = QApplication(sys.argv)
+        from gui.parameter_wheel_guard import install_parameter_wheel_guard
+        install_parameter_wheel_guard(app)
         from gui.presentation import apply_interface_style, interface_font
         apply_interface_style(app)
         app.setFont(interface_font())
-        from gui.icons import icon
-        app.setWindowIcon(icon("Network", "accent"))
+        from gui.icons import application_icon
+        app.setWindowIcon(application_icon())
         app.setApplicationName("RASP5")
         app.setApplicationVersion(__version__)
         app.setOrganizationName("RASP5")
