@@ -7,9 +7,10 @@ S-biogeo-rs. The R backend and installer are unchanged.
 
 Parameters > Model settings > Root age is optional. Blank preserves the original
 tree scale. A positive value scales the longest root-to-tip path to that age.
-Missing lengths require an explicit fill value. The requested minimum branch
-length is applied before proportional scaling; neither fill nor minimum is
-applied again by the engine. No hidden R-style minimum is introduced.
+Missing lengths require an explicit fill value in input units. Measured zero
+and short branches are not lengthened. RASP multiplies the branch lengths
+and the native short-branch threshold by the same factor; the engine still
+decides which tips are sampled ancestors. This is not a dating method.
 
 Every sampled tree is scaled independently, as is the display reference tree.
 Time-period boundaries are not rescaled: users supply them in the target age
@@ -17,9 +18,16 @@ units. The engine rejects schedules that do not cover the resulting root age.
 
 The run stores the untouched original, a 17-significant-digit Newick without a
 root edge, and inputs/tree-preparation.json recording the factor, original height,
-requested age and branch adjustments. The original project data is never edited.
+requested age, missing-length fills and threshold in both units. The original project data is never edited.
 Rust result snapshots retain the effective result tree so reopening does not
 silently revert to the original scale.
+
+Earlier `tree-preparation-v1` records used a floor before rescaling and a zero
+engine threshold. For analyses with an explicit root age and a positive input
+threshold, rerun to apply the corrected handling; entering the original height
+could already affect a fit. Old single-model and tree-set snapshots with those
+settings show a warning on reopen without changing their saved probabilities.
+New scaled runs use `rasp5-biogeo-rs-tree-preparation-v2`.
 
 ## Range constraints
 
@@ -68,5 +76,7 @@ internal error: model comparison criterion fields must be populated together.
 This occurs in Rust main.rs:3178 and is not converted to successful RASP output.
 The complete reproduction is retained at
 D:/RASP5_Rust_Settings_20260930/151654_239872/six_False/biogeo-rs/workflow.tsv.
-Eight-tip checks pass; the four-tip comparison issue still requires an engine fix.
+On 2026-12-03 the current bundled 0.1.7 executable replayed that same four-tip
+request successfully (six eligible fits, comparison by AIC). The panic is a
+historical finding, not a known blocker for that request on the current engine.
 These interface additions do not establish numerical equivalence with R.

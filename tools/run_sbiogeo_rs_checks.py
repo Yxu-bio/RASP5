@@ -205,6 +205,7 @@ def main():
     assert dialog.pages.currentIndex() == 1, dialog.error_label.text()
     editor = dialog.parameter_editor
     assert editor.tree_set and editor.parallel_trees.value() == 2
+    editor.root_age.setText("10")
     editor.iterations.setValue(1000)
     editor.include_null.setChecked(False)
     dialog.accept()
@@ -238,6 +239,19 @@ def main():
     reopened._set_current_project(reopened.project_service.open(moved), restore=True)
     reopened._activate_project_object(item.object_id)
     assert reopened.current_result_window.isVisible(), errors
+    view = reopened.current_result_window
+    assert abs(view.renderer.adapter.branch_length_span - 10) < 1e-9
+    payload = view.figure_payload()
+    assert payload["controls"]["branch_geometry"] == "scaled_reference"
+    figure = reopened._register_project_tree_figure(payload, item.object_id)
+    reopened._open_project_tree_figure(figure)
+    assert abs(reopened.current_result_window.renderer.adapter.branch_length_span - 10) < 1e-9
+    del payload["controls"]["branch_geometry"]
+    legacy = reopened._register_project_tree_figure(payload, item.object_id)
+    reopened._open_project_tree_figure(legacy)
+    legacy_renderer = reopened.current_result_window.renderer
+    assert legacy_renderer.branch_geometry == "input" and 5.19 < legacy_renderer.adapter.branch_length_span < 5.21, (
+        legacy_renderer.branch_geometry, legacy_renderer.adapter.branch_length_span, errors)
     restored = reopened._active_reconstruction_result()
     assert {key: n.state_supports for key, n in restored.node_results.items()} == before
     assert all(Path(p).is_dir() and moved in Path(p).parents for p in restored.per_tree_engine_result_paths)

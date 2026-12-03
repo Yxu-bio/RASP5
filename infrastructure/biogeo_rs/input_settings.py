@@ -9,13 +9,16 @@ from pathlib import Path
 from infrastructure.tree.tree_reader import TreeReader
 
 RANGE_FORMAT = "rasp5-biogeo-rs-range-constraints-v1"
+SCALED_TREE_FORMAT = "rasp5-biogeo-rs-tree-preparation-v2"
 SCHEDULE_COLUMNS = ("oldest_age", "matrix", "distance_matrix", "environment_distance_matrix",
                     "area_sizes", "areas_allowed", "areas_adjacency", "allowed_ranges")
 MAX_EXPLICIT_STATES = 100000
 
 
-def write_engine_tree(tree):
+def write_engine_tree(tree, *, preserve_missing=False):
     """Serialize ETE's parsed topology with Rust-compatible single-quoted labels."""
+    if preserve_missing and getattr(tree, "_rasp_missing_branch_length", None) is False:
+        raise ValueError("biogeo-rs does not support a root branch length; remove the root edge explicitly.")
     parts = []
     for postorder, node in tree.iter_prepostorder():
         if not postorder:
@@ -29,7 +32,7 @@ def write_engine_tree(tree):
         name = str(node.name)
         if name:
             parts.append("'" + name.replace("'", "''") + "'")
-        if not node.is_root():
+        if not node.is_root() and not (preserve_missing and getattr(node, "_rasp_missing_branch_length", False)):
             parts.append(":" + format(node.dist, ".17g"))
     return "".join(parts) + ";"
 
@@ -117,7 +120,7 @@ def validate_range_constraints(payload, maximum, expected_areas=None):
 def read_effective_tree(source, config):
     # Preserve omitted lengths without mutating ETE's global defaults.
     tree = parse_engine_tree(TreeReader().read_tree(str(source)), preserve_missing=True)
-    filled = clamped = 0
+    filled = 0
     for node in tree.traverse():
         if node.is_root():
             if math.isnan(node.dist):
@@ -133,16 +136,13 @@ def read_effective_tree(source, config):
             filled += 1
         if not math.isfinite(node.dist) or node.dist < 0:
             raise ValueError("Branch lengths must be finite and non-negative.")
-        if node.dist < config.min_branch_length:
-            node.dist = config.min_branch_length
-            clamped += 1
     depths = {}
     for node in tree.traverse("preorder"):
         depths[node] = 0.0 if node.is_root() else depths[node.up] + node.dist
     height = max(depths[n] for n in tree.iter_leaves())
     if not math.isfinite(height) or height <= 0:
         raise ValueError("Root scaling/range constraints require a positive, finite tree height.")
-    return tree, height, filled, clamped
+    return tree, height, filled
 
 
 def stage_tree(source, inputs, config):
@@ -152,32 +152,38 @@ def stage_tree(source, inputs, config):
     target = inputs / ("tree" + source.suffix.lower())
     shutil.copy2(str(source), str(target))
     if not config.root_age:
-        return target
-    tree, height, filled, clamped = read_effective_tree(target, config)
+        return target, config.min_branch_length
+    tree, height, filled = read_effective_tree(target, config)
     factor = float(config.root_age) / height
     if not math.isfinite(factor) or factor <= 0:
         raise ValueError("Root age produces an invalid scaling factor.")
+    threshold = config.min_branch_length * factor
+    if not math.isfinite(threshold) or (config.min_branch_length > 0 and threshold == 0):
+        raise ValueError("Root scaling overflowed or underflowed the short-branch threshold.")
     for node in tree.traverse():
         if not node.is_root():
             previous = node.dist
             node.dist *= factor
             if not math.isfinite(node.dist) or (previous > 0 and node.dist == 0):
                 raise ValueError("Root scaling overflowed or underflowed a branch length.")
+            if (previous < config.min_branch_length) != (node.dist < threshold):
+                raise ValueError("Root scaling would change short-branch classification at floating-point precision.")
     # Keep the untouched input beside a high-precision Newick used by the engine.
     original = inputs / ("original-tree" + source.suffix.lower())
     target.rename(original)
     target = inputs / "tree-scaled.nwk"
     target.write_text(write_engine_tree(tree) + "\n", encoding="utf-8")
     (inputs / "tree-preparation.json").write_text(json.dumps({
-        "format": "rasp5-biogeo-rs-tree-preparation-v1",
+        "format": SCALED_TREE_FORMAT,
         "original_tree": original.name, "engine_tree": target.name,
         "requested_root_age": float(config.root_age), "original_effective_height": height,
-        "scale_factor": factor, "filled_branches": filled, "minimum_adjusted_branches": clamped,
-        "order": "fill_missing_then_minimum_then_scale",
-        "engine_min_branch_length": 0.0,
+        "scale_factor": factor, "filled_branches": filled,
+        "order": "fill_missing_then_scale_lengths_and_threshold",
+        "input_min_branch_length": config.min_branch_length,
+        "engine_min_branch_length": threshold,
         "time_strata_units": "target_root_age_units; boundaries_not_rescaled",
     }, indent=2) + "\n", encoding="utf-8")
-    return target
+    return target, threshold
 
 
 def _allowed_states(config, areas, rows):
@@ -236,13 +242,7 @@ def apply_range_constraints(config, areas, rows, tree_path, inputs, schedule=Non
         directory = inputs / "range-constraints"
         directory.mkdir()
         schedule = directory / "strata.tsv"
-        # Scaled input already has fill/minimum applied; do not apply them a second time.
-        from copy import deepcopy
-        height_config = deepcopy(config)
-        if config.root_age:
-            height_config.min_branch_length = 0
-            height_config.missing_branch_length_fill = ""
-        _tree, height, _filled, _clamped = read_effective_tree(tree_path, height_config)
+        _tree, height, _filled = read_effective_tree(tree_path, config)
         records = [dict(zip(SCHEDULE_COLUMNS, [repr(height)] + ["-"] * 7))]
     else:
         directory = schedule.parent

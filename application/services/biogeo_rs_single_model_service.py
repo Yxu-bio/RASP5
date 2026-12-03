@@ -9,7 +9,7 @@ from infrastructure.biogeo_rs.cli import BiogeoCLI, BiogeoProtocolError, read_ke
 from infrastructure.biogeo_rs.posteriors import (
     BiogeoRSSingleModelPosteriorParser, artifact_sha256_files,
 )
-from infrastructure.biogeo_rs.input_settings import stage_tree, parse_engine_tree
+from infrastructure.biogeo_rs.input_settings import SCALED_TREE_FORMAT, stage_tree, parse_engine_tree
 from infrastructure.tree.tree_reader import TreeReader
 
 
@@ -32,7 +32,7 @@ class BiogeoRSSingleModelService:
                 raise ValueError("Fixed evaluation requires all rates fixed or linked, not free.")
         inputs = root / "inputs"
         inputs.mkdir()
-        tree_path = stage_tree(source_tree_path, inputs, config)
+        tree_path, threshold = stage_tree(source_tree_path, inputs, config)
         area_names, rows = self.inputs.dataset_builder._collect_area_names_and_rows(matrix)
         self.inputs.dataset_builder._validate_tree_and_matrix(tree, rows)
         if config.max_range_size > len(area_names):
@@ -53,7 +53,7 @@ class BiogeoRSSingleModelService:
             ("max_range_size", str(config.max_range_size)),
             ("include_null_range", str(config.include_null_range).lower()),
             ("root_prior", config.root_prior),
-            ("min_branch_length", repr(0.0 if config.root_age else config.min_branch_length)),
+            ("min_branch_length", repr(threshold)),
             ("ancestral_probabilities", "true"), ("split_probabilities", "true"),
             ("optimization_initial_step", repr(config.optimization_initial_step)),
             ("optimization_tolerance", repr(config.optimization_tolerance)),
@@ -106,15 +106,19 @@ class BiogeoRSSingleModelService:
             raise BiogeoProtocolError("Fixed evaluation unexpectedly performed optimization.")
         if not evaluate_only and metadata.get("optimization_converged") != "true":
             raise BiogeoProtocolError("The single-model optimization did not converge; inspect the saved run logs.")
+        submitted = read_key_values(request.read_text(encoding="utf-8-sig"), "biogeo-analysis-request-v1")
         if (metadata.get("include_null_range") != str(config.include_null_range).lower() or
                 metadata.get("max_range_size") != str(config.max_range_size) or
-                metadata.get("root_prior") != config.root_prior):
+                metadata.get("root_prior") != config.root_prior or
+                float(metadata.get("min_branch_length", "nan")) != float(submitted["min_branch_length"])):
             raise BiogeoProtocolError("The fitted model settings differ from the submitted request.")
         reader = TreeReader()
         reference = parse_engine_tree(reader.read_tree(str(tree_path)))
         result = BiogeoRSSingleModelPosteriorParser(self.cli.executable.parent / "schemas").parse(
             output, reference, config.selected_model)
         result.model_statistics["artifact_sha256"] = artifact_sha256_files(output)
+        if config.root_age:
+            result.model_statistics["tree_preparation_format"] = SCALED_TREE_FORMAT
         result.run_directory = str(root)
         result.generated_config_path = str(request)
         result.log_paths = [str(work / name) for name in
@@ -127,6 +131,7 @@ class BiogeoRSSingleModelService:
             "engine_version": info["engine_version"], "exe_sha256": digest,
             "lnL": float(metadata["lnL"]), "optimization_converged": None if evaluate_only else True,
             "posterior_location": "branch_top_at_node",
+            "engine_short_branch_threshold": float(metadata["min_branch_length"]),
             "root_age": config.root_age, "range_constraints": config.range_constraints,
         }
         if evaluate_only:

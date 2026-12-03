@@ -11,7 +11,7 @@ from application.services.biogeo_rs_single_model_service import BiogeoRSSingleMo
 from application.services.sbgb_analysis_service import SBGBAnalysisService
 from domain.models.biogeobears_result import BioGeoBEARSNodeResult, BioGeoBEARSResult
 from infrastructure.biogeo_rs.cli import BiogeoCLI
-from infrastructure.biogeo_rs.input_settings import stage_tree, write_engine_tree, parse_engine_tree
+from infrastructure.biogeo_rs.input_settings import SCALED_TREE_FORMAT, stage_tree, write_engine_tree, parse_engine_tree
 
 
 class SBiogeoRSAnalysisService(SBGBAnalysisService):
@@ -66,7 +66,7 @@ class SBiogeoRSAnalysisService(SBGBAnalysisService):
             # Preserve omitted branches and Nexus translation rather than ETE's implicit defaults.
             text = str(getattr(entry, "translated_tree_text", "") or "")
             if not text:
-                text = write_engine_tree(tree)
+                text = write_engine_tree(tree, preserve_missing=True)
             source = directory / "source.tre"
             source.write_text(text, encoding="utf-8")
             return BiogeoRSSingleModelService(cli).analyze(
@@ -105,8 +105,8 @@ class SBiogeoRSAnalysisService(SBGBAnalysisService):
                 reference_inputs = root / "reference-inputs"
                 reference_inputs.mkdir()
                 source_reference = root / "reference-source.nwk"
-                source_reference.write_text(write_engine_tree(reference_tree), encoding="utf-8")
-                staged_reference = stage_tree(source_reference, reference_inputs, config)
+                source_reference.write_text(write_engine_tree(reference_tree, preserve_missing=True), encoding="utf-8")
+                staged_reference, _ = stage_tree(source_reference, reference_inputs, config)
                 reference_tree = parse_engine_tree(staged_reference.read_text(encoding="utf-8"))
             if config.modifier_paths:
                 frozen = root / "frozen-modifiers"
@@ -120,6 +120,8 @@ class SBiogeoRSAnalysisService(SBGBAnalysisService):
             manifest.update(engine_version=info["engine_version"], exe_sha256=digest)
             self._write_manifest(manifest_path, manifest)
             result = self._new_result(reference_tree, config, len(entries), workers, root, info, digest)
+            if config.root_age:
+                result.model_statistics["tree_preparation_format"] = SCALED_TREE_FORMAT
             reference_clades = {row["node_key"]: row for row in
                                 self._build_reference_nodes(reference_tree, taxa, indices)}
             for key, row in reference_clades.items():

@@ -132,6 +132,14 @@ class BiogeographicResultSnapshotService:
         for name in self.RESULT_FIELDS:
             if name in payload:
                 setattr(result, name, self._restore_value(payload[name], root))
+        config = payload.get("requested_config") or {}
+        if (statistics.get("backend") == "biogeo-rs" and not statistics.get("tree_preparation_format")
+                and config.get("root_age") and float(config.get("min_branch_length", 0)) > 0):
+            note = ("Legacy root scaling used a branch-length floor and disabled the engine's short-branch "
+                    "threshold. Short tips may have been treated differently. Saved results are unchanged; "
+                    "rerun to apply the threshold in the tree's scaled units.")
+            if note not in result.parse_warnings:
+                result.parse_warnings.append(note)
         if getattr(result, "model_name", "") == "BBM" and "bbm_state_frequencies" not in statistics:
             note = ("Legacy BBM result: the old Fixed (JC) option did not fix state frequencies. "
                     "Saved probabilities are unchanged; rerun if fixed equal frequencies are required.")

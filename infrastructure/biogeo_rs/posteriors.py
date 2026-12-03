@@ -56,8 +56,6 @@ def _decode(value):
 
 def fitted_display_tree(source, statistics):
     """Use the engine's effective edge lengths, keeping the input's order, names and support."""
-    from infrastructure.tree.backend.ete3_vendor.ete3 import Tree
-
     root = Path(statistics["artifact_path"]).resolve()
     hashes = statistics.get("artifact_sha256") or {}
 
@@ -84,6 +82,26 @@ def fitted_display_tree(source, statistics):
             raise ValueError("Invalid fitted-tree edge: " + key)
         lengths[key] = length
         children[row["parent_id"]].append(key)
+    return _display_tree_with_lengths(source, tips, roots, children, lengths)
+
+
+def scaled_reference_display_tree(source, reference):
+    """Use saved tree-set reference lengths, not a fit to one sampled tree."""
+    tips, children, lengths = {}, defaultdict(list), {}
+    for node in reference.traverse():
+        if node.is_leaf():
+            tips[node.name] = id(node)
+        if not node.is_root():
+            if not math.isfinite(node.dist) or node.dist < 0:
+                raise ValueError("Invalid saved reference-tree branch length.")
+            lengths[id(node)] = node.dist
+            children[id(node.up)].append(id(node))
+    return _display_tree_with_lengths(source, tips, [id(reference)], children, lengths)
+
+
+def _display_tree_with_lengths(source, tips, roots, children, lengths):
+    from infrastructure.tree.backend.ete3_vendor.ete3 import Tree
+
     by_children = {tuple(sorted(group)): key for key, group in children.items()}
     mapped, seen, changed = {}, set(), False
     for node in source.traverse("postorder"):

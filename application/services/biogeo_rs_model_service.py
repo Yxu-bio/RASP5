@@ -150,7 +150,7 @@ class BiogeoRSModelService:
         parameters = run_root / "parameters"
         inputs.mkdir()
         parameters.mkdir()
-        tree_path = stage_tree(source_tree_path, inputs, config)
+        tree_path, threshold = stage_tree(source_tree_path, inputs, config)
         area_names, rows = self.dataset_builder._collect_area_names_and_rows(matrix)
         self.dataset_builder._validate_tree_and_matrix(tree, rows)
         if config.max_range_size > len(area_names):
@@ -175,7 +175,7 @@ class BiogeoRSModelService:
             ["--ranges", "inputs/ranges.tsv"],
             ["--max-range-size", str(config.max_range_size)],
             ["--root-prior", config.root_prior],
-            ["--min-branch-length", repr(0.0 if config.root_age else config.min_branch_length)],
+            ["--min-branch-length", repr(threshold)],
             ["--initial-step", repr(config.optimization_initial_step)],
             ["--tolerance", repr(config.optimization_tolerance)],
             ["--max-iterations", str(config.optimization_max_iterations)],
@@ -256,6 +256,11 @@ class BiogeoRSModelService:
                 ("source-model-config.tsv", "model-config.tsv")):
             if (root / generated).read_bytes() != (submitted / requested).read_bytes():
                 raise BiogeoProtocolError("Engine saved a different workflow request: %s" % generated)
+        with (submitted / "model-config.tsv").open(encoding="utf-8-sig", newline="") as stream:
+            if stream.readline().strip() != "biogeo-model-batch-config-v1":
+                raise BiogeoProtocolError("Unknown submitted model-batch configuration.")
+            options = {row["option"]: row["value"] for row in csv.DictReader(stream, delimiter="\t")}
+        expected_threshold = float(options["--min-branch-length"]) if config.root_age else config.min_branch_length
         metadata = read_key_values((root / "metadata.tsv").read_text(encoding="utf-8-sig"),
                                    "biogeo-model-workflow-result-v1")
         complete = read_key_values((root / "complete.tsv").read_text(encoding="utf-8-sig"),
@@ -332,7 +337,7 @@ class BiogeoRSModelService:
                     model_meta.get("include_null_range") != str(config.include_null_range).lower() or
                     model_meta.get("max_range_size") != str(config.max_range_size) or
                     model_meta.get("root_prior") != config.root_prior or
-                    float(model_meta.get("min_branch_length", "nan")) != config.min_branch_length):
+                    float(model_meta.get("min_branch_length", "nan")) != expected_threshold):
                 raise BiogeoProtocolError("Model artifact settings differ from the submitted request: %s" % model)
             inspect, _ = self.cli.run([
                 "--error-format", "tsv", "analysis-result-inspect", "--analysis-result", str(artifact), "--replay"])

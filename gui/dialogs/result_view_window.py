@@ -777,7 +777,7 @@ class ResultViewWindow(QMainWindow):
             from infrastructure.tree.tree_figure_layout import validate_tree_layout
             validate_tree_layout(payload["tree_layout"])
         controls = payload["controls"]
-        if controls.get("branch_geometry", "input") not in ("input", "fitted"):
+        if controls.get("branch_geometry", "input") not in ("input", "fitted", "scaled_reference"):
             raise ValueError("Invalid saved branch-length source.")
         threshold = controls.get("auto_overview_from", 500)
         if type(threshold) is not int or threshold < 1:
@@ -1180,7 +1180,8 @@ class ResultViewWindow(QMainWindow):
         mode += " " + adapter.branch_mode
         geometry = getattr(self.renderer, "branch_geometry", None)
         if geometry and adapter.branch_mode != "cladogram":
-            mode += " (fitted lengths)" if geometry == "fitted" else " (saved input lengths)"
+            mode += {"fitted": " (fitted lengths)", "scaled_reference": " (scaled reference lengths)",
+                     "input": " (saved input lengths)"}[geometry]
         self.statusBar().showMessage(
             "%s | %s, %s | Tip names: %s%s"
             % (method_text, mode, detail, names, ' | Colored share: top state; white: alternatives' if overview and not self._is_continuous_result() else '')
@@ -1315,6 +1316,8 @@ class ResultViewWindow(QMainWindow):
             if getattr(self.renderer, "branch_geometry", None) == "fitted":
                 units = ("fitted lengths; time unit unconfirmed" if adapter.branch_unit == "unknown"
                          else "fitted branch units: %s" % adapter.branch_unit)
+            elif getattr(self.renderer, "branch_geometry", None) == "scaled_reference":
+                units = "scaled reference units"
             message = "Root-to-farthest-tip distance: %.6g (%s)" % (span, units)
         if span:
             try:

@@ -67,8 +67,8 @@ class BiogeoRSConfigDialog(QDialog):
         self.root_age = QLineEdit(str(self._config.root_age), settings)
         self.root_age.setPlaceholderText("Keep original tree scale")
         self.root_age.setToolTip(
-            "Optional positive root age. Fill missing lengths and apply the minimum first, "
-            "then scale all branches proportionally. Time boundaries must use the target age units. "
+            "Fill missing lengths, then scale branches and the short-branch threshold together. "
+            "Time boundaries must use the target age units. "
             "For tree sets, each tree is scaled independently.")
         form.addRow("Root age", self.root_age)
         self.criterion = QComboBox(settings)
@@ -79,7 +79,8 @@ class BiogeoRSConfigDialog(QDialog):
         form.labelForField(self.criterion).setVisible(not single_model)
         self.min_branch = QLineEdit(str(self._config.min_branch_length), settings)
         self.missing_branch = QLineEdit(self._config.missing_branch_length_fill, settings)
-        form.addRow("Minimum branch length", self.min_branch)
+        self.min_branch.setToolTip("Native biogeo-rs threshold in input branch units; short branches can identify direct ancestors. It does not lengthen edges.")
+        form.addRow("Short-branch threshold", self.min_branch)
         form.addRow("Fill missing branch lengths", self.missing_branch)
         tabs.addTab(settings, "Basic settings")
         optimization = QWidget(tabs)

@@ -4618,21 +4618,29 @@ class MainWindow(QMainWindow):
         tree = self.current_tree
         stats = getattr(ctx["result"], "model_statistics", {}) or {}
         rust_single = stats.get("backend") == "biogeo-rs" and bool(stats.get("artifact_path"))
+        scaled_series = (stats.get("backend") == "biogeo-rs" and "per_tree_fits" in stats
+                         and bool(stats.get("root_age")))
         fitted = rust_single and not legacy_geometry
+        scaled_reference = scaled_series and not legacy_geometry
         changed = False
         if fitted:
             from infrastructure.biogeo_rs.posteriors import fitted_display_tree
             tree, changed = fitted_display_tree(tree, stats)
+        elif scaled_reference:
+            from infrastructure.biogeo_rs.posteriors import scaled_reference_display_tree
+            tree, changed = scaled_reference_display_tree(tree, ctx["result"].reference_tree)
         if rust_single:
             renderer.branch_geometry = "fitted" if fitted else "input"
+        elif scaled_series:
+            renderer.branch_geometry = "input" if legacy_geometry else "scaled_reference"
         from domain.services.tree_branch_scale import TIME_UNITS, input_tree_units
         unit = getattr(self.current_tree, "_rasp_branch_unit", "unknown")
         if self.current_project and tree is not None:
             source = self.current_project.object_by_id(ctx.get("project_object_id", ""))
             if source is not None:
-                units = input_tree_units(self.current_project, source, effective=fitted)
+                units = input_tree_units(self.current_project, source, effective=fitted or scaled_reference)
                 unit = next(iter(units)) if len(units) == 1 else "non_time" if "non_time" in units else "unknown"
-        if fitted and unit in TIME_UNITS:
+        if (fitted or scaled_reference) and unit in TIME_UNITS:
             config = getattr(ctx["result"], "requested_config", {}) or {}
             if config.get("root_age") or (changed and "root_age" not in config):
                 unit = "unknown"

@@ -39,9 +39,9 @@
     },
     {
       "source": "docs/tutorials/zh-CN/06-geographic-settings.md",
-      "source_sha256": "38d14b6819c2be6bd9527d8f2ec786037fce24a0931bd56e833119237f5cd0f8",
+      "source_sha256": "b2423ceb2756ab3bdbc970ea0440ff7760473b4bd4f25b41cc5ce4aa8a6a0a49",
       "file": "06-geographic-settings.html",
-      "sha256": "1baa9419f86eda01165f4e69810b8d85942cd2fb5aab192258e4e91b18b91fad"
+      "sha256": "2eccb48c9555c91ce3536ca50ce9e0d206a23fb8650bb89c8f131102926809b6"
     },
     {
       "source": "docs/tutorials/zh-CN/07-bayesian-geography.md",

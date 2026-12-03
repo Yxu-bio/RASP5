@@ -1,5 +1,6 @@
 """Real-engine root scaling/range constraint checks; generated files stay on D:."""
 import csv
+import io
 import json
 import math
 import os
@@ -32,6 +33,34 @@ from infrastructure.biogeo_rs.input_settings import (
 from infrastructure.biogeo_rs.visual_strata import FORMAT, write_visual_strata
 from infrastructure.io.csv_matrix_reader import CsvMatrixReader
 from gui.presentation import apply_interface_style, interface_font
+
+
+def native_geometry(artifact):
+    directory = Path(artifact) / "posteriors"
+    with (directory / "edges.tsv").open() as stream:
+        edges = {r["child_id"]: (float(r["length"]), r["is_direct_ancestor_hook"])
+                 for r in csv.DictReader(stream, delimiter="\t")}
+    with (directory / "nodes.tsv").open() as stream:
+        nodes = {r["node_id"]: (r["label"], r["fossil_status"], r["is_direct_ancestor"])
+                 for r in csv.DictReader(stream, delimiter="\t")}
+    return edges, nodes
+
+
+def fixed_dec(config, factor):
+    fixed = deepcopy(config)
+    assert fixed.selected_model == "DEC"
+    source = io.StringIO(fixed.parameter_tables["DEC"])
+    output = io.StringIO()
+    output.write(source.readline())
+    reader = csv.DictReader(source, delimiter="\t")
+    writer = csv.DictWriter(output, fieldnames=reader.fieldnames, delimiter="\t", lineterminator="\n")
+    writer.writeheader()
+    for row in reader:
+        if row["name"] in ("d", "e"):
+            row.update(mode="fixed", value=str({"d": .04, "e": .02}[row["name"]] / factor))
+        writer.writerow(row)
+    fixed.parameter_tables["DEC"] = output.getvalue()
+    return fixed
 
 
 def reject(action, fragment):
@@ -81,12 +110,25 @@ def main():
     filled.missing_branch_length_fill = ".5"
     fill_inputs = out / "filled-inputs"
     fill_inputs.mkdir()
-    filled_path = stage_tree(missing, fill_inputs, filled)
+    filled_path, threshold = stage_tree(missing, fill_inputs, filled)
     filled_tree = Tree(filled_path.read_text(), format=1, quoted_node_names=True)
     assert math.isclose(filled_tree.get_farthest_leaf()[1], 10)
-    assert math.isclose((filled_tree & "b").dist, 1)
+    assert (filled_tree & "b").dist == 0 and threshold == 1
     preparation = json.loads((fill_inputs / "tree-preparation.json").read_text())
-    assert preparation["filled_branches"] == 1 and preparation["minimum_adjusted_branches"] == 1
+    assert preparation["filled_branches"] == 1 and preparation["engine_min_branch_length"] == threshold
+    reject(lambda: write_engine_tree(parse_engine_tree("(a:1,b:1):2;"), preserve_missing=True), "root branch")
+    for length, age, valid in [(.20000000000000004, .05, True), (.19999999999999998, .005, False)]:
+        near = out / ("near-threshold-%s.nwk" % valid)
+        near.write_text("(left:%r,right:1);" % length)
+        directory = out / near.stem
+        directory.mkdir()
+        settings = deepcopy(filled)
+        settings.root_age = str(age)
+        if valid:
+            staged, effective = stage_tree(near, directory, settings)
+            assert (parse_engine_tree(staged.read_text()) & "left").dist == effective
+        else:
+            reject(lambda: stage_tree(near, directory, settings), "classification")
 
     app = QApplication.instance() or QApplication([])
     QFontDatabase.addApplicationFont("C:/Windows/Fonts/segoeui.ttf")
@@ -189,6 +231,110 @@ def main():
     assert (parsed & "b").dist == 0
     print("PASS native edge lengths with rescaling, missing lengths, a short edge and a zero-length ancestor hook",
           flush=True)
+    old_edges, old_nodes = native_geometry(floored.model_statistics["artifact_path"])
+    for target, factor in [("3", 1), ("6", 2), ("1.5", .5)]:
+        scaled = deepcopy(fix_branches)
+        scaled.root_age = target
+        same = single.analyze(tree=parsed, matrix=matrix, source_tree_path=uneven,
+                              config=scaled, run_directory=out / ("threshold-age-" + target))
+        artifact = Path(same.model_statistics["artifact_path"])
+        edges, nodes = native_geometry(artifact)
+        assert nodes == old_nodes and edges.keys() == old_edges.keys()
+        assert edges == {key: (length * factor, hook) for key, (length, hook) in old_edges.items()}
+        assert float(read_key_values((artifact / "metadata.tsv").read_text())["min_branch_length"]) == .2 * factor
+        if factor == 1:
+            assert same.effective_parameters["lnL"] == floored.effective_parameters["lnL"]
+            for name in ("nodes.tsv", "edges.tsv", "node_posteriors.tsv", "split_posteriors.tsv"):
+                assert (artifact / "posteriors" / name).read_bytes() == (
+                    Path(floored.model_statistics["artifact_path"]) / "posteriors" / name).read_bytes()
+    print("PASS native identity-scale likelihood and posterior bytes; direct-ancestor hooks at half and double scale",
+          flush=True)
+    evaluations = []
+    for target, factor in [("", 1), ("6", 2)]:
+        fixed = fixed_dec(fix_branches, factor)
+        fixed.root_age = target
+        evaluation = single.analyze(tree=parsed, matrix=matrix, source_tree_path=uneven, config=fixed,
+                                    evaluate_only=True, run_directory=out / ("fixed-units-" + str(factor)))
+        assert evaluation.effective_parameters["engine_short_branch_threshold"] == .2 * factor
+        evaluations.append(evaluation)
+    ln_diff = abs(evaluations[0].effective_parameters["lnL"] - evaluations[1].effective_parameters["lnL"])
+    probabilities = []
+    for evaluation in evaluations:
+        with (Path(evaluation.model_statistics["artifact_path"]) / "posteriors/node_posteriors.tsv").open() as stream:
+            probabilities.append({(r["node_id"], r["state_index"]): float(r["probability"])
+                                  for r in csv.DictReader(stream, delimiter="\t")})
+    assert probabilities[0].keys() == probabilities[1].keys() and probabilities[0]
+    probability_diff = max(abs(v - probabilities[1][k]) for k, v in probabilities[0].items())
+    assert ln_diff < 1e-7 and probability_diff < 1e-7, (ln_diff, probability_diff)
+    print("PASS fixed DEC unit conversion; differences in lnL and node probabilities:", ln_diff, probability_diff,
+          flush=True)
+    boundary = out / "native-threshold-equality.nwk"
+    boundary.write_text(uneven.read_text().replace("c:0.05", "c:0.2"))
+    exactly = single.analyze(tree=parse_engine_tree(boundary.read_text()), matrix=matrix, source_tree_path=boundary,
+                             config=fixed_dec(fix_branches, 1), evaluate_only=True, run_directory=out / "boundary")
+    boundary_edges, boundary_nodes = native_geometry(exactly.model_statistics["artifact_path"])
+    tip_c = next(k for k, values in boundary_nodes.items() if values[0] == "c")
+    assert boundary_edges[tip_c] == (.2, "false"), boundary_edges[tip_c]
+    comparison = service.analyze(tree=parsed, matrix=matrix, source_tree_path=uneven,
+                                 config=scaled, run_directory=out / "threshold-comparison")
+    for row in comparison.rows:
+        assert float(read_key_values((Path(row.artifact_path) / "metadata.tsv").read_text())["min_branch_length"]) == .1
+    candidate = next(row for row in comparison.rows if row.success and row.converged)
+    posterior = BiogeoRSPosteriorService().analyze(comparison_directory=out / "threshold-comparison",
+        fitted_result=candidate.artifact_path, model_name=candidate.model_name, run_directory=out / "threshold-replay")
+    assert native_geometry(posterior.model_statistics["artifact_path"]) == (edges, old_nodes)
+    print("PASS six-model threshold and selected model posterior replay", flush=True)
+    sampled = [TreeCollectionEntry("missing", "", "", parsed, True),
+               TreeCollectionEntry("full", "", "", parse_engine_tree(text.replace(":1", ":2")), True)]
+    group = SBiogeoRSAnalysisService().analyze(reference_tree=parsed, matrix=matrix, tree_entries=sampled,
+                                               config=scaled, run_directory=out / "threshold-series")
+    assert group.effective_tree_count == 2, group.tree_failure_reasons
+    assert math.isclose((group.reference_tree & "a").dist, .375)
+    artifacts = {Path(p).parents[1].name: Path(p) for p in group.per_tree_engine_result_paths}
+    assert set(artifacts) == {"tree_000001", "tree_000002"}
+    assert native_geometry(artifacts["tree_000001"]) == (edges, old_nodes)
+    assert set(native_geometry(artifacts["tree_000002"])[0].values()) == {(.5, "false")}
+    for key, factor in [("tree_000001", .5), ("tree_000002", .25)]:
+        artifact = artifacts[key]
+        record = json.loads((artifact.parent / "inputs/tree-preparation.json").read_text())
+        assert record["scale_factor"] == factor and record["input_min_branch_length"] == .2
+        assert float(read_key_values((artifact / "metadata.tsv").read_text())["min_branch_length"]) == .2 * factor
+    print("PASS independently scaled tree-set thresholds, omitted and measured lengths", flush=True)
+    snapshots = BiogeographicResultSnapshotService()
+    for index, current in enumerate((same, group)):
+        path = snapshots.write(current, out / ("scaled-%s.json" % index), out)
+        assert not any("Legacy root scaling" in w for w in snapshots.read(path, parsed, out).parse_warnings)
+        legacy = json.loads(path.read_text(encoding="utf-8"))
+        del legacy["model_statistics"]["tree_preparation_format"]
+        legacy_path = out / ("legacy-scaled-%s.json" % index)
+        legacy_path.write_text(json.dumps(legacy), encoding="utf-8")
+        before = legacy_path.read_bytes()
+        reopened = snapshots.read(legacy_path, parsed, out)
+        assert any("Legacy root scaling" in w for w in reopened.parse_warnings)
+        assert legacy_path.read_bytes() == before
+        for field, value in [("min_branch_length", 0), ("root_age", "")]:
+            unaffected = deepcopy(legacy)
+            unaffected["requested_config"][field] = value
+            legacy_path.write_text(json.dumps(unaffected), encoding="utf-8")
+            assert not any("Legacy root scaling" in w for w in snapshots.read(legacy_path, parsed, out).parse_warnings)
+    from gui.main_window import MainWindow
+    from visualization.renderers.biogeobears_result_renderer import BioGeoBEARSResultRenderer
+    window = MainWindow()
+    window.current_tree = parsed
+    parsed._rasp_branch_unit = "Ma"
+    (parsed & "a").up._rasp_input_support = 97
+    ctx = {"result": snapshots.read(out / "scaled-1.json", parsed, out), "renderer_cls": BioGeoBEARSResultRenderer}
+    for legacy, height, geometry in [(False, 1.5, "scaled_reference"), (True, 3, "input")]:
+        _, renderer = window._build_active_renderer({}, {}, ctx, legacy_geometry=legacy)
+        assert renderer.branch_geometry == geometry
+        assert math.isclose(renderer._tree.get_farthest_leaf()[1], height)
+        # The old input has an omitted length: it cannot supply a measured axis.
+        assert math.isclose(renderer.adapter.branch_length_span, 0 if legacy else height)
+        assert renderer._tree._rasp_branch_unit == ("Ma" if legacy else "unknown")
+        assert (renderer._tree & "a").up._rasp_input_support == 97
+    assert parsed.get_farthest_leaf()[1] == 3
+    window.close()
+    print("PASS reopened tree-set viewer uses scaled reference lengths and preserves legacy figure geometry", flush=True)
     reject(lambda: BiogeographicResultSnapshotService().read(
         saved, reference_tree=Tree("(wrong:1,taxa:1);", format=1), project_root=out), "topology")
     reordered = tree.copy()
