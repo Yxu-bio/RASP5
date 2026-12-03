@@ -10,12 +10,27 @@ def linked_histories(project, source_id):
     if not project or not source_id:
         return []
     fields = {"biogeo_rs_bsm": "source_object_id", "bsm_event_set": "source_reconstruction_object_id"}
+    source = project.object_by_id(source_id)
+    meta = (source.metadata or {}) if source and source.object_type == "reconstruction_result" else {}
+    comparison_id = meta.get("source_comparison_object_id") if meta.get("method") == "biogeo-rs" else None
+    posterior_run = project.run_by_id(source.generated_by_run_id) if comparison_id else None
+    if not posterior_run or comparison_id not in posterior_run.input_object_ids:
+        comparison_id = None
     matches = []
     for item in project.objects:
         field = fields.get(item.object_type)
-        if field and (item.metadata or {}).get(field) == source_id:
+        data = item.metadata or {}
+        if not field:
+            continue
+        direct = data.get(field) == source_id
+        same_fit = (comparison_id and item.object_type == "biogeo_rs_bsm" and data.get(field) == comparison_id
+                    and meta.get("source_model") and data.get("source_model") == meta["source_model"]
+                    and data.get("source_posterior_object_id") in (None, source_id))
+        if direct or same_fit:
             run = project.run_by_id(item.generated_by_run_id)
-            if run and run.status == "completed":
+            if run and run.status == "completed" and (direct or (
+                    comparison_id in run.input_object_ids and run.requested_config.get("source_model") == meta["source_model"]
+                    and (not data.get("source_posterior_object_id") or source_id in run.input_object_ids))):
                 matches.append(item)
     return matches
 

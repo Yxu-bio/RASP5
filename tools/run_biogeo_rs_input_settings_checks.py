@@ -154,6 +154,41 @@ def main():
     assert restored.requested_config["root_age"] == "10"
     assert restored.requested_config["range_constraints"] == config.range_constraints
     assert math.isclose(restored.reference_tree.get_farthest_leaf()[1], 10)
+    from infrastructure.biogeo_rs.posteriors import fitted_display_tree
+    source_copy = tree.copy()
+    for node in source_copy.traverse():
+        node.swap_children()
+    marked = (source_copy & "a").up
+    marked.name, marked._rasp_input_support = "named clade", 98.0
+    marked.add_feature("S", "Hawaii")
+    display, changed = fitted_display_tree(source_copy, restored.model_statistics)
+    assert changed and display.get_leaf_names() == source_copy.get_leaf_names()
+    assert math.isclose(display.get_farthest_leaf()[1], 10)
+    assert (display & "a").up.name == marked.name and (display & "a").up._rasp_input_support == 98.0
+    assert (display & "a").up.S == "Hawaii"
+    assert source_copy.get_farthest_leaf()[1] == 3
+    bad_hash = deepcopy(restored.model_statistics)
+    bad_hash["artifact_sha256"]["posteriors/edges.tsv"] = "0" * 64
+    reject(lambda: fitted_display_tree(source_copy, bad_hash), "changed")
+    fix_branches = deepcopy(base)
+    fix_branches.root_age = ""
+    fix_branches.missing_branch_length_fill = ".75"
+    fix_branches.min_branch_length = .2
+    uneven = out / "uneven.nwk"
+    uneven.write_text(text.replace("a:1,b:1", "a,b:0").replace("c:1,d:1", "c:0.05,d:1"))
+    parsed = parse_engine_tree(uneven.read_text())
+    floored = single.analyze(tree=parsed, matrix=matrix, source_tree_path=uneven,
+                             config=fix_branches, run_directory=out / "floor-no-scaling")
+    display, changed = fitted_display_tree(parsed, floored.model_statistics)
+    assert changed and (display & "a").dist == .75 and (display & "b").dist == 0
+    with (Path(floored.model_statistics["artifact_path"]) / "posteriors/edges.tsv").open() as stream:
+        native_lengths = {row["child_id"]: float(row["length"]) for row in csv.DictReader(stream, delimiter="\t")}
+    with (Path(floored.model_statistics["artifact_path"]) / "posteriors/nodes.tsv").open() as stream:
+        c_id = next(row["node_id"] for row in csv.DictReader(stream, delimiter="\t") if row["label"] == "c")
+    assert (display & "c").dist == native_lengths[c_id]
+    assert (parsed & "b").dist == 0
+    print("PASS native edge lengths with rescaling, missing lengths, a short edge and a zero-length ancestor hook",
+          flush=True)
     reject(lambda: BiogeographicResultSnapshotService().read(
         saved, reference_tree=Tree("(wrong:1,taxa:1);", format=1), project_root=out), "topology")
     reordered = tree.copy()

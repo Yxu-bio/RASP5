@@ -1,9 +1,11 @@
 """Import a validated, single-model biogeo-rs v3 posterior artifact."""
 import csv
 import hashlib
+import io
 import math
 import re
 from collections import defaultdict
+from copy import deepcopy
 from pathlib import Path
 
 from domain.models.biogeobears_result import BioGeoBEARSNodeResult, BioGeoBEARSResult
@@ -50,6 +52,65 @@ _ESCAPES = {"%25": "%", "%09": "\t", "%0D": "\r", "%0A": "\n"}
 
 def _decode(value):
     return re.sub(r"%25|%09|%0D|%0A", lambda match: _ESCAPES[match.group()], value)
+
+
+def fitted_display_tree(source, statistics):
+    """Use the engine's effective edge lengths, keeping the input's order, names and support."""
+    from infrastructure.tree.backend.ete3_vendor.ete3 import Tree
+
+    root = Path(statistics["artifact_path"]).resolve()
+    hashes = statistics.get("artifact_sha256") or {}
+
+    def rows(name):
+        key = "posteriors/" + name + ".tsv"
+        path = (root / key).resolve()
+        if root not in path.parents or key not in hashes:
+            raise ValueError("No verified fitted-tree table: " + key)
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != hashes[key]:
+            raise ValueError("The saved fitted-tree table changed: " + key)
+        return csv.DictReader(io.StringIO(data.decode("utf-8-sig")), delimiter="\t")
+
+    tips, roots, children, lengths = {}, [], defaultdict(list), {}
+    for row in rows("nodes"):
+        key = row["node_id"]
+        if row["kind"] == "tip":
+            tips[_decode(row["label"])] = key
+        if row["is_root"] == "true":
+            roots.append(key)
+    for row in rows("edges"):
+        key, length = row["child_id"], float(row["length"])
+        if key in lengths or not math.isfinite(length) or length < 0:
+            raise ValueError("Invalid fitted-tree edge: " + key)
+        lengths[key] = length
+        children[row["parent_id"]].append(key)
+    by_children = {tuple(sorted(group)): key for key, group in children.items()}
+    mapped, seen, changed = {}, set(), False
+    for node in source.traverse("postorder"):
+        pairs = [mapped.pop(child) for child in node.children]
+        key = (by_children.get(tuple(sorted(k for k, _ in pairs))) if pairs else tips.get(node.name))
+        if key is None or key in seen:
+            raise ValueError("The fitted tree does not match the input tree's tips and rooted clades.")
+        seen.add(key)
+        clone = Tree()
+        clone.name, clone.support = node.name, node.support
+        for field in node.features - {"name", "dist", "support"}:
+            if not field.startswith("_"):
+                clone.add_feature(field, deepcopy(getattr(node, field)))
+        if hasattr(node, "_rasp_input_support"):
+            clone._rasp_input_support = node._rasp_input_support
+        if not node.is_root():
+            clone.dist = lengths[key]
+            changed |= clone.dist != node.dist or bool(getattr(node, "_rasp_missing_branch_length", False))
+        else:
+            clone.dist = 0.0
+        for _, child in pairs:
+            clone.add_child(child)
+        mapped[node] = (key, clone)
+    key, tree = mapped[source]
+    if roots != [key] or seen != set(lengths) | {key}:
+        raise ValueError("The fitted tree does not cover exactly the input tree.")
+    return tree, changed
 
 
 def artifact_sha256_files(root):

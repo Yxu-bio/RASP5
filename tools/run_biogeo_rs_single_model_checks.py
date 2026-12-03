@@ -1,6 +1,7 @@
 """Exercise a Rust single-model project run; generated data stays on D:."""
 import hashlib
 import csv
+import math
 import os
 import sys
 import time
@@ -52,6 +53,8 @@ def main():
     service = BiogeoRSSingleModelService()
     config = service.default_config(len(service.inputs.dataset_builder._collect_area_names_and_rows(matrix)[0]))
     config.selected_model = "DEC"
+    tree_item.metadata["branch_unit"] = "Ma"
+    config.root_age = "10"
     run = projects.begin_analysis_run(
         project, "biogeo-rs", [tree_item.object_id, matrix_item.object_id],
         requested_config=config.to_preset_dict())
@@ -150,6 +153,40 @@ def main():
     window.close()
     reopened_window = MainWindow()
     reopened_window._set_current_project(final_project, restore=True)
+    assert reopened_window._restore_project_reconstruction_result(final_project.object_by_id(item.object_id))
+    reopened_window.open_result_window()
+    view = reopened_window.current_result_window
+    original_span = tree.get_farthest_leaf()[1]
+    assert not math.isclose(original_span, 10)
+    assert math.isclose(view.renderer.adapter.branch_length_span, 10)
+    assert view.renderer.adapter.branch_unit == "unknown" and not view.branch_mode_actions["chronogram"].isEnabled()
+    assert "time unit unconfirmed" in view.tree_time_status.text()
+    assert math.isclose(reopened_window.current_tree.get_farthest_leaf()[1], original_span)
+    overlay = view._occupancy_loader(saved_bsm.object_id, lambda *_: None)
+    assert overlay["samples"] > 0 and len(overlay["edges"]) == 2 * len(tree) - 2
+    payload = view.figure_payload()
+    assert payload["controls"]["branch_geometry"] == "fitted"
+    saved = reopened_window._register_project_tree_figure(payload, item.object_id)
+    reopened_window._open_project_tree_figure(saved)
+    assert math.isclose(reopened_window.current_result_window.renderer.adapter.branch_length_span, 10)
+    del payload["controls"]["branch_geometry"]
+    payload["controls"].update(branch_mode="chronogram", branch_unit="Ma")
+    legacy = reopened_window._register_project_tree_figure(payload, item.object_id)
+    reopened_window._open_project_tree_figure(legacy)
+    view = reopened_window.current_result_window
+    assert view.renderer.adapter.branch_mode == "chronogram"
+    assert math.isclose(view.renderer.adapter.branch_length_span, original_span)
+    assert view.figure_payload()["controls"]["branch_geometry"] == "input"
+    reopened_window._update_result_window(activate=True)
+    assert math.isclose(view.renderer.adapter.branch_length_span, original_span)
+    final_project.object_by_id(tree_item.object_id).metadata["branch_unit"] = "years"
+    previous = view.renderer
+    reopened_window._update_result_window(activate=False)
+    assert view.renderer is previous and view.tree_panel.renderer is previous
+    assert view.figure_payload()["controls"]["branch_unit"] == "Ma"
+    final_project.object_by_id(tree_item.object_id).metadata["branch_unit"] = "Ma"
+    view.close()
+    print("PASS fitted display geometry, BSM overlay, explicit units and pre-change saved figures")
     reopened_window._open_workspace_object(saved_bsm.object_id)
     events_dialog = reopened_window._biogeo_rs_bsm_events_dialog
     assert events_dialog.isVisible() and events_dialog.table.rowCount() > 0

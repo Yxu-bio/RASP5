@@ -742,6 +742,7 @@ class ResultViewWindow(QMainWindow):
             "result_type": type(result).__name__,
             "controls": {
                 "circular": self.circular_tree_action.isChecked(),
+                "branch_geometry": getattr(self.renderer, "branch_geometry", "input"),
                 "branch_mode": self.renderer.adapter.branch_mode,
                 "branch_unit": self.renderer.adapter.branch_unit,
                 "display_root_age": self.renderer.adapter.display_root_age,
@@ -776,6 +777,8 @@ class ResultViewWindow(QMainWindow):
             from infrastructure.tree.tree_figure_layout import validate_tree_layout
             validate_tree_layout(payload["tree_layout"])
         controls = payload["controls"]
+        if controls.get("branch_geometry", "input") not in ("input", "fitted"):
+            raise ValueError("Invalid saved branch-length source.")
         threshold = controls.get("auto_overview_from", 500)
         if type(threshold) is not int or threshold < 1:
             raise ValueError("Invalid automatic tree-view threshold.")
@@ -828,19 +831,27 @@ class ResultViewWindow(QMainWindow):
             if matrix[0] * matrix[3] - matrix[1] * matrix[2] <= 0:
                 raise ValueError("Invalid tree figure zoom.")
 
-    def apply_figure_payload(self, payload, mark_saved=True) -> None:
-        self.validate_figure_payload(payload)
-        result = self.current_result
-        if payload.get("source_result_object_id") != self.project_source_object_id or payload.get("result_type") != type(result).__name__:
+    @classmethod
+    def validate_figure_target(cls, payload, renderer, result, source_id):
+        cls.validate_figure_payload(payload)
+        if payload.get("source_result_object_id") != source_id or payload.get("result_type") != type(result).__name__:
             raise ValueError("This tree figure belongs to a different analysis result.")
+        controls = payload["controls"]
+        adapter = renderer.adapter
+        if controls.get("branch_geometry", "input") != getattr(renderer, "branch_geometry", "input"):
+            raise ValueError("This figure uses a different branch-length source. Reopen it from the project.")
+        from domain.services.tree_branch_scale import TIME_UNITS
+        if controls.get("branch_mode") == "chronogram" and (not adapter.branch_length_span
+                or controls.get("branch_unit") != adapter.branch_unit or adapter.branch_unit not in TIME_UNITS):
+            raise ValueError("The input tree has no matching time declaration for this saved chronogram.")
+
+    def apply_figure_payload(self, payload, mark_saved=True) -> None:
+        result = self.current_result
+        self.validate_figure_target(payload, self.renderer, result, self.project_source_object_id)
         from infrastructure.tree.tree_figure_layout import default_tree_layout
         controls = payload["controls"]
         adapter = self.renderer.adapter
         mode = controls.get("branch_mode", "cladogram" if controls.get("topology_only") else "phylogram")
-        if mode == "chronogram" and (not adapter.branch_length_span
-                                      or controls.get("branch_unit") != adapter.branch_unit
-                                      or not self.branch_mode_actions["chronogram"].isEnabled()):
-            raise ValueError("The input tree has no matching time declaration for this saved chronogram.")
         if not adapter.branch_length_span:
             mode = "cladogram"
         if controls["detail"] == "occupancy" and not self._load_occupancy(controls["occupancy_source"]):
@@ -1167,6 +1178,9 @@ class ResultViewWindow(QMainWindow):
         if profile == "occupancy" and adapter.branch_occupancy and adapter.branch_occupancy.get("refit"):
             detail += " (branches: refitted model; pies: original fit)"
         mode += " " + adapter.branch_mode
+        geometry = getattr(self.renderer, "branch_geometry", None)
+        if geometry and adapter.branch_mode != "cladogram":
+            mode += " (fitted lengths)" if geometry == "fitted" else " (saved input lengths)"
         self.statusBar().showMessage(
             "%s | %s, %s | Tip names: %s%s"
             % (method_text, mode, detail, names, ' | Colored share: top state; white: alternatives' if overview and not self._is_continuous_result() else '')
@@ -1277,7 +1291,7 @@ class ResultViewWindow(QMainWindow):
         dated = bool(span and adapter.branch_unit in TIME_UNITS)
         self.branch_mode_actions["phylogram"].setEnabled(bool(span))
         self.branch_mode_actions["phylogram"].setToolTip(
-            "Position nodes using input branch lengths." if span else
+            "Position nodes using displayed branch lengths." if span else
             "Requires complete nonnegative branch lengths with a positive span.")
         self.branch_mode_actions["chronogram"].setEnabled(dated)
         self.branch_mode_actions["chronogram"].setToolTip(
@@ -1297,7 +1311,11 @@ class ResultViewWindow(QMainWindow):
             message = "Branch durations in %s. Youngest sample age: %.6g." % (
                 adapter.branch_unit, (adapter.display_root_age or span) - span)
         else:
-            message = "Root-to-farthest-tip distance: %.6g (original branch units)" % span
+            units = "original branch units"
+            if getattr(self.renderer, "branch_geometry", None) == "fitted":
+                units = ("fitted lengths; time unit unconfirmed" if adapter.branch_unit == "unknown"
+                         else "fitted branch units: %s" % adapter.branch_unit)
+            message = "Root-to-farthest-tip distance: %.6g (%s)" % (span, units)
         if span:
             try:
                 self._entered_root_age()

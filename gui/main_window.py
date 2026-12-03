@@ -591,10 +591,9 @@ class MainWindow(QMainWindow):
                 )
                 event.ignore()
                 return
-        if self.current_result_window is not None:
-            if not self.current_result_window.close():
-                event.ignore()
-                return
+        if not self._dispose_result_window():
+            event.ignore()
+            return
         self.workspace.close_tree_windows()
         self._close_dtt_windows()
         super().closeEvent(event)
@@ -2311,7 +2310,7 @@ class MainWindow(QMainWindow):
             metadata = dict(item.metadata or {})
             if metadata.get("source_comparison_object_id"):
                 self._start_biogeo_rs_bsm(
-                    metadata["source_comparison_object_id"], metadata.get("source_model"))
+                    metadata["source_comparison_object_id"], metadata.get("source_model"), posterior_id=object_id)
             else:
                 self._start_biogeo_rs_bsm(object_id)
             return
@@ -4608,7 +4607,7 @@ class MainWindow(QMainWindow):
             "renderer_cls": DivaResultRenderer,
         }
 
-    def _build_active_renderer(self, leaf_state_map, state_colors, context=None):
+    def _build_active_renderer(self, leaf_state_map, state_colors, context=None, *, legacy_geometry=False):
         ctx = context or self._get_active_result_context()
         from domain.services.comparison_palette import apply_comparison_palette
         apply_comparison_palette(ctx['result'], leaf_state_map.values())
@@ -4616,14 +4615,30 @@ class MainWindow(QMainWindow):
             state_colors = dict(getattr(ctx['result'], 'state_colors', {}) or state_colors)
 
         renderer = ctx["renderer_cls"]()
-        if self.current_project and self.current_tree is not None:
-            from domain.services.tree_branch_scale import input_tree_units
+        tree = self.current_tree
+        stats = getattr(ctx["result"], "model_statistics", {}) or {}
+        rust_single = stats.get("backend") == "biogeo-rs" and bool(stats.get("artifact_path"))
+        fitted = rust_single and not legacy_geometry
+        changed = False
+        if fitted:
+            from infrastructure.biogeo_rs.posteriors import fitted_display_tree
+            tree, changed = fitted_display_tree(tree, stats)
+        if rust_single:
+            renderer.branch_geometry = "fitted" if fitted else "input"
+        from domain.services.tree_branch_scale import TIME_UNITS, input_tree_units
+        unit = getattr(self.current_tree, "_rasp_branch_unit", "unknown")
+        if self.current_project and tree is not None:
             source = self.current_project.object_by_id(ctx.get("project_object_id", ""))
             if source is not None:
-                units = input_tree_units(self.current_project, source)
-                self.current_tree._rasp_branch_unit = (next(iter(units)) if len(units) == 1 else
-                                                       "non_time" if "non_time" in units else "unknown")
-        renderer.set_tree(self.current_tree)
+                units = input_tree_units(self.current_project, source, effective=fitted)
+                unit = next(iter(units)) if len(units) == 1 else "non_time" if "non_time" in units else "unknown"
+        if fitted and unit in TIME_UNITS:
+            config = getattr(ctx["result"], "requested_config", {}) or {}
+            if config.get("root_age") or (changed and "root_age" not in config):
+                unit = "unknown"
+        if tree is not None:
+            tree._rasp_branch_unit = unit
+        renderer.set_tree(tree)
         renderer.apply_leaf_states(leaf_state_map, state_colors)
 
         if ctx["result"] is not None:
@@ -4866,13 +4881,7 @@ class MainWindow(QMainWindow):
             self.current_trait_statistics_dialog.close()
             self.current_trait_statistics_dialog = None
 
-        leaf_state_map, state_colors = self._build_leaf_state_payload_from_matrix()
-        ctx, renderer = self._build_active_renderer(
-            leaf_state_map,
-            state_colors,
-            context=project_context,
-        )
-
+        ctx = project_context or self._get_active_result_context()
         source_id = str(ctx.get("project_object_id", "") or "")
         retained_figure = None
         same_result = (self.current_result_window.project_source_object_id == source_id
@@ -4883,6 +4892,22 @@ class MainWindow(QMainWindow):
                 return
         if saved_figure is None and source_id and same_result:
             retained_figure = self.current_result_window.figure_payload()
+        figure = saved_figure if saved_figure is not None else retained_figure
+        leaf_state_map, state_colors = self._build_leaf_state_payload_from_matrix()
+        try:
+            ctx, renderer = self._build_active_renderer(
+                leaf_state_map, state_colors, context=ctx,
+                legacy_geometry=figure is not None and figure["controls"].get("branch_geometry", "input") == "input",
+            )
+            if figure is not None:
+                ResultViewWindow.validate_figure_target(figure, renderer, ctx["result"], source_id)
+        except (ValueError, OSError) as exc:
+            if saved_figure is not None:
+                raise
+            self.append_run_log("Could not open the result tree: %s" % exc)
+            if activate:
+                QMessageBox.warning(self, "Cannot Open Result Tree", str(exc))
+            return
         self.current_result_window.set_project_source(source_id)
         self.current_result_window.project_root_path = getattr(self.current_project, "root_path", "")
         from application.services.bsm_branch_occupancy import linked_histories, read_occupancy
@@ -4924,11 +4949,11 @@ class MainWindow(QMainWindow):
                 area_records=spatial_areas,
                 range_matrix=range_matrix,
                 bsm_result=self.current_bgb_bsm_event_result,
-                reference_tree=self.current_tree,
+                reference_tree=renderer.adapter.tree,
             )
         self.current_result_window.show_reconstruction(
             renderer, ctx["result"], ctx["method_name"], leaf_state_map,
-            figure=saved_figure if saved_figure is not None else retained_figure,
+            figure=figure,
             saved=saved_figure is not None,
         )
 
@@ -10527,7 +10552,7 @@ class MainWindow(QMainWindow):
         if object_id:
             self._activate_project_object(object_id)
 
-    def _start_biogeo_rs_bsm(self, comparison_id, model_name=None):
+    def _start_biogeo_rs_bsm(self, comparison_id, model_name=None, *, posterior_id=None):
         from PyQt5.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QSpinBox, QVBoxLayout
 
         if self._analysis_input_change_blocked() or self.current_project is None:
@@ -10592,8 +10617,9 @@ class MainWindow(QMainWindow):
             "threads": "auto" if threads.value() == 0 else str(threads.value()),
         }
         run = self.project_service.begin_analysis_run(
-            self.current_project, "biogeo-rs Stochastic Histories", [item.object_id],
+            self.current_project, "biogeo-rs Stochastic Histories", [item.object_id] + ([posterior_id] if posterior_id else []),
             requested_config={"backend": "biogeo-rs", "source_model": model_name,
+                              "source_posterior_object_id": posterior_id,
                               "source_object_id": item.object_id,
                               "samples": options["samples"], "seed": options["seed"],
                               "threads": options["threads"], "output_level": "compact"})
@@ -10624,6 +10650,7 @@ class MainWindow(QMainWindow):
                 result_path=result["metadata_path"],
                 metadata={"backend": "biogeo-rs",
                           "source_object_id": source_id,
+                          "source_posterior_object_id": run.requested_config.get("source_posterior_object_id"),
                           "source_model": run.requested_config["source_model"],
                           "completed_samples": result["completed_samples"],
                           "result_format": result["result_format"],

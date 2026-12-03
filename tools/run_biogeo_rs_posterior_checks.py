@@ -147,6 +147,31 @@ def main():
         assert window.biogeo_rs_posterior_worker is None
         assert any(obj.metadata.get("source_model") == alternative.model_name and
                    obj.metadata.get("method") == "biogeo-rs" for obj in reopened.objects)
+    from unittest.mock import patch
+    from PyQt5.QtWidgets import QDialog
+    from application.services.bsm_branch_occupancy import linked_histories
+    with patch.object(QDialog, "exec_", return_value=QDialog.Accepted):
+        window._generate_project_bsm_for_result(item.object_id)
+    deadline = time.monotonic() + 30
+    while window.biogeo_rs_bsm_worker is not None and time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(.01)
+    maps, = linked_histories(reopened, item.object_id)
+    assert maps.metadata["source_posterior_object_id"] == item.object_id
+    history_run = reopened.run_by_id(maps.generated_by_run_id)
+    with patch.dict(maps.metadata, source_posterior_object_id=None), patch.object(
+            history_run, "input_object_ids", [comparison_item.object_id]):
+        assert linked_histories(reopened, item.object_id) == [maps]
+        with patch.dict(history_run.requested_config, source_model="a different fitted model"):
+            assert not linked_histories(reopened, item.object_id)
+    assert window._restore_project_reconstruction_result(item)
+    window.open_result_window()
+    assert window.current_result_window._occupancy_loader(maps.object_id, lambda *_: None)["samples"] > 0
+    if alternative is not None:
+        other = next(obj for obj in reopened.objects if obj.metadata.get("method") == "biogeo-rs"
+                     and obj.metadata.get("source_model") == alternative.model_name)
+        assert maps not in linked_histories(reopened, other.object_id)
+    print("PASS comparison-derived BSM linked to its model and posterior, not another model")
     window.current_result_window.close()
     window.close()
     changed_comparison = output / "changed-input comparison"
@@ -191,6 +216,10 @@ def main():
         pass
     else:
         raise AssertionError("A modified posterior table was accepted.")
+    from PyQt5.QtCore import QEvent
+    assert window.current_result_window is None and changed_window.current_result_window is None
+    app.sendPostedEvents(None, QEvent.DeferredDelete)
+    app.processEvents()
     print("PASS six-model fit -> fixed single-model v3 -> direct CLI parity -> project reopen -> tree view")
     print("PASS split events, pinned engine, label collision, input drift and reopen tamper rejection")
     print("Evidence:", output)
