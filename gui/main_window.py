@@ -1427,8 +1427,9 @@ class MainWindow(QMainWindow):
         self.append_run_log("Project opened: %s" % (Path(project.root_path) / self.project_service.MANIFEST_FILENAME))
         if interrupted_runs:
             self.append_run_log(
-                "Recovered %d interrupted project run(s) from the previous session."
-                % len(interrupted_runs)
+                "Recovered analyses from the previous session: %s."
+                % ", ".join("%d %s" % (count, status) for status, count in
+                            sorted(Counter(run.status for run in interrupted_runs).items()))
             )
 
     def _project_switch_blocked(self):
@@ -2552,15 +2553,8 @@ class MainWindow(QMainWindow):
         result = self.biogeographic_result_snapshot_service.read(
             path, reference_tree=self.current_tree,
             project_root=self.current_project.root_path)
-        artifact = Path(str(result.model_statistics.get("artifact_path", "")))
-        project_root = Path(self.current_project.root_path).resolve()
-        if (not artifact.is_dir() or project_root not in artifact.resolve().parents or
-                not (artifact / "posteriors" / "metadata.tsv").is_file()):
-            raise ValueError("The saved biogeo-rs posterior artifact is missing.")
-        from infrastructure.biogeo_rs.posteriors import artifact_sha256_files
-        expected = dict(result.model_statistics.get("artifact_sha256", {}) or {})
-        if not expected or artifact_sha256_files(artifact) != expected:
-            raise ValueError("The saved biogeo-rs posterior artifact changed after the result tree was created.")
+        self.biogeographic_result_snapshot_service.verify_posterior_artifact(
+            result.model_statistics, self.current_project.root_path)
         self._remember_project_reconstruction_result(item, "biogeo-rs", result)
         self._update_analysis_feedback("biogeo-rs", result)
         return result
@@ -4095,7 +4089,7 @@ class MainWindow(QMainWindow):
                 "The task failed, and its failure record could not be fully saved. "
                 "The failure remains visible in this session. Check free disk space "
                 "and write permission, then use File > Save Project to save the "
-                "project state. Separate run files may remain incomplete.\n\n"
+                "project and run records.\n\n"
                 "Task error: %s\n\nSave error: %s" % (message, exc),
             )
             return None
@@ -6505,6 +6499,7 @@ class MainWindow(QMainWindow):
                     },
                 )
                 project_item.metadata["spatial_assignment_object_id"] = assignment_item.object_id
+                self.project_service.save(self.current_project)
                 self.project_service.complete_analysis_run(
                     self.current_project,
                     run.run_id,

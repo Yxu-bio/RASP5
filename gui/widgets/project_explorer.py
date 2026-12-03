@@ -572,7 +572,8 @@ class ProjectExplorerWidget(QWidget):
         if run is None:
             return None
         preferred = project.object_by_id(self._run_outputs.get(run_id, ""))
-        if preferred is not None and preferred.object_id in run.output_object_ids:
+        if (preferred is not None and preferred.object_type in self.OPENABLE_TYPES
+                and preferred.object_id in run.output_object_ids):
             return preferred
         outputs = [project.object_by_id(value) for value in run.output_object_ids]
         outputs = [item for item in outputs if item is not None and item.object_type in self.OPENABLE_TYPES]

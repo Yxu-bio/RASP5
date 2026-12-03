@@ -1,13 +1,16 @@
 import hashlib
 import json
+import os
 import re
 import shutil
 import uuid
 import zipfile
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, is_dataclass, replace
 from datetime import datetime
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+
+from application.services.run_recovery import recover_record
 
 from domain.models.rasp_project import (
     AnalysisRun,
@@ -117,31 +120,67 @@ class ProjectService:
         root.mkdir(parents=True, exist_ok=True)
         project.root_path = str(root)
         project.updated_at = self._timestamp()
+        pending = getattr(project, "_pending_final_ids", set())
+        for identity in list(pending):
+            run = self._required_run(project, identity)
+            self._write_run_summary(project, run)
+            self._save_run_record(project, run)
         payload = self._json_value(project.to_dict())
         manifest = root / self.MANIFEST_FILENAME
-        temporary = root / (self.MANIFEST_FILENAME + ".tmp")
-        temporary.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
-        temporary.replace(manifest)
+        self._write_json(manifest, payload)
+        pending.clear()
         return manifest
 
+    @staticmethod
+    def _atomic_write(path, data):
+        # Publish only after the entire sibling file is closed (including on Windows).
+        tmp = NamedTemporaryFile(dir=str(path.parent), prefix=".rasp5-write-", suffix=".tmp", delete=False)
+        try:
+            with tmp:
+                tmp.write(data)
+            os.replace(tmp.name, str(path))
+        finally:
+            try:
+                os.unlink(tmp.name)
+            except FileNotFoundError:
+                pass
+
+    def _write_json(self, path, payload):
+        self._atomic_write(path, (json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+
     def recover_interrupted_runs(self, project):
-        interrupted = [run for run in project.runs if run.status == "running"]
-        if not interrupted:
+        pending = [run for run in project.runs if run.status == "running"]
+        if not pending:
             return []
-        finished_at = self._timestamp()
-        for run in interrupted:
-            run.status = "interrupted"
-            run.finished_at = finished_at
-            run.error_message = (
-                "The previous RASP5 session ended before this run reported completion."
-            )
-            self._save_run_record(project, run)
-            self._write_run_summary(project, run)
-        self.save(project)
-        return interrupted
+        finals = [recover_record(self, project, run) for run in pending]
+        for final in finals:
+            self._save_run_record(project, final)
+            self._write_run_summary(project, final)
+        previous = [vars(run).copy() for run in pending]
+        quarantined = []
+        active = dict(project.active_object_ids)
+        try:
+            for run, final in zip(pending, finals):
+                vars(run).update(vars(final))
+                if final.status == "interrupted":
+                    for identity in final.output_object_ids:
+                        item = project.object_by_id(identity)
+                        if item and item.generated_by_run_id == run.run_id and item.object_type != "unverified_output":
+                            quarantined.append((item, item.object_type, item.metadata))
+                            item.metadata = dict(item.metadata, unverified_original_type=item.object_type)
+                            item.object_type = "unverified_output"
+                            for role, selected in active.items():
+                                if selected == identity:
+                                    project.active_object_ids.pop(role, None)
+            self.save(project)
+        except Exception:
+            for run, old in zip(pending, previous):
+                vars(run).update(old)
+            for item, kind, metadata in quarantined:
+                item.object_type, item.metadata = kind, metadata
+            project.active_object_ids = active
+            raise
+        return pending
 
     def import_data_object(self, project, source_path, object_type, name=None, metadata=None):
         source = Path(source_path).resolve()
@@ -233,7 +272,8 @@ class ProjectService:
         log_paths=None,
         engine=None,
     ):
-        run = self._required_run(project, run_id)
+        current = self._required_run(project, run_id)
+        run = replace(current)
         relative_config = self._relative_if_present(project, generated_config_path)
         relative_logs = [
             self._relative_if_present(project, value)
@@ -247,10 +287,17 @@ class ProjectService:
         run.engine = self._json_value(dict(engine or {}))
         run.finished_at = self._timestamp()
         run.error_message = ""
-        self._save_run_record(project, run)
-        self._write_run_summary(project, run)
+        return self._publish_final(project, current, run)
+
+    def _publish_final(self, project, current, final):
+        # Keep the intended outcome across transient I/O errors. Every save
+        # retries the run files before committing that outcome in the manifest.
+        if not hasattr(project, "_pending_final_ids"):
+            project._pending_final_ids = set()
+        project._pending_final_ids.add(current.run_id)
+        vars(current).update(vars(final))
         self.save(project)
-        return run
+        return current
 
     def fail_analysis_run(
         self, project, run_id, error_message, **kwargs,
@@ -270,7 +317,11 @@ class ProjectService:
         log_paths=None,
         engine=None,
     ):
-        run = self._required_run(project, run_id)
+        current = self._required_run(project, run_id)
+        if current.status == "completed":
+            # An error in a later save or view update is not a failed engine run.
+            return current
+        run = replace(current)
         relative_config = (
             self._relative_if_present(project, generated_config_path)
             if generated_config_path
@@ -296,10 +347,7 @@ class ProjectService:
             run.engine = self._json_value(dict(engine or {}))
         run.finished_at = self._timestamp()
         run.error_message = str(error_message or "Analysis failed")
-        self._save_run_record(project, run)
-        self._write_run_summary(project, run)
-        self.save(project)
-        return run
+        return self._publish_final(project, current, run)
 
     def cancel_analysis_run(self, project, run_id, message, **kwargs):
         return self._end_unsuccessful_analysis_run(
@@ -347,10 +395,14 @@ class ProjectService:
             metadata=normalized_metadata,
         )
         project.objects.append(item)
-        if item.object_id not in run.output_object_ids:
-            run.output_object_ids.append(item.object_id)
-        self._save_run_record(project, run)
-        self.save(project)
+        run.output_object_ids.append(item.object_id)
+        try:
+            self._save_run_record(project, run)
+            self.save(project)
+        except Exception:
+            run.output_object_ids.remove(item.object_id)
+            project.objects.remove(item)
+            raise
         return item
 
     def set_active_object(self, project, role, object_id):
@@ -368,6 +420,8 @@ class ProjectService:
         return self.resolve_relative_path(project, item.relative_path)
 
     def verify_object_path(self, project, item):
+        if item.object_type == "unverified_output":
+            raise ValueError("This output belongs to an interrupted analysis and is unavailable for reuse.")
         return self.verify_relative_file(
             project,
             item.relative_path,
@@ -492,6 +546,8 @@ class ProjectService:
                     "Project run folder is missing: %s" % run_dir
                 )
             for path in sorted(run_dir.rglob("*")):
+                if path.name.startswith(".rasp5-write-") and path.suffix == ".tmp":
+                    continue
                 if path.is_file():
                     relative = self.relative_path(project, path)
                     paths_by_relative[relative] = path
@@ -1022,10 +1078,7 @@ class ProjectService:
         run_dir = self.resolve_relative_path(project, run.run_directory)
         run_dir.mkdir(parents=True, exist_ok=True)
         path = run_dir / "run.json"
-        path.write_text(
-            json.dumps(self._json_value(run.to_dict()), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
+        self._write_json(path, self._json_value(run.to_dict()))
 
     def _write_run_summary(self, project, run):
         run_dir = self.resolve_relative_path(project, run.run_directory)
@@ -1044,7 +1097,7 @@ class ProjectService:
             lines.append("Logs: %s" % ", ".join(run.log_paths))
         if run.error_message:
             lines.extend(["", "Error:", run.error_message])
-        (run_dir / "summary.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self._atomic_write(run_dir / "summary.txt", ("\n".join(lines) + "\n").encode("utf-8"))
 
     def _required_run(self, project, run_id):
         run = project.run_by_id(run_id)

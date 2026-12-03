@@ -89,6 +89,22 @@ class BiogeographicResultSnapshotService:
         )
         return path
 
+    @staticmethod
+    def verify_posterior_artifact(statistics, project_root):
+        from infrastructure.biogeo_rs.cli import BiogeoProtocolError
+        from infrastructure.biogeo_rs.posteriors import artifact_sha256_files
+        artifact = Path(str(statistics.get("artifact_path", "")))
+        if (not artifact.is_dir() or Path(project_root).resolve() not in artifact.resolve().parents or
+                not (artifact / "posteriors" / "metadata.tsv").is_file()):
+            raise ValueError("The saved biogeo-rs posterior artifact is missing.")
+        expected = statistics.get("artifact_sha256")
+        try:
+            valid = expected and artifact_sha256_files(artifact) == expected
+        except BiogeoProtocolError as exc:
+            raise ValueError(str(exc)) from exc
+        if not valid:
+            raise ValueError("The saved biogeo-rs posterior artifact changed after the result tree was created.")
+
     def read(self, file_path, reference_tree, project_root, *, reference_tree_path=None):
         path = Path(file_path)
         payload = json.loads(path.read_text(encoding="utf-8-sig"))
