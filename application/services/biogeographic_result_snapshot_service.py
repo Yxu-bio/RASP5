@@ -105,9 +105,8 @@ class BiogeographicResultSnapshotService:
         if "biogeo_rs_reference_newick" in payload:
             from infrastructure.biogeo_rs.input_settings import parse_engine_tree
             saved_tree = parse_engine_tree(payload["biogeo_rs_reference_newick"])
-            if reference_tree is not None and (
-                    saved_tree.get_topology_id() != reference_tree.get_topology_id() or
-                    sorted(saved_tree.get_leaf_names()) != sorted(reference_tree.get_leaf_names())):
+            from infrastructure.tree.clade_node_identity import CladeNodeIdentityService
+            if reference_tree is not None and not CladeNodeIdentityService.same_rooted_topology(saved_tree, reference_tree):
                 raise ValueError("The saved biogeo-rs result tree does not match its reference topology.")
             reference_tree = saved_tree
         elif rust_posterior and reference_tree is None:

@@ -154,6 +154,14 @@ def main():
     prefix = matcher.match_name_to_candidates("Taxon1_extra_runA", ["Taxon1", "Taxon1_extra"])
     assert prefix["status"] == "prefix"
     assert prefix["matched_name"] == "Taxon1_extra"
+    names = ["A", "A-b", "A_b", "A-a-extra", "A-b-long", "A_b_long"]
+    query = ["A", "A b", "A a", "A B long extra", "xy", "A"]
+    indexed = list(matcher.match_names_to_candidates(query, names))
+    assert [s for s, _ in indexed] == query
+    assert [(m["status"], m["candidates"]) for _, m in indexed] == [
+        ("exact", ["A"]), ("ambiguous", ["A-b", "A_b"]), ("prefix", ["A-a-extra"]),
+        ("ambiguous", ["A-b-long", "A_b_long"]), ("unmatched", []), ("exact", ["A"])]
+    assert matcher.match_name_to_candidates("A b", names, matcher.MATCH_EXACT)["status"] == "unmatched"
 
     app = QApplication.instance() or QApplication([])
     import_worker = SpatialOccurrenceImportWorker(

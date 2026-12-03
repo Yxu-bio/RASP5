@@ -6,6 +6,21 @@ class CladeNodeIdentityService:
 
     SEPARATOR = "|"
 
+    @staticmethod
+    def same_rooted_topology(first, second):
+        """Compare labelled, rooted trees without materializing both sides of every edge."""
+        identities = {}
+
+        def root_id(tree):
+            nodes = {}
+            for node in tree.traverse("postorder"):
+                # Tip strings and tuples of child identities have disjoint types.
+                key = node.name if node.is_leaf() else tuple(sorted(nodes.pop(child) for child in node.children))
+                nodes[node] = identities.setdefault(key, len(identities))
+            return nodes[tree]
+
+        return root_id(first) == root_id(second)
+
     @classmethod
     def normalize_taxon_name(cls, value):
         return str(value or "").strip()

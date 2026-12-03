@@ -2398,10 +2398,9 @@ class MainWindow(QMainWindow):
                 raise ValueError("The saved tree figure has no matching source result.")
             if not self._restore_project_reconstruction_result(source):
                 return
-            self.open_result_window()
+            self._update_result_window(activate=True, saved_figure=payload)
             if self.current_result_window is None or self.current_result_window.project_source_object_id != source_id:
                 raise ValueError("The source result has no reconstructable tree view.")
-            self.current_result_window.apply_figure_payload(payload)
             self._refresh_project_explorer(select_object_id=item.object_id)
         except Exception:
             self._clear_project_reconstruction_selection()
@@ -4802,7 +4801,7 @@ class MainWindow(QMainWindow):
     def open_result_window(self):
         return self._update_result_window(activate=True)
 
-    def _update_result_window(self, activate, discard_confirmed=False):
+    def _update_result_window(self, activate, discard_confirmed=False, *, saved_figure=None):
         project_context = self._active_project_reconstruction_context()
         if (
             project_context is not None
@@ -4882,12 +4881,10 @@ class MainWindow(QMainWindow):
             # Background completion must not replace the figure being edited.
             if not activate or not self.current_result_window.confirm_figure_close():
                 return
-        if (source_id and self.current_result_window.project_source_object_id == source_id
-                and self.current_result_window.current_result is ctx["result"]):
+        if saved_figure is None and source_id and same_result:
             retained_figure = self.current_result_window.figure_payload()
         self.current_result_window.set_project_source(source_id)
         self.current_result_window.project_root_path = getattr(self.current_project, "root_path", "")
-        self.current_result_window.set_renderer(renderer)
         from application.services.bsm_branch_occupancy import linked_histories, read_occupancy
         project = self.current_project
         sources = [(item.object_id, "%s%s | %s" % (item.name, " (refitted model)" if
@@ -4897,7 +4894,6 @@ class MainWindow(QMainWindow):
         self.current_result_window.set_occupancy_sources(sources, lambda identity, progress:
             read_occupancy(self.project_service, project, source_id, identity, renderer.adapter.tree,
                            self.phytools_service.runner, progress))
-        self.current_result_window.set_leaf_state_context(leaf_state_map)
         self.current_result_window.set_analysis_context(self._build_project_context_text())
         if LINEAGE_RANGE_DYNAMICS_ENABLED:
             spatial_areas = []
@@ -4930,13 +4926,14 @@ class MainWindow(QMainWindow):
                 bsm_result=self.current_bgb_bsm_event_result,
                 reference_tree=self.current_tree,
             )
-        self.current_result_window.set_window_title_by_method(ctx["method_name"])
-        self.current_result_window.set_result(ctx["result"])
+        self.current_result_window.show_reconstruction(
+            renderer, ctx["result"], ctx["method_name"], leaf_state_map,
+            figure=saved_figure if saved_figure is not None else retained_figure,
+            saved=saved_figure is not None,
+        )
 
         if not self.current_result_window.isVisible():
             self.current_result_window.show()
-        if retained_figure is not None:
-            self.current_result_window.apply_figure_payload(retained_figure, mark_saved=False)
         if activate:
             self.current_result_window.raise_()
             self.current_result_window.activateWindow()
@@ -6762,8 +6759,7 @@ class MainWindow(QMainWindow):
         aligned = []
         unmatched = []
         ambiguous = []
-        for tree_taxon in tree_taxa:
-            match = self.taxon_match_service.match_name_to_candidates(tree_taxon, matrix_taxa)
+        for tree_taxon, match in self.taxon_match_service.match_names_to_candidates(tree_taxa, matrix_taxa):
             if match["status"] in self.taxon_match_service.MATCHED_STATUSES:
                 aligned.append((tree_taxon, bits_by_taxon[match["matched_name"]]))
             elif match["status"] == "ambiguous":

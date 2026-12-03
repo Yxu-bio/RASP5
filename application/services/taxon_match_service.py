@@ -42,10 +42,8 @@ class TaxonMatchService:
         }
 
     def build_mapping_rows(self, source_taxa, target_taxa, source_type="source", target_type="target", mode=MATCH_NORMALIZED_PREFIX):
-        targets = self.unique_names(target_taxa)
         rows = []
-        for source_name in self.unique_names(source_taxa):
-            match = self.match_name_to_candidates(source_name, targets, mode=mode)
+        for source_name, match in self.match_names_to_candidates(self.unique_names(source_taxa), target_taxa, mode):
             rows.append({
                 "source_type": source_type,
                 "source_taxon": source_name,
@@ -58,18 +56,33 @@ class TaxonMatchService:
         return rows
 
     def match_name_to_candidates(self, source_name, candidate_names, mode=MATCH_NORMALIZED_PREFIX):
-        source = str(source_name or "").strip()
-        candidates = self.unique_names(candidate_names)
+        return next(self.match_names_to_candidates([source_name], candidate_names, mode))[1]
+
+    def match_names_to_candidates(self, source_names, candidate_names, mode=MATCH_NORMALIZED_PREFIX):
+        targets = self._target_index(candidate_names, mode)
+        for name in source_names:
+            source = str(name or "").strip()
+            yield source, self._match_index(source, targets, mode)
+
+    def _target_index(self, candidates, mode):
+        names = self.unique_names(candidates)
+        by_key = {}
+        if mode != self.MATCH_EXACT:
+            for name in names:
+                key = self.normalize_taxon_key(name)
+                if key:
+                    by_key.setdefault(key, []).append(name)
+        return set(names), by_key
+
+    def _match_index(self, source, targets, mode):
+        candidates, by_key = targets
         if not source:
             return self._match_result("", "unmatched", "empty source name", [])
         if not candidates:
             return self._match_result("", "no_target", "no target taxa", [])
 
-        exact = [name for name in candidates if name == source]
-        if len(exact) == 1:
-            return self._match_result(exact[0], "exact", "exact string match", exact)
-        if len(exact) > 1:
-            return self._match_result("", "ambiguous", "multiple exact target names", exact)
+        if source in candidates:
+            return self._match_result(source, "exact", "exact string match", [source])
         if mode == self.MATCH_EXACT:
             return self._match_result("", "unmatched", "no exact string match", [])
 
@@ -77,22 +90,16 @@ class TaxonMatchService:
         if not source_key:
             return self._match_result("", "unmatched", "empty normalized source name", [])
 
-        keyed = []
-        for name in candidates:
-            key = self.normalize_taxon_key(name)
-            if key:
-                keyed.append((name, key))
-
-        normalized = [name for name, key in keyed if key == source_key]
+        normalized = by_key.get(source_key, [])
         if len(normalized) == 1:
             return self._match_result(normalized[0], "normalized", "normalized string match", normalized)
         if len(normalized) > 1:
             return self._match_result("", "ambiguous", "multiple normalized target names", normalized)
 
         prefix_matches = []
-        for name, key in keyed:
+        for key, names in by_key.items():
             if source_key.startswith(key + "_") or key.startswith(source_key + "_"):
-                prefix_matches.append((name, key))
+                prefix_matches.extend((name, key) for name in names)
         if prefix_matches:
             max_len = max(len(key) for _name, key in prefix_matches)
             longest = sorted(set(name for name, key in prefix_matches if len(key) == max_len))

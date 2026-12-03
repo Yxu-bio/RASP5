@@ -156,6 +156,17 @@ def main():
     assert math.isclose(restored.reference_tree.get_farthest_leaf()[1], 10)
     reject(lambda: BiogeographicResultSnapshotService().read(
         saved, reference_tree=Tree("(wrong:1,taxa:1);", format=1), project_root=out), "topology")
+    reordered = tree.copy()
+    for node in reordered.traverse():
+        node.swap_children()
+        node.dist *= 2
+    assert BiogeographicResultSnapshotService().read(saved, reordered, out).reference_node_ids == restored.reference_node_ids
+    rerooted = tree.copy()
+    rerooted.set_outgroup(rerooted & "a")
+    reject(lambda: BiogeographicResultSnapshotService().read(saved, rerooted, out), "topology")
+    unresolved = tree.copy()
+    (unresolved & "a").up.delete()
+    reject(lambda: BiogeographicResultSnapshotService().read(saved, unresolved, out), "topology")
     from application.services.biogeo_rs_bsm_service import BiogeoRSBSMService
     (out / "bsm").mkdir()
     bsm = BiogeoRSBSMService().analyze(

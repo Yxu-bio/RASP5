@@ -608,6 +608,14 @@ class ResultViewWindow(QMainWindow):
         self.node_info_panel.node_entry_clicked.connect(self._on_node_entry_clicked)
 
     def set_renderer(self, renderer) -> None:
+        self._configure_renderer(renderer)
+        self.tree_panel.set_renderer(renderer)
+        if self.current_result is None:
+            self._configure_node_symbol_controls()
+            self._configure_range_color_controls()
+        self._refresh_legend()
+
+    def _configure_renderer(self, renderer):
         self.layout_editor.clear()
         self.renderer = renderer
         set_range_color_mode = getattr(renderer, "set_range_color_mode", None)
@@ -620,11 +628,6 @@ class ResultViewWindow(QMainWindow):
             self._set_tree_root_age(adapter.display_root_age)
         self._configure_tree_display_for_renderer()
         self._show_time_scale_status()
-        self.tree_panel.set_renderer(renderer)
-        if self.current_result is None:
-            self._configure_node_symbol_controls()
-            self._configure_range_color_controls()
-        self._refresh_legend()
 
     def set_project_source(self, object_id: str) -> None:
         object_id = str(object_id or "")
@@ -906,11 +909,12 @@ class ResultViewWindow(QMainWindow):
             self._apply_range_color_mode_to_renderer(rebuild=False)
         selected_payload = self.renderer.select_node_by_clade_key(self.current_selected_clade_key)
         adapter.rectangular_spacing_sizes = deepcopy(controls.get("rectangular_spacing_sizes"))
-        self.tree_panel.refresh_tree()
+        self.tree_panel.set_renderer(self.renderer)
         self.splitter.setSizes(payload["splitter_sizes"])
         self.node_info_panel.select_row_by_clade_key(self.current_selected_clade_key)
         if selected_payload is not None:
             self._display_payload_only(selected_payload)
+        self._sync_pin()
         self._sync_figure_group_buttons()
         self._refresh_legend()
         # A pre-axis viewport was fitted against a smaller rectangle. Fit the
@@ -964,7 +968,16 @@ class ResultViewWindow(QMainWindow):
         finally:
             self._updating_tree_display_controls = False
 
+    def show_reconstruction(self, renderer, result, method_name, leaf_states, *, figure=None, saved=False):
+        self.leaf_state_map = dict(leaf_states or {})
+        self._set_method_title(method_name)
+        self._configure_renderer(renderer)
+        self._configure_result(result, attach_renderer=True, figure=figure, saved=saved)
+
     def set_result(self, result) -> None:
+        self._configure_result(result, attach_renderer=False)
+
+    def _configure_result(self, result, *, attach_renderer, figure=None, saved=False) -> None:
         if self._temporal_playback_dialog is not None:
             self._temporal_playback_dialog.close()
             self._temporal_playback_dialog = None
@@ -994,11 +1007,16 @@ class ResultViewWindow(QMainWindow):
         self._refresh_figure_group_panel()
         self._configure_temporal_playback_action()
         self._update_context_status()
-        if self._is_range_color_result():
-            self._apply_range_color_mode_to_renderer(rebuild=True)
         self._refresh_legend()
+        if figure is not None:
+            self.apply_figure_payload(figure, mark_saved=saved)
+        elif attach_renderer:
+            # All result-dependent styles are now ready for the first draw.
+            self.tree_panel.set_renderer(self.renderer)
+        elif self.renderer is not None and self._is_range_color_result():
+            self.tree_panel.refresh_tree(preserve_view=True)
         self.result_tools_toolbar.setVisible(self.bayarea_comparison_action.isVisible() or LINEAGE_RANGE_DYNAMICS_ENABLED)
-        if previous is not result or self._clean_figure is None:
+        if not saved and (previous is not result or self._clean_figure is None):
             self.mark_figure_clean(saved=False)
 
     def _toggle_dtt(self, enabled):
@@ -1041,17 +1059,18 @@ class ResultViewWindow(QMainWindow):
         dialog.deleteLater()
 
     def set_window_title_by_method(self, method_name: str) -> None:
-        self.current_method_name = method_name or ""
-        title = "Result View"
-        if self.current_method_name:
-            title += " - %s" % self.current_method_name
-        self.setWindowTitle(title + '[*]')
+        self._set_method_title(method_name)
         self._rebuild_standard_context()
         self._sync_node_info_panel()
         self._configure_continuous_scale_controls()
         self._configure_temporal_playback_action()
         self._refresh_figure_group_panel()
         self._update_context_status()
+
+    def _set_method_title(self, method_name):
+        self.current_method_name = method_name or ""
+        title = "Result View" + (" - " + self.current_method_name if self.current_method_name else "")
+        self.setWindowTitle(title + '[*]')
 
     def set_leaf_state_context(self, leaf_state_map: dict) -> None:
         self.leaf_state_map = dict(leaf_state_map or {})

@@ -73,6 +73,8 @@ def main():
     passed('Identity-based colors survive subset/order changes, geographic aliases, null states; trait zero stays a state; continuous scales unchanged')
 
     from gui.main_window import MainWindow
+    from ete3.treeview import qt4_render
+    from unittest.mock import patch
     host = MainWindow()
     shutil.copytree(str(args.project), str(work/'project'))
     project = host.project_service.open(work/'project')
@@ -123,14 +125,20 @@ def main():
     host.open_result_window()
     window = host.current_result_window
     window._on_state_color_changed('AB', '#123456')
-    host._update_result_window(activate=True)
+    with patch.object(qt4_render, 'render', wraps=qt4_render.render) as draws:
+        host._update_result_window(activate=True)
+        assert draws.call_count == 1, ('refresh edited tree', draws.call_count)
+    assert window.has_unsaved_figure()
     assert window._display_state_colors()['AB'] == '#123456'
     window._save_to_project()
     assert not window.has_unsaved_figure()
     saved = [item for item in project.objects if item.object_type == 'tree_figure'][-1]
     fresh = host.project_service.open(project.root_path)
     host._set_current_project(fresh, restore=False)
-    host._open_project_tree_figure(fresh.object_by_id(saved.object_id))
+    with patch.object(qt4_render, 'render', wraps=qt4_render.render) as draws:
+        host._open_project_tree_figure(fresh.object_by_id(saved.object_id))
+        assert draws.call_count == 1, ('open saved tree figure', draws.call_count)
+    assert not host.current_result_window.has_unsaved_figure()
     assert host.current_result_window._display_state_colors()['AB'] == '#123456'
     restored = host.current_result_window.current_result
     node = next(n for n in restored.node_results.values() if 'AB' in n.pie_labels)

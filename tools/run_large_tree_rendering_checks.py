@@ -412,15 +412,33 @@ def exercise_result_window(app, tree, result):
 
 def run_main_window_probe(output_path):
     from gui.main_window import MainWindow
+    from ete3 import Tree, TreeStyle
+    from ete3.treeview import qt4_render
+    from ete3.treeview.faces import StaticItemFace
+    from PyQt5.QtWidgets import QGraphicsRectItem
+    from unittest.mock import patch
 
     app = QApplication.instance() or QApplication([])
+    small = Tree("((A:1,B:1):1,C:2);")
+    marker = QGraphicsRectItem(0, 0, 7, 5)
+    small.add_face(StaticItemFace(marker), column=0)
+    scene = qt4_render._TreeScene()
+    scene.init_values(small, TreeStyle(), {}, {})
+    scene.draw()
+    if marker.scene() is not scene or marker.rect().width() != 7:
+        raise LargeTreeCheckFailure("Automatic scale discarded a reusable node marker")
     tree = load_large_tree()
     result = build_bgb_result(tree)
     window = MainWindow()
     window.current_tree = tree
     window.current_method_name = "BioGeoBEARS-DEC"
     window.current_biogeobears_result = result
-    window.open_result_action.trigger()
+    started = time.perf_counter()
+    with patch.object(qt4_render, "render", wraps=qt4_render.render) as draws:
+        window.open_result_action.trigger()
+    open_seconds = time.perf_counter() - started
+    if draws.call_count != 1:
+        raise LargeTreeCheckFailure("Opening a fixed-scale reconstruction drew the tree %d times" % draws.call_count)
     app.processEvents()
     result_window = window.current_result_window
     if result_window is None or not result_window.isVisible():
@@ -430,7 +448,7 @@ def run_main_window_probe(output_path):
     if not result_window.circular_tree_action.isChecked():
         raise LargeTreeCheckFailure("Actual menu entry bypassed the large-tree defaults")
     title = result_window.windowTitle()
-    payload = {"window_title": title, "visible": True}
+    payload = {"window_title": title, "visible": True, "layout_passes": draws.call_count, "open_seconds": open_seconds}
     Path(output_path).write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

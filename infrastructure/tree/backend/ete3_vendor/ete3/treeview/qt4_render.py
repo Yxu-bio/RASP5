@@ -224,8 +224,11 @@ class _TreeScene(QGraphicsScene):
 
     def draw(self):
         self.img._scale = None
-        tree_item, self.n2i, self.n2f = render(self.tree, self.img)
-        if self.master_item:
+        # Only ETE's automatic sizing needs the preliminary measurement pass.
+        if self.img.scale is None:
+            # Retain the first item tree until reusable Qt faces are reparented.
+            measurement = render(self.tree, self.img)
+        if self.master_item.scene() is self:
             self.removeItem(self.master_item)
         tree_item, n2i, n2f = render(self.tree, self.img)
         self.init_values(self.tree, self.img, n2i, n2f)
