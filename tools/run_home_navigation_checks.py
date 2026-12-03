@@ -473,7 +473,13 @@ def main():
                        not row["model_config"]["include_null_range"] for row in config["clades"])
             jobs = RegionalBatchService(example_host.project_service).prepare(copied, config)
             assert len(jobs) == 17 and sum(len(job["matrix"].taxa_names) for job in jobs) == 3377
+            worker.assert_not_called()
+        assert example_host.close()
+        example_host = new_host()
+        with patch.object(example_host, "_start_analysis_worker") as worker:
             example_host._open_rasp_project_path(copied.root_path)
+            assert example_host.current_project is not copied
+            assert example_host.current_project.project_id == copied.project_id
             QTimer.singleShot(80, inspect_batch)
             example_host.regional_assembly.run_extended("batch")
             assert not errors and configs == [config, config], errors

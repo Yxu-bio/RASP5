@@ -90,7 +90,7 @@ class ProjectService:
         self._recover_deletion_stages(project)
         return project
 
-    def create_with_inputs(self, root_path, inputs, name=None):
+    def create_with_inputs(self, root_path, inputs, name=None, *, active_types=None):
         """Publish a new project only after its first input files are saved."""
         root = Path(root_path).resolve()
         if root.exists() or root.is_symlink():
@@ -104,7 +104,8 @@ class ProjectService:
                 item = self.import_data_object(
                     project, source["source_path"], source["object_type"],
                     name=source.get("name"), metadata=source.get("metadata"))
-                project.active_object_ids[item.object_type] = item.object_id
+                if active_types is None or item.object_type in active_types:
+                    project.active_object_ids[item.object_type] = item.object_id
             self.save(project)
             # Stage and destination stay under the explicitly chosen parent folder.
             stage.rename(root)

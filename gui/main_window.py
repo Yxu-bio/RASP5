@@ -48,6 +48,7 @@ from application.services.biogeo_rs_single_model_service import BiogeoRSSingleMo
 from application.services.sbiogeo_rs_analysis_service import SBiogeoRSAnalysisService
 from gui.workers.sbiogeo_rs_run_worker import SBiogeoRSRunWorker
 from application.services.project_import_service import ProjectImportService
+from application.services.project_edit_lock import ProjectEditLock, ProjectInUseError
 from application.services.project_service import ProjectService
 from application.services.biogeographic_result_snapshot_service import (
     BiogeographicResultSnapshotService,
@@ -282,6 +283,7 @@ class MainWindow(QMainWindow):
         self.current_tree_collection_path = ""
         self.current_spatial_project = None
         self.current_project = None
+        self._project_edit_lock = None
         self._pending_diva_project_run_id = ""
         self._pending_sdiva_project_run_id = ""
         self._pending_dec_project_run_id = ""
@@ -597,6 +599,10 @@ class MainWindow(QMainWindow):
         self.workspace.close_tree_windows()
         self._close_dtt_windows()
         super().closeEvent(event)
+        if event.isAccepted() and self._project_edit_lock is not None:
+            self._project_edit_lock.close()
+            self._project_edit_lock = None
+            self.current_project = None
 
     def _wrap_workspace_panel(self, title, widget):
         group = QGroupBox(str(title or ""), self)
@@ -920,8 +926,8 @@ class MainWindow(QMainWindow):
         if dialog.exec_() != QDialog.Accepted:
             return
         try:
-            remember_path(self, "project_create", dialog.created_project.root_path)
-            self._set_current_project(dialog.created_project, restore=False)
+            if self._set_current_project(dialog.created_project.root_path, restore=False):
+                remember_path(self, "project_create", dialog.created_project.root_path)
         except Exception as exc:
             QMessageBox.critical(self, "Create Project Failed", str(exc))
 
@@ -937,9 +943,10 @@ class MainWindow(QMainWindow):
         if self._project_switch_blocked():
             return
         try:
-            project = self.project_service.open(folder_path)
-            self._set_current_project(project, restore=True)
-            remember_path(self, "project", project.root_path)
+            if self._set_current_project(folder_path, restore=True):
+                remember_path(self, "project", self.current_project.root_path)
+        except ProjectInUseError as exc:
+            QMessageBox.warning(self, "Project in Use", str(exc))
         except Exception as exc:
             QMessageBox.critical(self, "Open Project Failed", str(exc))
 
@@ -999,13 +1006,14 @@ class MainWindow(QMainWindow):
             name_hint=name_hint, initial_inputs=inputs, protected_root=protected_root)
         if dialog.exec_() != QDialog.Accepted:
             return False
-        remember_path(self, "project_create", dialog.created_project.root_path)
-        # Files belong to the project; analysis inputs are chosen separately.
-        for role in ("tree", "tree_set", "range_matrix", "trait_dataset"):
-            dialog.created_project.active_object_ids.pop(role, None)
-        self.project_service.save(dialog.created_project)
-        self._set_current_project(dialog.created_project, restore=False)
-        return True
+        try:
+            if not self._set_current_project(dialog.created_project.root_path, restore=False):
+                return False
+            remember_path(self, "project_create", dialog.created_project.root_path)
+            return True
+        except Exception as exc:
+            QMessageBox.critical(self, "Open Project Failed", str(exc))
+            return False
 
     def save_rasp_project(self):
         if self.current_project is None:
@@ -1311,18 +1319,64 @@ class MainWindow(QMainWindow):
         worker.start()
 
     def _set_current_project(self, project, restore):
+        from_path = isinstance(project, (str, Path))
+        if from_path:
+            path = Path(project).resolve()
+            manifest = (path / self.project_service.MANIFEST_FILENAME if path.is_dir() else path).resolve()
+            if not manifest.is_file():
+                raise FileNotFoundError("RASP5 project manifest was not found: %s" % manifest)
+            root = manifest.parent
+        else:
+            root = Path(project.root_path).resolve()
+        previous = self._project_edit_lock
+        if previous is not None and previous.root == root:
+            if from_path:
+                return True
+            lease = previous
+        else:
+            lease = ProjectEditLock(root)
+        old_project = self.current_project
+        try:
+            # Even open() can recover staged deletions; it must run under ownership.
+            if from_path:
+                project = self.project_service.open(manifest)
+            if self.current_project is not None and self.current_project is not project:
+                self.project_service.save(self.current_project)
+            if not self._dispose_result_window():
+                return False
+            interrupted = self.project_service.recover_interrupted_runs(project) if restore else []
+            self._close_dtt_windows()
+            if self.current_project is not project:
+                for window in self.findChildren(QDialog):
+                    if window.property("rustHistoryWindow"):
+                        window.close()
+            self.current_project = project
+            self._project_edit_lock = lease
+            try:
+                self._show_current_project(project, restore, interrupted)
+            except Exception:
+                self.current_project = old_project
+                self._project_edit_lock = previous
+                if old_project is not None:
+                    self._show_current_project(old_project, True, [])
+                else:
+                    self.project_explorer.set_project(None)
+                    self._clear_loaded_project_session()
+                    self.save_rasp_project_action.setEnabled(False)
+                    self.clear_project_cache_action.setEnabled(False)
+                    self.project_dock.hide()
+                    self.setWindowTitle("RASP5")
+                raise
+            if previous is not None and previous is not lease:
+                previous.close()
+            return True
+        finally:
+            if self._project_edit_lock is not lease:
+                lease.close()
+
+    def _show_current_project(self, project, restore, interrupted_runs):
         from gui.file_dialog_paths import last_inspection
         inspection = last_inspection(project) if restore else ("", "")
-        if self.current_project is not None and self.current_project is not project:
-            self.project_service.save(self.current_project)
-        if not self._dispose_result_window():
-            return
-        self._close_dtt_windows()
-        if self.current_project is not project:
-            for window in self.findChildren(QDialog):
-                if window.property("rustHistoryWindow"):
-                    window.close()
-        self.current_project = project
         if self.regional_assembly.workspace is not None:
             self.regional_assembly.workspace.refresh()
         from gui.file_dialog_paths import remember_project
@@ -1340,7 +1394,6 @@ class MainWindow(QMainWindow):
         self._pending_trait_project_run_id = ""
         self._pending_model_comparison_project_run_id = ""
         self._current_bsm_project_object_id = ""
-        interrupted_runs = self.project_service.recover_interrupted_runs(project) if restore else []
         self._pending_sbiogeo_rs_run_id = ""
         self._pending_biogeo_rs_posterior_run_id = ""
         self._pending_biogeo_rs_single_run_id = ""

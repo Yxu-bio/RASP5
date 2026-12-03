@@ -152,7 +152,8 @@ class NewProjectDialog(QDialog):
         try:
             if self.initial_inputs:
                 self.created_project = self.project_service.create_with_inputs(
-                    destination, self.initial_inputs, name=self.name_edit.text().strip())
+                    destination, self.initial_inputs, name=self.name_edit.text().strip(),
+                    active_types=("occurrence", "area_definition"))
             else:
                 self.created_project = self.project_service.create(
                     destination, name=self.name_edit.text().strip(), require_new_directory=True)
