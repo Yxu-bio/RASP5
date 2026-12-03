@@ -214,16 +214,21 @@ def analyze(dest, info, exes, replay):
             summary["reference_node_range"] = [fn(ref[r["trace"]] for r in checked) for fn in (min, max)]
             summary["reference_node_means"] = {r["trace"]: ref[r["trace"]] for r in checked}
             summary["native_rate_mean_gate_passed"] = bool(max(summary["pooled_rate_relative_errors"].values()) <= .15)
-            if mode == "mixed":
-                inputs = dest / "inputs" / f"chain_{SEEDS[0]}"
-                line = next(l for l in (inputs / "trait.trees").read_text().splitlines() if l.startswith("tree "))
-                observations = dict(l.split() for l in (inputs / "trait.dat").read_text().splitlines())
-                integrated = rate_reference(line.split("=", 1)[1].strip(), observations, info["symbols"],
-                                            [ts for _, ts in chains])
-                assert integrated["status"] == "available", integrated
-                for rate in integrated["rates"]:
-                    assert abs(rate["integrated_mean"]/ref[rate["rate"]]-1) < 1e-4
-                summary["integrated_rates"] = integrated
+            inputs = dest / "inputs" / f"chain_{SEEDS[0]}"
+            line = next(l for l in (inputs / "trait.trees").read_text().splitlines() if l.startswith("tree "))
+            observations = dict(l.split() for l in (inputs / "trait.dat").read_text().splitlines())
+            clades = {frozenset(node.get_leaf_names()): label for node, label in nodes if not node.is_leaf()}
+            integrated = rate_reference(line.split("=", 1)[1].strip(), observations, info["symbols"],
+                                        [ts for _, ts in chains], selected_clades=clades)
+            assert integrated["status"] == "available", integrated
+            for rate in integrated["rates"]:
+                assert abs(rate["integrated_mean"]/ref[rate["rate"]]-1) < 1e-4
+            ps = integrated["node_probabilities"]
+            assert set(ps) == {r["trace"] for r in checked}
+            summary["product_integration_max_error_pp"] = 100 * max(
+                abs((v if integrated["node_state"] == "1" else 1-v) - ref[k]) for k, v in ps.items())
+            assert summary["product_integration_max_error_pp"] < .001
+            summary["integrated_rates"] = {k:v for k, v in integrated.items() if k != "node_probabilities"}
         else:
             summary["point_checks"] = point_checks
             assert all(c["max_probability_error"] < .001 and c["max_loglikelihood_error"] < .005 for c in point_checks)

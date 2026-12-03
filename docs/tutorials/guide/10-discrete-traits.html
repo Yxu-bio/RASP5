@@ -46,6 +46,8 @@
 <p>ML 找一组拟合较好的参数；MCMC 抽取参数/状态样本，需要检查 burn-in、ESS 和独立链。
 本章 ML 演示不需要把 <code>stones</code> 长链检验同时开启。
 需要 Bayesian model comparison 时，先明确先验、边际似然估计和链长度，不能用一条短链截图作证据。</p>
+<p><strong>试一次二态节点核对。</strong> 导入 <code>corHMM_Primates</code> 示例的 <code>tree.nwk</code> 和 <code>traits.csv</code>。在单树 BayesTraits 中选 <code>T1</code>、MultiState、MCMC、标准抽样器，选全部内部节点，保留两个方向自由速率和默认先验，不加化石约束或自定义命令。这个核对不需要估计边际似然，可以把 Stones 留空。</p>
+<p>打开结果，切到 <strong>Node probability check</strong>，找到节点 85。本例三个种子各跑 505 万步时，状态 1 的链均值分别为 98.20%、99.99%、85.62%，同模型的数值积分约为 <strong>92.63%</strong>。若表中列出的是状态 0，读它的补数即可。表格按偏差大小排列；树上仍是第一条链，不是积分值。要回答“两个方向各转变得多快”，看 <strong>Transition rate estimates</strong>，不要把节点状态概率当作速率。这两张核对表不适用于前面的四态 ML 示例。</p>
 <p>本次实际节点表和模型统计见<a href="results-README.html#traits">性状结果</a>。
 连续 Model A 的“拟合”和“完整节点重建”区别见<a href="12-continuous-traits.html">第 12 章</a>。</p>
 <h2 id="106-下一步选择">10.6 下一步选择</h2>

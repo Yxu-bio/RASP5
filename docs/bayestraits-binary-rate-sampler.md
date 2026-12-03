@@ -2,7 +2,7 @@
 
 在单树 BayesTraits 的 **MultiState → MCMC → Rate sampler** 选择 **Mixed-scale (binary only)**。它适合一个二态性状、两个自由转变速率、原生默认先验。最大似然、树集、连续性状、化石约束、自定义先验/命令和多状态模型不在这个选项的范围。旧设置以及未选此项的新分析仍使用 **BayesTraits standard**。两个选项都不合并多条链：结果树展示第一条，另外的链用于检查结果是否稳定。
 
-选择混合尺度后，在结果页的表格下拉框中可选 **Transition rate estimates**。它把每个方向的积分均值和各条链保存的均值分列展示；节点概率仍来自原生第一条链。为什么两列可能差别很大、哪些情况可用，见[两套真实数据的独立验证](bayestraits-external-validation.md)。
+符合核对条件时，混合尺度和随附的标准抽样器都提供 **Transition rate estimates**（各方向的积分均值和各链保存的均值）及 **Node probability check**（逐节点对照积分与显示值）。树上的节点概率仍来自原生第一条链。为什么两列可能差别很大、哪些情况可用，见[两套真实数据的独立验证](bayestraits-external-validation.md)。
 
 ### 实测：灵长类 T1
 

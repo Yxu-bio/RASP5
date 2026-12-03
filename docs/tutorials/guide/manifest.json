@@ -63,9 +63,9 @@
     },
     {
       "source": "docs/tutorials/zh-CN/10-discrete-traits.md",
-      "source_sha256": "eea9cee7d9754e30d430ecc077fc79ea520f42a07674b4a3c7c379d9969139a4",
+      "source_sha256": "97ff33156333fe6a90b6ea9c99100cdd1a07a80ed3406437076802763d843776",
       "file": "10-discrete-traits.html",
-      "sha256": "05203dbbe136ae98ee61b31287692d0363ff0b958afe649ae59aa8227cc55540"
+      "sha256": "135f49f0ab27273fcda84557caddad6988cb2d2665d633449f321a68e7741da8"
     },
     {
       "source": "docs/tutorials/zh-CN/11-corhmm.md",

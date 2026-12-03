@@ -7,7 +7,7 @@ from application.services.bayestraits_dataset_builder import BayesTraitsDatasetB
 from infrastructure.bayestraits.bayestraits_output_parser import BayesTraitsOutputParser
 from infrastructure.bayestraits.bayestraits_runner import BayesTraitsRunner
 from infrastructure.bayestraits.chain_diagnostics import compare_chains, read_chain
-from infrastructure.bayestraits.binary_rate_reference import TIP_LIMIT, rate_reference
+from infrastructure.bayestraits.binary_rate_reference import TIP_LIMIT, VERIFIED_ENGINES, rate_reference
 
 
 class BayesTraitsAnalysisService:
@@ -85,22 +85,41 @@ class BayesTraitsAnalysisService:
                         "Check Chain diagnostics before interpreting chain 1." % (flagged, unavailable))
                 if progress_callback:
                     progress_callback(count, count, "Independent chains checked")
-            if config.rate_sampler == "mixed_binary":
+            # The numerical reference assumes the 5.0.2 native model, not just a
+            # binary trait. Do not apply it to an arbitrary configured executable.
+            verified = files.executable_sha256.lower() == VERIFIED_ENGINES.get(config.rate_sampler)
+            if not verified and config.rate_sampler == "mixed_binary":
+                result.model_statistics["binary_rate_reference"] = dict(status="unavailable",
+                    reason="Numerical integration has not been verified for this engine build.")
+            if (verified and not config.mixed_sampler_limitation(len(files.state_symbols))
+                    and (config.rate_sampler == "mixed_binary" or len(reference_tree) <= TIP_LIMIT)):
                 if progress_callback:
-                    progress_callback(count, count, "Checking binary rate means")
+                    progress_callback(count, count, "Checking rates and node estimates by numerical integration")
                 observations = dict(line.split() for line in files.data_path.read_text(encoding="ascii").splitlines())
                 rate_samples = [traces for _, traces in samples]
                 if count == 1 and len(observations) <= TIP_LIMIT:
                     _, traces = read_chain(Path(output.output_log_path), chain_seed or None, [],
                                            files.state_symbols, current)
                     rate_samples.append(traces)
-                reference = rate_reference(files.numeric_reference_tree_text, observations,
-                                           files.state_symbols, rate_samples)
+                selected = set(files.selected_node_ids)
+                clades = {frozenset(r["leaf_ids"]): r["display_node_id"] for r in files.node_records
+                          if r["display_node_id"] in selected}
+                reference = rate_reference(files.numeric_reference_tree_text, observations, files.state_symbols,
+                                           rate_samples, selected_clades=clades)
                 result.model_statistics["binary_rate_reference"] = reference
                 if reference["status"] == "available" and any(
                         abs(r["chain_means"][0] / r["integrated_mean"] - 1) > .15 for r in reference["rates"]):
                     result.parse_warnings.append("A chain 1 rate mean differs from numerical integration by over 15%. "
                                                  "For posterior mean rates, see Transition rate estimates.")
+                if reference["status"] == "available":
+                    symbol = reference["node_state"]
+                    label = files.state_display_labels.get(symbol, symbol)
+                    differences = [abs(n.state_supports[label] - 100 * reference["node_probabilities"][n.display_node_id])
+                                   for n in result.node_results.values() if label in n.state_supports]
+                    discrepant = sum(d > 5 for d in differences)
+                    if discrepant:
+                        result.parse_warnings.append("Chain 1 differs from the integrated estimate by over 5 percentage "
+                                                     "points at %d node(s). See Node probability check." % discrepant)
         result.config = config
         return result
 

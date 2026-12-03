@@ -213,7 +213,28 @@ def check(out):
         recorded_engine(out / "no_record", STOCK_SHA, [])
     stock_cfg = replace(cfg, rate_sampler="standard", independent_chains=1)
     stock_result = service.analyze(reference_tree=tree, matrix=matrix, config=stock_cfg, run_name="stock")
-    assert "binary_rate_reference" not in stock_result.model_statistics
+    for r in (stock_result, result):
+        ref = r.model_statistics["binary_rate_reference"]
+        assert ref["node_state"] == "1" or ref["node_state"] == "0"
+        prob = ref["node_probabilities"]["85"]
+        assert abs((prob if ref["node_state"] == "1" else 1-prob) - .9263) < .0001
+        check_table = next(t for t in ResultTableService().from_result(r, trait=True)["tables"]
+                           if t["title"] == "Node probability check")
+        assert len(check_table["rows"]) == 58
+        lookup = {n.display_node_id: n.state_supports for n in r.node_results.values()}
+        for node, label, native_value, integrated, delta in check_table["rows"]:
+            assert native_value == lookup[str(node)][label] and integrated == 100 * ref["node_probabilities"][str(node)]
+            assert abs(native_value-integrated) == delta
+    subset = replace(stock_cfg, selected_node_ids=["85"])
+    isolated_node = service.analyze(reference_tree=tree, matrix=matrix, config=subset, run_name="one_node")
+    assert set(isolated_node.model_statistics["binary_rate_reference"]["node_probabilities"]) == {"85"}
+    custom = service.analyze(reference_tree=tree, matrix=matrix, config=replace(subset, extra_commands="PriorAll exp 0.05"),
+                             run_name="custom_prior")
+    assert "binary_rate_reference" not in custom.model_statistics
+    with patch.dict("application.services.bayestraits_analysis_service.VERIFIED_ENGINES", {}, clear=True):
+        unverified = service.analyze(reference_tree=tree, matrix=matrix, config=replace(subset, rate_sampler="mixed_binary"),
+                                     run_name="unverified_integration")
+        assert unverified.node_results and unverified.model_statistics["binary_rate_reference"]["status"] == "unavailable"
     stock = json.loads((out / "stock/bayestraits_manifest.json").read_text(encoding="utf-8"))["engine"]
     assert Path(stock["executable_path"]) == native and stock["extra_argv"] == []
     # Rate proposals must be rejected, not silently ignored, by the native binary too.
@@ -229,6 +250,18 @@ def check(out):
     placebo.parent.mkdir()
     shutil.copy2(native, placebo)
     service.runner.set_executable_path(placebo)
+    standalone = service.analyze(reference_tree=tree, matrix=matrix, config=subset, run_name="public_only")
+    from gui.widgets.analysis_result_summary import AnalysisResultSummary
+    panel = AnalysisResultSummary()
+    panel._show_data(ResultTableService().from_result(standalone, trait=True))
+    panel.show()
+    panel.table_choice.setCurrentText("Node probability check")
+    app.processEvents()
+    assert panel.table.isVisible() and panel.proxy.rowCount() == 1 and panel.proxy.columnCount() == 5
+    assert panel.proxy.index(0, 0).data() == "85"
+    panel.table_choice.setCurrentText("Transition rate estimates")
+    assert panel.proxy.rowCount() == 2
+    panel.close()
     with TestCase().assertRaisesRegex(RuntimeError, "not installed"):
         service.analyze(reference_tree=tree, matrix=matrix, config=cfg, run_name="unavailable")
     shutil.copy2(native, placebo.with_name(mixed.name))

@@ -420,6 +420,22 @@ class ResultTableService:
                 + ["Chain %d mean" % (i+1) for i in range(len(rows[0]["chain_means"]))],
                 [[labels.get(r["source"], r["source"]), labels.get(r["target"], r["target"]),
                   r["integrated_mean"]] + list(r["chain_means"]) for r in rows], note))
+            if rate_ref.get("node_probabilities"):
+                symbol = rate_ref["node_state"]
+                label = labels.get(symbol, symbol)
+                checks = []
+                for n in result.node_results.values():
+                    if n.display_node_id not in rate_ref["node_probabilities"]:
+                        continue
+                    integrated = 100 * rate_ref["node_probabilities"][n.display_node_id]
+                    displayed = n.state_supports.get(label)
+                    checks.append([self._node_id(n.display_node_id), label, displayed, integrated,
+                                   abs(displayed - integrated) if displayed is not None else None])
+                checks.sort(key=lambda row: -(row[-1] if row[-1] is not None else -1))
+                tables.append(self.table("Node probability check",
+                    ["Node", "State", "Chain 1 (%)", "Integrated (%)", "Absolute difference (pp)"], checks,
+                    "Same binary model, rates integrated numerically. The other state's probability is the complement. "
+                    "The tree still shows chain 1."))
         elif rate_ref.get("status") == "unavailable":
             tables.append(self.table("Transition rate estimates", ["Status"], [[rate_ref["reason"]]],
                                      "No integrated estimate is reported."))
